@@ -49,31 +49,34 @@ tasks.withType(JavaCompile).configureEach {
 }
 test { useJUnitPlatform() }
 
-// A separate entry point drives the development client only in smoke-test runs.
+// Compile the driver against the same sources, but only ship its own classes in the test mod.
 def smoke = project.hasProperty('smoke')
 if (smoke) {
     sourceSets.main.java.srcDir('src/smoke/java')
     sourceSets.main.java.srcDir(project.mc.startsWith('1.21') ? 'src/smoke/parts21' : 'src/smoke/parts20')
-    tasks.named('jar') { enabled = false }
-    tasks.named('remapJar') { enabled = false }
-    // Gradle runs on 21; exercise each game on the minimum JRE advertised by the mod.
-    tasks.withType(JavaExec).configureEach {
-        if (name == 'runClient') {
-            javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaLevel) })
-        }
+    sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
+    base.archivesName = 'VelowTest'
+    tasks.named('jar') {
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/RenderScene*.class', '**/ScenePlayer*.class'
+    }
+    def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
+    api.transitive = false
+    tasks.register('testUniversal', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaLevel) })
+        mods.setFrom(tasks.named('remapJar'), api, files("dist/VelowClient-${mod_version}.jar"))
+        useXVFB.set(false)
+        programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
+        jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
     }
 }
 processResources {
-    from('src/main/resources/assets/velowclient/icon.png') { into 'assets/velowclient/textures/font' }
-    def props = [version: project.version, mc: project.mc, loader: project.loader_version, javaLevel: javaLevel,
-                 smoke: smoke]
+    // Fabric compares semantic versions without build metadata; each engine must have a distinct version.
+    def props = [version: "${mod_version}-mc.${mc}", release: project.mod_version, mc: project.mc,
+                 loader: project.loader_version, javaLevel: javaLevel, smoke: smoke]
     inputs.properties(props)
     filesMatching(['fabric.mod.json','velowclient.mixins.json']) { expand(props) }
     if (!modern) filesMatching('velowclient.mixins.json') {
         filter { line -> line.replace('"TabBadgeMixin"', '"TabBadgeMixin", "GearMixin"') }
     }
-    if (smoke) filesMatching('fabric.mod.json') {
-        filter { line -> line.replace('"io.github.velowgaw.velow.VelowClient"',
-                '"io.github.velowgaw.velow.VelowClient", "io.github.velowgaw.velow.SmokeClient"') }
-    }
+    if (!smoke) exclude 'assets/**' // One shared copy is packaged at the root of the universal JAR.
 }

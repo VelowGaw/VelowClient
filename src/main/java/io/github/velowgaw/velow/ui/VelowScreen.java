@@ -73,10 +73,10 @@ public final class VelowScreen extends ScreenBase {
                     icon(g, 12, x + 4, y + 4, 10);
                 }, this::close));
         switch (page) {
-            case RENDER -> options(Option.DETAIL, Option.PARTICLES, Option.BURSTS, Option.ITEMS, Option.WEATHER, Option.SHADOWS);
+            case RENDER -> options(Option.DETAIL, Option.PARTICLES, Option.BURSTS, Option.DEBRIS, Option.ITEMS, Option.WEATHER, Option.SHADOWS);
             case OPTIMIZER -> options(Option.CHUNKS, Option.DROPS, Option.CARTS, Option.STANDS, Option.PROJECTILES, Option.SOUNDS);
-            case WORLD -> options(Option.CLOUDS, Option.SIGNS, Option.SPAWNERS, Option.DECOR, Option.BEHIND);
-            case PLAYERS -> options(Option.CROWD, Option.GEAR, Option.BADGES);
+            case WORLD -> options(Option.CLOUDS, Option.SIGNS, Option.SPAWNERS, Option.BLOCKS, Option.DECOR, Option.BEHIND);
+            case PLAYERS -> options(Option.CROWD, Option.GEAR, Option.MARKS, Option.BADGES);
             case FRAMES -> options(Option.TARGET, Option.GAME, Option.MENU, Option.BACKGROUND);
             case PROFILES -> profiles();
             case MONITOR -> { }
@@ -89,14 +89,14 @@ public final class VelowScreen extends ScreenBase {
             Option option = options[i];
             int icon = switch (option) {
                 case DETAIL, STANDS, CROWD -> 2;
-                case PARTICLES, SPAWNERS, BURSTS -> 4;
+                case PARTICLES, SPAWNERS, BURSTS, DEBRIS -> 4;
                 case CHUNKS -> 0;
                 case GEAR -> 15;
                 case BADGES -> 13;
-                case ITEMS, DROPS, DECOR -> 5;
+                case ITEMS, DROPS, DECOR, BLOCKS -> 5;
                 case WEATHER, CLOUDS -> 6;
                 case SHADOWS, BEHIND -> 7;
-                case TARGET, PROJECTILES -> 8;
+                case TARGET, PROJECTILES, MARKS -> 8;
                 case GAME -> 1;
                 case MENU, SIGNS -> 10;
                 case BACKGROUND -> 11;
@@ -110,7 +110,7 @@ public final class VelowScreen extends ScreenBase {
         }
     }
 
-    private int playerStride() { return Math.min(55, (h - 68) / 3); }
+    private int playerStride() { return Math.min(52, (h - 62) / 4); }
 
     private void profiles() {
         for (Profile p : Profile.values()) {
@@ -129,8 +129,8 @@ public final class VelowScreen extends ScreenBase {
                     boolean selected = item instanceof Profile p && SETTINGS.matches(p);
                     box(g, x, y, b, a, selected ? BLUE : over ? 0xff485f84 : LINE);
                     box(g, x + 1, y + 1, b - 2, a - 2, over ? OVER : selected ? 0xff1e315d : CARD);
-                    int offset = b >= 280 ? 39 : 8;
-                    if (b >= 280) {
+                    int offset = b >= 280 && a >= 26 ? 39 : 8;
+                    if (offset == 39) {
                         box(g, x + 8, mid - 11, 22, 22, 0xff2a3751);
                         if (item == Option.BADGES) logo(g, x + 12, mid - 7, 14);
                         else icon(g, sprite, x + 12, mid - 7, 14);
@@ -211,7 +211,7 @@ public final class VelowScreen extends ScreenBase {
         matrices.translate(0, slide, 0);
         if (page == Page.MONITOR) monitor(g);
         if (page == Page.PLAYERS) {
-            int y = top + 42 + playerStride() * 3;
+            int y = top + 42 + playerStride() * 4;
             if (y + 10 <= top + h) fit(g, tr(Badges.status()), body + 3, y, content - 6, TEAL);
         }
         for (var child : children()) {

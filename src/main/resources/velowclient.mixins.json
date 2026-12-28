@@ -5,7 +5,7 @@
   "client": [
     "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin", "ShadowMixin",
     "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin", "KeyboardMixin",
-    "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin"
+    "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "HitMarkMixin", "BlockDetailMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

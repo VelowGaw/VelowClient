@@ -17,6 +17,8 @@ public final class RenderBudget {
     private int cursor, count, slow, fast, tier, admitted;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
     private int paced, lastPaced, simplified, lastSimplified, bursts;
+    private int debris, slowFrames, relief;
+    private long lastFrame, slowThreshold;
 
     public RenderBudget(Settings settings) {
         this.settings = settings;
@@ -24,6 +26,8 @@ public final class RenderBudget {
     }
 
     public int tier() { return tier; }
+    // Short spikes only affect newly created effects and queued work, never visibility of existing items.
+    public int workTier() { return relief > 0 ? Math.min(2, tier + 1) : tier; }
     public int samples() { return count; }
     public int fps(int secondsAgo) {
         return secondsAgo < 0 || secondsAgo >= count ? 0 : history[(cursor + HISTORY - secondsAgo - 1) % HISTORY];
@@ -42,7 +46,7 @@ public final class RenderBudget {
     int pendingSimplified() { return simplified; }
     public int signRange() { return 24 - 6 * tier; }
     public int decorRange() { return 48 - 12 * tier; }
-    public int particleRange() { return LEVELS[tier].particleRange; }
+    public int particleRange() { return LEVELS[workTier()].particleRange; }
     public int itemRange() { return LEVELS[tier].itemRange; }
     public int shadowRange() { return LEVELS[tier].shadowRange; }
     public int weatherRange() { return LEVELS[tier].weatherRange; }
@@ -54,10 +58,26 @@ public final class RenderBudget {
         interrupt();
     }
 
-    public void beginTick() { admitted = bursts = 0; }
+    public void beginTick() { admitted = bursts = debris = 0; }
 
     // Ignore pauses, menus, loading spikes and intentionally slow background frames.
-    public void interrupt() { admitted = bursts = skipped = draws = sounds = paced = simplified = slow = fast = 0; }
+    public void interrupt() {
+        admitted = bursts = debris = skipped = draws = sounds = paced = simplified = slow = fast = 0;
+        lastFrame = slowThreshold = slowFrames = relief = 0;
+    }
+
+    public void frame(long now) {
+        if (slowThreshold == 0) return;
+        long elapsed = now - lastFrame;
+        if (lastFrame == 0 || elapsed > 500_000_000L || elapsed <= 0) {
+            slowFrames = relief = 0;
+        } else {
+            slowFrames = ((slowFrames << 1) | (elapsed > slowThreshold ? 1 : 0)) & 255;
+            if (Integer.bitCount(slowFrames) >= 3) relief = 20;
+            else if (relief > 0) relief--;
+        }
+        lastFrame = now;
+    }
 
     public int cap(int vanilla, boolean focused, boolean menu) {
         int result = vanilla;
@@ -85,7 +105,8 @@ public final class RenderBudget {
         skipped = draws = sounds = paced = simplified = 0;
         int base = settings.get(DETAIL);
         int target = Math.min(settings.get(TARGET), cap(vanillaLimit, true, false));
-        if (target <= 0) { tier = base; slow = fast = 0; return; }
+        if (target <= 0) { tier = base; slow = fast = relief = 0; slowThreshold = 0; return; }
+        slowThreshold = 1_600_000_000L / target;
         slow = fps < target * 0.84 && tier < LEVELS.length - 1 ? slow + 1 : 0;
         fast = fps >= target * 0.97 && tier > base ? fast + 1 : 0;
         if (slow >= 3) { tier++; slow = 0; }
@@ -97,9 +118,28 @@ public final class RenderBudget {
     }
 
     public boolean skipBurst(double distanceSquared) {
-        if (!settings.enabled(BURSTS) || distanceSquared <= 64 || bursts++ < 6 - tier * 2) return false;
+        if (!settings.enabled(BURSTS) || distanceSquared <= 64 || bursts++ < 6 - workTier() * 2) return false;
         skipped++;
         return true;
+    }
+
+    public boolean skipDebris(double distanceSquared) {
+        if (!settings.enabled(DEBRIS) || distanceSquared <= 36) return false;
+        int level = workTier();
+        if (distanceSquared <= square(24 - 6 * level) && debris++ < 3 - level) return false;
+        skipped++;
+        return true;
+    }
+
+    public boolean skipBlockDetail(double distanceSquared) {
+        return settings.enabled(BLOCKS) && distanceSquared > square(24 - 6 * tier);
+    }
+
+    public int hitMarks(int original) {
+        if (!settings.enabled(MARKS)) return original;
+        int kept = Math.min(original, tier == 0 ? 2 : 1);
+        draws += original - kept;
+        return kept;
     }
 
     public boolean skipAmbient(double distanceSquared, double forward) {
@@ -109,7 +149,7 @@ public final class RenderBudget {
             return true;
         }
         if (!settings.enabled(PARTICLES)) return false;
-        Level level = LEVELS[tier];
+        Level level = LEVELS[workTier()];
         if (distanceSquared > square(level.particleRange) || admitted >= level.particlesPerTick) {
             skipped++;
             return true;

@@ -25,11 +25,12 @@ abstract class FrameMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void velow$beginFrame(CallbackInfo ci) {
         Optimizer.beginFrame();
+        if (VelowClient.SETTINGS.enabled(Settings.Option.TARGET)) VelowClient.BUDGET.frame(System.nanoTime());
         // Rotate one extra slot when the same nearby sections keep becoming dirty.
         velow$priority = velow$priority < velow$overflow ? velow$priority + 1 : 0;
         velow$overflow = 0;
         velow$firstSubmission = 0;
-        velow$remaining = VelowClient.BUDGET.tier() == 2 ? 2 : 3;
+        velow$remaining = VelowClient.BUDGET.workTier() == 2 ? 2 : 3;
     }
 
     @WrapOperation(method = "updateChunks", require = 0, at = @At(value = "INVOKE",
@@ -63,7 +64,7 @@ abstract class FrameMixin {
             vanilla.call(builder);
             return;
         }
-        if (ChunkWork.pump(((UploadAccess) builder).velow$uploads(), VelowClient.BUDGET.tier(), System::nanoTime)) {
+        if (ChunkWork.pump(((UploadAccess) builder).velow$uploads(), VelowClient.BUDGET.workTier(), System::nanoTime)) {
             VelowClient.BUDGET.paced();
         }
     }

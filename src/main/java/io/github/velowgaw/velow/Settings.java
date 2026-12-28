@@ -17,7 +17,7 @@ public final class Settings {
         PARTICLES, ITEMS, WEATHER, SHADOWS,
         DROPS, CARTS, STANDS, PROJECTILES(false), SOUNDS,
         CLOUDS(false), SIGNS, SPAWNERS(false), DECOR(false), BEHIND,
-        CHUNKS, CROWD, BURSTS(false),
+        CHUNKS, CROWD, BURSTS(false), DEBRIS(false), BLOCKS(false), MARKS(false),
         GEAR(0, 0, 0, 0, 0, 0, 1), BADGES(0, 0, 0, 0, 0, 0, 1),
         TARGET(60, 90, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         GAME(0, 0, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
@@ -45,7 +45,7 @@ public final class Settings {
 
     private final int[] values = new int[Option.values().length];
 
-    // Zero-initialized, including missing keys in pre-0.3 configurations.
+    // Missing options stay disabled when loading older configurations.
     public Settings() { }
 
     public int get(Option option) { return values[option.ordinal()]; }

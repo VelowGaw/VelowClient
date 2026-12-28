@@ -4,6 +4,10 @@ import io.github.velowgaw.velow.ui.VelowScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -35,7 +39,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.nio.file.Files;
 
-/** Development only: exercise the real widget tree and capture the rendered result. */
+/** Separate test mod: run against the public artifact in a production Fabric launch. */
 public final class SmokeClient implements ClientModInitializer {
     private int ticks, shown, worldTicks;
     private boolean creating, started, done, closingTitle;
@@ -44,6 +48,14 @@ public final class SmokeClient implements ClientModInitializer {
     private net.minecraft.client.network.OtherClientPlayerEntity badgeExample;
 
     @Override public void onInitializeClient() {
+        var loader = FabricLoader.getInstance();
+        var root = loader.getModContainer("velowclient").orElseThrow();
+        var engine = loader.getModContainer("velowclient_engine").orElseThrow();
+        String version = root.getMetadata().getVersion().getFriendlyString();
+        String expected = version + "-mc." + System.getProperty("velow.expected");
+        if (loader.isDevelopmentEnvironment() || !engine.getMetadata().getVersion().getFriendlyString().equals(expected)
+                || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
+            throw new AssertionError("Expected exactly one engine: " + expected);
         var scene = new RenderScene();
         scene.register();
         HudRenderCallback.EVENT.register((g, delta) -> {
@@ -145,7 +157,10 @@ public final class SmokeClient implements ClientModInitializer {
                 shift(client);
                 if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Title toggle failed");
             } else if (client.currentScreen instanceof VelowScreen screen) {
-                if (++shown == 15) press(screen, "Optimizer");
+                if (++shown == 15) {
+                    button(screen, "Block debris");
+                    press(screen, "Optimizer");
+                }
                 if (shown == 35) {
                     if (screen.children().size() < 14) throw new AssertionError("Missing optimizer controls");
                     capture(client, "velow-ui.png");
@@ -155,9 +170,12 @@ public final class SmokeClient implements ClientModInitializer {
                 }
                 if (shown == 45) {
                     press(screen, "Skip clouds");
+                    press(screen, "Block details");
                     press(screen, "Players");
                 }
                 if (shown == 55) {
+                    capture(client, "players.png");
+                    press(screen, "Embedded arrows & stingers");
                     press(screen, "Crowd detail");
                     press(screen, "Hide distant gear");
                     press(screen, "Frame rate");
@@ -230,16 +248,12 @@ public final class SmokeClient implements ClientModInitializer {
         System.out.println("Badge relay: " + name.getString());
     }
 
-    // The development-only Yarn method was renamed in 1.21.2.
+    // The Yarn name changed in 1.21.2. The production intermediary name is stable.
     private static void openWorldCreator(MinecraftClient client) {
-        for (String name : new String[]{"show", "create"}) {
-            try {
-                CreateWorldScreen.class.getMethod(name, MinecraftClient.class, Screen.class).invoke(null, client, client.currentScreen);
-                return;
-            } catch (NoSuchMethodException oldApi) { /* Try the other Yarn name. */ }
-            catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-        }
-        throw new AssertionError("Missing world creation screen");
+        try {
+            CreateWorldScreen.class.getMethod("method_31130", MinecraftClient.class, Screen.class)
+                    .invoke(null, client, client.currentScreen);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
     private static void checkWorld(MinecraftClient client) {
@@ -248,6 +262,7 @@ public final class SmokeClient implements ClientModInitializer {
         frustum.setPosition(eye.x, eye.y, eye.z);
         var dispatcher = client.getEntityRenderDispatcher();
         StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
+        report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;
             VelowClient.SETTINGS.apply(profile);
@@ -296,6 +311,17 @@ public final class SmokeClient implements ClientModInitializer {
             int expected = boost ? 1 : 8;
             if (draws != (boost ? 1 : 128) || spawned != (boost ? 0 : 128) || orbs != expected || tnt != expected
                     || stands != expected || sounds != 8 - expected) throw new AssertionError(report.toString());
+            var distant = client.player.getBlockPos().add(30, 0, 0);
+            client.particleManager.addBlockBreakParticles(distant, Blocks.STONE.getDefaultState());
+            var table = new EnchantingTableBlockEntity(distant, Blocks.ENCHANTING_TABLE.getDefaultState());
+            table.setWorld(client.world);
+            client.getBlockEntityRenderDispatcher().render(table, 0, new MatrixStack(),
+                    client.getBufferBuilders().getEntityVertexConsumers());
+            VelowClient.BUDGET.sample(60, 120);
+            int filtered = boost ? 1 : 0;
+            if (VelowClient.BUDGET.lastSkipped() != filtered || VelowClient.BUDGET.lastDraws() != filtered)
+                throw new AssertionError("Debris / book: " + profile);
+            report.append("Distant debris and book filtered: ").append(filtered).append(" each\n");
         }
         System.out.print(report);
         try { Files.writeString(Path.of("world-check.txt"), report); }

@@ -94,4 +94,56 @@ class WorkTest {
         budget.beginTick();
         assertFalse(budget.skipBurst(900));
     }
+
+    @Test void shortSpikesAffectOnlyNewWorkAndRecover() {
+        var settings = new Settings();
+        var budget = new RenderBudget(settings);
+        settings.step(TARGET, 3);
+        budget.sample(60, 120);
+        long now = 1;
+        budget.frame(now);
+        for (int i = 0; i < 2; i++) budget.frame(now += 32_000_000);
+        assertEquals(0, budget.workTier());
+        budget.frame(now += 32_000_000);
+        assertEquals(1, budget.workTier());
+        assertEquals(18, budget.particleRange());
+        assertEquals(16, budget.itemRange());
+        assertEquals(0, budget.tier());
+        for (int i = 0; i < 28; i++) budget.frame(now += 16_000_000);
+        assertEquals(0, budget.workTier());
+        budget.interrupt();
+        for (int i = 0; i < 10; i++) budget.frame(now += 75_000_000);
+        assertEquals(0, budget.workTier());
+    }
+
+    @Test void debrisPreservesNearbyBreaksAndResets() {
+        var settings = new Settings();
+        var budget = new RenderBudget(settings);
+        assertFalse(budget.skipDebris(1000));
+        settings.step(DEBRIS, 1);
+        assertTrue(budget.skipDebris(577));
+        for (int i = 0; i < 3; i++) assertFalse(budget.skipDebris(576));
+        assertTrue(budget.skipDebris(37));
+        assertFalse(budget.skipDebris(36));
+        budget.beginTick();
+        assertFalse(budget.skipDebris(37));
+    }
+
+    @Test void blockDetailAndEmbeddedArrowsAreIndependent() {
+        var settings = new Settings();
+        var budget = new RenderBudget(settings);
+        assertEquals(8, budget.hitMarks(8));
+        settings.step(MARKS, 1);
+        assertEquals(2, budget.hitMarks(8));
+        assertEquals(6, budget.pendingDraws());
+        assertFalse(budget.skipBlockDetail(625));
+        settings.step(BLOCKS, 1);
+        assertFalse(budget.skipBlockDetail(576));
+        assertTrue(budget.skipBlockDetail(577));
+        settings.step(DETAIL, 2);
+        budget.reset();
+        assertEquals(1, budget.hitMarks(2));
+        assertEquals(0, budget.hitMarks(0));
+        assertTrue(budget.skipBlockDetail(145));
+    }
 }
