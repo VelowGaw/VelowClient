@@ -58,6 +58,6 @@ CI membuat JAR per versi, menguji pengaturan dan algoritma, lalu membuka layar p
 
 Fokus performa terinspirasi oleh Astralite Client. Susunan menu merujuk pada [OneClient di Modrinth](https://modrinth.com/modpack/oneclient-modpack), [situs Polyfrost](https://www.polyfrost.org/projects/oneclient), dan [repositori OneClient](https://github.com/Polyfrost/OneClient). Implementasi Java, ikon, dan antarmuka VelowClient dibuat mandiri. Proyek ini tidak berafiliasi dengan Astralite atau Polyfrost.
 
-- Font [Outfit](https://github.com/Outfitio/Outfit-Fonts): [SIL Open Font License 1.1](src/main/resources/assets/velowclient/font/OFL.txt).
+- Font [Outfit Medium](https://github.com/Outfitio/Outfit-Fonts): [SIL Open Font License 1.1](src/main/resources/assets/velowclient/font/ofl.txt).
 - Logo dan ikon lokal dapat dibuat ulang dengan `bun tools/artwork.mjs`. Bun tidak diperlukan untuk membangun atau memainkan mod.
 - [Gradle Wrapper](https://github.com/gradle/gradle/tree/v8.14.3) mengikuti [lisensi Gradle](gradle/wrapper/LICENSE).

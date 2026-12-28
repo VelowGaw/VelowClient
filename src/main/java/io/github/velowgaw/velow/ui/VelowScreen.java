@@ -130,8 +130,11 @@ public final class VelowScreen extends Screen {
                     fit(g, name, x + offset, mid - 10, end - x - offset, TEXT);
                     fit(g, desc, x + offset, mid + 2, end - x - offset, MUTED);
                 }, click);
-        action.setTooltip(Tooltip.of(Text.literal(desc)));
-        action.setTooltipDelay(java.time.Duration.ofMillis(650));
+        int controls = item instanceof Option opt ? (opt.toggle() ? 30 : 60) : 24;
+        if (textRenderer.getWidth(styled(desc)) > content - (content >= 280 ? 39 : 8) - 8 - controls) {
+            action.setTooltip(Tooltip.of(styled(desc)));
+            action.setTooltipDelay(java.time.Duration.ofMillis(550));
+        }
         addDrawableChild(action);
     }
 
@@ -160,7 +163,7 @@ public final class VelowScreen extends Screen {
         box(g, left, top, rail, h, 0xff161e2d);
         g.fill(left + rail, top + 1, left + rail + 1, top + h - 1, LINE);
         logo(g, left + 10, top + 10, 18);
-        fit(g, "VelowClient", left + 32, top + 15, rail - 34, TEXT);
+        label(g, rail < 100 ? "Velow" : "VelowClient", left + 32, top + 15, TEXT);
         g.fill(left + 8, top + 37, left + rail - 8, top + 38, LINE);
         label(g, title(page), body + 2, top + 15, TEXT);
         int right = left + w - gap;

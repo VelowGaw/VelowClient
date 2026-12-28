@@ -15,7 +15,7 @@ for mc in 1.21.2 1.21.3 1.21.4; do
       mixin/FpsLimiterMixin mixin/ParticleManagerMixin mixin/WeatherMixin; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
   done
-  grep -Fxq 'assets/velowclient/font/OFL.txt' <<< "$contents"
+  grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
   if grep -Eiq 'SmokeClient|RenderBudgetTest|astralite|oneclient|\.jar$' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1

@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.util.ScreenshotRecorder;
+import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -22,6 +23,7 @@ public final class SmokeClient implements ClientModInitializer {
             if (client.getOverlay() != null) return;
             if (client.currentScreen instanceof TitleScreen title) {
                 client.getWindow().setWindowedSize(1280, 720);
+                GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
                 press(title, "VelowClient");
             } else if (client.currentScreen instanceof VelowScreen screen && ++shown == 35) {
                 if (screen.children().size() < 10) throw new AssertionError("Missing rendering controls");
