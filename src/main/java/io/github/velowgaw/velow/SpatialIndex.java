@@ -22,6 +22,14 @@ public final class SpatialIndex {
 
     /** Store stable registry objects only. Rechecking the first entity in a pass must stay visible. */
     public boolean duplicate(Object kind, int variant, int x, int y, int z, int owner) {
+        return duplicate(kind, variant, x, y, z, owner, false);
+    }
+
+    public boolean repeatedSound(Object kind, int category, int x, int y, int z) {
+        return duplicate(kind, category, x, y, z, 0, true);
+    }
+
+    private boolean duplicate(Object kind, int variant, int x, int y, int z, int owner, boolean sound) {
         int hash = x * 73856093 ^ y * 19349663 ^ z * 83492791 ^ kind.hashCode() ^ variant;
         hash ^= hash >>> 16;
         for (int i = 0; i < 4; i++) {
@@ -32,7 +40,7 @@ public final class SpatialIndex {
                 return false;
             }
             if (xs[slot] == x && ys[slot] == y && zs[slot] == z && variants[slot] == variant
-                    && kind.equals(kinds[slot])) return owner == 0 || owner != owners[slot];
+                    && kind.equals(kinds[slot])) return sound || owner != owners[slot];
         }
         return false;
     }

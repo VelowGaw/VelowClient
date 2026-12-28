@@ -17,7 +17,7 @@ for mc in 1.20.{1..6} 1.21 1.21.{1..4}; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
   done
   grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
-  if grep -Eiq 'SmokeClient|RenderBudgetTest|astralite|oneclient|\.jar$' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|RenderScene|Test.class|astralite|oneclient|\.jar$' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
   fi

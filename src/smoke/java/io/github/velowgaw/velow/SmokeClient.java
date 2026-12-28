@@ -4,18 +4,27 @@ import io.github.velowgaw.velow.ui.VelowScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.render.Frustum;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.TntEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.gen.WorldPresets;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
@@ -31,15 +40,28 @@ public final class SmokeClient implements ClientModInitializer {
     private boolean creating, started, done;
 
     @Override public void onInitializeClient() {
+        var scene = new RenderScene();
+        scene.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (done) return;
             if (++ticks > 3000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen);
+            if (done) return;
             if (client.getOverlay() != null) return;
             if (client.world != null && client.player != null && client.currentScreen == null
                     && client.gameRenderer.getCamera().isReady() && ++worldTicks == 30) {
                 checkWorld(client);
+                var pause = new GameMenuScreen(true);
+                client.setScreen(pause);
+                press(pause, "VelowClient");
+                press(client.currentScreen, "Profiles");
+                press(client.currentScreen, "Mobile");
+                press(client.currentScreen, "Close");
+                if (client.currentScreen != pause) throw new AssertionError("Pause screen did not return");
+                client.setScreen(null);
+                client.options.getEnableVsync().setValue(false);
+                client.options.getMaxFps().setValue(260);
+            } else if (worldTicks == 80 && client.world != null && client.currentScreen == null) {
                 done = true;
-                client.scheduleStop();
+                scene.start(client);
             } else if (!creating && client.currentScreen instanceof TitleScreen title) {
                 client.getWindow().setWindowedSize(1280, 720);
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
@@ -127,9 +149,33 @@ public final class SmokeClient implements ClientModInitializer {
             if (client.particleManager.addParticle(ParticleTypes.SMOKE, eye.x + 2, eye.y, eye.z, 0, 0, 0) == null)
                 throw new AssertionError("Nearby smoke dropped");
             if (boost && client.options.getCloudRenderModeValue() != CloudRenderMode.OFF) throw new AssertionError("Clouds active");
+            int orbs = 0, tnt = 0, stands = 0;
+            for (int i = 0; i < 8; i++) {
+                var orb = new ExperienceOrbEntity(client.world, eye.x + 6, eye.y, eye.z, 1);
+                orb.setVelocity(0, 0, 0);
+                orb.setOnGround(true);
+                if (dispatcher.shouldRender(orb, frustum, eye.x, eye.y, eye.z)) orbs++;
+                var block = new TntEntity(client.world, eye.x + 6, eye.y, eye.z, null);
+                block.setVelocity(0, 0, 0);
+                if (dispatcher.shouldRender(block, frustum, eye.x, eye.y, eye.z)) tnt++;
+                var stand = new ArmorStandEntity(client.world, eye.x + 6, eye.y, eye.z);
+                if (dispatcher.shouldRender(stand, frustum, eye.x, eye.y, eye.z)) stands++;
+                stand.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                if (!dispatcher.shouldRender(stand, frustum, eye.x, eye.y, eye.z)) throw new AssertionError("Equipped stand hidden");
+            }
+            Optimizer.beginTick();
+            var random = Random.create(12);
+            for (int i = 0; i < 8; i++) client.getSoundManager().play(new PositionedSoundInstance(
+                    SoundEvents.BLOCK_STONE_BREAK, SoundCategory.BLOCKS, 0.25f, 1, random, eye.x + 3, eye.y, eye.z));
+            VelowClient.BUDGET.sample(60, 120);
+            int sounds = VelowClient.BUDGET.lastSounds();
             report.append(profile).append(": items accepted ").append(draws).append("/128; distant smoke created ")
-                    .append(spawned).append("/128; named drop and nearby smoke preserved\n");
-            if (draws != (boost ? 1 : 128) || spawned != (boost ? 0 : 128)) throw new AssertionError(report.toString());
+                    .append(spawned).append("/128; XP, TNT, empty stands accepted: ").append(orbs).append(", ")
+                    .append(tnt).append(", ").append(stands).append(" of 8 each; sounds skipped: ").append(sounds)
+                    .append("/8; named drop, nearby smoke and equipped stands preserved\n");
+            int expected = boost ? 1 : 8;
+            if (draws != (boost ? 1 : 128) || spawned != (boost ? 0 : 128) || orbs != expected || tnt != expected
+                    || stands != expected || sounds != 8 - expected) throw new AssertionError(report.toString());
         }
         System.out.print(report);
         try { Files.writeString(Path.of("world-check.txt"), report); }

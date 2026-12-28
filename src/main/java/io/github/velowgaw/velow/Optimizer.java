@@ -5,12 +5,14 @@ import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.sound.TickableSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.MathHelper;
 
@@ -29,11 +31,11 @@ public final class Optimizer {
 
     public static boolean skip(Entity e, double cameraX, double cameraY, double cameraZ) {
         var type = e.getType();
-        boolean decor = type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING;
-        boolean drop = e instanceof ItemEntity || e instanceof ExperienceOrbEntity;
-        boolean cart = e instanceof AbstractMinecartEntity || e instanceof TntEntity;
-        boolean stand = e instanceof ArmorStandEntity;
-        boolean shot = e instanceof ProjectileEntity;
+        boolean decor = SETTINGS.enabled(DECOR) && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
+        boolean drop = (e instanceof ItemEntity || e instanceof ExperienceOrbEntity) && (SETTINGS.enabled(DROPS) || SETTINGS.enabled(ITEMS));
+        boolean cart = (e instanceof AbstractMinecartEntity || e instanceof TntEntity) && SETTINGS.enabled(CARTS);
+        boolean stand = e instanceof ArmorStandEntity && (SETTINGS.enabled(STANDS) || SETTINGS.enabled(DECOR));
+        boolean shot = e instanceof ProjectileEntity && SETTINGS.enabled(PROJECTILES);
         if (!drop && !decor && !cart && !stand && !shot) return false;
         double distance = e.squaredDistanceTo(cameraX, cameraY, cameraZ);
         if (distance <= 16 || e.hasCustomName() || e.hasPassengers() || e.hasVehicle() || e.isOnFire()
@@ -53,16 +55,19 @@ public final class Optimizer {
                     || Math.abs(e.getVelocity().y) > 0.12) return false;
             precision = BUDGET.tier() == 0 ? 2 : 1;
         } else if (cart) {
-            if (!SETTINGS.enabled(CARTS) || e.getVelocity().lengthSquared() > 0.0025) return false;
+            if (e.getVelocity().lengthSquared() > 0.0025) return false;
+            if (e instanceof AbstractMinecartEntity minecart && minecart.hasCustomBlock()) return false;
+            if (e instanceof TntMinecartEntity explosive) variant = explosive.getFuseTicks();
+            if (e instanceof TntEntity tnt) variant = tnt.getFuse();
             precision = 4;
         } else if (e instanceof ArmorStandEntity armor) {
             if (armor.isMarker() || !empty(armor)) return false;
             if (BUDGET.skipDecor(distance)) return true;
             if (!SETTINGS.enabled(STANDS)) return false;
             precision = 8;
-            variant = armor.isSmall() ? 1 : 0;
+            variant = (armor.isSmall() ? 1 : 0) | (armor.shouldShowArms() ? 2 : 0);
         } else if (shot) {
-            if (!SETTINGS.enabled(PROJECTILES) || distance < 64) return false;
+            if (distance < 64) return false;
             if (type != EntityType.ARROW && type != EntityType.SPECTRAL_ARROW) {
                 var id = EntityType.getId(type);
                 if (!id.getNamespace().equals("minecraft") || !id.getPath().equals("wind_charge")) return false;
@@ -79,9 +84,11 @@ public final class Optimizer {
     }
 
     private static boolean empty(ArmorStandEntity armor) {
-        if (!armor.getMainHandStack().isEmpty() || !armor.getOffHandStack().isEmpty()) return false;
-        for (var stack : armor.getArmorItems()) if (!stack.isEmpty()) return false;
-        return true;
+        return armor.getMainHandStack().isEmpty() && armor.getOffHandStack().isEmpty()
+                && armor.getEquippedStack(EquipmentSlot.HEAD).isEmpty()
+                && armor.getEquippedStack(EquipmentSlot.CHEST).isEmpty()
+                && armor.getEquippedStack(EquipmentSlot.LEGS).isEmpty()
+                && armor.getEquippedStack(EquipmentSlot.FEET).isEmpty();
     }
 
     public static boolean skipSound(SoundInstance sound) {
@@ -93,7 +100,7 @@ public final class Optimizer {
         var id = sound.getId();
         if (!id.getNamespace().equals("minecraft")) return false;
         // Before sound set resolution, getPitch()/getVolume() can dereference a missing sound.
-        return AUDIO.duplicate(id, category.ordinal(), MathHelper.floor(sound.getX()),
-                MathHelper.floor(sound.getY()), MathHelper.floor(sound.getZ()), 0);
+        return AUDIO.repeatedSound(id, category.ordinal(), MathHelper.floor(sound.getX()),
+                MathHelper.floor(sound.getY()), MathHelper.floor(sound.getZ()));
     }
 }

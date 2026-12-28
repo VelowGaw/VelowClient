@@ -30,6 +30,7 @@ public final class RenderBudget {
     public int lastSkipped() { return lastSkipped; }
     public int lastDraws() { return lastDraws; }
     public int lastSounds() { return lastSounds; }
+    int pendingDraws() { return draws; }
     public void skippedDraw() { draws++; }
     public void skippedSound() { sounds++; }
     public int signRange() { return 24 - 6 * tier; }

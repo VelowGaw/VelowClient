@@ -34,7 +34,7 @@ jobs:
           cp build/libs/VelowClient-*+mc${{ matrix.mc }}.jar dist/
           unzip -tq dist/*.jar
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
-          if unzip -Z1 dist/*.jar | grep 'SmokeClient'; then exit 1; fi
+          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene'; then exit 1; fi
       - name: Exercise controls and compare Vanilla with Boost in a flat world
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -45,6 +45,7 @@ jobs:
           xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew runClient -Pmc=${{ matrix.mc }} -Psmoke
           test -s run/velow-ui.png
           test -s run/world-check.txt
+          test -s run/scene.txt
       - uses: actions/upload-artifact@v7
         with:
           name: VelowClient-${{ matrix.mc }}
@@ -52,4 +53,5 @@ jobs:
             dist/*.jar
             run/velow-ui.png
             run/world-check.txt
+            run/scene.txt
           if-no-files-found: error
