@@ -63,6 +63,7 @@ if (smoke) {
     }
 }
 processResources {
+    from('src/main/resources/assets/velowclient/icon.png') { into 'assets/velowclient/textures/font' }
     def props = [version: project.version, mc: project.mc, loader: project.loader_version, javaLevel: javaLevel,
                  gear: modern ? '' : ', "GearMixin"',
                  smoke: smoke ? ', "io.github.velowgaw.velow.SmokeClient"' : '']

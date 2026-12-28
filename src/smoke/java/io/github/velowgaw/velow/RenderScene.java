@@ -1,10 +1,16 @@
 package io.github.velowgaw.velow;
 
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.network.OtherClientPlayerEntity;
+import net.minecraft.client.render.entity.PlayerModelPart;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.EquipmentSlot;
+import io.github.velowgaw.velow.mixin.UploadAccess;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -14,20 +20,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Development-only ABBA comparison in the normal world render loop. */
 final class RenderScene {
     private static final int ITEMS = 256, WARMUP = 15, SAMPLES = 30;
+    private static final int PLAYERS = 48;
+    private static final Settings.Option[] SCENES = {Settings.Option.DROPS, Settings.Option.CROWD, Settings.Option.CHUNKS};
+    private final StringBuilder report = new StringBuilder("Flat world; 720x480; ABBA; software rendering\n");
     private final long[][] intervals = new long[2][SAMPLES * 2];
     private final int[] counts = new int[2];
     private final long[] skipped = new long[2];
     private MinecraftClient client;
-    private int phase, frame, before;
+    private int scene, phase, frame, before, drained;
     private long previous;
 
     void register() {
         WorldRenderEvents.START.register(context -> {
-            if (client != null) before = VelowClient.BUDGET.pendingDraws();
+            if (client != null) before = counter();
         });
         WorldRenderEvents.END.register(context -> {
             if (client != null) recordFrame();
@@ -51,44 +61,115 @@ final class RenderScene {
         configure();
     }
 
+    static OtherClientPlayerEntity player(MinecraftClient game, int i, double lateral, double distance) {
+        var npc = new OtherClientPlayerEntity(game.world, new GameProfile(new UUID(77, i + 1), "Velow" + i)) {
+            @Override public void tick() { }
+            @Override public boolean isPartVisible(PlayerModelPart part) { return true; }
+        };
+        var forward = game.player.getRotationVec(1);
+        var pos = game.player.getPos().add(forward.multiply(distance)).add(forward.z * lateral, 0, -forward.x * lateral);
+        npc.refreshPositionAndAngles(pos.x, pos.y, pos.z, game.player.getYaw() + 180, 0);
+        npc.setId(-3000 - i);
+        npc.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        npc.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        add(game.world, npc);
+        return npc;
+    }
+
     private static void add(ClientWorld world, Entity item) {
         try {
             try { ClientWorld.class.getMethod("addEntity", Entity.class).invoke(world, item); }
             catch (NoSuchMethodException oldApi) {
-                ClientWorld.class.getMethod("addEntity", int.class, Entity.class).invoke(world, item.getId(), item);
+                if (item instanceof AbstractClientPlayerEntity) {
+                    ClientWorld.class.getMethod("addPlayer", int.class, AbstractClientPlayerEntity.class).invoke(world, item.getId(), item);
+                } else ClientWorld.class.getMethod("addEntity", int.class, Entity.class).invoke(world, item.getId(), item);
             }
         } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
     }
 
     private boolean enabled() { return phase == 1 || phase == 2; }
 
+    private int counter() {
+        return switch (scene) {
+            case 0 -> VelowClient.BUDGET.pendingDraws();
+            case 1 -> VelowClient.BUDGET.pendingSimplified();
+            default -> VelowClient.BUDGET.pendingPaced();
+        };
+    }
+
     private void configure() {
         VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
-        if (enabled()) VelowClient.SETTINGS.step(Settings.Option.DROPS, 1);
+        if (enabled()) VelowClient.SETTINGS.step(SCENES[scene], 1);
         VelowClient.BUDGET.reset();
+        Crowd.tick(client);
         frame = 0;
+        if (scene == 2) rebuild();
+    }
+
+    private void rebuild() {
+        var pos = client.player.getBlockPos();
+        // Refresh visible terrain sections through the game's normal mesh builder.
+        client.worldRenderer.scheduleBlockRenders(pos.getX() - 32, pos.getY() - 3, pos.getZ() - 32,
+                pos.getX() + 32, pos.getY() + 3, pos.getZ() + 32);
     }
 
     private void recordFrame() {
+        if (scene == SCENES.length) { checkDrain(); return; }
         long now = System.nanoTime();
         if (++frame > WARMUP) {
             int group = enabled() ? 1 : 0;
             intervals[group][counts[group]++] = now - previous;
-            skipped[group] += VelowClient.BUDGET.pendingDraws() - before;
+            skipped[group] += counter() - before;
         }
         previous = now;
-        if (frame < WARMUP + SAMPLES) return;
-        System.out.println("Scene " + phase + ": " + client.worldRenderer.getEntitiesDebugString());
+        if (frame < WARMUP + SAMPLES) {
+            if (scene == 2 && frame % 5 == 0) rebuild();
+            return;
+        }
+        System.out.println("Scene " + SCENES[scene] + " " + phase + ": " + client.worldRenderer.getEntitiesDebugString());
         if (++phase < 4) { configure(); return; }
-        StringBuilder report = new StringBuilder("Flat world; 256 fixed stacks of stone; 720x480; ABBA; software rendering\n");
         for (int i = 0; i < 2; i++) {
             long[] sample = intervals[i];
             Arrays.sort(sample);
-            report.append(String.format(Locale.ROOT, "DROPS=%d; frames=%d; skipped=%d; p50=%.3f ms; p95=%.3f ms%n",
-                    i, counts[i], skipped[i], (sample[29] + sample[30]) / 2e6, sample[56] / 1e6));
+            report.append(String.format(Locale.ROOT, "%s=%d; frames=%d; events=%d; p50=%.3f ms; p95=%.3f ms%n",
+                    SCENES[scene], i, counts[i], skipped[i], (sample[29] + sample[30]) / 2e6, sample[56] / 1e6));
         }
         System.out.print(report);
-        if (skipped[0] != 0 || skipped[1] != (long)(ITEMS - 1) * counts[1]) throw new AssertionError(report.toString());
+        if (skipped[0] != 0 || (scene == 0 && skipped[1] != (long)(ITEMS - 1) * counts[1])
+                || (scene == 1 && skipped[1] < counts[1] * 8L)) throw new AssertionError(report.toString());
+        if (scene == 0) {
+            for (int i = 0; i < ITEMS; i++) client.world.removeEntity(-2000 - i, Entity.RemovalReason.DISCARDED);
+            for (int i = 0; i < PLAYERS; i++) player(client, i, (i % 12 - 5.5) * 1.15, 15 + i / 12 * 2);
+            VelowClient.SETTINGS.step(Settings.Option.GEAR, 1);
+            Crowd.tick(client);
+            if (Crowd.hideGear(client.player.getId()) || !Crowd.hideGear(-3000)) throw new AssertionError("Gear safeguards");
+            var test = client.world.getEntityById(-3000);
+            test.setSneaking(true);
+            if (Crowd.hideGear(-3000)) throw new AssertionError("Sneaking player");
+            test.setSneaking(false);
+        } else if (scene == 1) {
+            for (int i = 0; i < PLAYERS; i++) client.world.removeEntity(-3000 - i, Entity.RemovalReason.DISCARDED);
+        } else {
+            // Deterministic real-queue check in addition to the variable timing scene.
+            VelowClient.SETTINGS.step(Settings.Option.CHUNKS, 1);
+            var uploads = ((UploadAccess) client.worldRenderer.getChunkBuilder()).velow$uploads();
+            for (int i = 0; i < 32; i++) {
+                int expected = i;
+                uploads.add(() -> { if (drained++ != expected) throw new AssertionError("Reordered upload"); });
+            }
+        }
+        phase = 0;
+        Arrays.fill(skipped, 0);
+        Arrays.fill(counts, 0);
+        if (++scene < SCENES.length) { configure(); return; }
+        frame = 0;
+    }
+
+    private void checkDrain() {
+        if (++frame == 1 && drained > 8) throw new AssertionError("Pacing bypassed: " + drained);
+        if (frame > 90) throw new AssertionError("Stalled queue");
+        if (drained < 32) return;
+        report.append("32 FIFO probes drained in ").append(frame).append(" frames\n");
         try { Files.writeString(Path.of("scene.txt"), report); }
         catch (IOException ex) { throw new UncheckedIOException(ex); }
         client.scheduleStop();

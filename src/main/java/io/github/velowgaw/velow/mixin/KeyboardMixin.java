@@ -25,7 +25,7 @@ abstract class KeyboardMixin {
                 || (screen == null && client.world != null && client.player != null))) return;
         ci.cancel();
         if (action != GLFW.GLFW_PRESS) return; // Holding the key must not reopen or close the panel.
-        if (screen instanceof VelowScreen panel) panel.close();
+        if (screen instanceof VelowScreen panel) panel.toggle();
         else client.setScreen(new VelowScreen(screen));
     }
 }

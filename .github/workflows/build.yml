@@ -53,6 +53,7 @@ jobs:
           esac
           grep -Fx "Java $jre" run/world-check.txt
           test -s run/velow-ui.png
+          test -s run/badges.png
           test -s run/world-check.txt
           test -s run/scene.txt
       - uses: actions/upload-artifact@v7
@@ -61,6 +62,7 @@ jobs:
           path: |
             dist/*.jar
             run/velow-ui.png
+            run/badges.png
             run/world-check.txt
             run/scene.txt
           if-no-files-found: error

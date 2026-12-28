@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -11,7 +12,8 @@ import java.util.UUID;
 
 public final class Badges {
     private static final Set<UUID> MEMBERS = new HashSet<>();
-    private static final Text MARK = Text.literal(" [V]").styled(s -> s.withColor(0x68b5ff).withBold(true));
+    private static final Text MARK = Text.literal("\ue001").styled(s -> s.withFont(Identifier.of("velowclient", "badge"))
+            .withColor(0xffffff).withItalic(false).withBold(false).withObfuscated(false));
     private static ClientPlayNetworkHandler connection;
     private static boolean requested, confirmed;
 
@@ -50,6 +52,6 @@ public final class Badges {
     public static Text label(Text original, UUID id) {
         if (original == null || !confirmed || !requested || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
                 || !MEMBERS.contains(id)) return original;
-        return Text.empty().append(original).append(MARK);
+        return Text.empty().append(original).append(" ").append(MARK);
     }
 }

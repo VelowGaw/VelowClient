@@ -3,6 +3,7 @@ package io.github.velowgaw.velow;
 import io.github.velowgaw.velow.ui.VelowScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -37,41 +38,104 @@ import java.nio.file.Files;
 /** Development only: exercise the real widget tree and capture the rendered result. */
 public final class SmokeClient implements ClientModInitializer {
     private int ticks, shown, worldTicks;
-    private boolean creating, started, done;
+    private boolean creating, started, done, closingTitle;
+    private int stage;
+    private Screen pause;
+    private net.minecraft.client.network.OtherClientPlayerEntity badgeExample;
 
     @Override public void onInitializeClient() {
         var scene = new RenderScene();
         scene.register();
+        HudRenderCallback.EVENT.register((g, delta) -> {
+            if (badgeExample == null) return;
+            var game = MinecraftClient.getInstance();
+            game.inGameHud.getPlayerListHud().render(g, game.getWindow().getScaledWidth(), game.world.getScoreboard(), null);
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (++ticks > 3000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen);
+            if (++ticks > 6000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
-            if (client.world != null && client.player != null && client.currentScreen == null
-                    && client.gameRenderer.getCamera().isReady() && ++worldTicks == 30) {
-                checkWorld(client);
-                shift(client);
-                if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("In-game toggle failed");
-                shift(client);
-                if (client.currentScreen != null) throw new AssertionError("Did not return to gameplay");
-                var pause = new GameMenuScreen(true);
-                client.setScreen(pause);
-                checkNoLauncher(pause);
-                shift(client);
-                press(client.currentScreen, "Profiles");
-                press(client.currentScreen, "Mobile");
-                var close = button(client.currentScreen, "Close");
-                close.mouseClicked(close.getX() + 5, close.getY() + 5, GLFW.GLFW_MOUSE_BUTTON_LEFT);
-                if (client.currentScreen != pause) throw new AssertionError("Pause screen did not return");
-                shift(client);
-                shift(client);
-                if (client.currentScreen != pause) throw new AssertionError("Pause toggle failed");
-                client.setScreen(null);
-                client.options.getEnableVsync().setValue(false);
-                client.options.getMaxFps().setValue(260);
-            } else if (worldTicks == 80 && client.world != null && client.currentScreen == null) {
-                done = true;
-                scene.start(client);
+            if (client.world != null && client.player != null && client.gameRenderer.getCamera().isReady()) {
+                if (stage == 0 && client.currentScreen != null) return;
+                worldTicks++;
+                switch (stage) {
+                    case 0 -> {
+                        if (worldTicks < 30) return;
+                        checkWorld(client);
+                        checkBadge(client, false);
+                        VelowClient.SETTINGS.step(Settings.Option.BADGES, 1);
+                    }
+                    case 1 -> {
+                        if (worldTicks == 20) {
+                            checkBadge(client, true);
+                            badgeExample = RenderScene.player(client, 90, 0, 5);
+                            Badges.receive(client.getNetworkHandler(), badgeExample.getUuid(), true);
+                        }
+                        if (worldTicks < 30) return;
+                        capture(client, "badges.png");
+                        Badges.receive(client.getNetworkHandler(), badgeExample.getUuid(), false);
+                        client.world.removeEntity(badgeExample.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);
+                        badgeExample = null;
+                        VelowClient.SETTINGS.step(Settings.Option.BADGES, 1);
+                        checkBadge(client, false);
+                        shift(client);
+                        if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("In-game toggle failed");
+                    }
+                    case 2 -> {
+                        if (worldTicks < 8) return;
+                        shift(client);
+                        if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("No close animation");
+                        shift(client);
+                    }
+                    case 3 -> {
+                        if (worldTicks < 8) return;
+                        if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Reverse failed");
+                        shift(client);
+                    }
+                    case 4 -> {
+                        if (client.currentScreen != null) return;
+                        pause = new GameMenuScreen(true);
+                        client.setScreen(pause);
+                        checkNoLauncher(pause);
+                        shift(client);
+                        press(client.currentScreen, "Profiles");
+                        press(client.currentScreen, "Mobile");
+                    }
+                    case 5 -> {
+                        if (worldTicks < 10) return;
+                        var close = button(client.currentScreen, "Close");
+                        client.currentScreen.mouseClicked(close.getX() + 5, close.getY() + 5, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                    }
+                    case 6 -> {
+                        if (client.currentScreen != pause) return;
+                        shift(client);
+                        shift(client);
+                    }
+                    case 7 -> {
+                        if (client.currentScreen != pause) return;
+                        client.setScreen(null);
+                        client.options.getEnableVsync().setValue(false);
+                        client.options.getMaxFps().setValue(260);
+                    }
+                    case 8 -> {
+                        if (worldTicks < 30) return;
+                        done = true;
+                        scene.start(client);
+                    }
+                }
+                worldTicks = 0;
+                stage++;
+            } else if (closingTitle && client.currentScreen instanceof TitleScreen) {
+                closingTitle = false;
+                creating = true;
+                client.getWindow().setWindowedSize(720, 480);
+                client.options.getViewDistance().setValue(3);
+                client.options.getSimulationDistance().setValue(5);
+                openWorldCreator(client);
             } else if (!creating && client.currentScreen instanceof TitleScreen title) {
+                for (var option : Settings.Option.values()) {
+                    if (VelowClient.SETTINGS.enabled(option)) throw new AssertionError("Default: " + option);
+                }
                 client.getWindow().setWindowedSize(1280, 720);
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
                 checkNoLauncher(title);
@@ -81,17 +145,27 @@ public final class SmokeClient implements ClientModInitializer {
                 if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Title toggle failed");
             } else if (client.currentScreen instanceof VelowScreen screen) {
                 if (++shown == 15) press(screen, "Optimizer");
-                if (shown != 35) return;
+                if (shown == 35) {
                 if (screen.children().size() < 12) throw new AssertionError("Missing optimizer controls");
-                try (var image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
-                    image.writeTo(Path.of("velow-ui.png"));
-                } catch (IOException e) { throw new UncheckedIOException(e); }
+                capture(client, "velow-ui.png");
+                press(screen, "Chunk pacing");
                 press(screen, "Item & XP optimizer");
                 press(screen, "World");
+                }
+                if (shown == 45) {
                 press(screen, "Skip clouds");
+                press(screen, "Players");
+                }
+                if (shown == 55) {
+                press(screen, "Crowd detail");
+                press(screen, "Hide distant gear");
                 press(screen, "Frame rate");
+                }
+                if (shown == 65) {
                 press(screen, "Gameplay limit");
                 press(screen, "Profiles");
+                }
+                if (shown == 75) {
                 press(screen, "Battery saver");
                 if (VelowClient.BUDGET.cap(120, true, false) != 30) throw new AssertionError("Battery cap");
                 try {
@@ -103,15 +177,12 @@ public final class SmokeClient implements ClientModInitializer {
                 if (VelowClient.BUDGET.cap(120, true, false) != 45) throw new AssertionError("Mobile cap");
                 press(screen, "Balanced");
                 press(screen, "Monitor");
+                }
+                if (shown != 85) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
                 if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
                 shift(client);
-                if (!(client.currentScreen instanceof TitleScreen)) throw new AssertionError("Menu did not return");
-                creating = true;
-                client.getWindow().setWindowedSize(720, 480);
-                client.options.getViewDistance().setValue(3);
-                client.options.getSimulationDistance().setValue(5);
-                openWorldCreator(client);
+                closingTitle = true;
             } else if (!started && client.currentScreen instanceof CreateWorldScreen create) {
                 started = true;
                 var creator = create.getWorldCreator();
@@ -123,6 +194,22 @@ public final class SmokeClient implements ClientModInitializer {
                 press(create, Text.translatable("selectWorld.create").getString());
             }
         });
+    }
+
+    private static void capture(MinecraftClient client, String name) {
+        try (var image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
+            image.writeTo(Path.of(name));
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    private static void checkBadge(MinecraftClient client, boolean active) {
+        var id = client.player.getUuid();
+        var entry = client.getNetworkHandler().getPlayerListEntry(id);
+        var name = client.inGameHud.getPlayerListHud().getPlayerName(entry);
+        if (name.getString().endsWith(" \ue001") != active) throw new AssertionError("TAB badge: " + name + ", expected " + active);
+        var text = Text.literal("Other");
+        if (Badges.label(text, new java.util.UUID(1234, 5)) != text) throw new AssertionError("Unknown badge");
+        System.out.println("Badge relay: " + name.getString());
     }
 
     // The development-only Yarn method was renamed in 1.21.2.
