@@ -2,11 +2,21 @@
 
 [GitHub Actions](https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml) runs Minecraft Java in a flat world on Linux with Xvfb and Mesa software rendering. The benchmark uses Peaceful difficulty and disables natural mob spawning to prevent slimes from moving or killing the observer. The test driver is excluded from the release.
 
+## 1.3 · Automatic tags
+
+On [all 11 versions](https://github.com/VelowGaw/VelowClient/actions/runs/52400064964), two Minecraft clients detected each other without a badge relay. Both showed the logo in TAB and on the other player’s nametag.
+
+The first launch checks that badges are the only enabled setting. The integrated server acknowledges the relay request automatically. Four screenshots check the TAB and nametag positions, and the driver also checks that switching tags off hides the local badge. Tests cover all 128 combinations of visible skin layers, a constant marker from another mod, incomplete announcements, expiry, disconnect and a saved **Off** choice.
+
+The second launch removes the badge relay receiver before opening a fresh world. A separate Minecraft process connects to that world over loopback. Both clients start with fresh settings and must see the other player’s logo in the TAB text and nametag text. Neither side can use the relay. This exercises Minecraft’s normal player metadata synchronization. Public servers, proxies and plugins can handle those updates differently.
+
+Without the relay, each client checks the model-part flags of players in tracking range. A short and a long pulse in the unused eighth bit identify a participant. One announcement costs four settings updates for the whole group. A new arrival can trigger another announcement after an eight-second cooldown. While peers are nearby, the normal refresh interval is 20 seconds. The cache expires after 50 seconds at 20 ticks per second, or sooner if the TAB entry changes or the viewer disconnects. Servers that strip the bit prevent discovery. Timing jitter can delay it, and a matching pattern can produce a false positive.
+
 ## 1.3 · One file across 11 versions
 
-Each target runs 23 JUnit tests and checks the remapped code. GitHub Actions packages all targets into one JAR. Each game job checks that file’s SHA-256, launches it with production Fabric Loader on the minimum Java runtime, and checks which engine loaded. A separate test mod checks fresh settings, all seven pages, reversible transitions, saved profiles, world filters, block debris and distant book rendering.
+Each target runs 28 JUnit tests and checks the remapped code. GitHub Actions packages all targets into one JAR. Each game job checks that file’s SHA-256, launches it with production Fabric Loader on the minimum Java runtime, and checks which engine loaded. A separate test mod checks fresh settings, all seven pages, reversible transitions, saved profiles, world filters, block debris and distant book rendering.
 
-The integrated server acknowledges a real badge opt-in. A simulated participant supplies the second label. Screenshots check all four combinations of left and right positions in TAB and above the character. The TAB logo and name must overlap vertically by at least 12 pixel rows. The driver checks opt-out and unknown UUIDs, then clicks the TAB control at 720 × 480. A roster test covers two participants joining and leaving. A live multiplayer server with two independent clients remains untested.
+A simulated participant supplies the second label for the screenshots. The TAB logo and name must overlap vertically by at least 12 pixel rows. The driver checks opt-out and unknown UUIDs, then clicks the TAB control at 720 × 480. A roster test covers two participants joining and leaving.
 
 ### In-world checks
 
@@ -36,7 +46,7 @@ The client also checks ordering and completion of 32 upload tasks, then crosses 
 
 Compare paired measurements within a row. Runners differ, and short tests can include unrelated pauses. A slower result means the option took longer in that run. Physical GPUs, Android launchers and replacement chunk renderers remain unverified.
 
-## 1.3 · Results
+## 1.3 · Original download results
 
 All **11 versions** launched the same JAR in [GitHub Actions run 52393818937](https://github.com/VelowGaw/VelowClient/actions/runs/52393818937) at commit `4e11be2`. Each loaded only its matching engine. All 44 screenshots placed the TAB logo and name on the same row. Every version finished the 32 queued tasks in order within 7–8 frames and rendered the ground at all eight chunk crossings.
 
