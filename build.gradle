@@ -66,8 +66,14 @@ if (smoke) {
 processResources {
     from('src/main/resources/assets/velowclient/icon.png') { into 'assets/velowclient/textures/font' }
     def props = [version: project.version, mc: project.mc, loader: project.loader_version, javaLevel: javaLevel,
-                 gear: modern ? '' : ', "GearMixin"',
-                 smoke: smoke ? ', "io.github.velowgaw.velow.SmokeClient"' : '']
+                 smoke: smoke]
     inputs.properties(props)
     filesMatching(['fabric.mod.json','velowclient.mixins.json']) { expand(props) }
+    if (!modern) filesMatching('velowclient.mixins.json') {
+        filter { line -> line.replace('"TabBadgeMixin"', '"TabBadgeMixin", "GearMixin"') }
+    }
+    if (smoke) filesMatching('fabric.mod.json') {
+        filter { line -> line.replace('"io.github.velowgaw.velow.VelowClient"',
+                '"io.github.velowgaw.velow.VelowClient", "io.github.velowgaw.velow.SmokeClient"') }
+    }
 }

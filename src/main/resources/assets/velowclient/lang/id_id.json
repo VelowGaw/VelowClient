@@ -8,7 +8,7 @@
   "velow.chunks": "Atur beban chunk",
   "velow.chunks.desc": "Bagi unggahan dan render ulang chunk ke beberapa frame. Medan bisa muncul lebih lambat.",
   "velow.crowd": "Detail kerumunan",
-  "velow.crowd.desc": "Kurangi lapisan skin jauh saat ada delapan pemain atau lebih.",
+  "velow.crowd.desc": "Lewati lapisan baju dan bayangan jauh saat ada delapan pemain atau lebih.",
   "velow.gear": "Sembunyikan peralatan jauh",
   "velow.gear.desc": "Saat ramai, sembunyikan zirah, barang di tangan dan lapisan ekstra yang jauh. Hindari saat PvP.",
   "velow.badges": "Tag VelowClient",

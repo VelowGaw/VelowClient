@@ -23,7 +23,7 @@ import java.util.UUID;
 
 /** Development-only ABBA comparison in the normal world render loop. */
 final class RenderScene {
-    private static final int ITEMS = 256, WARMUP = 15, SAMPLES = 30;
+    private static final int ITEMS = 256, WARMUP = 20, SAMPLES = 60;
     private static final int PLAYERS = 48;
     private static final Settings.Option[] SCENES = {Settings.Option.DROPS, Settings.Option.CROWD, Settings.Option.GEAR, Settings.Option.CHUNKS};
     private final StringBuilder report = new StringBuilder("Flat world; 720x480; ABBA; software rendering\n");
@@ -130,7 +130,8 @@ final class RenderScene {
             long[] sample = intervals[i];
             Arrays.sort(sample);
             report.append(String.format(Locale.ROOT, "%s=%d; frames=%d; events=%d; p50=%.3f ms; p95=%.3f ms%n",
-                    SCENES[scene], i, counts[i], skipped[i], (sample[29] + sample[30]) / 2e6, sample[56] / 1e6));
+                    SCENES[scene], i, counts[i], skipped[i], (sample[SAMPLES - 1] + sample[SAMPLES]) / 2e6,
+                    sample[(int)Math.ceil(sample.length * 0.95) - 1] / 1e6));
         }
         System.out.print(report);
         if (skipped[0] != 0 || (scene == 0 && skipped[1] != (long)(ITEMS - 1) * counts[1])
@@ -142,9 +143,16 @@ final class RenderScene {
             Crowd.tick(client);
             if (Crowd.hideGear(client.player.getId()) || !Crowd.hideGear(-3000)) throw new AssertionError("Gear safeguards");
             var test = client.world.getEntityById(-3000);
+            client.targetedEntity = test;
+            if (Crowd.hideGear(-3000)) throw new AssertionError("Targeted player");
+            client.targetedEntity = null;
             test.setSneaking(true);
             if (Crowd.hideGear(-3000)) throw new AssertionError("Sneaking player");
             test.setSneaking(false);
+            var old = test.getPos();
+            test.setPosition(client.player.getPos());
+            if (Crowd.hideGear(-3000)) throw new AssertionError("Nearby player");
+            test.setPosition(old);
         } else if (scene == 2) {
             for (int i = 0; i < PLAYERS; i++) client.world.removeEntity(-3000 - i, Entity.RemovalReason.DISCARDED);
         } else if (scene == 3) {

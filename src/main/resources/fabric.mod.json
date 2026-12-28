@@ -11,7 +11,7 @@
   "icon": "assets/velowclient/icon.png",
   "entrypoints": {
     "main": ["io.github.velowgaw.velow.BadgeRelay"],
-    "client": ["io.github.velowgaw.velow.VelowClient"${smoke}]
+    "client": ["io.github.velowgaw.velow.VelowClient"]
   },
   "mixins": ["velowclient.mixins.json"],
   "depends": {

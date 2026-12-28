@@ -34,13 +34,17 @@ public final class Crowd {
         if (player == client.player || player == client.getCameraEntity() || player == client.targetedEntity
                 || player.isSpectator() || player.isSneaking() || player.isInvisible() || client.hasOutline(player)) return false;
         var camera = client.gameRenderer.getCamera();
-        int range = (option == GEAR ? 14 : 10) - BUDGET.tier() * 2;
+        int range = option == GEAR ? 14 - BUDGET.tier() * 2 : 6 - BUDGET.tier();
         return camera.isReady() && player.squaredDistanceTo(camera.getPos()) > range * range;
     }
 
     public static boolean hideGear(int id) {
-        if (!busy || !SETTINGS.enabled(GEAR)) return false;
+        return reduce(id, GEAR);
+    }
+
+    public static boolean reduce(int id, Settings.Option option) {
+        if (!busy || !SETTINGS.enabled(option)) return false;
         var level = MinecraftClient.getInstance().world;
-        return level != null && reduce(level.getEntityById(id), GEAR);
+        return level != null && reduce(level.getEntityById(id), option);
     }
 }

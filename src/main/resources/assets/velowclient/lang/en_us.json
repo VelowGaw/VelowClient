@@ -8,7 +8,7 @@
   "velow.chunks": "Chunk pacing",
   "velow.chunks.desc": "Spread mesh uploads and rebuilds across frames. Terrain may appear later.",
   "velow.crowd": "Crowd detail",
-  "velow.crowd.desc": "Simplify distant skin layers near eight or more players.",
+  "velow.crowd.desc": "Skip distant clothing layers and shadows near eight or more players.",
   "velow.gear": "Hide distant gear",
   "velow.gear.desc": "In crowds, hide distant armor, held items and extra layers. Avoid in PvP.",
   "velow.badges": "VelowClient badges",

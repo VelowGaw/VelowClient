@@ -1,5 +1,7 @@
 package io.github.velowgaw.velow.mixin;
 
+import io.github.velowgaw.velow.Crowd;
+import io.github.velowgaw.velow.Settings;
 import io.github.velowgaw.velow.VelowClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -18,6 +20,7 @@ abstract class ShadowMixin {
     private static void velow$shadow(MatrixStack matrices, VertexConsumerProvider vertices, Entity entity,
                                       float opacity, float tickDelta, WorldView world, float radius, CallbackInfo ci) {
         var camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        if (camera.isReady() && VelowClient.BUDGET.skipShadow(entity.squaredDistanceTo(camera.getPos()))) ci.cancel();
+        if (camera.isReady() && (VelowClient.BUDGET.skipShadow(entity.squaredDistanceTo(camera.getPos()))
+                || Crowd.reduce(entity, Settings.Option.CROWD))) ci.cancel();
     }
 }

@@ -73,6 +73,7 @@ public final class SmokeClient implements ClientModInitializer {
                         }
                         if (worldTicks < 30) return;
                         capture(client, "badges.png");
+                        checkLogo();
                         Badges.receive(client.getNetworkHandler(), badgeExample.getUuid(), false);
                         client.world.removeEntity(badgeExample.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);
                         badgeExample = null;
@@ -146,37 +147,37 @@ public final class SmokeClient implements ClientModInitializer {
             } else if (client.currentScreen instanceof VelowScreen screen) {
                 if (++shown == 15) press(screen, "Optimizer");
                 if (shown == 35) {
-                if (screen.children().size() < 12) throw new AssertionError("Missing optimizer controls");
-                capture(client, "velow-ui.png");
-                press(screen, "Chunk pacing");
-                press(screen, "Item & XP optimizer");
-                press(screen, "World");
+                    if (screen.children().size() < 14) throw new AssertionError("Missing optimizer controls");
+                    capture(client, "velow-ui.png");
+                    press(screen, "Chunk pacing");
+                    press(screen, "Item & XP optimizer");
+                    press(screen, "World");
                 }
                 if (shown == 45) {
-                press(screen, "Skip clouds");
-                press(screen, "Players");
+                    press(screen, "Skip clouds");
+                    press(screen, "Players");
                 }
                 if (shown == 55) {
-                press(screen, "Crowd detail");
-                press(screen, "Hide distant gear");
-                press(screen, "Frame rate");
+                    press(screen, "Crowd detail");
+                    press(screen, "Hide distant gear");
+                    press(screen, "Frame rate");
                 }
                 if (shown == 65) {
-                press(screen, "Gameplay limit");
-                press(screen, "Profiles");
+                    press(screen, "Gameplay limit");
+                    press(screen, "Profiles");
                 }
                 if (shown == 75) {
-                press(screen, "Battery saver");
-                if (VelowClient.BUDGET.cap(120, true, false) != 30) throw new AssertionError("Battery cap");
-                try {
-                    if (!Settings.load(Path.of("config/velowclient.properties")).matches(Settings.Profile.BATTERY)) {
-                        throw new AssertionError("Preset did not persist");
-                    }
-                } catch (IOException e) { throw new UncheckedIOException(e); }
-                press(screen, "Mobile");
-                if (VelowClient.BUDGET.cap(120, true, false) != 45) throw new AssertionError("Mobile cap");
-                press(screen, "Balanced");
-                press(screen, "Monitor");
+                    press(screen, "Battery saver");
+                    if (VelowClient.BUDGET.cap(120, true, false) != 30) throw new AssertionError("Battery cap");
+                    try {
+                        if (!Settings.load(Path.of("config/velowclient.properties")).matches(Settings.Profile.BATTERY)) {
+                            throw new AssertionError("Preset did not persist");
+                        }
+                    } catch (IOException e) { throw new UncheckedIOException(e); }
+                    press(screen, "Mobile");
+                    if (VelowClient.BUDGET.cap(120, true, false) != 45) throw new AssertionError("Mobile cap");
+                    press(screen, "Balanced");
+                    press(screen, "Monitor");
                 }
                 if (shown != 85) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
@@ -199,6 +200,23 @@ public final class SmokeClient implements ClientModInitializer {
     private static void capture(MinecraftClient client, String name) {
         try (var image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
             image.writeTo(Path.of(name));
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    // Check both rendered logo regions. A missing-glyph box would still pass a text-only test.
+    private static void checkLogo() {
+        try {
+            var image = javax.imageio.ImageIO.read(Path.of("badges.png").toFile());
+            int tab = 0, overhead = 0;
+            for (int y = 17; y < 222; y++) for (int x = 375; x < 430; x++) {
+                int rgb = image.getRGB(x, y);
+                int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+                if (b > 145 && b - r > 95 && b - g > 52) {
+                    if (y < 40) tab++;
+                    if (y >= 175) overhead++;
+                }
+            }
+            if (tab < 40 || overhead < 40) throw new AssertionError("Missing badge pixels: " + tab + "/" + overhead);
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
