@@ -144,7 +144,9 @@ jobs:
             run/jar.sha256
             run/velow-ui.png
             run/players.png
+            run/players-compact.png
             run/badges.png
+            run/*-left.png
             run/world-check.txt
             run/scene.txt
           if-no-files-found: error

@@ -19,6 +19,7 @@ public final class Settings {
         CLOUDS(false), SIGNS, SPAWNERS(false), DECOR(false), BEHIND,
         CHUNKS, CROWD, BURSTS(false), DEBRIS(false), BLOCKS(false), MARKS(false),
         GEAR(0, 0, 0, 0, 0, 0, 1), BADGES(0, 0, 0, 0, 0, 0, 1),
+        NAMETAG_SIDE(0, 0, 0, 0, 0, 0, 1), TAB_SIDE(0, 0, 0, 0, 0, 0, 1),
         TARGET(60, 90, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         GAME(0, 0, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         MENU(45, 60, 30, 0, 30, 0, 30, 45, 60),
@@ -35,7 +36,9 @@ public final class Settings {
             this.choices = choices;
         }
 
-        public boolean toggle() { return choices.length == 2; }
+        public boolean position() { return this == NAMETAG_SIDE || this == TAB_SIDE; }
+        public boolean toggle() { return choices.length == 2 && !position(); }
+        private boolean profiled() { return this != BADGES && !position(); }
 
         private int index(int value) {
             for (int i = 0; i < choices.length; i++) if (choices[i] == value) return i;
@@ -58,13 +61,13 @@ public final class Settings {
 
     public void apply(Profile profile) {
         for (Option option : Option.values()) {
-            if (option != Option.BADGES) values[option.ordinal()] = option.presets[profile.ordinal()];
+            if (option.profiled()) values[option.ordinal()] = option.presets[profile.ordinal()];
         }
     }
 
     public boolean matches(Profile profile) {
         for (Option option : Option.values()) {
-            if (option != Option.BADGES && get(option) != option.presets[profile.ordinal()]) return false;
+            if (option.profiled() && get(option) != option.presets[profile.ordinal()]) return false;
         }
         return true;
     }

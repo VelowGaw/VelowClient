@@ -83,9 +83,21 @@ public final class SmokeClient implements ClientModInitializer {
                             badgeExample = RenderScene.player(client, 90, 0, 5);
                             Badges.receive(client.getNetworkHandler(), badgeExample.getUuid(), true);
                         }
-                        if (worldTicks < 30) return;
-                        capture(client, "badges.png");
-                        checkLogo();
+                        if (worldTicks == 30) {
+                            checkLogos(client, "badges.png", false, false);
+                            VelowClient.SETTINGS.step(Settings.Option.NAMETAG_SIDE, 1);
+                        }
+                        if (worldTicks == 40) {
+                            checkLogos(client, "nametag-left.png", false, true);
+                            VelowClient.SETTINGS.step(Settings.Option.TAB_SIDE, 1);
+                        }
+                        if (worldTicks == 50) {
+                            checkLogos(client, "both-left.png", true, true);
+                            VelowClient.SETTINGS.step(Settings.Option.NAMETAG_SIDE, 1);
+                        }
+                        if (worldTicks < 60) return;
+                        checkLogos(client, "tab-left.png", true, false);
+                        VelowClient.SETTINGS.step(Settings.Option.TAB_SIDE, 1);
                         Badges.receive(client.getNetworkHandler(), badgeExample.getUuid(), false);
                         client.world.removeEntity(badgeExample.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);
                         badgeExample = null;
@@ -93,9 +105,17 @@ public final class SmokeClient implements ClientModInitializer {
                         checkBadge(client, false);
                         shift(client);
                         if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("In-game toggle failed");
+                        press(client.currentScreen, "Players");
                     }
                     case 2 -> {
                         if (worldTicks < 8) return;
+                        capture(client, "players-compact.png");
+                        var tab = button(client.currentScreen, "TAB logo");
+                        if (tab.getY() + tab.getHeight() > client.getWindow().getScaledHeight())
+                            throw new AssertionError("TAB logo button outside the panel");
+                        client.currentScreen.mouseClicked(tab.getX() + tab.getWidth() - 20, tab.getY() + 10, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                        if (VelowClient.SETTINGS.get(Settings.Option.TAB_SIDE) != 1) throw new AssertionError("Compact TAB control");
+                        press(client.currentScreen, "TAB logo");
                         shift(client);
                         if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("No close animation");
                         shift(client);
@@ -174,7 +194,17 @@ public final class SmokeClient implements ClientModInitializer {
                     press(screen, "Players");
                 }
                 if (shown == 55) {
+                    press(screen, "Nametag logo");
+                    if (VelowClient.SETTINGS.get(Settings.Option.NAMETAG_SIDE) != 1
+                            || VelowClient.SETTINGS.get(Settings.Option.TAB_SIDE) != 0
+                            || VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) throw new AssertionError("Badge controls");
+                }
+                if (shown == 60) {
                     capture(client, "players.png");
+                    press(screen, "Nametag logo");
+                    press(screen, "TAB logo");
+                    if (VelowClient.SETTINGS.get(Settings.Option.TAB_SIDE) != 1) throw new AssertionError("TAB control");
+                    press(screen, "TAB logo");
                     press(screen, "Embedded arrows & stingers");
                     press(screen, "Crowd detail");
                     press(screen, "Hide distant gear");
@@ -222,19 +252,22 @@ public final class SmokeClient implements ClientModInitializer {
     }
 
     // Check both rendered logo regions. A missing-glyph box would still pass a text-only test.
-    private static void checkLogo() {
+    private static void checkLogos(MinecraftClient client, String path, boolean tabLeft, boolean nameLeft) {
+        capture(client, path);
         try {
-            var image = javax.imageio.ImageIO.read(Path.of("badges.png").toFile());
-            int tab = 0, overhead = 0;
-            for (int y = 17; y < 222; y++) for (int x = 375; x < 430; x++) {
+            var image = javax.imageio.ImageIO.read(Path.of(path).toFile());
+            int tab = 0, overhead = 0, wrongSide = 0;
+            for (int y = 17; y < 222; y++) for (int x = 285; x < 430; x++) {
+                if (x >= 345 && x < 375) continue;
                 int rgb = image.getRGB(x, y);
                 int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
                 if (b > 145 && b - r > 95 && b - g > 52) {
-                    if (y < 40) tab++;
-                    if (y >= 175) overhead++;
+                    if (y < 40) { if ((x < 345) == tabLeft) tab++; else wrongSide++; }
+                    if (y >= 175) { if ((x < 345) == nameLeft) overhead++; else wrongSide++; }
                 }
             }
-            if (tab < 40 || overhead < 40) throw new AssertionError("Missing badge pixels: " + tab + "/" + overhead);
+            if (tab < 40 || overhead < 40 || wrongSide >= 40)
+                throw new AssertionError(path + " badge pixels: " + tab + "/" + overhead + ", wrong side: " + wrongSide);
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
@@ -298,6 +331,13 @@ public final class SmokeClient implements ClientModInitializer {
                 stand.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
                 if (!dispatcher.shouldRender(stand, frustum, eye.x, eye.y, eye.z)) throw new AssertionError("Equipped stand hidden");
             }
+            var large = new ExperienceOrbEntity(client.world, eye.x + 6, eye.y, eye.z, 100);
+            large.setVelocity(0, 0, 0);
+            large.setOnGround(true);
+            if (!dispatcher.shouldRender(large, frustum, eye.x, eye.y, eye.z)) throw new AssertionError("Different XP size");
+            var turned = new ArmorStandEntity(client.world, eye.x + 6, eye.y, eye.z);
+            turned.setYaw(90);
+            if (!dispatcher.shouldRender(turned, frustum, eye.x, eye.y, eye.z)) throw new AssertionError("Turned stand");
             Optimizer.beginTick();
             var random = Random.create(12);
             for (int i = 0; i < 8; i++) client.getSoundManager().play(new PositionedSoundInstance(

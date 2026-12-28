@@ -45,6 +45,28 @@ class WorkTest {
         assertTrue(Settings.load(file).enabled(BADGES));
     }
 
+    @Test void badgePositionsAreIndependentLocalChoices(@TempDir Path root) throws IOException {
+        var settings = new Settings();
+        var path = root.resolve("sides.properties");
+        assertEquals(0, settings.get(NAMETAG_SIDE));
+        assertEquals(0, settings.get(TAB_SIDE));
+        settings.step(NAMETAG_SIDE, 1);
+        for (var p : Settings.Profile.values()) {
+            settings.apply(p);
+            assertTrue(settings.matches(p));
+            assertEquals(1, settings.get(NAMETAG_SIDE));
+            assertEquals(0, settings.get(TAB_SIDE));
+            assertFalse(settings.enabled(BADGES));
+        }
+        settings.step(NAMETAG_SIDE, -1);
+        settings.step(TAB_SIDE, 1);
+        settings.save(path);
+        var restored = Settings.load(path);
+        assertEquals(0, restored.get(NAMETAG_SIDE));
+        assertEquals(1, restored.get(TAB_SIDE));
+        assertFalse(restored.enabled(BADGES));
+    }
+
     @Test void uploadPumpPreservesOrderAndMakesProgressWhenOverBudget() {
         var queue = new ArrayDeque<Runnable>();
         var clock = new AtomicLong();

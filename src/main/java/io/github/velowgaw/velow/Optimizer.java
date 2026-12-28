@@ -24,12 +24,19 @@ import static io.github.velowgaw.velow.VelowClient.SETTINGS;
 public final class Optimizer {
     private static final SpatialIndex VISUALS = new SpatialIndex(4096);
     private static final SpatialIndex AUDIO = new SpatialIndex(256);
+    private static boolean filterEntities;
 
     private Optimizer() {}
-    public static void beginFrame() { VISUALS.begin(); }
+    public static void beginFrame() {
+        // Check once per pass. A player using only frame caps or badges skips entity classification entirely.
+        filterEntities = SETTINGS.enabled(DROPS) || SETTINGS.enabled(ITEMS) || SETTINGS.enabled(CARTS)
+                || SETTINGS.enabled(STANDS) || SETTINGS.enabled(PROJECTILES) || SETTINGS.enabled(DECOR);
+        if (filterEntities) VISUALS.begin();
+    }
     public static void beginTick() { AUDIO.begin(); }
 
     public static boolean skip(Entity e, double cameraX, double cameraY, double cameraZ) {
+        if (!filterEntities) return false;
         var type = e.getType();
         boolean decor = SETTINGS.enabled(DECOR) && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
         boolean drop = (e instanceof ItemEntity || e instanceof ExperienceOrbEntity) && (SETTINGS.enabled(DROPS) || SETTINGS.enabled(ITEMS));
@@ -49,7 +56,7 @@ public final class Optimizer {
                 var stack = item.getStack();
                 if (stack.isEmpty() || !StackData.plain(stack)) return false;
                 kind = stack.getItem();
-            }
+            } else if (e instanceof ExperienceOrbEntity orb) variant = orb.getOrbSize();
             if (BUDGET.skipItem(distance)) return true;
             if (!SETTINGS.enabled(DROPS) || !e.isOnGround() || e.getVelocity().horizontalLengthSquared() > 0.0004
                     || Math.abs(e.getVelocity().y) > 0.12) return false;
@@ -65,7 +72,8 @@ public final class Optimizer {
             if (BUDGET.skipDecor(distance)) return true;
             if (!SETTINGS.enabled(STANDS)) return false;
             precision = 8;
-            variant = (armor.isSmall() ? 1 : 0) | (armor.shouldShowArms() ? 2 : 0);
+            variant = (armor.isSmall() ? 1 : 0) | (armor.shouldShowArms() ? 2 : 0)
+                    | (MathHelper.floor(armor.getYaw() / 5) << 2);
         } else if (shot) {
             if (distance < 64) return false;
             if (type != EntityType.ARROW && type != EntityType.SPECTRAL_ARROW) {

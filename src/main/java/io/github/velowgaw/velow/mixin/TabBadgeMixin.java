@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class TabBadgeMixin {
     @Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
     private void velow$badge(PlayerListEntry entry, CallbackInfoReturnable<Text> cir) {
-        cir.setReturnValue(Badges.label(cir.getReturnValue(), entry.getProfile().getId()));
+        cir.setReturnValue(Badges.tab(cir.getReturnValue(), entry.getProfile().getId()));
     }
 }

@@ -63,8 +63,18 @@ public final class Badges {
     }
 
     public static Text label(Text original, UUID id) {
+        return decorate(original, id, Settings.Option.NAMETAG_SIDE);
+    }
+
+    public static Text tab(Text original, UUID id) {
+        return decorate(original, id, Settings.Option.TAB_SIDE);
+    }
+
+    private static Text decorate(Text original, UUID id, Settings.Option position) {
         if (original == null || !confirmed || !requested || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
                 || !MEMBERS.contains(id)) return original;
+        // Local layout only. Keep team prefixes, colors and the original text tree intact.
+        if (VelowClient.SETTINGS.get(position) == 1) return Text.empty().append(MARK).append(" ").append(original);
         return Text.empty().append(original).append(" ").append(MARK);
     }
 }

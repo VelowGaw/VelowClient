@@ -76,7 +76,7 @@ public final class VelowScreen extends ScreenBase {
             case RENDER -> options(Option.DETAIL, Option.PARTICLES, Option.BURSTS, Option.DEBRIS, Option.ITEMS, Option.WEATHER, Option.SHADOWS);
             case OPTIMIZER -> options(Option.CHUNKS, Option.DROPS, Option.CARTS, Option.STANDS, Option.PROJECTILES, Option.SOUNDS);
             case WORLD -> options(Option.CLOUDS, Option.SIGNS, Option.SPAWNERS, Option.BLOCKS, Option.DECOR, Option.BEHIND);
-            case PLAYERS -> options(Option.CROWD, Option.GEAR, Option.MARKS, Option.BADGES);
+            case PLAYERS -> options(Option.CROWD, Option.GEAR, Option.MARKS, Option.BADGES, Option.NAMETAG_SIDE, Option.TAB_SIDE);
             case FRAMES -> options(Option.TARGET, Option.GAME, Option.MENU, Option.BACKGROUND);
             case PROFILES -> profiles();
             case MONITOR -> { }
@@ -92,7 +92,7 @@ public final class VelowScreen extends ScreenBase {
                 case PARTICLES, SPAWNERS, BURSTS, DEBRIS -> 4;
                 case CHUNKS -> 0;
                 case GEAR -> 15;
-                case BADGES -> 13;
+                case BADGES, NAMETAG_SIDE, TAB_SIDE -> 13;
                 case ITEMS, DROPS, DECOR, BLOCKS -> 5;
                 case WEATHER, CLOUDS -> 6;
                 case SHADOWS, BEHIND -> 7;
@@ -110,7 +110,7 @@ public final class VelowScreen extends ScreenBase {
         }
     }
 
-    private int playerStride() { return Math.min(52, (h - 62) / 4); }
+    private int playerStride() { return (h - 62) / 6; }
 
     private void profiles() {
         for (Profile p : Profile.values()) {
@@ -132,7 +132,8 @@ public final class VelowScreen extends ScreenBase {
                     int offset = b >= 280 && a >= 26 ? 39 : 8;
                     if (offset == 39) {
                         box(g, x + 8, mid - 11, 22, 22, 0xff2a3751);
-                        if (item == Option.BADGES) logo(g, x + 12, mid - 7, 14);
+                        if (item == Option.BADGES || item == Option.NAMETAG_SIDE || item == Option.TAB_SIDE)
+                            logo(g, x + 12, mid - 7, 14);
                         else icon(g, sprite, x + 12, mid - 7, 14);
                     }
                     int end = x + b - 8;
@@ -143,18 +144,22 @@ public final class VelowScreen extends ScreenBase {
                         end -= 30;
                     } else if (item instanceof Option opt) {
                         box(g, end - 53, mid - 9, 53, 18, over ? BLUE : 0xff2b3a57);
-                        center(g, value(opt), end - 26, mid, TEXT);
+                        if (opt.position()) {
+                            boolean left = SETTINGS.get(opt) == 1;
+                            logo(g, left ? end - 48 : end - 15, mid - 5, 10);
+                            center(g, tr(left ? "left" : "right"), left ? end - 20 : end - 33, mid, TEXT);
+                        } else center(g, value(opt), end - 26, mid, TEXT);
                         end -= 60;
                     } else if (selected) {
                         box(g, end - 18, mid - 9, 18, 18, BLUE);
                         icon(g, 13, end - 15, mid - 6, 12);
                         end -= 24;
                     }
-                    fit(g, name, x + offset, mid - 10, end - x - offset, TEXT);
-                    fit(g, desc, x + offset, mid + 2, end - x - offset, MUTED);
+                    fit(g, name, x + offset, mid - (a >= 24 ? 10 : 4), end - x - offset, TEXT);
+                    if (a >= 24) fit(g, desc, x + offset, mid + 2, end - x - offset, MUTED);
                 }, () -> { if (!motion.closing()) click.run(); });
         int controls = item instanceof Option opt ? (opt.toggle() ? 30 : 60) : 24;
-        if (textRenderer.getWidth(styled(desc)) > content - (content >= 280 ? 39 : 8) - 8 - controls) {
+        if (stride - 4 < 24 || textRenderer.getWidth(styled(desc)) > content - (content >= 280 ? 39 : 8) - 8 - controls) {
             action.setTooltip(Tooltip.of(styled(desc)));
             delay(action);
         }
@@ -211,7 +216,7 @@ public final class VelowScreen extends ScreenBase {
         matrices.translate(0, slide, 0);
         if (page == Page.MONITOR) monitor(g);
         if (page == Page.PLAYERS) {
-            int y = top + 42 + playerStride() * 4;
+            int y = top + 42 + playerStride() * 6;
             if (y + 10 <= top + h) fit(g, tr(Badges.status()), body + 3, y, content - 6, TEAL);
         }
         for (var child : children()) {
