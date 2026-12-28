@@ -328,6 +328,8 @@ public final class SmokeClient implements ClientModInitializer {
                 block.setVelocity(0, 0, 0);
                 if (dispatcher.shouldRender(block, frustum, eye.x, eye.y, eye.z)) tnt++;
                 var stand = new ArmorStandEntity(client.world, eye.x + 6, eye.y, eye.z);
+                // Minecraft randomizes initial yaw. Exercise the wrap around north explicitly.
+                stand.setYaw(switch (i % 4) { case 0 -> 0; case 1 -> -1; case 2 -> 1; default -> 359; });
                 if (dispatcher.shouldRender(stand, frustum, eye.x, eye.y, eye.z)) stands++;
                 stand.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
                 if (!dispatcher.shouldRender(stand, frustum, eye.x, eye.y, eye.z)) throw new AssertionError("Equipped stand hidden");
@@ -348,7 +350,7 @@ public final class SmokeClient implements ClientModInitializer {
             report.append(profile).append(": items accepted ").append(draws).append("/128; distant smoke created ")
                     .append(spawned).append("/128; XP, TNT, empty stands accepted: ").append(orbs).append(", ")
                     .append(tnt).append(", ").append(stands).append(" of 8 each; sounds skipped: ").append(sounds)
-                    .append("/8; named drop, nearby smoke and equipped stands preserved\n");
+                    .append("/8; named drop, nearby smoke, larger XP orb, turned and equipped stands preserved\n");
             int expected = boost ? 1 : 8;
             if (draws != (boost ? 1 : 128) || spawned != (boost ? 0 : 128) || orbs != expected || tnt != expected
                     || stands != expected || sounds != 8 - expected) throw new AssertionError(report.toString());

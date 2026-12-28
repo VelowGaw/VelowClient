@@ -73,7 +73,7 @@ public final class Optimizer {
             if (!SETTINGS.enabled(STANDS)) return false;
             precision = 8;
             variant = (armor.isSmall() ? 1 : 0) | (armor.shouldShowArms() ? 2 : 0)
-                    | (MathHelper.floor(armor.getYaw() / 5) << 2);
+                    | (Math.floorMod(Math.round(armor.getYaw() / 5.0f), 72) << 2);
         } else if (shot) {
             if (distance < 64) return false;
             if (type != EntityType.ARROW && type != EntityType.SPECTRAL_ARROW) {

@@ -135,9 +135,11 @@ jobs:
           cp dist/jar.sha256 run/
           test -s run/velow-ui.png
           test -s run/badges.png
+          for image in players players-compact both-left tab-left nametag-left; do test -s "run/$image.png"; done
           test -s run/world-check.txt
           test -s run/scene.txt
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: game-${{ matrix.mc }}
           path: |

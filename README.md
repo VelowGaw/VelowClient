@@ -63,7 +63,7 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 | --- | --- | ---: | --- |
 | **Vanilla** · default | Standard | Off | Off / Off / Off |
 | Balanced | Standard | 60 | Off / 45 / 15 |
-| Boost | Lean | 90 | Off / 60 / 20 |
+| Boost | Lean | 90 | Off / 60 / 15 |
 | Battery Saver | Minimal | 30 | 30 / 30 / 10 |
 | Mobile | Lean | 45 | 45 / 30 / 10 |
 
@@ -80,6 +80,11 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 **Players → VelowClient badges** adds the logo to visible nametags and TAB names when both players opt in. The Players page shows whether the server supports the included Fabric relay. All performance controls work without it.
 
 **Nametag logo** and **TAB logo** each offer **Left** or **Right**. Both start on the right. Positions are saved locally, so you can move one logo without moving the other or changing what other players see.
+
+| Nametag logo | TAB logo | Above the player | In TAB |
+| --- | --- | --- | --- |
+| Left | Right | <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> Alex | Alex <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> |
+| Right | Left | Alex <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> | <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> Alex |
 
 The relay shares UUIDs among participants in the current server session. It keeps no roster on disk and contacts no external service. The logo indicates participation in the protocol. Profiles never change badge consent.
 
