@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_${javaLevel}",
   "client": [
     "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin", "ShadowMixin",
-    "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin"
+    "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin", "KeyboardMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

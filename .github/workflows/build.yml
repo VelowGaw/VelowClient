@@ -36,7 +36,7 @@ jobs:
           cp build/libs/VelowClient-*+mc${{ matrix.mc }}.jar dist/
           unzip -tq dist/*.jar
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
-          unzip -p dist/*.jar VelowClient-refmap.json | jq -e '(.mappings | length == 10) and (.mappings["io/github/velowgaw/velow/mixin/EntityRendererMixin"].shouldRender | startswith("Lnet/minecraft/class_"))'
+          unzip -p dist/*.jar VelowClient-refmap.json | jq -e '(.mappings | length == 11) and (.mappings["io/github/velowgaw/velow/mixin/EntityRendererMixin"].shouldRender | startswith("Lnet/minecraft/class_"))'
           if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene'; then exit 1; fi
       - name: Exercise controls and compare Vanilla with Boost in a flat world
         env:

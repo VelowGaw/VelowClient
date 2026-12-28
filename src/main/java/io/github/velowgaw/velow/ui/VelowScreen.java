@@ -4,7 +4,6 @@ import io.github.velowgaw.velow.RenderBudget;
 import io.github.velowgaw.velow.Settings.Option;
 import io.github.velowgaw.velow.Settings.Profile;
 import io.github.velowgaw.velow.VelowClient;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -35,16 +34,6 @@ public final class VelowScreen extends ScreenBase {
         super(Text.literal("VelowClient"));
         this.parent = parent;
         updatePreset();
-    }
-
-    public static ClickableWidget launcher(MinecraftClient client, Screen parent) {
-        var button = new Action(6, 6, 78, 20, "VelowClient", (g, x, y, w, h, over) -> {
-            box(g, x, y, w, h, over ? BLUE : 0xf0121927);
-            logo(g, x + 4, y + 3, 14);
-            center(g, "VelowClient", x + 47, y + 10, TEXT);
-        }, () -> client.setScreen(new VelowScreen(parent)));
-        button.setTooltip(Tooltip.of(Text.translatable("key.velowclient.open")));
-        return button;
     }
 
     private static String tr(String key) { return I18n.translate("velow." + key); }
@@ -222,10 +211,7 @@ public final class VelowScreen extends ScreenBase {
         label(g, tr("filtered") + ": " + BUDGET.lastDraws() + " / " + BUDGET.lastSounds(), x + 10, base + 54, TEAL);
     }
 
-    @Override public boolean keyPressed(int key, int scan, int modifiers) {
-        if (VelowClient.isMenuKey(key, scan)) { close(); return true; }
-        return super.keyPressed(key, scan, modifiers);
-    }
+    @Override public boolean shouldCloseOnEsc() { return false; }
     @Override public void close() { client.setScreen(parent); }
     @Override public boolean shouldPause() { return parent != null && parent.shouldPause(); }
 }

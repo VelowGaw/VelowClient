@@ -49,13 +49,22 @@ public final class SmokeClient implements ClientModInitializer {
             if (client.world != null && client.player != null && client.currentScreen == null
                     && client.gameRenderer.getCamera().isReady() && ++worldTicks == 30) {
                 checkWorld(client);
+                shift(client);
+                if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("In-game toggle failed");
+                shift(client);
+                if (client.currentScreen != null) throw new AssertionError("Did not return to gameplay");
                 var pause = new GameMenuScreen(true);
                 client.setScreen(pause);
-                press(pause, "VelowClient");
+                checkNoLauncher(pause);
+                shift(client);
                 press(client.currentScreen, "Profiles");
                 press(client.currentScreen, "Mobile");
-                press(client.currentScreen, "Close");
+                var close = button(client.currentScreen, "Close");
+                close.mouseClicked(close.getX() + 5, close.getY() + 5, GLFW.GLFW_MOUSE_BUTTON_LEFT);
                 if (client.currentScreen != pause) throw new AssertionError("Pause screen did not return");
+                shift(client);
+                shift(client);
+                if (client.currentScreen != pause) throw new AssertionError("Pause toggle failed");
                 client.setScreen(null);
                 client.options.getEnableVsync().setValue(false);
                 client.options.getMaxFps().setValue(260);
@@ -65,7 +74,11 @@ public final class SmokeClient implements ClientModInitializer {
             } else if (!creating && client.currentScreen instanceof TitleScreen title) {
                 client.getWindow().setWindowedSize(1280, 720);
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
-                press(title, "VelowClient");
+                checkNoLauncher(title);
+                tap(client, GLFW.GLFW_KEY_LEFT_SHIFT);
+                if (client.currentScreen != title) throw new AssertionError("Left Shift toggled the panel");
+                shift(client);
+                if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Title toggle failed");
             } else if (client.currentScreen instanceof VelowScreen screen) {
                 if (++shown == 15) press(screen, "Optimizer");
                 if (shown != 35) return;
@@ -90,7 +103,9 @@ public final class SmokeClient implements ClientModInitializer {
                 if (VelowClient.BUDGET.cap(120, true, false) != 45) throw new AssertionError("Mobile cap");
                 press(screen, "Balanced");
                 press(screen, "Monitor");
-                press(screen, "Close");
+                tap(client, GLFW.GLFW_KEY_ESCAPE);
+                if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
+                shift(client);
                 if (!(client.currentScreen instanceof TitleScreen)) throw new AssertionError("Menu did not return");
                 creating = true;
                 client.getWindow().setWindowedSize(720, 480);
@@ -182,9 +197,32 @@ public final class SmokeClient implements ClientModInitializer {
         catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
-    private static void press(Screen screen, String name) {
-        screen.children().stream().filter(PressableWidget.class::isInstance).map(PressableWidget.class::cast)
+    private static void checkNoLauncher(Screen screen) {
+        if (screen.children().stream().anyMatch(child -> child instanceof PressableWidget w
+                && w.getMessage().getString().equals("VelowClient"))) throw new AssertionError("Unexpected menu shortcut");
+    }
+
+    private static void shift(MinecraftClient client) {
+        long window = client.getWindow().getHandle();
+        int key = GLFW.GLFW_KEY_RIGHT_SHIFT;
+        client.keyboard.onKey(window, key, 0, GLFW.GLFW_PRESS, GLFW.GLFW_MOD_SHIFT);
+        Screen after = client.currentScreen;
+        client.keyboard.onKey(window, key, 0, GLFW.GLFW_REPEAT, GLFW.GLFW_MOD_SHIFT);
+        client.keyboard.onKey(window, key, 0, GLFW.GLFW_RELEASE, 0);
+        if (after != client.currentScreen) throw new AssertionError("Holding Shift toggled twice");
+    }
+
+    private static void tap(MinecraftClient client, int key) {
+        long window = client.getWindow().getHandle();
+        client.keyboard.onKey(window, key, 0, GLFW.GLFW_PRESS, 0);
+        client.keyboard.onKey(window, key, 0, GLFW.GLFW_RELEASE, 0);
+    }
+
+    private static void press(Screen screen, String name) { button(screen, name).onPress(); }
+
+    private static PressableWidget button(Screen screen, String name) {
+        return screen.children().stream().filter(PressableWidget.class::isInstance).map(PressableWidget.class::cast)
                 .filter(button -> button.getMessage().getString().equals(name)).findFirst()
-                .orElseThrow(() -> new AssertionError("Missing button: " + name)).onPress();
+                .orElseThrow(() -> new AssertionError("Missing button: " + name));
     }
 }

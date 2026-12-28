@@ -21,7 +21,7 @@ for mc in 1.20.{1..6} 1.21 1.21.{1..4}; do
   contents=$(unzip -Z1 "$jar")
   for file in VelowClient RenderBudget Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
       mixin/FpsLimiterMixin mixin/ParticleManagerMixin mixin/WeatherMixin mixin/CloudMixin mixin/ShadowMixin \
-      mixin/FrameMixin mixin/SignMixin mixin/SoundMixin mixin/SpawnerMixin; do
+      mixin/FrameMixin mixin/SignMixin mixin/SoundMixin mixin/SpawnerMixin mixin/KeyboardMixin; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
     if [[ $file == mixin/* ]]; then grep -Fq "io/github/velowgaw/velow/$file\"" <<< "$refmap"; fi
   done
