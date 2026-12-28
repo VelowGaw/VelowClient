@@ -6,7 +6,7 @@ VelowClient reduces repeated rendering in crowded scenes and adjusts visual deta
 
 **Right Shift** opens and closes the panel in-game, on the title screen, or while paused. The **×** button also closes it.
 
-[Releases](https://github.com/VelowGaw/VelowClient/releases) · [Performance tests](docs/TESTING.md)
+[Download VelowClient](https://github.com/VelowGaw/VelowClient/releases/latest) · [Performance tests](docs/TESTING.md)
 
 ![VelowClient Optimizer panel in Minecraft Java](docs/optimizer.png)
 
