@@ -113,6 +113,7 @@ final class RenderScene {
     }
 
     private void recordFrame() {
+        if (client.player == null || !client.player.isAlive()) throw new AssertionError("Test observer lost: scene=" + scene + ", frame=" + frame);
         if (scene == SCENES.length) { checkDrain(); return; }
         long now = System.nanoTime();
         if (++frame > WARMUP) {
@@ -199,7 +200,9 @@ final class RenderScene {
 
     private void travel() {
         var ground = client.player.getBlockPos().down();
-        if (++frame > 600) throw new AssertionError("Chunk " + targetChunk + " not ready; player at " + ground);
+        if (++frame > 600) throw new AssertionError("Chunk " + targetChunk + " not ready; ground=" + ground
+                + ", block=" + client.world.getBlockState(ground) + ", ready=" + client.worldRenderer.isRenderingReady(ground)
+                + ", " + client.worldRenderer.getChunksDebugString());
         if (frame < 8 || client.player.getChunkPos().x != targetChunk || client.world.getBlockState(ground).isAir()
                 || !client.worldRenderer.isRenderingReady(ground)) return;
         if (traveled < 8) { move(); return; }

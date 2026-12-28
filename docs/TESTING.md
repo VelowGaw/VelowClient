@@ -1,12 +1,12 @@
 # Performance tests
 
-[GitHub Actions](https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml) runs Minecraft Java in a flat world on Linux with Xvfb and Mesa software rendering. The test driver is excluded from the release.
+[GitHub Actions](https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml) runs Minecraft Java in a flat world on Linux with Xvfb and Mesa software rendering. The benchmark uses Peaceful difficulty and disables natural mob spawning to prevent slimes from moving or killing the observer. The test driver is excluded from the release.
 
 ## 1.3 · One file across 11 versions
 
 Each target runs 23 JUnit tests and checks the remapped code. GitHub Actions packages all targets into one JAR. Each game job checks that file’s SHA-256, launches it with production Fabric Loader on the minimum Java runtime, and checks which engine loaded. A separate test mod checks fresh settings, all seven pages, reversible transitions, saved profiles, world filters, block debris and distant book rendering.
 
-The integrated server acknowledges a real badge opt-in. A simulated participant supplies the second label. Screenshots check all four combinations of left and right positions in TAB and above the character. The driver checks opt-out and unknown UUIDs, then clicks the TAB control at 720 × 480. A roster test covers two participants joining and leaving. A live multiplayer server with two independent clients remains untested.
+The integrated server acknowledges a real badge opt-in. A simulated participant supplies the second label. Screenshots check all four combinations of left and right positions in TAB and above the character. The TAB logo and name must overlap vertically by at least 12 pixel rows. The driver checks opt-out and unknown UUIDs, then clicks the TAB control at 720 × 480. A roster test covers two participants joining and leaving. A live multiplayer server with two independent clients remains untested.
 
 ### In-world checks
 

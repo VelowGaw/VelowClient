@@ -30,6 +30,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.WorldPresets;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
@@ -241,6 +243,9 @@ public final class SmokeClient implements ClientModInitializer {
                 creator.setGenerateStructures(false);
                 creator.setWorldType(creator.getNormalWorldTypes().stream()
                         .filter(t -> t.preset() != null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
+                // Superflat slimes can move or kill the stationary observer during an ABBA comparison.
+                creator.setDifficulty(Difficulty.PEACEFUL);
+                creator.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, null);
                 press(create, Text.translatable("selectWorld.create").getString());
             }
         });
@@ -258,6 +263,19 @@ public final class SmokeClient implements ClientModInitializer {
         try {
             var image = javax.imageio.ImageIO.read(Path.of(path).toFile());
             int tab = 0, overhead = 0, wrongSide = 0;
+            int sharedRows = 0;
+            // Compare the logo with Player123's white glyphs, excluding the head and ping meter.
+            for (int y = 17; y < 40; y++) {
+                boolean logo = false, name = false;
+                for (int x = 292; x < 420; x++) {
+                    int rgb = image.getRGB(x, y);
+                    int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+                    if (tabLeft ? x < 315 : x >= 399) logo |= b > 145 && b - r > 95 && b - g > 52;
+                    else name |= r >= 235 && g >= 235 && b >= 235;
+                }
+                if (logo && name) sharedRows++;
+            }
+            if (sharedRows < 12) throw new AssertionError(path + ": TAB logo not inline, shared rows: " + sharedRows);
             for (int y = 17; y < 222; y++) for (int x = 285; x < 430; x++) {
                 if (x >= 345 && x < 375) continue;
                 int rgb = image.getRGB(x, y);
