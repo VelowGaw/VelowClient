@@ -3,7 +3,7 @@
 <p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · 11 Minecraft Java versions · 1.20.1–1.21.4</p>
 <p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.3/VelowClient-1.3.jar"><strong>Download VelowClient-1.3.jar</strong></a> · <a href="docs/RELEASE-1.3.md">What’s new</a> · <a href="docs/TESTING.md">Frame times &amp; tests</a></p>
 
-**Start with Vanilla.** All optimizations, FPS limits and badges are off by default. Pick a profile or tune individual effects. Updates keep saved choices and leave new options off.
+**Updated 1.3 · Automatic player tags.** [TAB and nametag badges](#player-badges) start on. All optimizations and FPS limits start off. The filename is unchanged. If you already had 1.3, your saved choices carry over, including **Off** for badges.
 
 **Right Shift** opens and closes the panel in a world, on the title screen or while paused. **×** returns to the previous screen. The menu and sidebar animate as you move between pages. English and Indonesian labels follow the game language.
 
@@ -20,7 +20,7 @@
 
 Crowd detail and gear hiding preserve nearby players, your target, and sneaking or outlined players.
 
-In [Linux software-rendering tests](docs/TESTING.md), all 11 versions showed lower median frame times. The median reduction across versions was **6.16% for terrain rebuilds** and **8.52% for a 48-player crowd**. In each scene, slow frames (p95) improved on nine versions and took longer on two.
+In [Linux software-rendering tests](docs/TESTING.md), the median frame time reduction across 11 versions was **6.47% for terrain rebuilds** and **6.02% for a 48-player crowd**. Slow frames (p95) improved on 10 versions for terrain and seven for crowds.
 
 ## Optimizer
 
@@ -77,7 +77,10 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 
 ## Player badges
 
-**Players → VelowClient badges** adds the logo to visible nametags and TAB names when both players opt in. The Players page shows whether the server supports the included Fabric relay. All performance controls work without it.
+**Players → VelowClient badges** controls both display and sharing. Turn it off to hide logos immediately on your screen and stop sharing. Changing profiles preserves this setting.
+
+- **Ordinary servers:** two players using the updated 1.3 JAR with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
+- **Servers with the Fabric relay:** the relay shares participants’ UUIDs for the session. It also supports distant TAB entries and the original 1.3 clients with badges enabled.
 
 **TAB logo** sits on the same line as the player’s name, either **Left** or **Right**. **Nametag logo** controls the side independently above the character. Both start on the right. Positions are saved locally and only affect your view.
 
@@ -87,7 +90,7 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 
 [Players panel](docs/players.png) · [Default positions](docs/badges.png)
 
-The relay shares UUIDs among participants in the current server session. It keeps no roster on disk and contacts no external service. The logo indicates participation in the protocol. Profiles never change badge consent.
+Without the relay, clients send a short pattern in the spare bit of Minecraft’s skin-layer settings. The seven visible layers stay unchanged. Servers and nearby clients can observe the marker. Some servers filter or reject it, and other mods may use the same bit. A logo cannot verify identity. VelowClient contacts no external badge service and clears the list on disconnect.
 
 ## Compatibility
 

@@ -10,6 +10,8 @@ The first launch checks that badges are the only enabled setting. The integrated
 
 The second launch removes the badge relay receiver before opening a fresh world. A separate Minecraft process connects to that world over loopback. Both clients start with fresh settings and must see the other player’s logo in the TAB text and nametag text. Neither side can use the relay. This exercises Minecraft’s normal player metadata synchronization. Public servers, proxies and plugins can handle those updates differently.
 
+All 22 clients passed the text checks. The test driver starts logging metadata after the loading screen closes. It recorded both pulses on 19 clients. On the 1.21.2, 1.21.3 and 1.21.4 guests it recorded only the final pulse, so the logs cannot independently confirm the first pulse on those three clients.
+
 Without the relay, each client checks the model-part flags of players in tracking range. A short and a long pulse in the unused eighth bit identify a participant. One announcement costs four settings updates for the whole group. A new arrival can trigger another announcement after an eight-second cooldown. While peers are nearby, the normal refresh interval is 20 seconds. The cache expires after 50 seconds at 20 ticks per second, or sooner if the TAB entry changes or the viewer disconnects. Servers that strip the bit prevent discovery. Timing jitter can delay it, and a matching pattern can produce a false positive.
 
 ## 1.3 · One file across 11 versions
@@ -46,19 +48,19 @@ The client also checks ordering and completion of 32 upload tasks, then crosses 
 
 Compare paired measurements within a row. Runners differ, and short tests can include unrelated pauses. A slower result means the option took longer in that run. Physical GPUs, Android launchers and replacement chunk renderers remain unverified.
 
-## 1.3 · Original download results
+## 1.3 · Results
 
-All **11 versions** launched the same JAR in [GitHub Actions run 52393818937](https://github.com/VelowGaw/VelowClient/actions/runs/52393818937) at commit `4e11be2`. Each loaded only its matching engine. All 44 screenshots placed the TAB logo and name on the same row. Every version finished the 32 queued tasks in order within 7–8 frames and rendered the ground at all eight chunk crossings.
+All **11 versions** launched the same JAR in [GitHub Actions run 52400064964](https://github.com/VelowGaw/VelowClient/actions/runs/52400064964) at commit `f2ebd48`. Each loaded only its matching engine. All 44 screenshots placed the TAB logo and name on the same row. Every version finished the 32 queued tasks in order within 7–8 frames and rendered the ground at all eight chunk crossings.
 
 | Scene | Median frame time reduction | Lower p50 | Lower p95 | Higher p95 on |
 | --- | ---: | ---: | ---: | --- |
-| Chunk pacing | 6.16% | 11/11 | 9/11 | 1.20.1, 1.20.6 |
-| Crowd detail | 8.52% | 11/11 | 9/11 | 1.21.2, 1.21.3 |
-| Hide distant gear | 17.03% | 11/11 | 10/11 | 1.21.1 |
-| Embedded arrows | 8.64% | 11/11 | 8/11 | 1.20.2, 1.20.6, 1.21 |
-| Items & XP | 36.06% | 11/11 | 11/11 | — |
+| Chunk pacing | 6.47% | 11/11 | 10/11 | 1.21.2 |
+| Crowd detail | 6.02% | 11/11 | 7/11 | 1.20.1, 1.20.3, 1.21, 1.21.3 |
+| Hide distant gear | 16.40% | 11/11 | 10/11 | 1.21.3 |
+| Embedded arrows | 8.08% | 11/11 | 6/11 | 1.20.1, 1.20.2, 1.20.3, 1.20.5, 1.21.1 |
+| Items & XP | 36.72% | 11/11 | 11/11 | — |
 
-Each percentage is the median across the 11 versions of `100 × (1 − on p50 / off p50)`. The 13,200 frame intervals cover five independent comparisons. Gains cannot be added together or treated as a prediction for a particular device. For example, on 1.20.6 chunk pacing reduced p50 by just 0.023 ms while p95 increased by 1.655 ms.
+Each percentage is the median across the 11 versions of `100 × (1 − on p50 / off p50)`. The 13,200 frame intervals cover five independent comparisons. Gains cannot be added together or treated as a prediction for a particular device. For example, on 1.21.2 chunk pacing reduced p50 by just 0.052 ms while p95 increased by 0.262 ms. The timed scenes measure the individual rendering controls. Badge discovery runs in a separate multiplayer test.
 
 [All frame times by version](FRAME-TIMES-1.3.md) · [Measurements (CSV)](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/scene.csv) · [Checksums](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/SHA256SUMS.txt)
 
