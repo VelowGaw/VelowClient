@@ -14,6 +14,7 @@ import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import io.github.velowgaw.velow.mixin.PlayerPartsAccess;
 
 /** Two independent production clients on a loopback-only integrated test server. CI test mod only. */
 final class PeerCheck {
@@ -22,6 +23,7 @@ final class PeerCheck {
     private boolean creating, started, found, done;
     private int ticks;
     private Process guest;
+    private int lastBit = -1;
 
     void start() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS"))) throw new AssertionError("CI only");
@@ -74,6 +76,11 @@ final class PeerCheck {
             if (other == client.player || !target.equals(other.getGameProfile().getName())) continue;
             var entry = client.getNetworkHandler().getPlayerListEntry(other.getUuid());
             if (entry == null) continue;
+            int bit = other.getDataTracker().get(PlayerPartsAccess.velow$modelParts()) & 128;
+            if (bit != lastBit) {
+                lastBit = bit;
+                System.out.println("Peer metadata: " + target + " tick=" + ticks + " bit=" + bit);
+            }
             var tab = client.inGameHud.getPlayerListHud().getPlayerName(entry);
             var label = Badges.label(other.getDisplayName(), other.getUuid());
             if (!tab.getString().equals(target + " \ue001") || !label.getString().equals(tab.getString())) continue;
@@ -89,7 +96,9 @@ final class PeerCheck {
         Path dir = Files.createDirectories(Path.of("guest")).toAbsolutePath();
         Files.copy(Path.of("options.txt"), dir.resolve("options.txt"));
         // Reuse Loom's game, classpath and asset cache. Give the second client its own profile and game directory.
-        var args = List.of(ProcessHandle.current().info().arguments().orElseThrow());
+        // The JVM's native argument list can be unavailable with Loom's long classpath on Linux.
+        var args = List.of(System.getProperty("sun.java.command").split(" +"));
+        if (!args.contains("--assetIndex") || !args.contains("--assetsDir")) throw new AssertionError("Missing Loom asset options");
         return new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx1536m", "-Dvelow.peers=guest", "-Dvelow.expected=" + System.getProperty("velow.expected"),
                 "-Dfabric.addMods=" + System.getProperty("fabric.addMods"), "-cp", System.getProperty("java.class.path"),
