@@ -1,0 +1,42 @@
+package io.github.velowgaw.velow.mixin;
+
+import io.github.velowgaw.velow.Settings;
+import io.github.velowgaw.velow.VelowClient;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.client.render.Camera;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleType;
+import net.minecraft.particle.ParticleTypes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(ParticleManager.class)
+abstract class ParticleManagerMixin {
+    @Inject(method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;",
+            at = @At("HEAD"), cancellable = true)
+    private void velow$filter(ParticleEffect effect, double x, double y, double z, double vx, double vy, double vz,
+                              CallbackInfoReturnable<Particle> cir) {
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) return;
+        ParticleType<?> type = effect.getType();
+        if (type.shouldAlwaysSpawn() || !velow$ambient(type)) return;
+        Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+        if (camera.isReady() && VelowClient.BUDGET.skipAmbient(camera.getPos().squaredDistanceTo(x, y, z))) {
+            cir.setReturnValue(null);
+        }
+    }
+
+    // Allow-list only. Leave other mods, combat feedback, potion effects and task cues alone.
+    @Unique private static boolean velow$ambient(ParticleType<?> type) {
+        return type == ParticleTypes.RAIN || type == ParticleTypes.SNOWFLAKE || type == ParticleTypes.ASH
+                || type == ParticleTypes.WHITE_ASH || type == ParticleTypes.CRIMSON_SPORE
+                || type == ParticleTypes.WARPED_SPORE || type == ParticleTypes.SPORE_BLOSSOM_AIR
+                || type == ParticleTypes.FALLING_SPORE_BLOSSOM || type == ParticleTypes.MYCELIUM
+                || type == ParticleTypes.PORTAL || type == ParticleTypes.ENCHANT || type == ParticleTypes.SMOKE
+                || type == ParticleTypes.LARGE_SMOKE || type == ParticleTypes.CAMPFIRE_COSY_SMOKE;
+    }
+}

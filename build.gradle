@@ -1,0 +1,47 @@
+plugins {
+    id 'fabric-loom' version '1.10.5'
+}
+
+def target = [
+    '1.21.2': [yarn: '1.21.2+build.1', api: '0.106.1+1.21.2'],
+    '1.21.3': [yarn: '1.21.3+build.2', api: '0.114.1+1.21.3'],
+    '1.21.4': [yarn: '1.21.4+build.8', api: '0.119.4+1.21.4']
+][project.mc]
+if (target == null) throw new GradleException("Unsupported Minecraft version: ${project.mc}")
+
+group = 'io.github.velowgaw'
+version = "${mod_version}+mc${mc}"
+base { archivesName = 'VelowClient' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings "net.fabricmc:yarn:${target.yarn}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+test { useJUnitPlatform() }
+
+// A separate entry point drives the development client only in smoke-test runs.
+def smoke = project.hasProperty('smoke')
+if (smoke) {
+    sourceSets.main.java.srcDir('src/smoke/java')
+    tasks.named('jar') { enabled = false }
+    tasks.named('remapJar') { enabled = false }
+}
+processResources {
+    def props = [version: project.version, mc: project.mc, loader: project.loader_version,
+                 smoke: smoke ? ', "io.github.velowgaw.velow.SmokeClient"' : '']
+    inputs.properties(props)
+    filesMatching('fabric.mod.json') { expand(props) }
+}

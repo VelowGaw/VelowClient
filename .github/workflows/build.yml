@@ -1,0 +1,53 @@
+name: Build VelowClient
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fabric:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.2', '1.21.3', '1.21.4']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and remap Fabric mod
+        run: ./gradlew build -Pmc=${{ matrix.mc }} --stacktrace
+      - name: Verify packaged mod
+        run: |
+          mkdir dist
+          cp build/libs/VelowClient-*+mc${{ matrix.mc }}.jar dist/
+          unzip -tq dist/*.jar
+          unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
+          if unzip -Z1 dist/*.jar | grep 'SmokeClient'; then exit 1; fi
+      - name: Open settings in the development client
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          mkdir -p run
+          printf 'onboardAccessibility:false\nguiScale:2\n' > run/options.txt
+          xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew runClient -Pmc=${{ matrix.mc }} -Psmoke
+          test -s run/velow-ui.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VelowClient-${{ matrix.mc }}
+          path: |
+            dist/*.jar
+            run/velow-ui.png
+          if-no-files-found: error
