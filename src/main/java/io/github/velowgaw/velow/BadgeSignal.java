@@ -13,7 +13,7 @@ final class BadgeSignal {
     private static final int SETTLE = 12, COOLDOWN = 160, REFRESH = 400, EXPIRY = 1000;
     private final Map<UUID, Peer> peers = new HashMap<>();
     private long now, next = Long.MAX_VALUE, start = -REFRESH;
-    private boolean audience, high;
+    private boolean audience, announcing, high;
 
     private static final class Peer {
         final Object listing;
@@ -61,13 +61,18 @@ final class BadgeSignal {
             Peer p = e.getValue();
             return p.listing != listing.apply(e.getKey()) || (p.seen < now && p.expires <= now);
         });
-        if (!audience) next = Long.MAX_VALUE;
+        if (!audience) {
+            next = Long.MAX_VALUE;
+            announcing = false;
+        }
         if (now >= next) {
             start = now;
             next = now + REFRESH;
+            announcing = true;
         }
         long t = now++ - start;
-        boolean bit = audience && (t < SHORT || (t >= SHORT + GAP && t < SHORT + GAP + LONG));
+        if (t >= SHORT + GAP + LONG) announcing = false;
+        boolean bit = announcing && (t < SHORT || t >= SHORT + GAP);
         audience = false;
         boolean changed = bit != high;
         high = bit;
@@ -87,7 +92,7 @@ final class BadgeSignal {
         now = 0;
         start = -REFRESH;
         next = Long.MAX_VALUE;
-        audience = high = false;
+        audience = announcing = high = false;
         return restore;
     }
 }

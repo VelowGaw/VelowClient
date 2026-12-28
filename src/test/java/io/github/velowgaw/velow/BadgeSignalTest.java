@@ -65,4 +65,14 @@ class BadgeSignalTest {
         for (int i = 0; i < 800; i++) assertFalse(viewer.advance(key -> null));
         assertEquals(0, viewer.modelParts(0));
     }
+
+    @Test void interruptedAnnouncementDoesNotResumeForANewArrival() {
+        for (int i = 0; i < 13; i++) sample(0);
+        assertEquals(128, viewer.modelParts(0));
+        assertTrue(viewer.advance(key -> null));
+        for (int i = 0; i < 100; i++) {
+            sample(0);
+            assertEquals(0, viewer.modelParts(0));
+        }
+    }
 }
