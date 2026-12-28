@@ -53,6 +53,7 @@ test { useJUnitPlatform() }
 def smoke = project.hasProperty('smoke')
 if (smoke) {
     sourceSets.main.java.srcDir('src/smoke/java')
+    sourceSets.main.java.srcDir(project.mc.startsWith('1.21') ? 'src/smoke/parts21' : 'src/smoke/parts20')
     tasks.named('jar') { enabled = false }
     tasks.named('remapJar') { enabled = false }
     // Gradle runs on 21; exercise each game on the minimum JRE advertised by the mod.

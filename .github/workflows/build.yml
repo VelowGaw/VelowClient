@@ -38,7 +38,7 @@ jobs:
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
           hooks=$(unzip -p dist/*.jar velowclient.mixins.json | jq '.client | length')
           unzip -p dist/*.jar VelowClient-refmap.json | jq -e --argjson hooks "$hooks" '(.mappings | length == $hooks) and (.mappings["io/github/velowgaw/velow/mixin/EntityRendererMixin"].shouldRender | startswith("Lnet/minecraft/class_"))'
-          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene'; then exit 1; fi
+          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene|ScenePlayer'; then exit 1; fi
       - name: Exercise controls and compare Vanilla with Boost in a flat world
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'

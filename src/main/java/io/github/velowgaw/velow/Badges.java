@@ -16,6 +16,7 @@ public final class Badges {
             .withColor(0xffffff).withItalic(false).withBold(false).withObfuscated(false));
     private static ClientPlayNetworkHandler connection;
     private static boolean requested, confirmed;
+    private static int retry;
 
     private Badges() { }
 
@@ -28,22 +29,34 @@ public final class Badges {
     private static void reset(ClientPlayNetworkHandler handler) {
         MEMBERS.clear();
         requested = confirmed = false;
+        retry = 0;
         connection = handler;
+    }
+
+    public static String status() {
+        if (connection == null) return "badges.offline";
+        if (requested && confirmed) return "badges.active";
+        if (!BadgeClientPackets.supported()) return "badges.unavailable";
+        return requested ? "badges.pending" : "badges.available";
     }
 
     static void tick(MinecraftClient client) {
         if (connection == null || client.getNetworkHandler() != connection || client.player == null) return;
         boolean enabled = VelowClient.SETTINGS.enabled(Settings.Option.BADGES);
-        if (requested == confirmed && enabled != requested && BadgeClientPackets.send(enabled)) {
+        if (enabled == requested) return;
+        if (enabled && retry > 0) { retry--; return; }
+        if (BadgeClientPackets.send(enabled)) {
             requested = enabled;
+            confirmed = false;
+            retry = enabled ? 0 : 10;
             MEMBERS.clear();
-        }
+        } else retry = 20;
     }
 
     static void receive(ClientPlayNetworkHandler handler, UUID id, boolean active) {
         var player = MinecraftClient.getInstance().player;
         if (handler == null || handler != connection || player == null) return;
-        if (id.equals(player.getUuid())) confirmed = active;
+        if (id.equals(player.getUuid())) confirmed = active && requested;
         if (!requested) return;
         if (active && MEMBERS.size() < 4096) MEMBERS.add(id);
         else if (!active) MEMBERS.remove(id);

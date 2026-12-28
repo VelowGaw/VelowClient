@@ -24,6 +24,9 @@ abstract class PlayerDetailMixin {
 
     @Inject(method = "shouldRenderFeatures(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;)Z", at = @At("HEAD"), cancellable = true)
     private void velow$gear(PlayerEntityRenderState state, CallbackInfoReturnable<Boolean> cir) {
-        if (Crowd.hideGear(state.id)) cir.setReturnValue(false);
+        if (Crowd.hideGear(state.id)) {
+            VelowClient.BUDGET.skippedDraw();
+            cir.setReturnValue(false);
+        }
     }
 }

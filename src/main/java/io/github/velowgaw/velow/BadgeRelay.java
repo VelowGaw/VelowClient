@@ -19,7 +19,7 @@ public final class BadgeRelay implements ModInitializer {
     @Override public void onInitialize() {
         BadgePackets.init();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (PENDING.isEmpty() || server.getTicks() % 5 != 0) return;
+            if (PENDING.isEmpty()) return;
             PENDING.forEach((handler, active) -> {
                 var player = handler.player;
                 if (server.getPlayerManager().getPlayer(player.getUuid()) == player) {

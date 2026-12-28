@@ -30,7 +30,7 @@ for mc in 1.20.{1..6} 1.21 1.21.{1..4}; do
   grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
   grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
   cmp <(unzip -p "$jar" assets/velowclient/icon.png) <(unzip -p "$jar" assets/velowclient/textures/font/icon.png)
-  if grep -Eiq 'SmokeClient|RenderScene|Test.class|astralite|oneclient|\.jar$' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|RenderScene|ScenePlayer|Test.class|astralite|oneclient|\.jar$' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
   fi

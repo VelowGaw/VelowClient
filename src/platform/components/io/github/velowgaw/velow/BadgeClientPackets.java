@@ -8,8 +8,10 @@ final class BadgeClientPackets {
                 Badges.receive(context.player().networkHandler, data.id(), data.active()));
     }
 
+    static boolean supported() { return ClientPlayNetworking.canSend(BadgePackets.Join.ID); }
+
     static boolean send(boolean on) {
-        if (!ClientPlayNetworking.canSend(BadgePackets.Join.ID)) return false;
+        if (!supported()) return false;
         ClientPlayNetworking.send(new BadgePackets.Join(on));
         return true;
     }

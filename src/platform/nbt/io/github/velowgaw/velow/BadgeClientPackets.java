@@ -13,8 +13,10 @@ final class BadgeClientPackets {
         });
     }
 
+    static boolean supported() { return ClientPlayNetworking.canSend(BadgePackets.JOIN); }
+
     static boolean send(boolean on) {
-        if (!ClientPlayNetworking.canSend(BadgePackets.JOIN)) return false;
+        if (!supported()) return false;
         var buf = PacketByteBufs.create();
         buf.writeBoolean(on);
         ClientPlayNetworking.send(BadgePackets.JOIN, buf);

@@ -1,5 +1,6 @@
 package io.github.velowgaw.velow.ui;
 
+import io.github.velowgaw.velow.Badges;
 import io.github.velowgaw.velow.RenderBudget;
 import io.github.velowgaw.velow.Settings.Option;
 import io.github.velowgaw.velow.Settings.Profile;
@@ -83,7 +84,7 @@ public final class VelowScreen extends ScreenBase {
     }
 
     private void options(Option... options) {
-        int stride = Math.min(55, (h - 44) / options.length);
+        int stride = page == Page.PLAYERS ? playerStride() : (h - 44) / options.length;
         for (int i = 0; i < options.length; i++) {
             Option option = options[i];
             int icon = switch (option) {
@@ -109,6 +110,8 @@ public final class VelowScreen extends ScreenBase {
         }
     }
 
+    private int playerStride() { return Math.min(55, (h - 68) / 3); }
+
     private void profiles() {
         for (Profile p : Profile.values()) {
             row(p, PROFILE_ICONS[p.ordinal()], p.ordinal(), (h - 44) / Profile.values().length, () -> {
@@ -129,7 +132,8 @@ public final class VelowScreen extends ScreenBase {
                     int offset = b >= 280 ? 39 : 8;
                     if (b >= 280) {
                         box(g, x + 8, mid - 11, 22, 22, 0xff2a3751);
-                        icon(g, sprite, x + 12, mid - 7, 14);
+                        if (item == Option.BADGES) logo(g, x + 12, mid - 7, 14);
+                        else icon(g, sprite, x + 12, mid - 7, 14);
                     }
                     int end = x + b - 8;
                     if (item instanceof Option opt && opt.toggle()) {
@@ -206,6 +210,10 @@ public final class VelowScreen extends ScreenBase {
         }
         matrices.translate(0, slide, 0);
         if (page == Page.MONITOR) monitor(g);
+        if (page == Page.PLAYERS) {
+            int y = top + 42 + playerStride() * 3;
+            if (y + 10 <= top + h) fit(g, tr(Badges.status()), body + 3, y, content - 6, TEAL);
+        }
         for (var child : children()) {
             if (child instanceof ClickableWidget button && isRow(button)) button.render(g, mx, my - lift - slide, delta);
         }
