@@ -23,6 +23,7 @@ def javaLevel = classic ? 17 : 21
 sourceSets.main.java {
     srcDir(classic ? 'src/platform/nbt' : 'src/platform/components')
     srcDir(modern ? 'src/platform/modern' : 'src/platform/legacy')
+    if (!modern) srcDir(project.mc == '1.20.1' ? 'src/platform/settings1201' : 'src/platform/settings1202')
     srcDir(project.mc == '1.21.4' ? 'src/platform/newsign' : 'src/platform/oldsign')
 }
 
@@ -65,7 +66,7 @@ if (smoke) {
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/RenderScene*.class', '**/ScenePlayer*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/RenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
@@ -75,6 +76,10 @@ if (smoke) {
         useXVFB.set(false)
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
+        if (project.hasProperty('peers')) {
+            runDir.set(project.layout.projectDirectory.dir('run/pair'))
+            jvmArgs.add('-Dvelow.peers=host')
+        }
     }
 }
 processResources {

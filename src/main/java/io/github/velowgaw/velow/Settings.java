@@ -48,8 +48,8 @@ public final class Settings {
 
     private final int[] values = new int[Option.values().length];
 
-    // Missing options stay disabled when loading older configurations.
-    public Settings() { }
+    // Badges are the only default-on option. A saved off switch still wins on upgrade.
+    public Settings() { values[Option.BADGES.ordinal()] = 1; }
 
     public int get(Option option) { return values[option.ordinal()]; }
     public boolean enabled(Option option) { return get(option) != 0; }
@@ -84,6 +84,7 @@ public final class Settings {
         for (Option option : Option.values()) {
             String value = props.getProperty(option.name());
             if (value == null) continue;
+            if (option == Option.BADGES) result.values[option.ordinal()] = 0; // Invalid sharing preference: stay off.
             try {
                 int parsed = Integer.parseInt(value.trim());
                 if (option.index(parsed) >= 0) result.values[option.ordinal()] = parsed;

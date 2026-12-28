@@ -70,7 +70,9 @@ public final class VelowClient implements ClientModInitializer {
         try { return Settings.load(FILE); }
         catch (IOException e) {
             LOG.warn("Could not read {}. Using Vanilla.", FILE, e);
-            return new Settings();
+            var fallback = new Settings();
+            fallback.step(Settings.Option.BADGES, 1);
+            return fallback;
         }
     }
 

@@ -1,5 +1,6 @@
 package io.github.velowgaw.velow;
 
+import io.github.velowgaw.velow.mixin.PlayerPartsAccess;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -12,11 +13,13 @@ import java.util.UUID;
 
 public final class Badges {
     private static final Set<UUID> MEMBERS = new HashSet<>();
+    private static final BadgeSignal SIGNAL = new BadgeSignal();
     private static final Text MARK = Text.literal("\ue001").styled(s -> s.withFont(Identifier.of("velowclient", "badge"))
             .withColor(0xffffff).withItalic(false).withBold(false).withObfuscated(false));
     private static ClientPlayNetworkHandler connection;
-    private static boolean requested, confirmed;
-    private static int retry;
+    private static UUID local;
+    private static boolean requested, confirmed, direct;
+    private static int retry, waiting;
 
     private Badges() { }
 
@@ -28,29 +31,59 @@ public final class Badges {
 
     private static void reset(ClientPlayNetworkHandler handler) {
         MEMBERS.clear();
-        requested = confirmed = false;
-        retry = 0;
+        SIGNAL.clear();
+        local = null;
+        requested = confirmed = direct = false;
+        retry = waiting = 0;
         connection = handler;
     }
 
     public static String status() {
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) return "badges.disabled";
         if (connection == null) return "badges.offline";
         if (requested && confirmed) return "badges.active";
-        if (!BadgeClientPackets.supported()) return "badges.unavailable";
-        return requested ? "badges.pending" : "badges.available";
+        return direct ? "badges.nearby" : "badges.pending";
     }
 
     static void tick(MinecraftClient client) {
-        if (connection == null || client.getNetworkHandler() != connection || client.player == null) return;
-        boolean enabled = VelowClient.SETTINGS.enabled(Settings.Option.BADGES);
-        if (enabled == requested) return;
-        if (enabled && retry > 0) { retry--; return; }
-        if (BadgeClientPackets.send(enabled)) {
-            requested = enabled;
-            confirmed = false;
-            retry = enabled ? 0 : 10;
-            MEMBERS.clear();
-        } else retry = 20;
+        if (connection == null || client.getNetworkHandler() != connection || client.player == null || client.world == null) return;
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) {
+            if (requested) BadgeClientPackets.send(false);
+            if (local != null) {
+                stopDirect(client);
+                reset(connection);
+            }
+            return;
+        }
+        local = client.player.getUuid();
+        if (!requested && retry-- <= 0) {
+            requested = BadgeClientPackets.send(true);
+            retry = 40;
+            waiting = 0;
+        }
+        if (requested && (confirmed || ++waiting <= 60)) {
+            stopDirect(client);
+            return;
+        }
+
+        direct = true;
+        var key = PlayerPartsAccess.velow$modelParts();
+        for (var player : client.world.getPlayers()) {
+            if (player == client.player) continue;
+            UUID id = player.getUuid();
+            SIGNAL.observe(id, connection.getPlayerListEntry(id), player.getDataTracker().get(key));
+        }
+        if (SIGNAL.advance(connection::getPlayerListEntry)) client.options.sendClientSettings();
+    }
+
+    private static void stopDirect(MinecraftClient client) {
+        if (!direct) return;
+        direct = false;
+        if (SIGNAL.clear()) client.options.sendClientSettings();
+    }
+
+    public static int modelParts(int parts) {
+        return direct && VelowClient.SETTINGS.enabled(Settings.Option.BADGES) ? SIGNAL.modelParts(parts) : parts;
     }
 
     static void receive(ClientPlayNetworkHandler handler, UUID id, boolean active) {
@@ -71,8 +104,9 @@ public final class Badges {
     }
 
     private static Text decorate(Text original, UUID id, Settings.Option position) {
-        if (original == null || !confirmed || !requested || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
-                || !MEMBERS.contains(id)) return original;
+        if (original == null || local == null || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) return original;
+        if (!local.equals(id) && !(confirmed && MEMBERS.contains(id))
+                && !(direct && SIGNAL.known(id, connection.getPlayerListEntry(id)))) return original;
         // Local layout only. Keep team prefixes, colors and the original text tree intact.
         if (VelowClient.SETTINGS.get(position) == 1) return Text.empty().append(MARK).append(" ").append(original);
         return Text.empty().append(original).append(" ").append(MARK);

@@ -60,7 +60,7 @@ class OptimizerTest {
         assertFalse(budget.skipAmbient(100, -9));
         settings.apply(VANILLA);
         budget.reset();
-        for (var option : Settings.Option.values()) assertEquals(0, settings.get(option));
+        for (var option : Settings.Option.values()) assertEquals(option == BADGES ? 1 : 0, settings.get(option));
         assertFalse(budget.skipSign(10000));
         assertFalse(budget.skipDecor(10000));
     }

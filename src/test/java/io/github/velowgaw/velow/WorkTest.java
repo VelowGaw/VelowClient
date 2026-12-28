@@ -15,10 +15,12 @@ import static io.github.velowgaw.velow.Settings.Option.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorkTest {
-    @Test void missingAndOldConfigsOptInIndividually(@TempDir Path root) throws IOException {
+    @Test void onlyBadgesStartEnabled(@TempDir Path root) throws IOException {
         var path = root.resolve("velow.properties");
         var settings = Settings.load(path);
-        for (var key : Settings.Option.values()) assertEquals(0, settings.get(key));
+        for (var key : Settings.Option.values()) assertEquals(key == BADGES ? 1 : 0, settings.get(key));
+        Files.writeString(path, "PARTICLES=1\n");
+        assertTrue(Settings.load(path).enabled(BADGES));
         Files.writeString(path, "PARTICLES=1\nMENU=45\nBADGES=2\n");
         settings = Settings.load(path);
         assertTrue(settings.enabled(PARTICLES));
@@ -30,19 +32,23 @@ class WorkTest {
         assertThrows(IOException.class, () -> Settings.load(path));
     }
 
-    @Test void profilesNeverGrantBadgeConsentOrEnableGearHiding(@TempDir Path root) throws IOException {
+    @Test void profilesNeverOverrideBadgeChoiceOrEnableGearHiding(@TempDir Path root) throws IOException {
         var settings = new Settings();
         for (var p : Settings.Profile.values()) {
             settings.apply(p);
             assertFalse(settings.enabled(GEAR));
-            assertFalse(settings.enabled(BADGES));
+            assertTrue(settings.enabled(BADGES));
         }
         settings.step(BADGES, 1);
+        for (var p : Settings.Profile.values()) {
+            settings.apply(p);
+            assertFalse(settings.enabled(BADGES));
+        }
         settings.apply(Settings.Profile.VANILLA);
         assertTrue(settings.matches(Settings.Profile.VANILLA));
         var file = root.resolve("test.properties");
         settings.save(file);
-        assertTrue(Settings.load(file).enabled(BADGES));
+        assertFalse(Settings.load(file).enabled(BADGES));
     }
 
     @Test void badgePositionsAreIndependentLocalChoices(@TempDir Path root) throws IOException {
@@ -56,7 +62,7 @@ class WorkTest {
             assertTrue(settings.matches(p));
             assertEquals(1, settings.get(NAMETAG_SIDE));
             assertEquals(0, settings.get(TAB_SIDE));
-            assertFalse(settings.enabled(BADGES));
+            assertTrue(settings.enabled(BADGES));
         }
         settings.step(NAMETAG_SIDE, -1);
         settings.step(TAB_SIDE, 1);
@@ -64,7 +70,7 @@ class WorkTest {
         var restored = Settings.load(path);
         assertEquals(0, restored.get(NAMETAG_SIDE));
         assertEquals(1, restored.get(TAB_SIDE));
-        assertFalse(restored.enabled(BADGES));
+        assertTrue(restored.enabled(BADGES));
     }
 
     @Test void uploadPumpPreservesOrderAndMakesProgressWhenOverBudget() {

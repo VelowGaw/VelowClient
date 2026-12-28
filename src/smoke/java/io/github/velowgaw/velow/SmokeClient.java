@@ -58,6 +58,10 @@ public final class SmokeClient implements ClientModInitializer {
         if (loader.isDevelopmentEnvironment() || !engine.getMetadata().getVersion().getFriendlyString().equals(expected)
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
             throw new AssertionError("Expected exactly one engine: " + expected);
+        if (System.getProperty("velow.peers") != null) {
+            new PeerCheck().start();
+            return;
+        }
         var scene = new RenderScene();
         scene.register();
         HudRenderCallback.EVENT.register((g, delta) -> {
@@ -76,8 +80,8 @@ public final class SmokeClient implements ClientModInitializer {
                     case 0 -> {
                         if (worldTicks < 30) return;
                         checkWorld(client);
-                        checkBadge(client, false);
-                        VelowClient.SETTINGS.step(Settings.Option.BADGES, 1);
+                        if (!Badges.status().equals("badges.active")) throw new AssertionError("Missing automatic relay join: " + Badges.status());
+                        checkBadge(client, true);
                     }
                     case 1 -> {
                         if (worldTicks == 20) {
@@ -169,7 +173,7 @@ public final class SmokeClient implements ClientModInitializer {
                 openWorldCreator(client);
             } else if (!creating && client.currentScreen instanceof TitleScreen title) {
                 for (var option : Settings.Option.values()) {
-                    if (VelowClient.SETTINGS.enabled(option)) throw new AssertionError("Default: " + option);
+                    if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES)) throw new AssertionError("Default: " + option);
                 }
                 client.getWindow().setWindowedSize(1280, 720);
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
@@ -200,7 +204,7 @@ public final class SmokeClient implements ClientModInitializer {
                     press(screen, "Nametag logo");
                     if (VelowClient.SETTINGS.get(Settings.Option.NAMETAG_SIDE) != 1
                             || VelowClient.SETTINGS.get(Settings.Option.TAB_SIDE) != 0
-                            || VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) throw new AssertionError("Badge controls");
+                            || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) throw new AssertionError("Badge controls");
                 }
                 if (shown == 60) {
                     capture(client, "players.png");
@@ -237,18 +241,22 @@ public final class SmokeClient implements ClientModInitializer {
                 closingTitle = true;
             } else if (!started && client.currentScreen instanceof CreateWorldScreen create) {
                 started = true;
-                var creator = create.getWorldCreator();
-                creator.setWorldName("Velow CI");
-                creator.setSeed("147");
-                creator.setGenerateStructures(false);
-                creator.setWorldType(creator.getNormalWorldTypes().stream()
-                        .filter(t -> t.preset() != null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
-                // Superflat slimes can move or kill the stationary observer during an ABBA comparison.
-                creator.setDifficulty(Difficulty.PEACEFUL);
-                creator.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, null);
-                press(create, Text.translatable("selectWorld.create").getString());
+                createWorld(create);
             }
         });
+    }
+
+    static void createWorld(CreateWorldScreen create) {
+        var creator = create.getWorldCreator();
+        creator.setWorldName("Velow CI");
+        creator.setSeed("147");
+        creator.setGenerateStructures(false);
+        creator.setWorldType(creator.getNormalWorldTypes().stream()
+                .filter(t -> t.preset() != null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
+        // Superflat slimes can move or kill the stationary observer during an ABBA comparison.
+        creator.setDifficulty(Difficulty.PEACEFUL);
+        creator.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, null);
+        press(create, Text.translatable("selectWorld.create").getString());
     }
 
     private static void capture(MinecraftClient client, String name) {
@@ -301,7 +309,7 @@ public final class SmokeClient implements ClientModInitializer {
     }
 
     // The Yarn name changed in 1.21.2. The production intermediary name is stable.
-    private static void openWorldCreator(MinecraftClient client) {
+    static void openWorldCreator(MinecraftClient client) {
         try {
             CreateWorldScreen.class.getMethod("method_31130", MinecraftClient.class, Screen.class)
                     .invoke(null, client, client.currentScreen);

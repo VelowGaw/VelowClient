@@ -56,7 +56,7 @@ jobs:
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
           hooks=$(unzip -p dist/*.jar velowclient.mixins.json | jq '.client | length')
           unzip -p dist/*.jar VelowClient-refmap.json | jq -e --argjson hooks "$hooks" '(.mappings | length == $hooks) and (.mappings["io/github/velowgaw/velow/mixin/EntityRendererMixin"].shouldRender | startswith("Lnet/minecraft/class_"))'
-          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene|ScenePlayer'; then exit 1; fi
+          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene|ScenePlayer|PeerCheck'; then exit 1; fi
       - uses: actions/upload-artifact@v7
         with:
           name: engine-${{ matrix.mc }}
@@ -117,7 +117,7 @@ jobs:
         run: |
           (cd dist && sha256sum -c jar.sha256)
           ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke || ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke
-          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|RenderScene|ScenePlayer)(\$.*)?\.class$'; then exit 1; fi
+          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|RenderScene|ScenePlayer|PeerCheck)(\$.*)?\.class$'; then exit 1; fi
       - name: Launch the release JAR with Fabric Loader and measure the test scenes
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -138,6 +138,16 @@ jobs:
           for image in players players-compact both-left tab-left nametag-left; do test -s "run/$image.png"; done
           test -s run/world-check.txt
           test -s run/scene.txt
+      - name: Verify two Minecraft clients with the badge relay unregistered
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          mkdir -p run/pair
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\n' > run/pair/options.txt
+          xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew testUniversal -Pmc=${{ matrix.mc }} -Psmoke -Ppeers
+          grep -Fx 'host saw VelowGuest in TAB and nametag without relay' run/pair/host.txt
+          grep -Fx 'guest saw Player123 in TAB and nametag without relay' run/pair/guest/guest.txt
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -151,4 +161,6 @@ jobs:
             run/*-left.png
             run/world-check.txt
             run/scene.txt
+            run/pair/host.txt
+            run/pair/guest/guest.txt
           if-no-files-found: error

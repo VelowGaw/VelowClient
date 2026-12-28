@@ -1,0 +1,68 @@
+package io.github.velowgaw.velow;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class BadgeSignalTest {
+    private final BadgeSignal sender = new BadgeSignal(), viewer = new BadgeSignal();
+    private final Object entry = new Object();
+    private final UUID id = UUID.randomUUID();
+
+    private void sample(int parts) {
+        viewer.observe(id, entry, parts);
+        viewer.advance(key -> entry);
+    }
+
+    private void announce() {
+        for (int tick = 0; tick < 60; tick++) {
+            sender.observe(id, entry, 0);
+            sender.advance(key -> entry);
+            sample((byte)sender.modelParts(127));
+        }
+        assertTrue(viewer.known(id, entry));
+    }
+
+    @Test void skinLayersSurviveAndOneAnnouncementReachesTheWholeCrowd() {
+        UUID[] players = new UUID[100];
+        for (int i = 0; i < players.length; i++) players[i] = UUID.randomUUID();
+        int edges = 0;
+        for (int tick = 0; tick < 400; tick++) {
+            for (UUID player : players) sender.observe(player, entry, 0);
+            if (sender.advance(key -> entry)) edges++;
+            for (int mask = 0; mask < 128; mask++) assertEquals(mask, sender.modelParts(mask) & 127);
+        }
+        assertEquals(4, edges);
+        assertEquals(127, sender.modelParts(127));
+    }
+
+    @Test void ignoresOrdinaryPlayersOtherMarkersAndIncompleteAnnouncements() {
+        for (int i = 0; i < 600; i++) sample(i & 127);
+        for (int i = 0; i < 600; i++) sample(255);
+        for (int i = 0; i < 60; i++) sample(i >= 10 && i < 16 ? 128 : 0);
+        assertFalse(viewer.known(id, entry));
+        assertFalse(viewer.known(UUID.randomUUID(), entry));
+    }
+
+    @Test void knownPlayerRemainsInTabUntilTimeoutOrEntryReplacement() {
+        announce();
+        for (int i = 0; i < 500; i++) viewer.advance(key -> entry);
+        assertTrue(viewer.known(id, entry));
+        assertFalse(viewer.known(id, new Object()));
+        for (int i = 0; i < 500; i++) viewer.advance(key -> entry);
+        assertFalse(viewer.known(id, entry));
+    }
+
+    @Test void disconnectOrOptOutResetsBothDirections() {
+        announce();
+        viewer.clear();
+        assertFalse(viewer.known(id, entry));
+        for (int i = 0; i < 13; i++) sample(0);
+        assertEquals(128, viewer.modelParts(0));
+        assertTrue(viewer.clear());
+        for (int i = 0; i < 800; i++) assertFalse(viewer.advance(key -> null));
+        assertEquals(0, viewer.modelParts(0));
+    }
+}

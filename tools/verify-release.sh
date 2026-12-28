@@ -40,7 +40,8 @@ for mc in "$@"; do
   refmap=$(unzip -p "$jar" 'VelowClient-refmap.json')
   contents=$(unzip -Z1 "$jar")
   for file in VelowClient RenderBudget Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
-      BadgeRelay Badges BadgeClientPackets BadgePackets Presence ChunkWork Crowd \
+      BadgeRelay Badges BadgeClientPackets BadgePackets BadgeSignal Presence ChunkWork Crowd \
+      mixin/PlayerPartsAccess mixin/BadgeOptionsMixin \
       mixin/UploadAccess mixin/PlayerDetailMixin mixin/PlayerLabelMixin mixin/TabBadgeMixin \
       mixin/HitMarkMixin mixin/BlockDetailMixin \
       mixin/FpsLimiterMixin mixin/ParticleManagerMixin mixin/WeatherMixin mixin/CloudMixin mixin/ShadowMixin \
@@ -48,7 +49,7 @@ for mc in "$@"; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
     if [[ $file == mixin/* ]]; then grep -Fq "io/github/velowgaw/velow/$file\"" <<< "$refmap"; fi
   done
-  if grep -Eiq 'SmokeClient|RenderScene|ScenePlayer|Test.class|astralite|oneclient|\.jar$' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|RenderScene|ScenePlayer|PeerCheck|Test.class|astralite|oneclient|\.jar$' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
   fi
