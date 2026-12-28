@@ -21,6 +21,8 @@ Switching between Minecraft 1.20.1 and 1.21.4? Keep the same VelowClient file. F
 
 ### Tests and downloads
 
+The [same JAR ran on all 11 versions](https://github.com/VelowGaw/VelowClient/actions/runs/52393818937). In the terrain and 48-player tests, median frame time fell on all 11 versions. Slow frames (p95) improved on 9 of 11 versions in each test. Terrain p95 rose on 1.20.1 and 1.20.6; crowd p95 rose on 1.21.2 and 1.21.3.
+
 [Frame times and test coverage](https://github.com/VelowGaw/VelowClient/blob/main/docs/TESTING.md) · [Measurements (CSV)](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/scene.csv) · [SHA-256 checksums](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/SHA256SUMS.txt)
 
 Frame times vary by scene and version. Tests use Linux software rendering. Physical GPUs, Android launchers and two independent multiplayer clients remain unverified.

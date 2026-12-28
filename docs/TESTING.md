@@ -38,7 +38,21 @@ Compare paired measurements within a row. Runners differ, and short tests can in
 
 ## 1.3 · Results
 
-<!-- RESULTS_13 -->
+All **11 versions** launched the same JAR in [GitHub Actions run 52393818937](https://github.com/VelowGaw/VelowClient/actions/runs/52393818937) at commit `4e11be2`. Each loaded only its matching engine. All 44 screenshots placed the TAB logo and name on the same row. Every version finished the 32 queued tasks in order within 7–8 frames and rendered the ground at all eight chunk crossings.
+
+| Scene | Median frame time reduction | Lower p50 | Lower p95 | Higher p95 on |
+| --- | ---: | ---: | ---: | --- |
+| Chunk pacing | 6.16% | 11/11 | 9/11 | 1.20.1, 1.20.6 |
+| Crowd detail | 8.52% | 11/11 | 9/11 | 1.21.2, 1.21.3 |
+| Hide distant gear | 17.03% | 11/11 | 10/11 | 1.21.1 |
+| Embedded arrows | 8.64% | 11/11 | 8/11 | 1.20.2, 1.20.6, 1.21 |
+| Items & XP | 36.06% | 11/11 | 11/11 | — |
+
+Each percentage is the median across the 11 versions of `100 × (1 − on p50 / off p50)`. The 13,200 frame intervals cover five independent comparisons. Gains cannot be added together or treated as a prediction for a particular device. For example, on 1.20.6 chunk pacing reduced p50 by just 0.023 ms while p95 increased by 1.655 ms.
+
+[All frame times by version](FRAME-TIMES-1.3.md) · [Measurements (CSV)](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/scene.csv) · [Checksums](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/SHA256SUMS.txt)
+
+The offline test account cannot access Realms, and the Linux runners lack the narrator library. These services are outside the test coverage. The local world and integrated server ran on all 11 versions.
 
 ## 0.2.0 · Functional checks
 

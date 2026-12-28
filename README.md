@@ -20,6 +20,8 @@
 
 Crowd detail and gear hiding preserve nearby players, your target, and sneaking or outlined players.
 
+In [Linux software-rendering tests](docs/TESTING.md), all 11 versions showed lower median frame times. The median reduction across versions was **6.16% for terrain rebuilds** and **8.52% for a 48-player crowd**. In each scene, slow frames (p95) improved on nine versions and took longer on two.
+
 ## Optimizer
 
 These filters reduce repeated visuals and sounds. Entities keep their position, movement and interactions.
