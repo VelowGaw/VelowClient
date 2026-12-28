@@ -17,7 +17,7 @@ Switching between Minecraft 1.20.1 and 1.21.4? Keep the same VelowClient file. F
 - **Animated controls.** Right Shift opens, closes or reverses the panel. **×** returns to the previous screen. All seven pages have transitions, including the new Players page.
 - **Monitor** now counts deferred terrain work and simplified player renders alongside FPS and skipped effects.
 - **Player badges** show the VelowClient logo in TAB and above player names. Both players must opt in on a server with the included Fabric relay. Only participants receive the session UUID list. No external service is used.
-- **Independent logo positions.** Choose Left or Right for nametags and TAB separately. Profiles preserve both positions and your badge preference.
+- **Independent logo positions.** In the [Players panel](https://github.com/VelowGaw/VelowClient/blob/main/docs/players.png), place the TAB logo directly before or after the name on the same line. Set the nametag side separately. Profiles preserve both choices.
 
 ### Tests and downloads
 

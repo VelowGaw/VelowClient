@@ -75,16 +75,15 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 
 ## Player badges
 
-![VelowClient logo beside a TAB entry and an in-world player name in the test world](docs/badges.png)
-
 **Players → VelowClient badges** adds the logo to visible nametags and TAB names when both players opt in. The Players page shows whether the server supports the included Fabric relay. All performance controls work without it.
 
-**Nametag logo** and **TAB logo** each offer **Left** or **Right**. Both start on the right. Positions are saved locally, so you can move one logo without moving the other or changing what other players see.
+**TAB logo** sits on the same line as the player’s name, either **Left** or **Right**. **Nametag logo** controls the side independently above the character. Both start on the right. Positions are saved locally and only affect your view.
 
-| Nametag logo | TAB logo | Above the player | In TAB |
-| --- | --- | --- | --- |
-| Left | Right | <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> Alex | Alex <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> |
-| Right | Left | Alex <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> | <img src="src/main/resources/assets/velowclient/icon.png" width="14" alt="VelowClient"> Alex |
+| Nametag left · TAB right | Nametag right · TAB left |
+| :---: | :---: |
+| ![Logo before the overhead name and after the TAB name](docs/nametag-left.png) | ![Logo after the overhead name and before the TAB name](docs/tab-left.png) |
+
+[Players panel](docs/players.png) · [Default positions](docs/badges.png)
 
 The relay shares UUIDs among participants in the current server session. It keeps no roster on disk and contacts no external service. The logo indicates participation in the protocol. Profiles never change badge consent.
 

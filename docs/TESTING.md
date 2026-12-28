@@ -6,11 +6,23 @@
 
 Each target runs 23 JUnit tests and checks the remapped code. GitHub Actions packages all targets into one JAR. Each game job checks that file’s SHA-256, launches it with production Fabric Loader on the minimum Java runtime, and checks which engine loaded. A separate test mod checks fresh settings, all seven pages, reversible transitions, saved profiles, world filters, block debris and distant book rendering.
 
-The integrated server acknowledges a real badge opt-in. A simulated participant supplies the second label. Screenshots check all four combinations of left and right positions in TAB and above the character. The driver checks opt-out and unknown UUIDs. A roster test covers two participants joining and leaving. A live multiplayer server with two independent clients remains untested.
+The integrated server acknowledges a real badge opt-in. A simulated participant supplies the second label. Screenshots check all four combinations of left and right positions in TAB and above the character. The driver checks opt-out and unknown UUIDs, then clicks the TAB control at 720 × 480. A roster test covers two participants joining and leaving. A live multiplayer server with two independent clients remains untested.
+
+### In-world checks
+
+| Controlled input | Vanilla | Boost |
+| --- | ---: | ---: |
+| Stationary stone drops accepted for rendering | 128/128 | 1/128 |
+| Smoke particles created 36 blocks away | 128/128 | 0/128 |
+| Overlapping XP orbs, TNT or empty armor stands accepted per type | 8/8 | 1/8 |
+| Repeated block sounds filtered in one tick | 0/8 | 7/8 |
+| Block debris bursts and enchanting books filtered 30 blocks away, per type | 0/1 | 1/1 |
+
+Both profiles keep named drops, nearby smoke, larger XP orbs and equipped or differently oriented armor stands visible. The crowd checks protect the local player, the selected target and nearby or sneaking players.
 
 ### Frame timing
 
-Each scene compares Vanilla (**A**) against one enabled control (**B**) in A → B → B → A order. Each phase discards 20 warm-up frames and records 60 frame intervals at 720 × 480 with VSync off and a three-chunk render distance. Each condition has 120 measured frames. Lower median (p50) and slow-frame (p95) times are better.
+Each scene compares the Vanilla profile (**A**, VelowClient loaded with all performance controls off) against one enabled control (**B**) in A → B → B → A order. Each phase discards 20 warm-up frames and records 60 frame intervals at 720 × 480 with VSync off and a three-chunk render distance. Each condition has 120 measured frames. Lower median (p50) and slow-frame (p95) times are better.
 
 | Scene | Workload | Event counted |
 | --- | --- | --- |
