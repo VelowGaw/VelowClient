@@ -1,0 +1,14 @@
+package io.github.velowgaw.velow.ui;
+
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.text.Text;
+
+abstract class ScreenBase extends Screen {
+    ScreenBase(Text title) { super(title); }
+    protected void backdrop(DrawContext g, float delta) {
+        if (client.world == null) g.fillGradient(0, 0, width, height, 0xff465993, 0xff151e39);
+    }
+    protected void delay(ClickableWidget widget) { widget.setTooltipDelay(550); }
+}

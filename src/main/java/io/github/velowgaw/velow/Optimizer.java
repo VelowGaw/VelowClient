@@ -1,0 +1,99 @@
+package io.github.velowgaw.velow;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.SoundInstance;
+import net.minecraft.client.sound.TickableSoundInstance;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.TntEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.math.MathHelper;
+
+import static io.github.velowgaw.velow.Settings.Option.*;
+import static io.github.velowgaw.velow.VelowClient.BUDGET;
+import static io.github.velowgaw.velow.VelowClient.SETTINGS;
+
+/** Coalesce identical distant visuals within one render pass. Never merge or remove world entities. */
+public final class Optimizer {
+    private static final SpatialIndex VISUALS = new SpatialIndex(4096);
+    private static final SpatialIndex AUDIO = new SpatialIndex(256);
+
+    private Optimizer() {}
+    public static void beginFrame() { VISUALS.begin(); }
+    public static void beginTick() { AUDIO.begin(); }
+
+    public static boolean skip(Entity e, double cameraX, double cameraY, double cameraZ) {
+        var type = e.getType();
+        boolean decor = type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING;
+        boolean drop = e instanceof ItemEntity || e instanceof ExperienceOrbEntity;
+        boolean cart = e instanceof AbstractMinecartEntity || e instanceof TntEntity;
+        boolean stand = e instanceof ArmorStandEntity;
+        boolean shot = e instanceof ProjectileEntity;
+        if (!drop && !decor && !cart && !stand && !shot) return false;
+        double distance = e.squaredDistanceTo(cameraX, cameraY, cameraZ);
+        if (distance <= 16 || e.hasCustomName() || e.hasPassengers() || e.hasVehicle() || e.isOnFire()
+                || e.isInvisible() || MinecraftClient.getInstance().hasOutline(e)) return false;
+
+        Object kind = type;
+        int precision = 2, variant = 0;
+        if (decor) return BUDGET.skipDecor(distance);
+        if (drop) {
+            if (e instanceof ItemEntity item) {
+                var stack = item.getStack();
+                if (stack.isEmpty() || !StackData.plain(stack)) return false;
+                kind = stack.getItem();
+            }
+            if (BUDGET.skipItem(distance)) return true;
+            if (!SETTINGS.enabled(DROPS) || !e.isOnGround() || e.getVelocity().horizontalLengthSquared() > 0.0004
+                    || Math.abs(e.getVelocity().y) > 0.12) return false;
+            precision = BUDGET.tier() == 0 ? 2 : 1;
+        } else if (cart) {
+            if (!SETTINGS.enabled(CARTS) || e.getVelocity().lengthSquared() > 0.0025) return false;
+            precision = 4;
+        } else if (e instanceof ArmorStandEntity armor) {
+            if (armor.isMarker() || !empty(armor)) return false;
+            if (BUDGET.skipDecor(distance)) return true;
+            if (!SETTINGS.enabled(STANDS)) return false;
+            precision = 8;
+            variant = armor.isSmall() ? 1 : 0;
+        } else if (shot) {
+            if (!SETTINGS.enabled(PROJECTILES) || distance < 64) return false;
+            if (type != EntityType.ARROW && type != EntityType.SPECTRAL_ARROW) {
+                var id = EntityType.getId(type);
+                if (!id.getNamespace().equals("minecraft") || !id.getPath().equals("wind_charge")) return false;
+            }
+            // A different trajectory stays visible even if it crosses the same position.
+            var v = e.getVelocity();
+            int x = MathHelper.floor(v.x * 16), y = MathHelper.floor(v.y * 16), z = MathHelper.floor(v.z * 16);
+            if (x < -512 || x > 511 || y < -512 || y > 511 || z < -512 || z > 511) return false;
+            variant = (x + 512) << 20 | (y + 512) << 10 | (z + 512);
+            precision = 8;
+        } else return false;
+        return VISUALS.duplicate(kind, variant, MathHelper.floor(e.getX() * precision),
+                MathHelper.floor(e.getY() * precision), MathHelper.floor(e.getZ() * precision), e.getId());
+    }
+
+    private static boolean empty(ArmorStandEntity armor) {
+        if (!armor.getMainHandStack().isEmpty() || !armor.getOffHandStack().isEmpty()) return false;
+        for (var stack : armor.getArmorItems()) if (!stack.isEmpty()) return false;
+        return true;
+    }
+
+    public static boolean skipSound(SoundInstance sound) {
+        var client = MinecraftClient.getInstance();
+        if (!client.isOnThread() || !SETTINGS.enabled(SOUNDS) || client.world == null) return false;
+        SoundCategory category = sound.getCategory();
+        if (category != SoundCategory.BLOCKS && category != SoundCategory.WEATHER && category != SoundCategory.AMBIENT) return false;
+        if (sound.isRelative() || sound.isRepeatable() || sound instanceof TickableSoundInstance) return false;
+        var id = sound.getId();
+        if (!id.getNamespace().equals("minecraft")) return false;
+        // Before sound set resolution, getPitch()/getVolume() can dereference a missing sound.
+        return AUDIO.duplicate(id, category.ordinal(), MathHelper.floor(sound.getX()),
+                MathHelper.floor(sound.getY()), MathHelper.floor(sound.getZ()), 0);
+    }
+}

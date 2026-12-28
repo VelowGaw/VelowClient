@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(WeatherRendering.class)
 abstract class WeatherMixin {
-    // Second int parameter is the radius of the precipitation mesh, in blocks.
+    // Second int parameter is the precipitation mesh radius in blocks.
     @ModifyVariable(method = "buildPrecipitationPieces", at = @At("HEAD"), argsOnly = true, ordinal = 1)
     private int velow$weatherRadius(int radius) { return VelowClient.BUDGET.weather(radius); }
 }

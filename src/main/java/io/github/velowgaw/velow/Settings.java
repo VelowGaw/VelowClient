@@ -9,24 +9,27 @@ import java.util.Properties;
 
 /** Values are kept in the render thread. Zero means vanilla for every limiter. */
 public final class Settings {
-    public enum Profile { BALANCED, BOOST, BATTERY, VANILLA }
+    public enum Profile { BALANCED, BOOST, BATTERY, VANILLA, MOBILE }
 
     public enum Option {
-        // Presets: balanced, boost, battery, vanilla. Last argument: valid numeric choices.
-        DETAIL(0, 1, 2, 0, 0, 1, 2),
+        // Presets: balanced, boost, battery, vanilla, mobile. Then valid choices.
+        DETAIL(0, 1, 2, 0, 1, 0, 1, 2),
         PARTICLES, ITEMS, WEATHER, SHADOWS,
-        TARGET(60, 90, 30, 0, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
-        GAME(0, 0, 30, 0, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
-        MENU(45, 60, 30, 0, 0, 30, 45, 60),
-        BACKGROUND(15, 15, 10, 0, 0, 10, 15, 20, 30);
+        DROPS, CARTS, STANDS, PROJECTILES(false), SOUNDS,
+        CLOUDS(false), SIGNS, SPAWNERS(false), DECOR(false), BEHIND,
+        TARGET(60, 90, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
+        GAME(0, 0, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
+        MENU(45, 60, 30, 0, 30, 0, 30, 45, 60),
+        BACKGROUND(15, 15, 10, 0, 10, 0, 10, 15, 20, 30);
 
         private final int[] presets;
         private final int[] choices;
 
-        Option() { this(1, 1, 1, 0, 0, 1); }
+        Option() { this(true); }
+        Option(boolean balanced) { this(balanced ? 1 : 0, 1, 1, 0, 1, 0, 1); }
 
-        Option(int balanced, int boost, int battery, int vanilla, int... choices) {
-            presets = new int[]{balanced, boost, battery, vanilla};
+        Option(int balanced, int boost, int battery, int vanilla, int mobile, int... choices) {
+            presets = new int[]{balanced, boost, battery, vanilla, mobile};
             this.choices = choices;
         }
 

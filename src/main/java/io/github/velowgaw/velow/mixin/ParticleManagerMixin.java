@@ -21,11 +21,15 @@ abstract class ParticleManagerMixin {
             at = @At("HEAD"), cancellable = true)
     private void velow$filter(ParticleEffect effect, double x, double y, double z, double vx, double vy, double vz,
                               CallbackInfoReturnable<Particle> cir) {
-        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) return;
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES) && !VelowClient.SETTINGS.enabled(Settings.Option.BEHIND)) return;
         ParticleType<?> type = effect.getType();
         if (type.shouldAlwaysSpawn() || !velow$ambient(type)) return;
         Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        if (camera.isReady() && VelowClient.BUDGET.skipAmbient(camera.getPos().squaredDistanceTo(x, y, z))) {
+        if (!camera.isReady()) return;
+        var pos = camera.getPos();
+        var view = camera.getHorizontalPlane();
+        double forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
+        if (VelowClient.BUDGET.skipAmbient(pos.squaredDistanceTo(x, y, z), forward)) {
             cir.setReturnValue(null);
         }
     }

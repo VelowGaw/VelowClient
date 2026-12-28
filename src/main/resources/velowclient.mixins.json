@@ -1,7 +1,10 @@
 {
   "required": true,
   "package": "io.github.velowgaw.velow.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin"],
+  "compatibilityLevel": "JAVA_${javaLevel}",
+  "client": [
+    "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin", "ShadowMixin",
+    "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin"
+  ],
   "injectors": {"defaultRequire": 1}
 }

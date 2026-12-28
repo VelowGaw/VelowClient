@@ -4,7 +4,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.PressableWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
@@ -28,11 +27,11 @@ final class Panel {
     }
 
     static void icon(DrawContext g, int index, int x, int y, int size) {
-        g.drawTexture(RenderLayer::getGuiTextured, ICONS, x, y, index * 32f, 0f, size, size, 32, 32, 512, 32);
+        Textures.draw(g, ICONS, x, y, size, index * 32, 32, 512);
     }
 
     static void logo(DrawContext g, int x, int y, int size) {
-        g.drawTexture(RenderLayer::getGuiTextured, LOGO, x, y, 0f, 0f, size, size, 128, 128, 128, 128);
+        Textures.draw(g, LOGO, x, y, size, 0, 128, 128);
     }
 
     static Text styled(String s) { return Text.literal(s).styled(style -> style.withFont(FONT)); }
@@ -73,7 +72,14 @@ final class Panel {
         }
         @Override public void onPress() { action.run(); }
 
-        @Override protected void renderWidget(DrawContext g, int mx, int my, float delta) {
+        // Yarn calls this renderButton in 1.20.1 and 1.20.2, renderWidget thereafter.
+        protected void renderButton(DrawContext g, int mx, int my, float delta) {
+            paint(g);
+        }
+        protected void renderWidget(DrawContext g, int mx, int my, float delta) {
+            paint(g);
+        }
+        private void paint(DrawContext g) {
             painter.draw(g, getX(), getY(), getWidth(), getHeight(), isSelected());
             if (isFocused() && !isHovered()) g.drawBorder(getX(), getY(), getWidth(), getHeight(), TEAL);
         }

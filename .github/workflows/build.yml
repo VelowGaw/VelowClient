@@ -1,7 +1,7 @@
 name: Build VelowClient
 on:
   push:
-    branches: [main]
+    branches: [main, compatibility]
     paths-ignore: ['**.md', 'docs/**']
   pull_request:
   workflow_dispatch:
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['1.21.2', '1.21.3', '1.21.4']
+        mc: ${{ fromJSON(github.ref_name == 'compatibility' && '["1.20.1","1.20.4","1.21.1","1.21.4"]' || '["1.20.1","1.20.2","1.20.3","1.20.4","1.20.5","1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,19 +35,21 @@ jobs:
           unzip -tq dist/*.jar
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
           if unzip -Z1 dist/*.jar | grep 'SmokeClient'; then exit 1; fi
-      - name: Open settings in the development client
+      - name: Exercise controls and compare Vanilla with Boost in a flat world
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ALSOFT_DRIVERS: 'null'
         run: |
           mkdir -p run
-          printf 'onboardAccessibility:false\nguiScale:2\n' > run/options.txt
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
           xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew runClient -Pmc=${{ matrix.mc }} -Psmoke
           test -s run/velow-ui.png
+          test -s run/world-check.txt
       - uses: actions/upload-artifact@v7
         with:
           name: VelowClient-${{ matrix.mc }}
           path: |
             dist/*.jar
             run/velow-ui.png
+            run/world-check.txt
           if-no-files-found: error

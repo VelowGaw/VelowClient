@@ -32,11 +32,14 @@ public final class VelowClient implements ClientModInitializer {
         open = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.open",
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.velowclient"));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof TitleScreen || screen instanceof GameMenuScreen menu && menu.shouldShowMenu()) {
+            if (screen instanceof TitleScreen || screen instanceof GameMenuScreen && !Screens.getButtons(screen).isEmpty()) {
                 Screens.getButtons(screen).add(VelowScreen.launcher(client, screen));
             }
         });
-        ClientTickEvents.START_CLIENT_TICK.register(client -> BUDGET.beginTick());
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            BUDGET.beginTick();
+            Optimizer.beginTick();
+        });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 

@@ -18,10 +18,13 @@ import static io.github.velowgaw.velow.VelowClient.BUDGET;
 import static io.github.velowgaw.velow.VelowClient.SETTINGS;
 import static io.github.velowgaw.velow.ui.Panel.*;
 
-public final class VelowScreen extends Screen {
-    private enum Page { RENDER, FRAMES, PROFILES, MONITOR }
-    private static final int[] OPTION_ICONS = {2, 4, 5, 6, 7, 8, 1, 10, 11};
-    private static final int[] PROFILE_ICONS = {0, 14, 15, 9};
+public final class VelowScreen extends ScreenBase {
+    private enum Page {
+        RENDER(0), OPTIMIZER(14), WORLD(5), FRAMES(1), PROFILES(2), MONITOR(3);
+        final int icon;
+        Page(int icon) { this.icon = icon; }
+    }
+    private static final int[] PROFILE_ICONS = {0, 14, 15, 9, 10};
     private final Screen parent;
     private Page page = Page.RENDER;
     private int left, top, w, h, rail, body, content, gap;
@@ -58,12 +61,13 @@ public final class VelowScreen extends Screen {
         gap = w >= 430 ? 12 : 6;
         body = left + rail + gap;
         content = w - rail - 2 * gap;
+        int line = Math.min(30, (h - 90) / 6);
         for (Page p : Page.values()) {
-            addDrawableChild(new Action(left + 6, top + 49 + p.ordinal() * 28, rail - 12, 23, title(p),
+            addDrawableChild(new Action(left + 6, top + 43 + p.ordinal() * line, rail - 12, line - 2, title(p),
                     (g,x,y,b,a,over) -> {
                         if (p == page || over) box(g, x, y, b, a, p == page ? BLUE : OVER);
-                        icon(g, p.ordinal(), x + 6, y + 6, 11);
-                        fit(g, title(p), x + 21, y + 7, b - 23, p == page ? TEXT : MUTED);
+                        icon(g, p.icon, x + 5, y + a / 2 - 5, 11);
+                        fit(g, title(p), x + 19, y + a / 2 - 4, b - 20, p == page ? TEXT : MUTED);
                     }, () -> { if (p != page) { page = p; clearAndInit(); } }));
         }
         addDrawableChild(new Action(left + w - gap - 18, top + 10, 18, 18, tr("close"),
@@ -73,6 +77,8 @@ public final class VelowScreen extends Screen {
                 }, this::close));
         switch (page) {
             case RENDER -> options(Option.DETAIL, Option.PARTICLES, Option.ITEMS, Option.WEATHER, Option.SHADOWS);
+            case OPTIMIZER -> options(Option.DROPS, Option.CARTS, Option.STANDS, Option.PROJECTILES, Option.SOUNDS);
+            case WORLD -> options(Option.CLOUDS, Option.SIGNS, Option.SPAWNERS, Option.DECOR, Option.BEHIND);
             case FRAMES -> options(Option.TARGET, Option.GAME, Option.MENU, Option.BACKGROUND);
             case PROFILES -> profiles();
             case MONITOR -> { }
@@ -83,7 +89,20 @@ public final class VelowScreen extends Screen {
         int stride = (h - 44) / options.length;
         for (int i = 0; i < options.length; i++) {
             Option option = options[i];
-            row(option, OPTION_ICONS[option.ordinal()], i, stride, () -> {
+            int icon = switch (option) {
+                case DETAIL, STANDS -> 2;
+                case PARTICLES, SPAWNERS -> 4;
+                case ITEMS, DROPS, DECOR -> 5;
+                case WEATHER, CLOUDS -> 6;
+                case SHADOWS, BEHIND -> 7;
+                case TARGET, PROJECTILES -> 8;
+                case GAME -> 1;
+                case MENU, SIGNS -> 10;
+                case BACKGROUND -> 11;
+                case SOUNDS -> 3;
+                case CARTS -> 14;
+            };
+            row(option, icon, i, stride, () -> {
                 SETTINGS.step(option, hasShiftDown() ? -1 : 1);
                 changed();
             });
@@ -92,7 +111,7 @@ public final class VelowScreen extends Screen {
 
     private void profiles() {
         for (Profile p : Profile.values()) {
-            row(p, PROFILE_ICONS[p.ordinal()], p.ordinal(), (h - 44) / 4, () -> {
+            row(p, PROFILE_ICONS[p.ordinal()], p.ordinal(), (h - 44) / Profile.values().length, () -> {
                 SETTINGS.apply(p);
                 changed();
             });
@@ -133,7 +152,7 @@ public final class VelowScreen extends Screen {
         int controls = item instanceof Option opt ? (opt.toggle() ? 30 : 60) : 24;
         if (textRenderer.getWidth(styled(desc)) > content - (content >= 280 ? 39 : 8) - 8 - controls) {
             action.setTooltip(Tooltip.of(styled(desc)));
-            action.setTooltipDelay(java.time.Duration.ofMillis(550));
+            delay(action);
         }
         addDrawableChild(action);
     }
@@ -155,8 +174,8 @@ public final class VelowScreen extends Screen {
         for (Profile p : Profile.values()) if (SETTINGS.matches(p)) preset = title(p);
     }
 
-    @Override public void renderBackground(DrawContext g, int mx, int my, float delta) {
-        if (client.world == null) renderPanoramaBackground(g, delta);
+    @Override public void render(DrawContext g, int mx, int my, float delta) {
+        backdrop(g, delta);
         g.fillGradient(0, 0, width, height, 0xb50b1327, 0xd0070a16);
         box(g, left - 1, top - 1, w + 2, h + 2, LINE);
         box(g, left, top, w, h, 0xff101621);
@@ -174,6 +193,9 @@ public final class VelowScreen extends Screen {
         label(g, tr("profile"), left + 11, bottom + 8, MUTED);
         fit(g, saved ? preset : tr("error"), left + 11, bottom + 21, rail - 15, saved ? TEAL : 0xffff8787);
         if (page == Page.MONITOR) monitor(g);
+        for (var child : children()) {
+            if (child instanceof ClickableWidget button) button.render(g, mx, my, delta);
+        }
     }
 
     private void monitor(DrawContext g) {
@@ -181,22 +203,23 @@ public final class VelowScreen extends Screen {
         box(g, x, y, b, a, CARD);
         label(g, tr("history"), x + 10, y + 10, TEXT);
         int count = BUDGET.samples(), peak = 1;
-        int base = y + a - 64;
+        int base = y + a - 82;
         for (int i = 0; i < count; i++) peak = Math.max(peak, BUDGET.fps(i));
         for (int i = 0; i < 4; i++) {
-            int line = base - i * (a - 94) / 3;
+            int line = base - i * (a - 112) / 3;
             g.fill(x + 10, line, x + b - 10, line + 1, LINE);
         }
-        if (count == 0) center(g, tr("empty"), x + b / 2, y + (a - 36) / 2, MUTED);
+        if (count == 0) fit(g, tr("empty"), x + 12, y + (a - 56) / 2, b - 24, MUTED);
         for (int i = 0; i < count; i++) {
             int x2 = x + b - 10 - i * (b - 20) / RenderBudget.HISTORY;
             int x1 = x + b - 10 - (i + 1) * (b - 20) / RenderBudget.HISTORY;
-            int height = Math.max(1, BUDGET.fps(i) * (a - 94) / peak);
+            int height = Math.max(1, BUDGET.fps(i) * (a - 112) / peak);
             g.fill(x1 + 1, base - height, x2, base, i == 0 ? TEAL : BLUE);
         }
         label(g, tr("last") + ": " + BUDGET.fps(0) + " FPS", x + 10, base + 9, TEXT);
         label(g, tr("tier") + ": " + detail(BUDGET.tier()), x + 10, base + 24, MUTED);
         label(g, tr("skipped") + ": " + BUDGET.lastSkipped(), x + 10, base + 39, MUTED);
+        label(g, tr("filtered") + ": " + BUDGET.lastDraws() + " / " + BUDGET.lastSounds(), x + 10, base + 54, TEAL);
     }
 
     @Override public boolean keyPressed(int key, int scan, int modifiers) {

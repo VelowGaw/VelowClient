@@ -13,7 +13,7 @@
   "mixins": ["velowclient.mixins.json"],
   "depends": {
     "minecraft": "${mc}",
-    "java": ">=21",
+    "java": ">=${javaLevel}",
     "fabricloader": ">=${loader}",
     "fabric-api": "*"
   }
