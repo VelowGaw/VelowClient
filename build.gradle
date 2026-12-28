@@ -55,6 +55,12 @@ if (smoke) {
     sourceSets.main.java.srcDir('src/smoke/java')
     tasks.named('jar') { enabled = false }
     tasks.named('remapJar') { enabled = false }
+    // Gradle runs on 21; exercise each game on the minimum JRE advertised by the mod.
+    tasks.withType(JavaExec).configureEach {
+        if (name == 'runClient') {
+            javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaLevel) })
+        }
+    }
 }
 processResources {
     def props = [version: project.version, mc: project.mc, loader: project.loader_version, javaLevel: javaLevel,

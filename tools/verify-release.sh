@@ -2,19 +2,28 @@
 # Usage: bash tools/verify-release.sh <directory with all remapped JARs>
 set -euo pipefail
 version=$(sed -n 's/^mod_version=//p' "$(dirname "$0")/../gradle.properties")
+loader=$(sed -n 's/^loader_version=//p' "$(dirname "$0")/../gradle.properties")
 cd "${1:?Provide the release directory}"
 files=()
 for mc in 1.20.{1..6} 1.21 1.21.{1..4}; do
   jar="VelowClient-${version}+mc${mc}.jar"
   unzip -tq "$jar"
   manifest=$(unzip -p "$jar" fabric.mod.json)
-  grep -Eq '"id"[[:space:]]*:[[:space:]]*"velowclient"' <<< "$manifest"
-  grep -Eq '"minecraft"[[:space:]]*:[[:space:]]*"'"${mc//./\.}"'"' <<< "$manifest"
+  manifest=${manifest//[[:space:]]/}
+  java=21
+  if [[ $mc == 1.20.[1-4] ]]; then java=17; fi
+  for field in '"id":"velowclient"' '"environment":"client"' '"fabric-api":"*"' \
+      "\"minecraft\":\"$mc\"" "\"fabricloader\":\">=$loader\"" "\"java\":\">=$java\"" \
+      "\"version\":\"${version}+mc${mc}\""; do
+    grep -Fq "$field" <<< "$manifest" || { echo "$jar: missing $field" >&2; exit 1; }
+  done
+  refmap=$(unzip -p "$jar" 'VelowClient-refmap.json')
   contents=$(unzip -Z1 "$jar")
   for file in VelowClient RenderBudget Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
       mixin/FpsLimiterMixin mixin/ParticleManagerMixin mixin/WeatherMixin mixin/CloudMixin mixin/ShadowMixin \
       mixin/FrameMixin mixin/SignMixin mixin/SoundMixin mixin/SpawnerMixin; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
+    if [[ $file == mixin/* ]]; then grep -Fq "io/github/velowgaw/velow/$file\"" <<< "$refmap"; fi
   done
   grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
   if grep -Eiq 'SmokeClient|RenderScene|Test.class|astralite|oneclient|\.jar$' <<< "$contents"; then

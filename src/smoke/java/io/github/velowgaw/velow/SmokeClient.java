@@ -127,7 +127,7 @@ public final class SmokeClient implements ClientModInitializer {
         var frustum = new Frustum(new Matrix4f(), new Matrix4f().scaling(1f / 64));
         frustum.setPosition(eye.x, eye.y, eye.z);
         var dispatcher = client.getEntityRenderDispatcher();
-        StringBuilder report = new StringBuilder();
+        StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;
             VelowClient.SETTINGS.apply(profile);

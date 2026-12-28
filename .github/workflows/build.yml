@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: |
+            17
+            21
       - uses: gradle/actions/setup-gradle@v6
       - name: Test and remap Fabric mod
         run: ./gradlew build -Pmc=${{ matrix.mc }} --stacktrace
@@ -34,6 +36,7 @@ jobs:
           cp build/libs/VelowClient-*+mc${{ matrix.mc }}.jar dist/
           unzip -tq dist/*.jar
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
+          unzip -p dist/*.jar VelowClient-refmap.json | jq -e '(.mappings | length == 10) and (.mappings["io/github/velowgaw/velow/mixin/EntityRendererMixin"].shouldRender | startswith("Lnet/minecraft/class_"))'
           if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene'; then exit 1; fi
       - name: Exercise controls and compare Vanilla with Boost in a flat world
         env:
@@ -43,6 +46,11 @@ jobs:
           mkdir -p run
           printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
           xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew runClient -Pmc=${{ matrix.mc }} -Psmoke
+          case '${{ matrix.mc }}' in
+            1.20.[1-4]) jre=17 ;;
+            *) jre=21 ;;
+          esac
+          grep -Fx "Java $jre" run/world-check.txt
           test -s run/velow-ui.png
           test -s run/world-check.txt
           test -s run/scene.txt
