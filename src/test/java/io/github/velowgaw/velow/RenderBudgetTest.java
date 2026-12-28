@@ -15,6 +15,11 @@ class RenderBudgetTest {
     private final Settings config = new Settings();
     private final RenderBudget budget = new RenderBudget(config);
 
+    @org.junit.jupiter.api.BeforeEach void balanced() {
+        config.apply(BALANCED);
+        budget.reset();
+    }
+
     private void play(int seconds, int fps) {
         for (int i = 0; i < seconds; i++) budget.sample(fps, 144);
     }
@@ -101,7 +106,7 @@ class RenderBudgetTest {
 
     @Test void presetsRoundTripAndCorruptValuesFallBack(@TempDir Path root) throws IOException {
         Path path = root.resolve("config/velowclient.properties");
-        assertTrue(Settings.load(path).matches(BALANCED));
+        assertTrue(Settings.load(path).matches(VANILLA));
         for (Settings.Profile profile : Settings.Profile.values()) {
             config.apply(profile);
             config.save(path);
@@ -110,9 +115,9 @@ class RenderBudgetTest {
         Files.writeString(path, "DETAIL=99\nBACKGROUND=-1\nPARTICLES=0\nTARGET=bad\n");
         Settings loaded = Settings.load(path);
         assertEquals(0, loaded.get(DETAIL));
-        assertEquals(15, loaded.get(BACKGROUND));
+        assertEquals(0, loaded.get(BACKGROUND));
         assertFalse(loaded.enabled(PARTICLES));
-        assertEquals(60, loaded.get(TARGET));
+        assertEquals(0, loaded.get(TARGET));
         loaded.step(DETAIL, -1);
         assertEquals(2, loaded.get(DETAIL));
     }

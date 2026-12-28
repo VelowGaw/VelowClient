@@ -21,8 +21,14 @@ abstract class ParticleManagerMixin {
             at = @At("HEAD"), cancellable = true)
     private void velow$filter(ParticleEffect effect, double x, double y, double z, double vx, double vy, double vz,
                               CallbackInfoReturnable<Particle> cir) {
-        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES) && !VelowClient.SETTINGS.enabled(Settings.Option.BEHIND)) return;
         ParticleType<?> type = effect.getType();
+        // Preserve the explosion emitter, its first flashes, and all close combat feedback.
+        if (type == ParticleTypes.EXPLOSION && VelowClient.SETTINGS.enabled(Settings.Option.BURSTS)) {
+            Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+            if (camera.isReady() && VelowClient.BUDGET.skipBurst(camera.getPos().squaredDistanceTo(x, y, z))) cir.setReturnValue(null);
+            return;
+        }
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES) && !VelowClient.SETTINGS.enabled(Settings.Option.BEHIND)) return;
         if (type.shouldAlwaysSpawn() || !velow$ambient(type)) return;
         Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
         if (!camera.isReady()) return;

@@ -1,0 +1,55 @@
+package io.github.velowgaw.velow;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.text.Text;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+public final class Badges {
+    private static final Set<UUID> MEMBERS = new HashSet<>();
+    private static final Text MARK = Text.literal(" [V]").styled(s -> s.withColor(0x68b5ff).withBold(true));
+    private static ClientPlayNetworkHandler connection;
+    private static boolean requested, confirmed;
+
+    private Badges() { }
+
+    static void init() {
+        BadgeClientPackets.init();
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> reset(handler));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset(null));
+    }
+
+    private static void reset(ClientPlayNetworkHandler handler) {
+        MEMBERS.clear();
+        requested = confirmed = false;
+        connection = handler;
+    }
+
+    static void tick(MinecraftClient client) {
+        if (connection == null || client.getNetworkHandler() != connection || client.player == null) return;
+        boolean enabled = VelowClient.SETTINGS.enabled(Settings.Option.BADGES);
+        if (requested == confirmed && enabled != requested && BadgeClientPackets.send(enabled)) {
+            requested = enabled;
+            MEMBERS.clear();
+        }
+    }
+
+    static void receive(ClientPlayNetworkHandler handler, UUID id, boolean active) {
+        var player = MinecraftClient.getInstance().player;
+        if (handler == null || handler != connection || player == null) return;
+        if (id.equals(player.getUuid())) confirmed = active;
+        if (!requested) return;
+        if (active && MEMBERS.size() < 4096) MEMBERS.add(id);
+        else if (!active) MEMBERS.remove(id);
+    }
+
+    public static Text label(Text original, UUID id) {
+        if (original == null || !confirmed || !requested || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
+                || !MEMBERS.contains(id)) return original;
+        return Text.empty().append(original).append(MARK);
+    }
+}

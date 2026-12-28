@@ -64,6 +64,7 @@ if (smoke) {
 }
 processResources {
     def props = [version: project.version, mc: project.mc, loader: project.loader_version, javaLevel: javaLevel,
+                 gear: modern ? '' : ', "GearMixin"',
                  smoke: smoke ? ', "io.github.velowgaw.velow.SmokeClient"' : '']
     inputs.properties(props)
     filesMatching(['fabric.mod.json','velowclient.mixins.json']) { expand(props) }

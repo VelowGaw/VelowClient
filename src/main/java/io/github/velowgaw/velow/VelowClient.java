@@ -24,6 +24,7 @@ public final class VelowClient implements ClientModInitializer {
     private long nextSample;
 
     @Override public void onInitializeClient() {
+        Badges.init();
         open = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.open",
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.velowclient"));
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
@@ -34,6 +35,8 @@ public final class VelowClient implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
+        Badges.tick(client);
+        Crowd.tick(client);
         if (lastWorld != client.world) {
             lastWorld = client.world;
             BUDGET.reset();
@@ -66,7 +69,7 @@ public final class VelowClient implements ClientModInitializer {
     private static Settings load() {
         try { return Settings.load(FILE); }
         catch (IOException e) {
-            LOG.warn("Could not read {}. Using Balanced.", FILE, e);
+            LOG.warn("Could not read {}. Using Vanilla.", FILE, e);
             return new Settings();
         }
     }

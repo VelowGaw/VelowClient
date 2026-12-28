@@ -17,6 +17,8 @@ public final class Settings {
         PARTICLES, ITEMS, WEATHER, SHADOWS,
         DROPS, CARTS, STANDS, PROJECTILES(false), SOUNDS,
         CLOUDS(false), SIGNS, SPAWNERS(false), DECOR(false), BEHIND,
+        CHUNKS, CROWD, BURSTS(false),
+        GEAR(0, 0, 0, 0, 0, 0, 1), BADGES(0, 0, 0, 0, 0, 0, 1),
         TARGET(60, 90, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         GAME(0, 0, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         MENU(45, 60, 30, 0, 30, 0, 30, 45, 60),
@@ -43,7 +45,8 @@ public final class Settings {
 
     private final int[] values = new int[Option.values().length];
 
-    public Settings() { apply(Profile.BALANCED); }
+    // Zero-initialized, including missing keys in pre-0.3 configurations.
+    public Settings() { }
 
     public int get(Option option) { return values[option.ordinal()]; }
     public boolean enabled(Option option) { return get(option) != 0; }
@@ -54,11 +57,15 @@ public final class Settings {
     }
 
     public void apply(Profile profile) {
-        for (Option option : Option.values()) values[option.ordinal()] = option.presets[profile.ordinal()];
+        for (Option option : Option.values()) {
+            if (option != Option.BADGES) values[option.ordinal()] = option.presets[profile.ordinal()];
+        }
     }
 
     public boolean matches(Profile profile) {
-        for (Option option : Option.values()) if (get(option) != option.presets[profile.ordinal()]) return false;
+        for (Option option : Option.values()) {
+            if (option != Option.BADGES && get(option) != option.presets[profile.ordinal()]) return false;
+        }
         return true;
     }
 

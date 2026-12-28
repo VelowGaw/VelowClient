@@ -3,13 +3,16 @@
   "id": "velowclient",
   "name": "VelowClient",
   "version": "${version}",
-  "environment": "client",
+  "environment": "*",
   "authors": ["VelowGaw"],
   "description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
   "contact": {"sources": "https://github.com/VelowGaw/VelowClient"},
   "license": "LicenseRef-All-Rights-Reserved",
   "icon": "assets/velowclient/icon.png",
-  "entrypoints": {"client": ["io.github.velowgaw.velow.VelowClient"${smoke}]},
+  "entrypoints": {
+    "main": ["io.github.velowgaw.velow.BadgeRelay"],
+    "client": ["io.github.velowgaw.velow.VelowClient"${smoke}]
+  },
   "mixins": ["velowclient.mixins.json"],
   "depends": {
     "minecraft": "${mc}",

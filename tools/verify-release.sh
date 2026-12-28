@@ -12,7 +12,7 @@ for mc in 1.20.{1..6} 1.21 1.21.{1..4}; do
   manifest=${manifest//[[:space:]]/}
   java=21
   if [[ $mc == 1.20.[1-4] ]]; then java=17; fi
-  for field in '"id":"velowclient"' '"environment":"client"' '"fabric-api":"*"' \
+  for field in '"id":"velowclient"' '"environment":"*"' '"fabric-api":"*"' '"main":["io.github.velowgaw.velow.BadgeRelay"]' \
       "\"minecraft\":\"$mc\"" "\"fabricloader\":\">=$loader\"" "\"java\":\">=$java\"" \
       "\"version\":\"${version}+mc${mc}\""; do
     grep -Fq "$field" <<< "$manifest" || { echo "$jar: missing $field" >&2; exit 1; }
@@ -20,6 +20,8 @@ for mc in 1.20.{1..6} 1.21 1.21.{1..4}; do
   refmap=$(unzip -p "$jar" 'VelowClient-refmap.json')
   contents=$(unzip -Z1 "$jar")
   for file in VelowClient RenderBudget Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
+      BadgeRelay Badges BadgeClientPackets BadgePackets Presence ChunkWork Crowd \
+      mixin/UploadAccess mixin/PlayerDetailMixin mixin/PlayerLabelMixin mixin/TabBadgeMixin \
       mixin/FpsLimiterMixin mixin/ParticleManagerMixin mixin/WeatherMixin mixin/CloudMixin mixin/ShadowMixin \
       mixin/FrameMixin mixin/SignMixin mixin/SoundMixin mixin/SpawnerMixin mixin/KeyboardMixin; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"

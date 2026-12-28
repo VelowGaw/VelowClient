@@ -16,6 +16,7 @@ public final class RenderBudget {
     private final Settings settings;
     private int cursor, count, slow, fast, tier, admitted;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
+    private int paced, lastPaced, simplified, lastSimplified, bursts;
 
     public RenderBudget(Settings settings) {
         this.settings = settings;
@@ -33,6 +34,12 @@ public final class RenderBudget {
     int pendingDraws() { return draws; }
     public void skippedDraw() { draws++; }
     public void skippedSound() { sounds++; }
+    public void paced() { paced++; }
+    public void simplified() { simplified++; }
+    public int lastPaced() { return lastPaced; }
+    public int lastSimplified() { return lastSimplified; }
+    int pendingPaced() { return paced; }
+    int pendingSimplified() { return simplified; }
     public int signRange() { return 24 - 6 * tier; }
     public int decorRange() { return 48 - 12 * tier; }
     public int particleRange() { return LEVELS[tier].particleRange; }
@@ -43,13 +50,14 @@ public final class RenderBudget {
     public void reset() {
         tier = settings.get(DETAIL);
         cursor = count = lastSkipped = lastDraws = lastSounds = 0;
+        lastPaced = lastSimplified = 0;
         interrupt();
     }
 
-    public void beginTick() { admitted = 0; }
+    public void beginTick() { admitted = bursts = 0; }
 
     // Ignore pauses, menus, loading spikes and intentionally slow background frames.
-    public void interrupt() { admitted = skipped = draws = sounds = slow = fast = 0; }
+    public void interrupt() { admitted = bursts = skipped = draws = sounds = paced = simplified = slow = fast = 0; }
 
     public int cap(int vanilla, boolean focused, boolean menu) {
         int result = vanilla;
@@ -72,7 +80,9 @@ public final class RenderBudget {
         lastSkipped = skipped;
         lastDraws = draws;
         lastSounds = sounds;
-        skipped = draws = sounds = 0;
+        lastPaced = paced;
+        lastSimplified = simplified;
+        skipped = draws = sounds = paced = simplified = 0;
         int base = settings.get(DETAIL);
         int target = Math.min(settings.get(TARGET), cap(vanillaLimit, true, false));
         if (target <= 0) { tier = base; slow = fast = 0; return; }
@@ -84,6 +94,12 @@ public final class RenderBudget {
 
     public boolean skipAmbient(double distanceSquared) {
         return skipAmbient(distanceSquared, 0);
+    }
+
+    public boolean skipBurst(double distanceSquared) {
+        if (!settings.enabled(BURSTS) || distanceSquared <= 64 || bursts++ < 6 - tier * 2) return false;
+        skipped++;
+        return true;
     }
 
     public boolean skipAmbient(double distanceSquared, double forward) {
