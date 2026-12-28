@@ -30,7 +30,15 @@ group = 'io.github.velowgaw'
 version = "${mod_version}+mc${mc}"
 base { archivesName = 'VelowClient' }
 
-repositories { mavenCentral() }
+// Loom already adds Maven Central. Prefer Google's Central mirror for CI's parallel downloads.
+repositories {
+    def central = findByName('MavenRepo')
+    def mirror = maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    if (central != null) {
+        remove(mirror)
+        add(indexOf(central), mirror)
+    }
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${mc}"

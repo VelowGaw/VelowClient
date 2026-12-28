@@ -182,7 +182,8 @@ public final class SmokeClient implements ClientModInitializer {
                     press(screen, "Optimizer");
                 }
                 if (shown == 35) {
-                    if (screen.children().size() < 14) throw new AssertionError("Missing optimizer controls");
+                    // The driver is remapped in isolation. Resolve inherited methods on Minecraft's Screen.
+                    if (client.currentScreen.children().size() < 14) throw new AssertionError("Missing optimizer controls");
                     capture(client, "velow-ui.png");
                     press(screen, "Chunk pacing");
                     press(screen, "Item & XP optimizer");
