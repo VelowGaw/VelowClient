@@ -2,7 +2,32 @@
 
 [GitHub Actions](https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml) runs the Minecraft Java development client in a flat world on Linux with Xvfb and Mesa software rendering. The test client is excluded from release JARs.
 
-## Functional checks
+## 0.3.0 · Coverage
+
+Each build runs 19 JUnit tests, checks the remapped JAR, then launches the game on its minimum Java runtime. The client checks off-by-default settings, the seven pages, closing and reversing the menu, and saved profiles. Screenshots capture the Optimizer page and player logos.
+
+The integrated server acknowledges a real badge opt-in. A local test player supplies a second label, and the client renders the TAB list. The test checks the logo color in both screenshot regions, verifies an unknown UUID stays unmarked, and checks opt-out. A separate roster test covers two participants joining and leaving. A live multiplayer server with two independent clients remains untested.
+
+### Frame timing
+
+Each scene compares Vanilla (**A**) against one enabled control (**B**) in A → B → B → A order. Each phase discards 20 warm-up frames and records 60 frame intervals at 720 × 480 with VSync off and a three-chunk render distance. Each condition has 120 measured frames. Lower median (p50) and slow-frame (p95) times are better.
+
+| Scene | Workload | Event counted |
+| --- | --- | --- |
+| Chunk pacing | Request terrain rebuilds across 65 × 65 blocks every five frames. | A deferred submission, a rebuild moved to a worker, or an upload pass with work left. A section may be counted again. |
+| Crowd detail | 48 stationary player models with outer layers, iron chestplates and swords, 15–21 blocks ahead. | One simplified player render. |
+| Hide distant gear | Same 48 players, equipment filter alone. | One skipped set of feature layers. |
+| Items & XP | 256 overlapping stacks of stone six blocks ahead. | One skipped item render. |
+
+The client also checks ordering and completion of 32 upload tasks, then crosses eight chunk boundaries and verifies the ground renders at each stop. These checks are separate from the timed rebuild scene. It measures terrain rendering work, excluding server generation and network latency.
+
+Compare paired measurements within a row. Runners differ, and short tests can include unrelated pauses. A slower result means the option took longer in that run. Physical GPUs, Android launchers and replacement chunk renderers remain unverified.
+
+## 0.3.0 · Results
+
+<!-- RESULTS_03 -->
+
+## 0.2.0 · Functional checks
 
 The client sends Right Shift press, repeat, and release events through Minecraft’s keyboard handler during gameplay and on the title and pause screens. It checks that holding the key does not toggle twice, clicks the **×** button, switches profiles, checks saved settings, and compares Vanilla with Boost.
 
@@ -15,13 +40,13 @@ The client sends Right Shift press, repeat, and release events through Minecraft
 
 Named drops, equipped armor stands, and nearby smoke passed both profiles.
 
-## Frame timing
+### Frame timing
 
 The client renders 256 identical stacks of stone at the same position, six blocks in front of the camera. It compares Vanilla (A) with only the item and XP optimizer enabled (B). The test runs A → B → B → A at 720 × 480 with VSync off and a three-chunk render distance. Each phase discards 15 warm-up frames and records 30 frame intervals.
 
 Median (p50) and 95th percentile (p95) frame times are in milliseconds. Lower values mean shorter frame intervals. This scene isolates overlapping items. Results on physical GPUs, mobile launchers, and less crowded worlds may differ.
 
-## v0.2.0 results
+### 0.2.0 results
 
 All 11 versions passed the [automated test run](https://github.com/VelowGaw/VelowClient/actions/runs/52377874960) on commit `4fd7ac7`. The optimizer skipped 255 duplicate item renders per measured frame in this scene. Each row compares two settings on the same runner. Hardware can differ between rows.
 

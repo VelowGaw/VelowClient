@@ -173,7 +173,7 @@ final class RenderScene {
 
     private void checkDrain() {
         if (traveled != 0) { travel(); return; }
-        if (++frame == 1 && drained > 8) throw new AssertionError("Pacing bypassed: " + drained);
+        if (++frame == 1 && drained > 5) throw new AssertionError("Pacing bypassed: " + drained);
         if (frame > 90) throw new AssertionError("Stalled queue");
         if (drained < 32) return;
         report.append("32 FIFO probes drained in ").append(frame).append(" frames\n");

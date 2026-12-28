@@ -56,7 +56,7 @@ class WorkTest {
         assertTrue(ChunkWork.pump(queue, 0, clock::get));
         assertEquals(1, results.size());
         assertTrue(ChunkWork.pump(queue, 2, () -> 0));
-        assertEquals(5, results.size());
+        assertEquals(4, results.size());
         while (ChunkWork.pump(queue, 0, () -> 0)) { }
         assertFalse(ChunkWork.pump(queue, 0, clock::get));
         assertEquals(50, results.size());

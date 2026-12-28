@@ -10,8 +10,8 @@ public final class ChunkWork {
     public static boolean pump(Queue<Runnable> uploads, int tier, LongSupplier clock) {
         if (uploads.isEmpty()) return false;
         long start = clock.getAsLong();
-        long nanos = 1_500_000L - 375_000L * tier;
-        int remaining = 8 - 2 * tier;
+        long nanos = 1_000_000L - 200_000L * tier;
+        int remaining = 5 - tier;
         do {
             Runnable next = uploads.poll();
             if (next == null) return false;

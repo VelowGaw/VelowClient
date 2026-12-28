@@ -18,23 +18,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WorldRenderer.class)
 abstract class FrameMixin {
-    @Unique private int velow$immediate, velow$remaining;
+    @Unique private int velow$remaining;
+    @Unique private int velow$overflow, velow$priority;
+    @Unique private long velow$firstSubmission;
 
     @Inject(method = "render", at = @At("HEAD"))
     private void velow$beginFrame(CallbackInfo ci) {
         Optimizer.beginFrame();
-        velow$immediate = 0;
-        velow$remaining = 5 - VelowClient.BUDGET.tier();
+        // Rotate one extra slot when the same nearby sections keep becoming dirty.
+        velow$priority = velow$priority < velow$overflow ? velow$priority + 1 : 0;
+        velow$overflow = 0;
+        velow$firstSubmission = 0;
+        velow$remaining = VelowClient.BUDGET.tier() == 2 ? 2 : 3;
     }
 
     @WrapOperation(method = "updateChunks", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk;needsRebuild()Z"))
     private boolean velow$limitSubmissions(ChunkBuilder.BuiltChunk section, Operation<Boolean> vanilla) {
         if (!vanilla.call(section)) return false;
-        if (!VelowClient.SETTINGS.enabled(Settings.Option.CHUNKS) || section.needsImportantRebuild()
-                || !section.shouldBuild()) return true;
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.CHUNKS) || section.needsImportantRebuild()) return true;
         var pos = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
-        if (section.getBoundingBox().contains(pos) || velow$remaining-- > 0) return true;
+        if (section.getBoundingBox().contains(pos)) return true;
+        if (velow$remaining > 0) {
+            if (!section.shouldBuild()) return true; // Missing neighbors cannot consume a slot.
+            long now = System.nanoTime();
+            if (velow$firstSubmission == 0) velow$firstSubmission = now;
+            if (now - velow$firstSubmission < 900_000L) {
+                velow$remaining--;
+                return true;
+            }
+            velow$remaining = 0;
+        }
+        if (++velow$overflow == velow$priority) return true;
         // Leave the dirty flag set. Vanilla revisits visible sections in camera order next frame.
         VelowClient.BUDGET.paced();
         return false;
@@ -58,7 +73,7 @@ abstract class FrameMixin {
     private void velow$rebuild(ChunkBuilder builder, ChunkBuilder.BuiltChunk section,
                                ChunkRendererRegionBuilder region, Operation<Void> vanilla) {
         // Never delay a player edit or the section containing the camera.
-        if (VelowClient.SETTINGS.enabled(Settings.Option.CHUNKS) && velow$immediate++ > 0
+        if (VelowClient.SETTINGS.enabled(Settings.Option.CHUNKS)
                 && !section.needsImportantRebuild() && !section.getBoundingBox().contains(
                 MinecraftClient.getInstance().gameRenderer.getCamera().getPos())) {
             section.scheduleRebuild(builder, region);
