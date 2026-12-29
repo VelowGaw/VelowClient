@@ -29,15 +29,25 @@ jobs:
       - name: Compile and test the separate 26.3 port (not yet included in release assembly)
         working-directory: next
         run: sh gradlew build --stacktrace
+      - name: Install Mesa EGL and software Vulkan for SDL's headless window
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
       - name: Open the production 26.3 client and exercise the native UI and world
         working-directory: next
+        timeout-minutes: 8
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          SDL_VIDEO_DRIVER: x11
+          # SDL's sRGB GLX visual selection fails under Xvfb. Use Mesa's real EGL context,
+          # without spoofing OpenGL versions or skipping any in-game assertions.
+          SDL_VIDEO_FORCE_EGL: '1'
           ALSOFT_DRIVERS: 'null'
         run: |
           mkdir -p run
           printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
-          xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew testPort --stacktrace
+          xvfb-run -a -s '-screen 0 1600x900x24' glxinfo -B > run/graphics.txt
+          timeout --kill-after=20s 6m xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew --no-daemon testPort --stacktrace
           grep -Fx 'Java 25' run/world-check.txt
           grep -Fx 'Engine 26.3' run/world-check.txt
       - uses: actions/upload-artifact@v7
@@ -50,6 +60,7 @@ jobs:
             next/build/test-results/test/
             next/run/*.png
             next/run/world-check.txt
+            next/run/graphics.txt
             next/run/logs/latest.log
             next/run/crash-reports/
           if-no-files-found: warn
