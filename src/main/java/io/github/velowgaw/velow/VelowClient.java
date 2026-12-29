@@ -19,6 +19,8 @@ public final class VelowClient implements ClientModInitializer {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("velowclient.properties");
     public static final Settings SETTINGS = load();
     public static final RenderBudget BUDGET = new RenderBudget(SETTINGS);
+    private static final Path UI_FILE = FILE.resolveSibling("velowclient-ui.properties");
+    public static final Appearance LOOK = appearance();
     private static KeyBinding open;
     private Object lastWorld;
     private long nextSample;
@@ -79,5 +81,15 @@ public final class VelowClient implements ClientModInitializer {
     public static boolean save() {
         try { SETTINGS.save(FILE); return true; }
         catch (IOException e) { LOG.warn("Could not save {}", FILE, e); return false; }
+    }
+
+    private static Appearance appearance() {
+        try { return Appearance.load(UI_FILE); }
+        catch (IOException e) { LOG.warn("Could not read appearance settings", e); return new Appearance(); }
+    }
+
+    public static boolean saveAppearance() {
+        try { LOOK.save(UI_FILE); return true; }
+        catch (IOException e) { LOG.warn("Could not save appearance settings", e); return false; }
     }
 }

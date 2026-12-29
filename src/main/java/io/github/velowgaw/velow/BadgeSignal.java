@@ -46,7 +46,8 @@ final class BadgeSignal {
         if (listing == null) return;
         Peer peer = peers.get(id);
         if (peer == null || peer.listing != listing) {
-            if (peers.size() >= 4096) return;
+            // Replacement is not growth: a refreshed TAB entry must not get stuck at capacity.
+            if (peer == null && peers.size() >= 4096) return;
             peer = new Peer(listing);
             peers.put(id, peer);
         }

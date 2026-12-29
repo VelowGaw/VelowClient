@@ -12,4 +12,6 @@ abstract class ScreenBase extends Screen {
         if (client.world == null) renderPanoramaBackground(g, delta);
     }
     protected void delay(ClickableWidget widget) { widget.setTooltipDelay(Duration.ofMillis(550)); }
+    protected boolean wheel(double x, double y, double amount) { return false; }
+    @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) { return wheel(x, y, vertical); }
 }

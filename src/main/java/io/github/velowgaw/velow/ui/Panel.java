@@ -7,23 +7,39 @@ import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
+import io.github.velowgaw.velow.Appearance;
+import io.github.velowgaw.velow.VelowClient;
 
 /** Shared painting primitives; all positions in Minecraft GUI units. */
 final class Panel {
-    static final int TEXT = 0xfff1f5ff, MUTED = 0xffacb8cc, BLUE = 0xff3259f5, LINE = 0xff303b50;
-    static final int CARD = 0xff1a2230, OVER = 0xff253249, TEAL = 0xff66e4c2;
     private static final Identifier FONT = Identifier.of("velowclient", "ui");
+    private static final Identifier HEADING = Identifier.of("velowclient", "heading");
     private static final Identifier ICONS = Identifier.of("velowclient", "icons.png");
     private static final Identifier LOGO = Identifier.of("velowclient", "icon.png");
 
     private Panel() {}
+    static Appearance.Theme palette() { return VelowClient.LOOK.theme(); }
+    static int alpha(int color, int alpha) { return color & 0xffffff | Math.max(0, Math.min(255, alpha)) << 24; }
+    static int blend(int a, int b, float amount) {
+        float t = Math.max(0, Math.min(1, amount));
+        int r = (int)((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t);
+        int g = (int)((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t);
+        int blue = (int)((a & 255) * (1 - t) + (b & 255) * t);
+        return 0xff000000 | r << 16 | g << 8 | blue;
+    }
 
     static void box(DrawContext g, int x, int y, int w, int h, int color) {
-        g.fill(x + 3, y, x + w - 3, y + 1, color);
-        g.fill(x + 1, y + 1, x + w - 1, y + 3, color);
-        g.fill(x, y + 3, x + w, y + h - 3, color);
-        g.fill(x + 1, y + h - 3, x + w - 1, y + h - 1, color);
-        g.fill(x + 3, y + h - 1, x + w - 3, y + h, color);
+        if (w < 1 || h < 1) return;
+        if (w < 12 || h < 12) { g.fill(x, y, x + w, y + h, color); return; }
+        g.fill(x + 5, y, x + w - 5, y + 1, color);
+        g.fill(x + 3, y + 1, x + w - 3, y + 2, color);
+        g.fill(x + 2, y + 2, x + w - 2, y + 3, color);
+        g.fill(x + 1, y + 3, x + w - 1, y + 5, color);
+        g.fill(x, y + 5, x + w, y + h - 5, color);
+        g.fill(x + 1, y + h - 5, x + w - 1, y + h - 3, color);
+        g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, color);
+        g.fill(x + 3, y + h - 2, x + w - 3, y + h - 1, color);
+        g.fill(x + 5, y + h - 1, x + w - 5, y + h, color);
     }
 
     static void icon(DrawContext g, int index, int x, int y, int size) {
@@ -36,6 +52,11 @@ final class Panel {
 
     static Text styled(String s) { return Text.literal(s).styled(style -> style.withFont(FONT)); }
 
+    static void heading(DrawContext g, String s, int x, int y) {
+        g.drawText(MinecraftClient.getInstance().textRenderer,
+                Text.literal(s).styled(style -> style.withFont(HEADING)), x, y, palette().text, false);
+    }
+
     static void label(DrawContext g, String s, int x, int y, int color) {
         g.drawText(MinecraftClient.getInstance().textRenderer, styled(s), x, y, color, false);
     }
@@ -47,6 +68,7 @@ final class Panel {
     }
 
     static void fit(DrawContext g, String s, int x, int y, int w, int color) {
+        if (w < 10) return;
         var font = MinecraftClient.getInstance().textRenderer;
         Text text = styled(s);
         if (font.getWidth(text) <= w) g.drawText(font, text, x, y, color, false);
@@ -81,7 +103,7 @@ final class Panel {
         }
         private void paint(DrawContext g) {
             painter.draw(g, getX(), getY(), getWidth(), getHeight(), isSelected());
-            if (isFocused() && !isHovered()) g.drawBorder(getX(), getY(), getWidth(), getHeight(), TEAL);
+            if (isFocused() && !isHovered()) g.drawBorder(getX(), getY(), getWidth(), getHeight(), palette().accent);
         }
 
         @Override protected void appendClickableNarrations(NarrationMessageBuilder builder) {

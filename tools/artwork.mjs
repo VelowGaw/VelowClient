@@ -37,11 +37,19 @@ function paint(name, w, h, pixel) {
     chunk('IDAT', deflateSync(bytes, {level: 9})), chunk('IEND', Buffer.alloc(0))]));
 }
 
-paint('icon.png', 128, 128, (x, y) => {
-  if (Math.hypot(Math.max(0, Math.abs(x - 12) - 6), Math.max(0, Math.abs(y - 12) - 6)) > 6) return;
-  if (y >= 6 && y < 19 && x > 14.9 - (y - 6) * .53 && x < 20.5 - (y - 6) * .60) return [255,255,255];
-  if (y >= 6 && y < 16 && x > 3.2 + (y - 6) * .54 && x < 8.8 + (y - 6) * .52 && x < 13 - (y - 6) * .48) return [159,232,255];
-  return [35 + y * 2.3, 145 - y * 3.9 + x, 255];
+// Original flat ribbon monogram. Same geometry as docs/brand-1.4.svg; no image-model assets.
+function polygon(points, x, y) {
+  let inside = false;
+  for (let i = 0,j = points.length - 1; i < points.length; j = i++) {
+    const [a,b] = points[i], [c,d] = points[j];
+    if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) inside = !inside;
+  }
+  return inside;
+}
+paint('icon.png',128,128,(x,y) => {
+  if (polygon([[2,4],[7.2,4],[12,14.2],[9.4,20]],x,y)) return [226,235,247];
+  if (polygon([[16.8,4],[22,4],[13.6,21],[8.4,21]],x,y)) return [65,111,226];
+  if (polygon([[15.7,4],[17.7,4],[15.2,9],[13.2,9]],x,y)) return [155,190,230];
 });
 
 function path(...p) {

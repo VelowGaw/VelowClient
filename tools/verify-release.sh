@@ -7,7 +7,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "${1:?Provide the release directory}"
 shift
-if (( !$# )); then set -- 1.20.{1..6} 1.21 1.21.{1..4}; fi
+if (( !$# )); then set -- 1.20.1 1.21.1 1.21.4; fi
 outer="VelowClient-${version}.jar"
 unzip -tq "$outer"
 manifest=$(unzip -p "$outer" fabric.mod.json)
@@ -19,6 +19,8 @@ contents=$(unzip -Z1 "$outer")
 [[ $(grep -c '\.jar$' <<< "$contents") == "$#" ]]
 if grep -Eq '\.class$' <<< "$contents"; then exit 1; fi
 grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
+grep -Fxq 'assets/velowclient/font/plex-OFL.txt' <<< "$contents"
+grep -Fxq 'assets/velowclient/font/heading.json' <<< "$contents"
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
 cmp <(unzip -p "$outer" assets/velowclient/icon.png) <(unzip -p "$outer" assets/velowclient/textures/font/icon.png)
 for mc in "$@"; do
@@ -40,7 +42,8 @@ for mc in "$@"; do
   refmap=$(unzip -p "$jar" 'VelowClient-refmap.json')
   contents=$(unzip -Z1 "$jar")
   for file in VelowClient RenderBudget Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
-      BadgeRelay Badges BadgeClientPackets BadgePackets BadgeSignal Presence ChunkWork Crowd \
+      BadgeRelay Badges BadgeClientPackets BadgePackets BadgeSignal Presence ChunkWork Crowd Appearance \
+      ui/MenuLayout \
       mixin/PlayerPartsAccess mixin/BadgeOptionsMixin \
       mixin/UploadAccess mixin/PlayerDetailMixin mixin/PlayerLabelMixin mixin/TabBadgeMixin \
       mixin/HitMarkMixin mixin/BlockDetailMixin \

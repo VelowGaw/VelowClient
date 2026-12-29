@@ -234,7 +234,30 @@ public final class SmokeClient implements ClientModInitializer {
                     press(screen, "Balanced");
                     press(screen, "Monitor");
                 }
-                if (shown != 85) return;
+                if (shown == 80) press(screen, "Appearance");
+                if (shown >= 85 && shown < 125 && shown % 5 == 0) {
+                    var theme = Appearance.Theme.values()[(shown - 85) / 5];
+                    press(screen, theme.name().substring(0, 1) + theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));
+                }
+                if (shown >= 87 && shown < 127 && (shown - 87) % 5 == 0) {
+                    capture(client, "theme-" + VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT) + ".png");
+                    try {
+                        var look = Appearance.load(Path.of("config/velowclient-ui.properties"));
+                        if (look.theme() != VelowClient.LOOK.theme()) throw new AssertionError("Theme not saved");
+                        if (!VelowClient.SETTINGS.matches(Settings.Profile.BALANCED)) throw new AssertionError("Theme changed profile");
+                    } catch (IOException e) { throw new UncheckedIOException(e); }
+                }
+                if (shown == 130) {
+                    press(screen, "Slate");
+                    // Last controls are on the scrollable part of Appearance.
+                    press(screen, "Menu effects");
+                    if (VelowClient.LOOK.effects() != Appearance.Effects.ATMOSPHERE) throw new AssertionError("Effect switch");
+                    press(screen, "Menu effects");
+                    if (VelowClient.LOOK.effects() != Appearance.Effects.OFF) throw new AssertionError("Effects off");
+                    press(screen, "Menu effects");
+                    press(screen, "Monitor");
+                }
+                if (shown != 140) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
                 if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
                 shift(client);

@@ -17,11 +17,8 @@ jobs:
     steps:
       - id: list
         run: |
-          if [[ "$GITHUB_REF_NAME" == compatibility ]]; then
-            echo 'versions=["1.20.1","1.20.4","1.21.1","1.21.4"]' >> "$GITHUB_OUTPUT"
-          else
-            echo 'versions=["1.20.1","1.20.2","1.20.3","1.20.4","1.20.5","1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4"]' >> "$GITHUB_OUTPUT"
-          fi
+          # The Java-25 engine has its own toolchain and must pass separately before release assembly.
+          echo 'versions=["1.20.1","1.21.1","1.21.4"]' >> "$GITHUB_OUTPUT"
   fabric:
     needs: targets
     runs-on: ubuntu-24.04
@@ -163,4 +160,5 @@ jobs:
             run/scene.txt
             run/pair/host.txt
             run/pair/guest/guest.txt
+            run/theme-*.png
           if-no-files-found: error

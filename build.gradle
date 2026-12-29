@@ -4,15 +4,7 @@ plugins {
 
 def target = [
     '1.20.1': [yarn: '1.20.1+build.10', api: '0.92.13+1.20.1'],
-    '1.20.2': [yarn: '1.20.2+build.4', api: '0.91.6+1.20.2'],
-    '1.20.3': [yarn: '1.20.3+build.1', api: '0.91.1+1.20.3'],
-    '1.20.4': [yarn: '1.20.4+build.3', api: '0.97.3+1.20.4'],
-    '1.20.5': [yarn: '1.20.5+build.1', api: '0.97.8+1.20.5'],
-    '1.20.6': [yarn: '1.20.6+build.3', api: '0.100.8+1.20.6'],
-    '1.21':   [yarn: '1.21+build.9', api: '0.102.0+1.21'],
     '1.21.1': [yarn: '1.21.1+build.3', api: '0.116.19+1.21.1'],
-    '1.21.2': [yarn: '1.21.2+build.1', api: '0.106.1+1.21.2'],
-    '1.21.3': [yarn: '1.21.3+build.2', api: '0.114.1+1.21.3'],
     '1.21.4': [yarn: '1.21.4+build.8', api: '0.119.4+1.21.4']
 ][project.mc]
 if (target == null) throw new GradleException("Unsupported Minecraft version: ${project.mc}")

@@ -24,13 +24,14 @@ import static io.github.velowgaw.velow.VelowClient.SETTINGS;
 public final class Optimizer {
     private static final SpatialIndex VISUALS = new SpatialIndex(4096);
     private static final SpatialIndex AUDIO = new SpatialIndex(256);
-    private static boolean filterEntities;
+    private static boolean filterEntities, drops, items, carts, stands, projectiles, decorations;
 
     private Optimizer() {}
     public static void beginFrame() {
         // Check once per pass. A player using only frame caps or badges skips entity classification entirely.
-        filterEntities = SETTINGS.enabled(DROPS) || SETTINGS.enabled(ITEMS) || SETTINGS.enabled(CARTS)
-                || SETTINGS.enabled(STANDS) || SETTINGS.enabled(PROJECTILES) || SETTINGS.enabled(DECOR);
+        drops = SETTINGS.enabled(DROPS); items = SETTINGS.enabled(ITEMS); carts = SETTINGS.enabled(CARTS);
+        stands = SETTINGS.enabled(STANDS); projectiles = SETTINGS.enabled(PROJECTILES); decorations = SETTINGS.enabled(DECOR);
+        filterEntities = drops || items || carts || stands || projectiles || decorations;
         if (filterEntities) VISUALS.begin();
     }
     public static void beginTick() { AUDIO.begin(); }
@@ -38,11 +39,11 @@ public final class Optimizer {
     public static boolean skip(Entity e, double cameraX, double cameraY, double cameraZ) {
         if (!filterEntities) return false;
         var type = e.getType();
-        boolean decor = SETTINGS.enabled(DECOR) && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
-        boolean drop = (e instanceof ItemEntity || e instanceof ExperienceOrbEntity) && (SETTINGS.enabled(DROPS) || SETTINGS.enabled(ITEMS));
-        boolean cart = (e instanceof AbstractMinecartEntity || e instanceof TntEntity) && SETTINGS.enabled(CARTS);
-        boolean stand = e instanceof ArmorStandEntity && (SETTINGS.enabled(STANDS) || SETTINGS.enabled(DECOR));
-        boolean shot = e instanceof ProjectileEntity && SETTINGS.enabled(PROJECTILES);
+        boolean decor = decorations && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
+        boolean drop = (drops || items) && (e instanceof ItemEntity || e instanceof ExperienceOrbEntity);
+        boolean cart = carts && (e instanceof AbstractMinecartEntity || e instanceof TntEntity);
+        boolean stand = (stands || decorations) && e instanceof ArmorStandEntity;
+        boolean shot = projectiles && e instanceof ProjectileEntity;
         if (!drop && !decor && !cart && !stand && !shot) return false;
         double distance = e.squaredDistanceTo(cameraX, cameraY, cameraZ);
         if (distance <= 16 || e.hasCustomName() || e.hasPassengers() || e.hasVehicle() || e.isOnFire()
@@ -58,7 +59,7 @@ public final class Optimizer {
                 kind = stack.getItem();
             } else if (e instanceof ExperienceOrbEntity orb) variant = orb.getOrbSize();
             if (BUDGET.skipItem(distance)) return true;
-            if (!SETTINGS.enabled(DROPS) || !e.isOnGround() || e.getVelocity().horizontalLengthSquared() > 0.0004
+            if (!drops || !e.isOnGround() || e.getVelocity().horizontalLengthSquared() > 0.0004
                     || Math.abs(e.getVelocity().y) > 0.12) return false;
             precision = BUDGET.tier() == 0 ? 2 : 1;
         } else if (cart) {
@@ -70,7 +71,7 @@ public final class Optimizer {
         } else if (e instanceof ArmorStandEntity armor) {
             if (armor.isMarker() || !empty(armor)) return false;
             if (BUDGET.skipDecor(distance)) return true;
-            if (!SETTINGS.enabled(STANDS)) return false;
+            if (!stands) return false;
             precision = 8;
             variant = (armor.isSmall() ? 1 : 0) | (armor.shouldShowArms() ? 2 : 0)
                     | (Math.floorMod(Math.round(armor.getYaw() / 5.0f), 72) << 2);

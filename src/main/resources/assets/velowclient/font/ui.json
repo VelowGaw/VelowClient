@@ -1,6 +1,6 @@
 {
   "providers": [
-    {"type": "ttf", "file": "velowclient:outfit.ttf", "shift": [0, 0.5], "size": 11, "oversample": 3},
+    {"type": "ttf", "file": "velowclient:plex-regular.ttf", "shift": [0, 0], "size": 10, "oversample": 4},
     {"type": "reference", "id": "minecraft:default"}
   ]
 }

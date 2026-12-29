@@ -75,4 +75,20 @@ class BadgeSignalTest {
             assertEquals(0, viewer.modelParts(0));
         }
     }
+
+    @Test void tabEntryReplacementStillWorksWhenThePeerCacheIsFull() {
+        announce();
+        for (int i = 0; i < 4095; i++) viewer.observe(UUID.randomUUID(),entry,0);
+        Object replacement = new Object();
+        viewer.observe(id,replacement,0);
+        assertFalse(viewer.known(id,entry));
+        assertFalse(viewer.known(id,replacement));
+        // A complete fresh signature is needed, rather than inheriting the old UUID's badge.
+        for (int tick = 0; tick < 60; tick++) {
+            int bit = tick >= 4 && tick < 10 || tick >= 24 && tick < 36 ? 128 : 0;
+            viewer.observe(id,replacement,bit);
+            viewer.advance(key -> key.equals(id) ? replacement : entry);
+        }
+        assertTrue(viewer.known(id,replacement));
+    }
 }

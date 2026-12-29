@@ -11,4 +11,6 @@ abstract class ScreenBase extends Screen {
         if (client.world == null) g.fillGradient(0, 0, width, height, 0xff465993, 0xff151e39);
     }
     protected void delay(ClickableWidget widget) { widget.setTooltipDelay(550); }
+    protected boolean wheel(double x, double y, double amount) { return false; }
+    @Override public boolean mouseScrolled(double x, double y, double amount) { return wheel(x, y, amount); }
 }
