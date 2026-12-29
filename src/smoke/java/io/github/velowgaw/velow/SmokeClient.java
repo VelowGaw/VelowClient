@@ -275,7 +275,8 @@ public final class SmokeClient implements ClientModInitializer {
                     if (!VelowClient.LOOK.reducedMotion()) throw new AssertionError("Animation toggle");
                     press(screen, "Menu animations");
                     if (VelowClient.LOOK.reducedMotion()) throw new AssertionError("Animations not restored");
-                    if (screen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("Menu effects")))
+                    // Use Minecraft's Screen owner so isolated driver remapping finds the inherited method.
+                    if (client.currentScreen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("Menu effects")))
                         throw new AssertionError("Removed VFX control still present");
                     press(screen,"Reset Defaults");
                     if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA)
