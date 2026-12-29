@@ -40,7 +40,9 @@ class MenuLayoutTest {
             assertTrue(l.searchY() + 20 < l.rowTop());
             assertTrue(l.navY(7) + l.navStride() < l.top() + l.height() - 32);
             int scroll = l.scroll(Integer.MAX_VALUE,10,l.stride(10));
-            assertEquals(l.rowBottom(),l.rowTop() + 10 * l.stride(10) - scroll);
+            assertEquals(Math.max(0,10 * l.stride(10) - l.viewport()),scroll);
+            assertTrue(l.rowTop() + 10 * l.stride(10) - scroll <= l.rowBottom());
+            if (scroll > 0) assertEquals(l.rowBottom(),l.rowTop() + 10 * l.stride(10) - scroll);
         }
     }
 }

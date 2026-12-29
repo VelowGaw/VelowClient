@@ -13,7 +13,7 @@ public final class MenuAccess {
     public static void init() {
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
             if (!(screen instanceof TitleScreen || screen instanceof PauseScreen)) return;
-            Screens.getButtons(screen).add(Button.builder(Component.literal("VelowClient"),
+            Screens.getWidgets(screen).add(Button.builder(Component.literal("VelowClient"),
                     button -> client.gui.setScreen(new VelowScreen(screen))).bounds(Math.max(4,width - 108),8,100,20).build());
         });
     }
