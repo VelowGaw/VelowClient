@@ -10,3 +10,4 @@ out/
 next/.gradle/
 next/build/
 next/run/
+__pycache__/

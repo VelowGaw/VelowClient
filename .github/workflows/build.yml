@@ -47,10 +47,46 @@ jobs:
           path: |
             next/build/libs/*.jar
             next/build/reports/tests/
+            next/build/test-results/test/
             next/run/*.png
             next/run/world-check.txt
             next/run/logs/latest.log
+            next/run/crash-reports/
           if-no-files-found: warn
+
+  candidate:
+    name: Verified release candidate
+    needs: [targets, universal, game, port26]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: universal
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: game-*
+          path: evidence
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tests-*
+          path: evidence
+      - name: Require the exact tested JAR, all unit tests, screenshots, peers and paired scenes
+        env:
+          VERSIONS: ${{ needs.targets.outputs.versions }}
+        run: |
+          (cd dist && sha256sum -c jar.sha256)
+          bash tools/verify-release.sh dist $(jq -r '.[]' <<< "$VERSIONS")
+          python3 tools/release_evidence.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-candidate
+          path: dist/
+          if-no-files-found: error
 
   targets:
     runs-on: ubuntu-24.04

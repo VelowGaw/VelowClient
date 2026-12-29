@@ -12,6 +12,9 @@ public record MenuLayout(int left, int top, int width, int height, int rail) {
     public int rowTop() { return top + 54; }
     public int rowBottom() { return top + height - 26; }
     public int viewport() { return Math.max(1, rowBottom() - rowTop()); }
+    public boolean containsRows(double x, double y) {
+        return x >= body() && x < body() + content() && y >= rowTop() && y < rowBottom();
+    }
     public int stride(int count) { return Math.max(24, Math.min(43, viewport() / Math.max(1, count))); }
     public int scroll(int requested, int count, int stride) {
         return Math.max(0, Math.min(Math.max(0, count * stride - viewport()), requested));

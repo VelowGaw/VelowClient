@@ -73,6 +73,9 @@ public final class SmokeClient implements ClientModInitializer {
             if (++ticks > 6000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
+            // Move before the preceding UI frame, not only after it has already been captured.
+            if (client.currentScreen instanceof VelowScreen)
+                GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
             if (client.world != null && client.player != null && client.gameRenderer.getCamera().isReady()) {
                 if (stage == 0 && client.currentScreen != null) return;
                 worldTicks++;

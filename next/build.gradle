@@ -25,8 +25,8 @@ sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/ui'))
 sourceSets.test.java.srcDir('../src/test/java')
 sourceSets {
     smoke {
-        java.srcDir('src/smoke/java')
-        resources.srcDir('src/smoke/resources')
+        java.setSrcDirs(['src/smoke/java'])
+        resources.setSrcDirs(['src/smoke/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + compileClasspath
     }

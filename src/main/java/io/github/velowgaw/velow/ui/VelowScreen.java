@@ -232,8 +232,9 @@ public final class VelowScreen extends ScreenBase {
         fit(g,footer,layout.body() + 1,t + h - 16,layout.content(),c.muted);
         effects(g,now);
         matrices.pop();
-        if (!motion.closing() && mx >= layout.body() && my - lift >= layout.rowTop() && my - lift < layout.rowBottom()) {
-            for (int i = 0; i < rows.size(); i++) if (rows.get(i).isHovered()) {
+        if (!motion.closing() && layout.containsRows(mx,my - lift)) {
+            // Clipped rows are not rendered, so their cached hover flag can be stale after scrolling.
+            for (int i = 0; i < rows.size(); i++) if (rows.get(i).isMouseOver(mx,my - lift - slide)) {
                 var lines = textRenderer.wrapLines(styled(descriptions.get(i)),Math.min(230,Math.max(80,width - 32)));
                 int tw = Math.min(246,width - 16),th = lines.size() * 11 + 14;
                 int tx = Math.max(8,Math.min(mx + 12,width - tw - 8));
@@ -279,7 +280,8 @@ public final class VelowScreen extends ScreenBase {
         return super.mouseClicked(x,localY,button);
     }
     protected boolean wheel(double x,double y,double amount) {
-        if (x < layout.body() || y < layout.rowTop() || y > layout.rowBottom()) return false;
+        double localY = y - lift;
+        if (motion.closing() || !layout.containsRows(x,localY)) return false;
         scroll = layout.scroll(scroll - (int)Math.round(amount * 26),rowCount,stride);
         return true;
     }

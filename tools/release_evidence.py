@@ -1,0 +1,88 @@
+"""Gate release candidates on evidence from every production game and unit-test job."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+from universal import RELEASE_TARGETS
+
+
+def collect(root=Path('.')):
+    props = dict(line.split('=', 1) for line in (root / 'gradle.properties').read_text().splitlines() if '=' in line)
+    name = f'VelowClient-{props["mod_version"]}.jar'
+    dist = root / 'dist'
+    checksum = (dist / 'jar.sha256').read_text()
+    digest = hashlib.sha256((dist / name).read_bytes()).hexdigest()
+    if checksum.strip() != f'{digest}  {name}':
+        raise ValueError('Candidate checksum does not match the tested JAR')
+    report = {'version': props['mod_version'], 'sha256': digest, 'file': name,
+              'commit': os.environ['GITHUB_SHA'],
+              'run': f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
+              'engines': []}
+    themes = ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite')
+    pictures = ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left')
+    for mc in RELEASE_TARGETS:
+        game = root / 'evidence' / f'game-{mc}'
+        if (game / 'jar.sha256').read_text() != checksum:
+            raise ValueError(f'{mc}: game job tested a different JAR')
+        java = 17 if mc == '1.20.1' else 21
+        world = (game / 'world-check.txt').read_text().splitlines()
+        if world[:2] != [f'Java {java}', f'Engine {mc}']:
+            raise ValueError(f'{mc}: wrong engine or Java runtime')
+        for file, expected in (
+                ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
+                ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay')):
+            if expected not in (game / file).read_text().splitlines():
+                raise ValueError(f'{mc}: missing independent peer check: {file}')
+        for picture in (*pictures, *(f'theme-{theme}' for theme in themes)):
+            if not (game / f'{picture}.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'):
+                raise ValueError(f'{mc}: missing or invalid screenshot: {picture}')
+        suites = sorted((root / 'evidence' / f'tests-{mc}').rglob('TEST-*.xml'))
+        count = 0
+        if not suites:
+            raise ValueError(f'{mc}: no JUnit results')
+        for file in suites:
+            suite = ET.parse(file).getroot()
+            count += int(suite.attrib['tests'])
+            if any(int(suite.attrib.get(key, 0)) for key in ('failures', 'errors', 'skipped')):
+                raise ValueError(f'{mc}: failed, errored or skipped tests in {file.name}')
+        if count == 0:
+            raise ValueError(f'{mc}: no unit tests ran')
+        scene_text = (game / 'scene.txt').read_text()
+        scenes = {}
+        for line in scene_text.splitlines():
+            match = re.fullmatch(r'(DROPS|CROWD|GEAR|MARKS|CHUNKS)=([01]); frames=(\d+); events=(\d+); p50=([\d.]+) ms; p95=([\d.]+) ms', line)
+            if match:
+                option, enabled, frames, events, p50, p95 = match.groups()
+                key = f'{option}={enabled}'
+                if key in scenes or int(frames) != 120 or not 0 < float(p50) <= float(p95):
+                    raise ValueError(f'{mc}: invalid paired measurement: {line}')
+                scenes[key] = {'frames': int(frames), 'events': int(events), 'p50_ms': float(p50), 'p95_ms': float(p95)}
+        expected = {f'{option}={enabled}' for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') for enabled in (0, 1)}
+        if set(scenes) != expected or not re.search(r'^32 FIFO probes drained in \d+ frames$', scene_text, re.M) \
+                or 'Terrain ready at eight successive chunk crossings' not in scene_text.splitlines():
+            raise ValueError(f'{mc}: incomplete frame-time or terrain checks')
+        report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
+                                  'screenshots': len(pictures) + len(themes), 'peer_clients': 2,
+                                  'scenes': scenes})
+    return report
+
+
+if __name__ == '__main__':
+    report = collect()
+    output = Path('dist/release-evidence.json')
+    output.write_text(json.dumps(report, indent=2) + '\n')
+    summary = ['## Verified release candidate', '', f'`{report["file"]}` · commit `{report["commit"]}`', '',
+               '| Minecraft | Java | JUnit passed | Screenshots | Independent clients |',
+               '| --- | ---: | ---: | ---: | ---: |']
+    for engine in report['engines']:
+        summary.append('| {minecraft} | {java} | {unit_tests} | {screenshots} | {peer_clients} |'.format(**engine))
+    summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
+                    '26.3 is a separate development port, not included in this candidate.',
+                    'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])
+    text = '\n'.join(summary) + '\n'
+    print(text)
+    with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as file:
+        file.write(text)
