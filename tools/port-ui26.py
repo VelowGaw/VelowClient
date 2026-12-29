@@ -26,7 +26,8 @@ for name in ('Panel', 'VelowScreen'):
         'Identifier.of(': 'Identifier.fromNamespaceAndPath(',
         '.withFont(FONT)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(FONT))',
         '.withFont(HEADING)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(HEADING))',
-        '.textRenderer': '.font', 'textRenderer.': 'font.',
+        '.styled(style ->': '.withStyle(style ->',
+        '.textRenderer': '.font', 'textRenderer.': 'font.', 'textRenderer,': 'font,',
         'g.drawText(': 'g.text(', 'g.drawBorder(': 'g.outline(',
         'font.getWidth(': 'font.width(', 'font.trimToWidth(': 'font.substrByWidth(',
         '.reorder(shortened)': '.getVisualOrder(shortened)',
@@ -56,7 +57,7 @@ for name in ('Panel', 'VelowScreen'):
             '@Override public void onPress(net.minecraft.client.input.InputWithModifiers input) { action.run(); }')
         start = source.index('        // Yarn calls this renderButton')
         end = source.index('        private void paint(',start)
-        source = source[:start] + '''        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        source = source[:start] + '''        @Override protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float delta) {
             paint(g);
         }
 ''' + source[end:]

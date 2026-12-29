@@ -25,6 +25,17 @@ jobs:
       - name: Compile and test the separate 26.3 port (not yet included in release assembly)
         working-directory: next
         run: sh gradlew build --stacktrace
+      - name: Open the production 26.3 client and exercise the native UI and world
+        working-directory: next
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          mkdir -p run
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
+          xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew testPort --stacktrace
+          grep -Fx 'Java 25' run/world-check.txt
+          grep -Fx 'Engine 26.3' run/world-check.txt
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -32,6 +43,9 @@ jobs:
           path: |
             next/build/libs/*.jar
             next/build/reports/tests/
+            next/run/*.png
+            next/run/world-check.txt
+            next/run/logs/latest.log
           if-no-files-found: warn
 
   targets:

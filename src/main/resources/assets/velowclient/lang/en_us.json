@@ -1,6 +1,7 @@
 {
   "key.velowclient.open": "Toggle VelowClient",
   "category.velowclient": "VelowClient",
+  "key.category.velowclient.menu": "VelowClient",
   "velow.render": "Rendering",
   "velow.optimizer": "Optimizer",
   "velow.world": "World",

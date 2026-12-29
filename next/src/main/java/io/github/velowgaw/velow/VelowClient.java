@@ -28,12 +28,13 @@ public final class VelowClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("velowclient","menu"));
         open = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.velowclient.open",InputConstants.Type.KEYBOARD,InputConstants.KEY_RSHIFT,category));
-        ClientTickEvents.START_CLIENT_TICK.register(client -> BUDGET.beginTick());
+        ClientTickEvents.START_CLIENT_TICK.register(client -> { BUDGET.beginTick(); Optimizer.beginTick(); });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
     public static boolean menuKey(KeyEvent key) { return open != null && open.matches(key); }
     private void tick(Minecraft client) {
         Badges.tick(client);
+        Crowd.tick(client);
         if (world != client.level) { world = client.level; BUDGET.reset(); nextSample = 0; }
         if (client.level == null || !client.isWindowActive() || client.gui.screen() != null || client.gui.overlay() != null || client.isPaused()) {
             BUDGET.interrupt(); nextSample = 0; return;

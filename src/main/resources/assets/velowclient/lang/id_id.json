@@ -1,6 +1,7 @@
 {
   "key.velowclient.open": "Buka/tutup VelowClient",
   "category.velowclient": "VelowClient",
+  "key.category.velowclient.menu": "VelowClient",
   "velow.render": "Render",
   "velow.optimizer": "Optimizer",
   "velow.world": "Dunia",

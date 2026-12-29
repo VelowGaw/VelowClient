@@ -23,6 +23,27 @@ test { useJUnitPlatform() }
 sourceSets.main.java.srcDir('../src/shared/java')
 sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/ui'))
 sourceSets.test.java.srcDir('../src/test/java')
+sourceSets {
+    smoke {
+        java.srcDir('src/smoke/java')
+        resources.srcDir('src/smoke/resources')
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+tasks.register('smokeJar', Jar) {
+    archiveBaseName = 'VelowTest'
+    from(sourceSets.smoke.output)
+}
+def api = configurations.detachedConfiguration(dependencies.create('net.fabricmc.fabric-api:fabric-api:0.170.0+26.3'))
+api.transitive = false
+tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+    mods.setFrom(tasks.named('jar'), tasks.named('smokeJar'), api)
+    useXVFB.set(false)
+    programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
+    jvmArgs.addAll('-Xmx2G')
+}
 
 tasks.register('generateUi', Exec) {
     inputs.files(fileTree('../src/main/java/io/github/velowgaw/velow/ui'), file('../tools/port-ui26.py'))

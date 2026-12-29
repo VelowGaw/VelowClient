@@ -16,3 +16,9 @@ Target only Minecraft Java **1.20.1, 1.21.1, 1.21.4 and 26.3**. Keep the publish
 ## Defaults and verification
 
 Badges alone start enabled on a fresh performance configuration. Theme preferences never enable optimizations or overwrite badge choices. All game builds and launches run on GitHub Actions, not Android/Termux. Do not claim speedups without paired measurements. Do not advertise the 26.3 engine as supported until it actually builds and launches.
+
+## Port status
+
+The 26.3 development project shares the settings, budgets, cache logic, UI layout and theme model. It generates a narrow UI adapter for Mojang's extraction API rather than maintaining a different interface. Native hooks for particles, weather, entity coalescing, crowd detail, secondary block models, shadows, sounds, frame caps and direct badges are under test.
+
+Terrain scheduling, block-break particle bursts, the optional relay and two independent 26.3 clients still require validation. The 26.3 development artifact is deliberately excluded from universal release assembly. A successful compile alone is not release approval.
