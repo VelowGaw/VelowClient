@@ -49,7 +49,7 @@ public final class VelowClient implements ClientModInitializer {
         long now = System.nanoTime();
         int cap = client.options.framerateLimit().get();
         // The native window exposes no reliable refresh query: do not invent a refresh rate.
-        if (nextSample == 0 || now - nextSample > 2_000_000_000L) { BUDGET.interrupt(); nextSample = now + 2_000_000_000L; }
+        if (nextSample == 0) { BUDGET.interrupt(); nextSample = now + 2_000_000_000L; }
         else if (now >= nextSample) { BUDGET.sample(client.getFps(),cap); nextSample = now + 1_000_000_000L; }
         BUDGET.prepare(cap);
     }

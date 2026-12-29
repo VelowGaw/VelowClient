@@ -28,11 +28,13 @@ class FrameTimesTest {
         assertEquals(0,times.sampledFrames());
     }
     @Test void actualGameplayStallsAboveHalfASecondAreNotDiscarded() {
-        var times = new FrameTimes(); long now = 1; times.frame(now);
-        for (int i = 0; i < 100; i++) times.frame(now += (i < 90 ? 16 : 900) * 1_000_000L);
-        times.sample();
-        assertEquals(100,times.sampledFrames());
-        assertEquals(900_000_000L,times.p95Nanos());
+        for (int stall : new int[]{900,5000}) {
+            var times = new FrameTimes(); long now = 1; times.frame(now);
+            for (int i = 0; i < 100; i++) times.frame(now += (i < 90 ? 16 : stall) * 1_000_000L);
+            times.sample();
+            assertEquals(100,times.sampledFrames());
+            assertEquals(stall * 1_000_000L,times.p95Nanos());
+        }
     }
     @Test void openingMonitorSamplesEvenAPartialFirstSecond() {
         var times = new FrameTimes(); times.frame(0); times.frame(20_000_000);

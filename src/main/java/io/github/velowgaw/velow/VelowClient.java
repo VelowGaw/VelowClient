@@ -58,7 +58,7 @@ public final class VelowClient implements ClientModInitializer {
             if (refresh > 0) cap = Math.min(cap,refresh);
         }
         // Give Minecraft's one-second FPS counter a full sample after returning to the game.
-        if (nextSample == 0 || now - nextSample > 2_000_000_000L) {
+        if (nextSample == 0) {
             BUDGET.interrupt();
             nextSample = now + 2_000_000_000L;
         } else if (now >= nextSample) {

@@ -6,8 +6,8 @@ BASELINE_SHA256 = '92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1e
 SETTINGS = {'width': 720, 'height': 480, 'fps_limit': 260, 'vsync': False, 'profile': 'VANILLA'}
 
 
-def positive(value, minimum=0):
-    return type(value) in (int, float) and math.isfinite(value) and value > minimum
+def positive(value, allow_zero=False):
+    return type(value) in (int, float) and math.isfinite(value) and (value >= 0 if allow_zero else value > 0)
 
 
 def measurement(path, minecraft, release, sha256):
@@ -33,8 +33,7 @@ def measurement(path, minecraft, release, sha256):
                 if values is not None:
                     raise ValueError(f'{minecraft}: unsupported allocations must not be reported as measured')
                 continue
-            minimum = -1 if metric == 'allocated_bytes' else 0
-            if not isinstance(values, dict) or not all(positive(values.get(p), minimum) for p in ('p50', 'p95')) \
+            if not isinstance(values, dict) or not all(positive(values.get(p), metric == 'allocated_bytes') for p in ('p50', 'p95')) \
                     or values['p95'] < values['p50']:
                 raise ValueError(f'{minecraft}: invalid menu percentiles: {group}/{metric}')
     return data

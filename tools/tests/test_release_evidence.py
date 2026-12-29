@@ -153,7 +153,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         file = self.game() / 'menu-current.json'
         original = file.read_text()
         for metric in ('cpu_ms', 'frame_ms', 'allocated_bytes'):
-            for value in (float('nan'), float('inf'), -1, None):
+            for value in (float('nan'), float('inf'), -1, -0.5, 0.5, None):
                 with self.subTest(metric=metric, value=value):
                     data = json.loads(original)
                     data['menu'][metric]['p95'] = value

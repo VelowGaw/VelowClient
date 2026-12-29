@@ -62,6 +62,15 @@ class ResourcesTest(unittest.TestCase):
         self.assertEqual(b'\x89PNG\r\n\x1a\n', png[:8])
         self.assertEqual((16 * 32, 32), struct.unpack('>II', png[16:24]))
 
+    def test_only_legacy_engines_use_the_runnable_batching_scope(self):
+        legacy = ROOT / 'src/platform/legacy/io/github/velowgaw/velow/ui/Textures.java'
+        modern = ROOT / 'src/platform/modern/io/github/velowgaw/velow/ui/Textures.java'
+        native = ROOT / 'next/src/main/java/io/github/velowgaw/velow/ui/Textures.java'
+        self.assertIn('g.draw(paint)', legacy.read_text())
+        for source in (modern, native):
+            self.assertIn('paint.run()', source.read_text())
+            self.assertNotIn('g.draw(paint)', source.read_text())
+
 
 if __name__ == '__main__':
     unittest.main()
