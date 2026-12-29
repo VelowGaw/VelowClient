@@ -7,7 +7,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
-/** Menu-only preferences, deliberately independent of performance profiles and badge sharing. */
+/** Shared menu preferences, independent of performance profiles and badge sharing. */
 public final class Appearance {
     public enum Theme {
         SLATE(0x222c39, 0x283442, 0x303e4e, 0x39495b, 0x495b70, 0xe9eef5, 0xb8c6d6, 0x95badb, 0xa5d5cb),

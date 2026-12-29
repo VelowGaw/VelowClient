@@ -7,3 +7,6 @@ out/
 *.iml
 *.log
 .DS_Store
+next/.gradle/
+next/build/
+next/run/

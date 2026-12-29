@@ -2,7 +2,7 @@ package io.github.velowgaw.velow;
 
 import java.util.Arrays;
 
-/** Fixed-size, render-thread-only index. Collisions and overflow always keep the original effect. */
+/** Shared fixed-size index. Collisions and overflow always keep the original effect. */
 public final class SpatialIndex {
     private final Object[] kinds;
     private final int[] stamps, xs, ys, zs, variants, owners;

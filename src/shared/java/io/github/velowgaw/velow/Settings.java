@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
-/** Values are kept in the render thread. Zero means vanilla for every limiter. */
+/** Shared configuration. Zero means vanilla for every limiter. */
 public final class Settings {
     public enum Profile { BALANCED, BOOST, BATTERY, VANILLA, MOBILE }
 

@@ -19,7 +19,7 @@ contents=$(unzip -Z1 "$outer")
 [[ $(grep -c '\.jar$' <<< "$contents") == "$#" ]]
 if grep -Eq '\.class$' <<< "$contents"; then exit 1; fi
 grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
-grep -Fxq 'assets/velowclient/font/plex-OFL.txt' <<< "$contents"
+grep -Fxq 'assets/velowclient/font/plex-ofl.txt' <<< "$contents"
 grep -Fxq 'assets/velowclient/font/heading.json' <<< "$contents"
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
 cmp <(unzip -p "$outer" assets/velowclient/icon.png) <(unzip -p "$outer" assets/velowclient/textures/font/icon.png)

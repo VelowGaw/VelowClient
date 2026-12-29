@@ -283,6 +283,7 @@ public final class SmokeClient implements ClientModInitializer {
     }
 
     private static void capture(MinecraftClient client, String name) {
+        GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
         try (var image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
             image.writeTo(Path.of(name));
         } catch (IOException e) { throw new UncheckedIOException(e); }

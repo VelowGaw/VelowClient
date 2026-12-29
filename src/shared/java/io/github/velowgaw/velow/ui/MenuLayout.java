@@ -1,6 +1,6 @@
 package io.github.velowgaw.velow.ui;
 
-/** GUI-unit layout and scrolling; no rendering or game dependencies. */
+/** Shared GUI-unit layout and scrolling; no game dependencies. */
 public record MenuLayout(int left, int top, int width, int height, int rail) {
     public static MenuLayout of(int screenWidth, int screenHeight) {
         int w = Math.max(1, Math.min(600, screenWidth - 16));

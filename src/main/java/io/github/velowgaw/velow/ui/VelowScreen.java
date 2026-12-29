@@ -8,7 +8,6 @@ import io.github.velowgaw.velow.Settings.Profile;
 import io.github.velowgaw.velow.VelowClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
@@ -30,6 +29,7 @@ public final class VelowScreen extends ScreenBase {
     private final Screen parent;
     private final Motion motion = new Motion(System.nanoTime());
     private final List<Action> rows = new ArrayList<>();
+    private final List<String> descriptions = new ArrayList<>();
     private Page page = Page.RENDER;
     private MenuLayout layout;
     private int scroll, rowCount, stride, lift, slide;
@@ -49,6 +49,7 @@ public final class VelowScreen extends ScreenBase {
     @Override protected void init() {
         layout = MenuLayout.of(width, height);
         rows.clear();
+        descriptions.clear();
         int l = layout.left(), t = layout.top(), w = layout.width(), h = layout.height(), rail = layout.rail();
         int nav = Math.max(13, Math.min(27, (h - 89) / Page.values().length));
         for (Page p : Page.values()) {
@@ -89,8 +90,9 @@ public final class VelowScreen extends ScreenBase {
         beginRows(options.length);
         for (int i = 0; i < options.length; i++) {
             Option option = options[i];
-            int index = i;
-            row(title(option),tr(key(option) + ".desc"),i,(g,x,y,b,a,over) -> {
+            String number = i < 9 ? "0" + (i + 1) : Integer.toString(i + 1);
+            String name = title(option), desc = tr(key(option) + ".desc");
+            row(name,desc,i,(g,x,y,b,a,over) -> {
                 var c = palette();
                 boolean on = option.toggle() && SETTINGS.enabled(option);
                 surface(g,x,y,b,a,over,on);
@@ -109,9 +111,9 @@ public final class VelowScreen extends ScreenBase {
                     } else center(g,value(option),end - 29,y + a / 2,c.text);
                     end -= 66;
                 }
-                texts(g,title(option),tr(key(option) + ".desc"),x,y,end - x,a);
+                texts(g,name,desc,x,y,end - x,a);
                 // A tiny index makes long lists easier to scan without repeating large decorative icons.
-                if (b > 310) label(g,String.format(Locale.ROOT,"%02d",index + 1),x + 9,y + (a - 8) / 2,c.muted);
+                if (b > 310) label(g,number,x + 9,y + (a - 8) / 2,c.muted);
             },() -> { SETTINGS.step(option,hasShiftDown() ? -1 : 1); changed(); });
         }
     }
@@ -160,7 +162,7 @@ public final class VelowScreen extends ScreenBase {
     private void row(String name,String desc,int i,Painter painter,Runnable click) {
         var action = new Action(layout.body(),layout.rowTop() + i * stride,layout.content(),stride - 3,name,painter,
                 () -> { if (!motion.closing()) click.run(); });
-        action.setTooltip(Tooltip.of(styled(desc))); delay(action);
+        descriptions.add(desc);
         rows.add(action); addDrawableChild(action);
     }
     private void texts(DrawContext g,String name,String desc,int x,int y,int available,int h) {
@@ -230,6 +232,19 @@ public final class VelowScreen extends ScreenBase {
         fit(g,footer,layout.body() + 1,t + h - 16,layout.content(),c.muted);
         effects(g,now);
         matrices.pop();
+        if (!motion.closing() && mx >= layout.body() && my - lift >= layout.rowTop() && my - lift < layout.rowBottom()) {
+            for (int i = 0; i < rows.size(); i++) if (rows.get(i).isHovered()) {
+                var lines = textRenderer.wrapLines(styled(descriptions.get(i)),Math.min(230,Math.max(80,width - 32)));
+                int tw = Math.min(246,width - 16),th = lines.size() * 11 + 14;
+                int tx = Math.max(8,Math.min(mx + 12,width - tw - 8));
+                int ty = my + 17 + th < height ? my + 17 : Math.max(8,my - th - 8);
+                box(g,tx - 1,ty - 1,tw + 2,th + 2,c.border);
+                box(g,tx,ty,tw,th,c.sidebar);
+                for (int line = 0; line < lines.size(); line++)
+                    g.drawText(textRenderer,lines.get(line),tx + 8,ty + 7 + line * 11,c.text,false);
+                break;
+            }
+        }
     }
 
     private void effects(DrawContext g,long now) {

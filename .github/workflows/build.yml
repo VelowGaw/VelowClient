@@ -10,6 +10,30 @@ permissions:
   contents: read
 
 jobs:
+  port26:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile and test the separate 26.3 port (not yet included in release assembly)
+        working-directory: next
+        run: sh gradlew build --stacktrace
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: port-26.3-development
+          path: |
+            next/build/libs/*.jar
+            next/build/reports/tests/
+          if-no-files-found: warn
+
   targets:
     runs-on: ubuntu-24.04
     outputs:

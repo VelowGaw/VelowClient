@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "velowclient_engine",
+  "version": "${version}-mc.26.3",
+  "name": "VelowClient for Minecraft 26.3",
+  "environment": "client",
+  "authors": ["VelowGaw"],
+  "license": "LicenseRef-All-Rights-Reserved",
+  "entrypoints": {"client": ["io.github.velowgaw.velow.VelowClient"]},
+  "mixins": ["velowclient26.mixins.json"],
+  "depends": {"minecraft": "26.3", "java": ">=25", "fabricloader": ">=${loader}", "fabric-api": "*"}
+}

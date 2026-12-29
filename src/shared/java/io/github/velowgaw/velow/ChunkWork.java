@@ -3,7 +3,7 @@ package io.github.velowgaw.velow;
 import java.util.Queue;
 import java.util.function.LongSupplier;
 
-/** Only the ordinary terrain update pass is paced. Keep the original FIFO and its futures intact. */
+/** Shared upload pump. Preserve the original FIFO and its futures. */
 public final class ChunkWork {
     private ChunkWork() { }
 

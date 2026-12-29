@@ -1,0 +1,68 @@
+"""Generate the same UI for the 26.3 extraction API. Never copy performance or game logic here."""
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parents[1]
+output = Path(sys.argv[1]) / 'io/github/velowgaw/velow/ui'
+output.mkdir(parents=True, exist_ok=True)
+for name in ('Panel', 'VelowScreen'):
+    source = (root / f'src/main/java/io/github/velowgaw/velow/ui/{name}.java').read_text()
+    replacements = {
+        'net.minecraft.client.MinecraftClient': 'net.minecraft.client.Minecraft',
+        'net.minecraft.client.gui.DrawContext': 'net.minecraft.client.gui.GuiGraphicsExtractor',
+        'net.minecraft.client.gui.screen.Screen': 'net.minecraft.client.gui.screens.Screen',
+        'net.minecraft.client.gui.screen.narration.NarrationMessageBuilder': 'net.minecraft.client.gui.narration.NarrationElementOutput',
+        'net.minecraft.client.gui.widget.PressableWidget': 'net.minecraft.client.gui.components.AbstractButton',
+        'net.minecraft.client.gui.widget.ClickableWidget': 'net.minecraft.client.gui.components.AbstractWidget',
+        'net.minecraft.client.resource.language.I18n': 'net.minecraft.client.resources.language.I18n',
+        'net.minecraft.text.Text': 'net.minecraft.network.chat.Component',
+        'net.minecraft.util.Identifier': 'net.minecraft.resources.Identifier',
+        'net.minecraft.util.Language': 'net.minecraft.locale.Language',
+        'DrawContext': 'GuiGraphicsExtractor', 'MinecraftClient': 'Minecraft',
+        'ClickableWidget': 'AbstractWidget', 'PressableWidget': 'AbstractButton',
+        'NarrationMessageBuilder': 'NarrationElementOutput',
+        'Text.literal': 'Component.literal', 'Text text': 'Component text',
+        'static Text styled': 'static Component styled',
+        'Identifier.of(': 'Identifier.fromNamespaceAndPath(',
+        '.withFont(FONT)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(FONT))',
+        '.withFont(HEADING)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(HEADING))',
+        '.textRenderer': '.font', 'textRenderer.': 'font.',
+        'g.drawText(': 'g.text(', 'g.drawBorder(': 'g.outline(',
+        'font.getWidth(': 'font.width(', 'font.trimToWidth(': 'font.substrByWidth(',
+        '.reorder(shortened)': '.getVisualOrder(shortened)',
+        'isSelected()': 'isHoveredOrFocused()',
+        'appendClickableNarrations': 'updateWidgetNarration',
+        'appendDefaultNarrations': 'defaultButtonNarrationText',
+        'I18n.translate(': 'I18n.get(', 'clearAndInit()': 'rebuildWidgets()',
+        'addDrawableChild(': 'addRenderableWidget(',
+        '.getCurrentFps()': '.getFps()', 'client.setScreen(': 'client.gui.setScreen(',
+        'client.currentScreen': 'client.gui.screen()',
+        '.render(g,': '.extractRenderState(g,',
+        'public void render(GuiGraphicsExtractor': 'public void extractRenderState(GuiGraphicsExtractor',
+        'g.getMatrices()': 'g.pose()', 'matrices.push()': 'matrices.pushMatrix()',
+        'matrices.pop()': 'matrices.popMatrix()',
+        'matrices.translate(0,lift,0)': 'matrices.translate(0,lift)',
+        'matrices.translate(0,slide,0)': 'matrices.translate(0,slide)',
+        'font.wrapLines(': 'font.split(',
+        'public void close()': 'public void onClose()', 'this::close': 'this::onClose',
+        'public boolean shouldPause()': 'public boolean isPauseScreen()',
+        'parent.shouldPause()': 'parent.isPauseScreen()',
+        'hasShiftDown()': 'shiftDown()',
+    }
+    for old, new in replacements.items():
+        source = source.replace(old,new)
+    if name == 'Panel':
+        source = source.replace('@Override public void onPress() { action.run(); }',
+            '@Override public void onPress(net.minecraft.client.input.InputWithModifiers input) { action.run(); }')
+        start = source.index('        // Yarn calls this renderButton')
+        end = source.index('        private void paint(',start)
+        source = source[:start] + '''        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+            paint(g);
+        }
+''' + source[end:]
+    else:
+        source = source.replace('public boolean mouseClicked(double x,double y,int button) {',
+            'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y();')
+        source = source.replace('.mouseClicked(x,localY,button)',
+            '.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x,localY,event.buttonInfo()),doubleClick)')
+    (output / f'{name}.java').write_text('// Generated from the shared 1.4 workspace; edit its source, not this file.\n' + source)

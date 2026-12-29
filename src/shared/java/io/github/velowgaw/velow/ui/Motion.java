@@ -1,6 +1,6 @@
 package io.github.velowgaw.velow.ui;
 
-/** Monotonic time keeps transitions independent of frame rate and game ticks. */
+/** Shared monotonic transitions, independent of frame rate and game ticks. */
 final class Motion {
     private static final long OPEN = 180_000_000L, CLOSE = 135_000_000L, PAGE = 170_000_000L;
     private long start, change;

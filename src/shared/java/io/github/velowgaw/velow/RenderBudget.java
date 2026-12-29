@@ -2,7 +2,7 @@ package io.github.velowgaw.velow;
 
 import static io.github.velowgaw.velow.Settings.Option.*;
 
-/** Render-thread state. No changes to GameOptions, simulation, or network traffic. */
+/** Shared render-thread budgets. No changes to game options, simulation, or network traffic. */
 public final class RenderBudget {
     private record Level(int particleRange, int particlesPerTick, int itemRange, int weatherRange, int shadowRange) {}
 

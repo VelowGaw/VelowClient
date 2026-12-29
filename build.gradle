@@ -13,6 +13,7 @@ def classic = project.mc in ['1.20.1', '1.20.2', '1.20.3', '1.20.4']
 def modern = project.mc in ['1.21.2', '1.21.3', '1.21.4']
 def javaLevel = classic ? 17 : 21
 sourceSets.main.java {
+    srcDir('src/shared/java')
     srcDir(classic ? 'src/platform/nbt' : 'src/platform/components')
     srcDir(modern ? 'src/platform/modern' : 'src/platform/legacy')
     if (!modern) srcDir(project.mc == '1.20.1' ? 'src/platform/settings1201' : 'src/platform/settings1202')

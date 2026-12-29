@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
-/** Session-local discovery when the server has no VelowClient relay. All times are client ticks. */
+/** Shared session-local discovery without a server relay. All times are client ticks. */
 final class BadgeSignal {
     // Vanilla uses the low seven bits for the seven visible skin parts on 1.20.1–1.21.4.
     private static final int MARK = 0x80;
