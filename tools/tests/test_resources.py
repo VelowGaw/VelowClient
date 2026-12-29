@@ -17,6 +17,13 @@ class ResourcesTest(unittest.TestCase):
                 self.assertIsInstance(value, str, key)
                 self.assertTrue(value.strip(), key)
 
+    def test_literal_percent_signs_are_escaped_for_minecraft_i18n(self):
+        # Labels are passed to I18n.translate/get with no formatting arguments.
+        for language in ('en_us', 'id_id'):
+            labels = json.loads((ASSETS / f'velowclient/lang/{language}.json').read_text())
+            for key, value in labels.items():
+                self.assertNotIn('%', value.replace('%%', ''), f'{language}: {key}')
+
     def test_ui_fonts_and_their_licenses_are_present(self):
         for name, filename, weight in (('ui', 'plex-regular.ttf', 400),
                                        ('heading', 'plex-medium.ttf', 500),

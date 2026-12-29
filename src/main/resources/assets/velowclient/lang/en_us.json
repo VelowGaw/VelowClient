@@ -136,6 +136,6 @@
   "velow.scroll.down": "Scroll down",
   "velow.scale.smaller": "Smaller UI",
   "velow.scale.larger": "Larger UI",
-  "velow.scale.reset": "Reset UI size to 100% (independent of Minecraft GUI scale)",
+  "velow.scale.reset": "Reset UI size to 100%% (independent of Minecraft GUI scale)",
   "velow.unavailable": "Not available on this Minecraft version. Saved choice is preserved."
 }

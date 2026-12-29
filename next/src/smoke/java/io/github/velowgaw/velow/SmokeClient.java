@@ -153,7 +153,7 @@ public final class SmokeClient implements ClientModInitializer {
         var control = button(game.gui.screen(),name);
         var view = viewport(game);
         var event = new net.minecraft.client.input.MouseButtonEvent((control.getX() + control.getWidth() / 2.0) * view.scaleX(),
-                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(0,0));
+                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
         if (!game.gui.screen().mouseClicked(event,false)) throw new AssertionError("Missed scaled control: " + name);
     }
     private static void checkUiSize(Minecraft game) {
