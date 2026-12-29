@@ -7,7 +7,7 @@
 
 ## Yang baru di 1.5
 
-**Patch perapian UI 1.5 belum dirilis:** kode sumber sudah memakai font, layout ringkas dan ukuran UI mandiri di bawah. Link unduhan, screenshot serta checksum yang ada masih untuk build 1.5 sebelumnya, bukan bukti pengujian patch ini. Nomor versi tetap **1.5**, bukan 1.6.
+**Pembaruan UI 1.5:** rilis v1.5 diperbarui di tempat dengan font, layout ringkas dan ukuran UI mandiri di bawah. Jika sudah memasang build 1.5 sebelumnya, unduh ulang JAR dan ganti file lama. Nomor versi tetap **1.5**, bukan 1.6.
 
 - **26.3 masuk ke JAR universal**, bukan unduhan development terpisah. Loader memilih engine sesuai versi Minecraft.
 - UI charcoal minimalis: background `#121417`, sidebar/kartu `#181B20`, border/divider 1px `#262B33`, judul `#F1F5F9`, deskripsi `#94A3B8`, aksen biru kalem `#5E81AC`.
@@ -50,7 +50,7 @@ Badge bukan verifikasi identitas. Penanda dapat diamati server/pemain dan bisa d
 
 ## Bukti pengujian dan unduhan
 
-[Build terverifikasi](https://github.com/VelowGaw/VelowClient/actions/runs/52552834184): **152 tes Java**, 24 tes Python yang dijalankan normal dan dengan assertions dimatikan, serta **64 screenshot dalam game**. Keempat versi memakai JAR universal yang sama. Tiga engine lama juga lolos pemeriksaan terrain, benchmark berpasangan dan dua client tanpa relay; cakupan 26.3 adalah smoke test UI/dunia/item/partikel.
+[Build terverifikasi](https://github.com/VelowGaw/VelowClient/actions/runs/52571270705): **192 tes Java**, 25 tes Python yang dijalankan normal dan dengan assertions dimatikan, serta **64 screenshot wajib dalam game**, ditambah capture perbandingan GUI scale. Keempat versi memakai JAR universal yang sama. Tes UI memeriksa resize, penyimpanan/reset ukuran dan klik pada GUI scale 1/3. Tiga engine lama juga lolos pemeriksaan terrain, benchmark berpasangan dan dua client tanpa relay; cakupan 26.3 adalah smoke test UI/dunia/item/partikel.
 
 - [Galeri screenshot asli dan rincian cakupan](docs/1.5/README.md)
 - [Bukti JSON](docs/1.5/release-evidence.json) · [Checksum SHA-256](docs/1.5/jar.sha256)
@@ -59,5 +59,5 @@ Badge bukan verifikasi identitas. Penanda dapat diamati server/pemain dan bisa d
 Hasil CI bukan janji kenaikan FPS pada semua perangkat. SHA-256 JAR:
 
 ```text
-82c83eec4425c0f0186edc88bfbd47491eb110bef3a82baf8645b01c6ee3bd3c
+92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc
 ```

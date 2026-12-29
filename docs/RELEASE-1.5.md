@@ -1,6 +1,8 @@
-# VelowClient 1.5 — UI charcoal, akses PC/HP, dan Minecraft 26.3
+# VelowClient 1.5 — UI lebih rapi, skala mandiri, dan Minecraft 26.3
 
 **Satu JAR Fabric untuk Minecraft Java 1.20.1, 1.21.1, 1.21.4 dan 26.3.** Versi 26.3 kini berada di JAR universal yang sama, bukan unduhan development terpisah. Fabric Loader memilih engine yang sesuai versi game.
+
+**Pembaruan UI pada rilis yang sama:** font diganti, panel awal lebih kecil dan skala menu sekarang mandiri. Tetap **1.5**, bukan 1.6. Jika sudah memakai 1.5 sebelumnya, unduh ulang `VelowClient-1.5.jar` dan ganti JAR lama; nama file tetap sama, checksum berubah.
 
 ## Unduhan dan persyaratan
 
@@ -24,17 +26,26 @@ Unduh **`VelowClient-1.5.jar`** pada bagian Assets. Gunakan **Fabric Loader 0.20
 | Judul | `#F1F5F9` |
 | Deskripsi | `#94A3B8` |
 | Aksen biru kalem | `#5E81AC` |
-| Judul menu/nama fitur | Plus Jakarta Sans SemiBold 600 |
-| Deskripsi | Plus Jakarta Sans Regular 400 |
-| FPS, nomor kartu dan versi | Geist Mono Medium 500 |
+| Judul menu/nama fitur | IBM Plex Sans Medium 500 |
+| Deskripsi | IBM Plex Sans Regular 400 |
+| FPS, persentase ukuran dan versi | Geist Mono Medium 500 |
 
-- Search settings di kiri badge **FPS aktual**; angka tidak dipaksa menjadi 55 FPS. Pada GUI kecil, search/FPS pindah ke baris di bawah judul agar tidak bertumpuk.
+- Search settings di kiri badge **FPS aktual**; angka tidak dipaksa menjadi 55 FPS. Pada panel sempit, search/FPS pindah ke baris di bawah judul agar tidak bertumpuk.
 - Pencarian mencakup nama dan deskripsi fitur lintas halaman, mengikuti bahasa Inggris/Indonesia game. Semua kata harus cocok, tanpa membedakan huruf besar/kecil. Backspace menghapus, Escape membersihkan, Enter keluar dari fokus pencarian.
 - Sidebar berlabel PERFORMANCE/SYSTEM, serta kotak versi Minecraft dan profil aktif dengan indikator hijau. Tampilan ringkas memakai dua baris status.
-- Setiap kartu fitur memiliki ikon redup, border tipis, nomor urut pada tampilan lebar, dan badge OFF/ON di kiri toggle. Kontrol native yang belum tersedia ditandai N/A.
-- Footer menambahkan **Reset Defaults** sejajar status penyimpanan lokal. Reset memulihkan performa Vanilla dan tampilan Slate, **tanpa mengaktifkan kembali berbagi badge** atau mengubah posisi logo.
+- Panel awal lebih ringkas, teks sejajar dan kartu lebih rapat; ikon berulang, nomor urut serta kotak status ganda dihilangkan. Teks status toggle mengikuti bahasa game. Kontrol native yang belum tersedia tetap ditandai N/A.
+- **− / persentase / +** di sidebar mengatur ukuran UI **60–160% per 10%**. Ketuk persentase untuk kembali ke **100%**. Ukuran tersimpan sebagai `UI_SCALE` pada `config/velowclient-ui.properties`, terpisah dari GUI scale Minecraft dan profil performa. Mengubah ukuran panel tidak mengubah ukuran HUD/inventaris; pada jendela sangat kecil panel menyesuaikan batas agar kontrol tetap terjangkau.
+- Footer menambahkan **Reset Defaults** sejajar status penyimpanan lokal. Reset memulihkan performa Vanilla, tampilan Slate dan ukuran UI 100%, **tanpa mengaktifkan kembali berbagi badge** atau mengubah posisi logo.
 - Sidebar ringkas dilebarkan agar label tidak melewati divider. Tooltip memiliki jeda singkat agar tidak langsung menutupi kontrol.
 - Delapan tema, menu effects, reduced motion dan pilihan tersimpan dipertahankan. Font dibundel untuk offline dengan lisensi OFL; tidak ada pengunduhan font atau shader menu tambahan.
+
+## Pratinjau UI terbaru
+
+Screenshot asli dari JAR yang diuji, bukan mockup. Font IBM Plex Sans, panel ringkas dan kontrol ukuran **− / 100% / +** terlihat di bawah.
+
+![Optimizer VelowClient 1.5 dengan font dan skala mandiri terbaru](https://raw.githubusercontent.com/VelowGaw/VelowClient/main/docs/1.5/optimizer.png)
+
+[Galeri terbaru dan perbandingan GUI scale 1/3](https://github.com/VelowGaw/VelowClient/blob/main/docs/1.5/README.md). Pengujian memakai Linux software rendering, bukan bukti uji perangkat Android fisik.
 
 ## Instalasi / upgrade dan kontrol
 
@@ -42,6 +53,7 @@ Unduh **`VelowClient-1.5.jar`** pada bagian Assets. Gunakan **Fabric Loader 0.20
 2. Hapus JAR VelowClient lama dari folder `mods` instance, lalu masukkan **`VelowClient-1.5.jar`**. Jangan memasang engine individual, CI smoke driver, atau paket `Source code` sebagai mod.
 3. Jalankan Fabric. **Right Shift** membuka/menutup panel; atau klik/ketuk **VelowClient** pada layar judul/pause. Tombol **×** kembali ke layar sebelumnya.
 4. Halaman panjang dapat digulir dengan roda mouse atau tombol gulir di layar. HP tidak memerlukan tombol fisik Right Shift untuk mengakses panel; pencarian memakai fasilitas keyboard/input teks launcher.
+   Gunakan **− / persentase / +** di atas status sidebar untuk memperkecil atau memperbesar UI tanpa mengubah GUI scale game.
 5. Pilih profil atau aktifkan fitur satu per satu. Profil **Mobile**: gameplay 45 FPS, menu 30, background 10. Profil ini tidak dipaksakan berdasarkan OS.
 
 File `velowclient.properties` dan `velowclient-ui.properties` tetap dipakai. Optimisasi/pembatas FPS default off; hanya badge default on untuk instalasi baru. Pilihan badge yang sudah off tetap off saat upgrade atau Reset Defaults. Mematikan badge menghentikan tampilan dan berbagi penanda. Penanda dapat diamati/difilter server dan bukan bukti identitas.
@@ -56,16 +68,16 @@ File `velowclient.properties` dan `velowclient-ui.properties` tetap dipakai. Opt
 
 ## Hasil pengujian
 
-[GitHub Actions run 52552834184](https://github.com/VelowGaw/VelowClient/actions/runs/52552834184) lulus seluruh job dan gate `release-candidate`, memakai **JAR universal yang sama** pada keempat versi.
+[GitHub Actions run 52571270705](https://github.com/VelowGaw/VelowClient/actions/runs/52571270705) lulus seluruh job dan gate `release-candidate`, memakai **JAR universal yang sama** pada keempat versi. Tes UI juga memeriksa tombol ukuran/reset, penyimpanan ukuran dan klik pada GUI scale **1 serta 3**.
 
 | Minecraft | Java | Tes JUnit lulus | Screenshot | Client peer independen |
 | --- | ---: | ---: | ---: | ---: |
-| 1.20.1 | 17 | 38 | 17 | 2 |
-| 1.21.1 | 21 | 38 | 17 | 2 |
-| 1.21.4 | 21 | 38 | 17 | 2 |
-| 26.3 | 25 | 38 | 13 | 0 |
+| 1.20.1 | 17 | 48 | 17 | 2 |
+| 1.21.1 | 21 | 48 | 17 | 2 |
+| 1.21.4 | 21 | 48 | 17 | 2 |
+| 26.3 | 25 | 48 | 13 | 0 |
 
-Total **152 tes Java dan 64 screenshot**. **24 tes Python** juga lulus normal dan dengan assertions dimatikan, termasuk metadata font 400/600/500, matriks rilis lengkap, resource/lisensi, generator UI dan bukti per engine. Tiga engine lama tetap melewati pengujian dua client tanpa relay, frame-time ABBA, FIFO upload dan delapan perpindahan chunk.
+Total **192 tes Java dan 64 screenshot wajib**, ditambah capture perbandingan GUI scale. **25 tes Python** juga lulus normal dan dengan assertions dimatikan, termasuk metadata font 400/500/500, label persen, matriks rilis lengkap, resource/lisensi, generator UI dan bukti per engine. Tiga engine lama tetap melewati pengujian dua client tanpa relay, frame-time ABBA, FIFO upload dan delapan perpindahan chunk.
 
 **CI menggunakan Linux software rendering. Windows/macOS, GPU PC/laptop fisik dan launcher Android nyata masih perlu pengujian perangkat. Tidak ada janji kenaikan FPS universal.**
 
@@ -73,14 +85,14 @@ Total **152 tes Java dan 64 screenshot**. **24 tes Python** juga lulus normal da
 
 - `VelowClient-1.5.jar` — satu-satunya JAR mod yang perlu dipasang, bersama Fabric API.
 - `jar.sha256` — verifikasi dengan `sha256sum -c jar.sha256` pada folder unduhan.
-- `release-evidence.json` — commit kode yang diuji, URL CI, checksum dan cakupan tiap engine. Commit kode teruji: `52b4679adcf7723909ce2a73cb713bc01348f679`; perubahan sesudahnya hanya dokumentasi/screenshot.
+- `release-evidence.json` — commit kode yang diuji, URL CI, checksum dan cakupan tiap engine. Perubahan repository sesudah build teruji hanya dokumentasi/screenshot; JAR yang diunggah adalah kandidat yang sudah melewati gate, bukan hasil build ulang.
 
 SHA-256 JAR:
 
 ```text
-82c83eec4425c0f0186edc88bfbd47491eb110bef3a82baf8645b01c6ee3bd3c
+92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc
 ```
 
 [Panduan Bahasa Indonesia](https://github.com/VelowGaw/VelowClient/blob/main/README.id.md) · [English README](https://github.com/VelowGaw/VelowClient/blob/main/README.md) · [Galeri screenshot asli](https://github.com/VelowGaw/VelowClient/blob/main/docs/1.5/README.md) · [Changelog](https://github.com/VelowGaw/VelowClient/blob/main/CHANGELOG.md)
 
-Font baru memakai SIL OFL 1.1: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans/tree/master/fonts/ttf) dan [Geist Mono](https://github.com/vercel/geist-font/tree/main/fonts/GeistMono/ttf). Lisensi ikut dibundel; font lama tetap disimpan beserta lisensinya. Rilis lama tetap tersedia. Untuk rollback, ganti JAR dengan versi lama yang kompatibel; simpan cadangan konfigurasi jika ingin memulihkan pilihan persis sebelumnya.
+Font menu memakai SIL OFL 1.1: [IBM Plex Sans](https://github.com/IBM/plex) dan [Geist Mono](https://github.com/vercel/geist-font/tree/main/fonts/GeistMono/ttf). Lisensi ikut dibundel; font Jakarta/Outfit tetap disimpan beserta lisensinya. Rilis versi sebelumnya tetap tersedia. Untuk rollback, gunakan cadangan JAR lama yang kompatibel; simpan cadangan konfigurasi jika ingin memulihkan pilihan persis sebelumnya.

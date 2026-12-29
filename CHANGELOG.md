@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5 — UI refinement (unreleased)
+## 1.5 — UI refinement
 
 - Replace the rounded Jakarta menu face with bundled IBM Plex Sans Regular 400 / Medium 500; retain Geist Mono for counters.
 - Use a smaller default workspace, consistent text alignment and tighter cards without repeated row icons, numbers or boxed status pills.
@@ -8,7 +8,7 @@
 - Calculate menu size from the framebuffer, independently of Minecraft's GUI scale. Rendering, clicks/taps, hover, scrolling, clipping and tooltips use the same coordinate conversion on all four engines.
 - Persist `UI_SCALE` in the existing appearance file. Old files default to 100%; malformed values are ignored and out-of-range sizes are clamped. Profiles do not change it; Reset Defaults restores 100% without changing badge opt-out or logo positions.
 - Add regression tests for GUI-scale independence, safe sizing, coordinate conversion and persistence, plus production-driver resize and GUI-scale 1/3 click checks.
-- Keep the mod version at **1.5**. This patch does not introduce 1.6 or replace the published release assets/evidence.
+- Keep the mod version at **1.5**, updating the existing v1.5 release JAR, checksum, evidence and in-game screenshots in place after the release gate passes. No 1.6 release is introduced; existing 1.5 users should download the JAR again.
 
 ## 1.5 — 2026-12-29
 
