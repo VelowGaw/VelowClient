@@ -3,7 +3,9 @@
 <p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4 / 26.3<br>Desktop &amp; laptop · Android Java launchers</p>
 <p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.5/VelowClient-1.5.jar"><strong>Download VelowClient-1.5.jar</strong></a> · <a href="docs/RELEASE-1.5.md">Release notes</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.id.md">Bahasa Indonesia</a></p>
 
-**New in 1.5 · Quiet, connected, accessible.** A charcoal workspace with Plus Jakarta Sans 400/600, Geist Mono 500 counters, bordered feature cards, category labels, live version/profile status, searchable settings and **Reset Defaults**. Eight themes remain available. **26.3 is now included in the same JAR**, using its native Java-25 engine; see the feature limits below. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
+**New in 1.5 · Quiet, connected, accessible.** A compact charcoal workspace with IBM Plex Sans 400/500, Geist Mono 500 counters, aligned feature cards, category labels, live version/profile status, searchable settings and **Reset Defaults**. Eight themes remain available. **26.3 is now included in the same JAR**, using its native Java-25 engine; see the feature limits below. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
+
+**Unreleased 1.5 UI refinement:** this source includes the updated font, compact layout and independent menu sizing described below. The existing release download, screenshots and checksum still describe the original 1.5 build; they have not been replaced. There is no version bump to 1.6.
 
 **Right Shift** opens and closes the panel in a world, on the title screen or while paused. On phones, **tap VelowClient** on the title or pause screen; no physical keyboard is required to open, configure or close the menu. **×** returns to the previous screen. Long pages support the mouse wheel and on-screen scroll buttons. English and Indonesian labels follow the game language. Search uses the launcher's text-input/keyboard facility.
 
@@ -87,6 +89,8 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 
 Choose **Slate, Ocean, Sage, Iris, Clay, Mist, Rose or Graphite**. Appearance never changes optimization profiles, FPS limits or badge sharing.
 
+**Independent UI size:** use **− / percentage / +** above the sidebar status to resize the whole menu from **60% to 160%**, in 10% steps. Click/tap the percentage to restore **100%**. The default is smaller than the original 1.5 panel. Size is saved in `config/velowclient-ui.properties` as `UI_SCALE`, independently of Minecraft's GUI scale; changing the game's GUI scale does not resize this menu or change the inventory/HUD settings. Very small windows fit the panel automatically so the resize controls stay reachable. Performance profiles preserve the size; **Reset Defaults** restores 100%.
+
 **Menu effects** offers Off, Soft and Atmosphere. Effects run only while the panel is open; **Reduced motion** removes transitions and moving motes. Compact pages scroll, with input restricted to visible controls. English and Indonesian labels follow the game language.
 
 [All eight themes](docs/1.4/README.md) · [Appearance preview](docs/1.4/theme-slate.png) · [Compact Players panel](docs/1.4/players-compact.png)
@@ -126,4 +130,4 @@ Without the relay, clients send a short pattern in the spare bit of Minecraft’
 
 Tested on Linux with software rendering. Physical desktop and laptop GPUs, Windows, macOS and Android remain unverified.
 
-Independent implementation inspired by Astralite’s performance features and [OneClient’s interface](https://www.polyfrost.org/projects/oneclient). [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt), [Geist Mono](src/main/resources/assets/velowclient/font/geist-ofl.txt), retained [IBM Plex Sans](src/main/resources/assets/velowclient/font/plex-ofl.txt) and [Outfit](src/main/resources/assets/velowclient/font/ofl.txt) use SIL OFL 1.1. The ribbon logo is original vector artwork.
+Independent implementation inspired by Astralite’s performance features and [OneClient’s interface](https://www.polyfrost.org/projects/oneclient). [IBM Plex Sans](src/main/resources/assets/velowclient/font/plex-ofl.txt), [Geist Mono](src/main/resources/assets/velowclient/font/geist-ofl.txt), retained [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt) and [Outfit](src/main/resources/assets/velowclient/font/ofl.txt) use SIL OFL 1.1. The ribbon logo is original vector artwork.

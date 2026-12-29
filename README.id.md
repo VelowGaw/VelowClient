@@ -7,12 +7,15 @@
 
 ## Yang baru di 1.5
 
+**Patch perapian UI 1.5 belum dirilis:** kode sumber sudah memakai font, layout ringkas dan ukuran UI mandiri di bawah. Link unduhan, screenshot serta checksum yang ada masih untuk build 1.5 sebelumnya, bukan bukti pengujian patch ini. Nomor versi tetap **1.5**, bukan 1.6.
+
 - **26.3 masuk ke JAR universal**, bukan unduhan development terpisah. Loader memilih engine sesuai versi Minecraft.
 - UI charcoal minimalis: background `#121417`, sidebar/kartu `#181B20`, border/divider 1px `#262B33`, judul `#F1F5F9`, deskripsi `#94A3B8`, aksen biru kalem `#5E81AC`.
-- **Plus Jakarta Sans 600** untuk judul/nama fitur dan **400** untuk deskripsi. **Geist Mono 500** untuk FPS, nomor kartu dan versi. Font dibundel untuk penggunaan offline dengan lisensi OFL.
+- **IBM Plex Sans Medium 500** untuk judul/nama fitur dan **Regular 400** untuk deskripsi, menggantikan font Jakarta yang lebih bulat. **Geist Mono 500** untuk FPS, persentase ukuran dan versi. Font dibundel untuk penggunaan offline dengan lisensi OFL.
 - Pencarian pengaturan di sebelah kiri FPS **langsung dari game**, bukan angka 55 FPS buatan. Pada layar ringkas, pencarian/FPS pindah ke baris bawah judul.
-- Kategori PERFORMANCE/SYSTEM, kotak status versi/profil dengan titik hijau, ikon kartu, nomor urut pada panel lebar, serta badge OFF/ON di samping toggle.
-- **Reset Defaults** di footer. Mengembalikan performa ke Vanilla dan tampilan ke Slate, tanpa mengaktifkan kembali berbagi badge atau mengubah posisi logo.
+- Panel awal lebih kecil, teks rata sejajar dan kartu lebih rapat. Ikon berulang, nomor kartu dan kotak status ganda dihilangkan; kategori PERFORMANCE/SYSTEM, status versi/profil dan indikator toggle tetap jelas.
+- **Ukuran UI terpisah dari GUI scale Minecraft.** Tombol **− / persentase / +** di sidebar mengatur 60–160% per 10%. Ketuk persentase untuk kembali ke 100%. Pilihan tersimpan di `UI_SCALE` pada `config/velowclient-ui.properties`; profil performa tidak mengubahnya. Jendela sangat kecil menyesuaikan batas ukuran agar kontrol tetap terjangkau.
+- **Reset Defaults** di footer. Mengembalikan performa ke Vanilla, tampilan ke Slate dan ukuran UI ke 100%, tanpa mengaktifkan kembali berbagi badge atau mengubah posisi logo.
 - Tombol **VelowClient** pada layar judul/pause untuk klik atau sentuh; × untuk kembali. Halaman panjang memiliki tombol gulir di layar. Delapan tema, reduced motion dan pilihan tersimpan tetap tersedia.
 
 ## Perangkat dan versi

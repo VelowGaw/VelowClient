@@ -2,6 +2,8 @@ package io.github.velowgaw.velow;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.velowgaw.velow.ui.VelowScreen;
+import io.github.velowgaw.velow.ui.MenuLayout;
+import io.github.velowgaw.velow.ui.MenuViewport;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -51,6 +53,9 @@ public final class SmokeClient implements ClientModInitializer {
             opened = true;
         } else if (!creating && screen instanceof VelowScreen) {
             shown++;
+            if (shown == 5) {
+                checkUiSize(game); checkGuiScale(game,1); checkGuiScale(game,3); checkGuiScale(game,2);
+            }
             if (shown == 10) {
                 press(screen,"Search settings...");
                 for (char letter : "ambient".toCharArray()) screen.charTyped(new net.minecraft.client.input.CharacterEvent(letter));
@@ -99,7 +104,7 @@ public final class SmokeClient implements ClientModInitializer {
             if (++worldTicks < 40) return;
             checkWorld(game);
             if (captures < 13) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
@@ -139,6 +144,41 @@ public final class SmokeClient implements ClientModInitializer {
     }
     private static void press(Screen screen,String name) {
         button(screen,name).onPress(new KeyEvent(InputConstants.KEY_RETURN,0,0));
+    }
+    private static MenuViewport viewport(Minecraft game) {
+        var window = game.getWindow();
+        return MenuViewport.of(window.getWidth(),window.getHeight(),window.getGuiScaledWidth(),window.getGuiScaledHeight(),VelowClient.LOOK.uiScale());
+    }
+    private static void clickUi(Minecraft game,String name) {
+        var control = button(game.gui.screen(),name);
+        var view = viewport(game);
+        var event = new net.minecraft.client.input.MouseButtonEvent((control.getX() + control.getWidth() / 2.0) * view.scaleX(),
+                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(0,0));
+        if (!game.gui.screen().mouseClicked(event,false)) throw new AssertionError("Missed scaled control: " + name);
+    }
+    private static void checkUiSize(Minecraft game) {
+        clickUi(game,"Smaller UI");
+        if (VelowClient.LOOK.uiScale() != 90) throw new AssertionError("UI did not shrink");
+        clickUi(game,"Larger UI"); clickUi(game,"Larger UI");
+        if (VelowClient.LOOK.uiScale() != 110) throw new AssertionError("UI did not grow");
+        try {
+            if (Appearance.load(Path.of("config/velowclient-ui.properties")).uiScale() != 110)
+                throw new AssertionError("UI size did not persist");
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+        clickUi(game,"Reset UI size to 100% (independent of Minecraft GUI scale)");
+        if (VelowClient.LOOK.uiScale() != 100) throw new AssertionError("UI size reset failed");
+    }
+    private static void checkGuiScale(Minecraft game,int scale) {
+        var before = viewport(game);
+        var layout = MenuLayout.of(before.width(),before.height());
+        game.options.guiScale().set(scale); game.resizeGui();
+        var after = viewport(game);
+        if (!layout.equals(MenuLayout.of(after.width(),after.height())) || VelowClient.LOOK.uiScale() != 100)
+            throw new AssertionError("Minecraft GUI scale changed menu size");
+        clickUi(game,"Ambient particles");
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click missed");
+        clickUi(game,"Ambient particles");
+        if (VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click did not restore");
     }
     private static AbstractButton button(Screen screen,String name) {
         return screen.children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(name))

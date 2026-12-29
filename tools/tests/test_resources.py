@@ -18,8 +18,8 @@ class ResourcesTest(unittest.TestCase):
                 self.assertTrue(value.strip(), key)
 
     def test_ui_fonts_and_their_licenses_are_present(self):
-        for name, filename, weight in (('ui', 'jakarta-regular.ttf', 400),
-                                       ('heading', 'jakarta-semibold.ttf', 600),
+        for name, filename, weight in (('ui', 'plex-regular.ttf', 400),
+                                       ('heading', 'plex-medium.ttf', 500),
                                        ('mono', 'geist-mono-medium.ttf', 500)):
             data = json.loads((ASSETS / f'velowclient/font/{name}.json').read_text())
             provider = data['providers'][0]
