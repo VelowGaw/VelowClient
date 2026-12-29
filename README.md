@@ -1,9 +1,11 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
 <h1 align="center">VelowClient 1.6</h1>
-<p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4 / 26.3<br>Desktop &amp; laptop · Android Java launchers</p>
+<p align="center"><strong>Opt-in rendering controls, streamlined menus and frame-time diagnostics.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4 / 26.3<br>Desktop &amp; laptop · Compatible Android Java launchers</p>
 <p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.6/VelowClient-1.6.jar"><strong>Download VelowClient-1.6.jar</strong></a> · <a href="docs/RELEASE-1.6.md">Release notes</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.id.md">Bahasa Indonesia</a></p>
 
-**New in 1.6 · Less menu work, clearer diagnostics.** Legacy menu batching, bounded text/layout caches and simple rectangular surfaces reduce repeated drawing work. Decorative VFX are removed; eight themes, independent UI size and optional lightweight animations remain. Monitor now exposes gameplay **frame-time p50/p95**, including real long stalls instead of dropping them. All four versions still share one JAR. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
+**VelowClient is a client-side Fabric mod for Minecraft Java Edition.** Choose which rendering filters and FPS limits to enable, customize the menu, inspect recent frame times and optionally share player badges. It runs inside a compatible Minecraft Java instance; it is not a standalone launcher, APK or Bedrock add-on.
+
+**New in 1.6 · Less menu work, clearer diagnostics.** Legacy menu batching, bounded text/layout caches and simple rectangular surfaces reduce repeated drawing work. Decorative VFX are removed; eight themes, independent UI size and optional lightweight animations remain. Monitor now exposes gameplay **frame-time p50/p95**, including real long stalls instead of dropping them. All four versions still share one JAR.
 
 **No universal FPS-gain claim:** the reported vivo Y21 frame drops are not verified fixed. Menu comparisons use the published 1.5 JAR and the candidate on the same Linux software-rendering runner, not a physical phone. Adaptive targets never become hidden FPS caps. [Method and limitations](docs/PERFORMANCE-1.6.md).
 
@@ -14,6 +16,18 @@
 [1.6 in-game gallery and evidence](docs/1.6/README.md) · [Archived 1.5 gallery](docs/1.5/README.md). Images are unedited production captures. Their live FPS counters are not physical-device benchmarks or promised performance.
 
 > **Verified production build:** [CI run 52593967097](https://github.com/VelowGaw/VelowClient/actions/runs/52593967097) passed all four engines and the candidate gate: **248 Java tests, 32 Python tests (normal and `-O`), 64 required screenshots plus GUI-scale captures**. [Exact evidence, checksum and menu results](docs/1.6/README.md#tested-artifact-and-menu-comparison). Physical Android results remain unverified.
+
+## Features at a glance
+
+| Area | What you control |
+| --- | --- |
+| Rendering | Optional particle, entity, terrain and sound filters, where supported by the Minecraft version. |
+| Frame rate | Separate gameplay, menu and background FPS limits, with Vanilla, Balanced, Boost, Battery Saver and Mobile profiles. Adaptive targets adjust enabled visual work; they are not FPS caps. |
+| Menu | Eight themes, independent UI size from 60–160%, optional lightweight animations and English/Indonesian labels. |
+| Monitor | Recent FPS, gameplay p50/p95 frame times and rendering counters; not a full-session benchmark. |
+| Player badges | Optional logos in TAB and above player names, with one switch for display and sharing. |
+
+**First-launch defaults:** rendering optimizations and FPS limits are **off**; [player badges](#player-badges) are **on**. Saved choices carry over when upgrading, including **Off** for badges. **26.3 has feature limits**; see [Compatibility](#compatibility) before choosing a game version.
 
 ## Install
 

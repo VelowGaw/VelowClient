@@ -1,18 +1,32 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="Logo VelowClient"></p>
 <h1 align="center">VelowClient 1.6</h1>
-<p align="center">Pengaturan rendering dan frame rate Minecraft Java, dengan UI dark mode yang kalem.<br>Satu JAR Fabric untuk <strong>1.20.1 · 1.21.1 · 1.21.4 · 26.3</strong></p>
+<p align="center"><strong>Kontrol rendering opsional, menu ringkas dan diagnostik waktu frame.</strong><br>Satu JAR Fabric untuk Minecraft Java <strong>1.20.1 · 1.21.1 · 1.21.4 · 26.3</strong><br>PC &amp; laptop · Launcher Java Android yang kompatibel</p>
 <p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.6/VelowClient-1.6.jar"><strong>Unduh VelowClient-1.6.jar</strong></a> · <a href="docs/RELEASE-1.6.md">Catatan rilis</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.md">English</a></p>
+
+**VelowClient adalah mod Fabric sisi klien untuk Minecraft Java Edition.** Pilih filter rendering dan pembatas FPS yang ingin diaktifkan, sesuaikan menu, pantau waktu frame terbaru dan gunakan badge pemain bila diinginkan. Mod ini berjalan di dalam instance Minecraft Java yang kompatibel, bukan launcher mandiri, APK atau add-on Bedrock.
 
 ![UI Optimizer VelowClient 1.6 pada Minecraft 1.21.4 dari JAR produksi yang diuji](docs/1.6/optimizer.png)
 
 > **Seluruh gate CI 1.6 lolos**, tetapi belum ada bukti drop FPS vivo Y21 sudah teratasi. Screenshot memakai angka FPS langsung dari game, bukan angka pengganti atau janji performa perangkat. [Metode dan batasan pengujian](docs/PERFORMANCE-1.6.md).
+
+## Ringkasan fitur
+
+| Bagian | Yang bisa diatur |
+| --- | --- |
+| Rendering | Filter partikel, entitas, terrain dan suara yang dapat dipilih sesuai dukungan versi Minecraft. |
+| Frame rate | Batas FPS gameplay, menu dan background yang terpisah, dengan profil Vanilla, Balanced, Boost, Battery Saver dan Mobile. Target adaptif menyesuaikan pekerjaan visual yang sudah diaktifkan, bukan membatasi FPS. |
+| Menu | Delapan tema, ukuran UI mandiri 60–160%, animasi ringan opsional serta label Bahasa Indonesia/Inggris. |
+| Monitor | FPS terbaru, waktu frame p50/p95 gameplay dan penghitung rendering; bukan benchmark satu sesi penuh. |
+| Badge pemain | Logo opsional di TAB dan di atas nama pemain, dengan satu sakelar untuk tampilan sekaligus berbagi penanda. |
+
+Pada pemasangan baru, optimisasi rendering dan pembatas FPS **off**, sedangkan badge **on**. Pilihan tersimpan tetap dibaca saat upgrade, termasuk badge yang sudah dimatikan. **Tidak semua fitur tersedia di 26.3**; lihat [batasan khusus versi tersebut](#batasan-khusus-263).
 
 ## Yang baru di 1.6
 
 **Pembaruan terpisah dari 1.5:** gunakan `VelowClient-1.6.jar` dan hapus JAR lama agar tidak terpasang ganda. Tag/aset rilis 1.5 tidak diganti. Pengaturan lama tetap dibaca.
 
 - **Batching menu 1.20.1/1.21.1**, kotak persegi sederhana serta cache label/lebar/pemotongan teks/terjemahan/tooltip yang terbatas. Engine 1.21.4/26.3 tetap memakai batching bawaan. Oversampling font turun dari 4× ke 2×.
-- **VFX dekoratif dihapus.** Delapan tema charcoal, IBM Plex Sans 400/500, Geist Mono 500 dan pencarian tetap ada. **Animasi menu** mengatur transisi ringan; animasi buka dimulai ketika menu benar-benar tampil. Pilihan reduced motion lama dihormati, `EFFECTS` lama diabaikan.
+- **VFX dekoratif dihapus.** Delapan tema warna, IBM Plex Sans 400/500, Geist Mono 500 dan pencarian tetap ada. **Animasi menu** mengatur transisi ringan; animasi buka dimulai ketika menu benar-benar tampil. Pilihan reduced motion lama dihormati, `EFFECTS` lama diabaikan.
 - **Monitor p50/p95 gameplay:** 120 interval frame terakhir, tetap bekerja saat target adaptif off. Jeda nyata di atas 500 ms tidak dibuang; data parsial disimpan saat panel dibuka. Menu/loading/jeda/background dipisahkan berdasarkan status game. Data kosong ditulis `--`, bukan 0 ms palsu.
 - **Respons adaptif lebih awal**, tanpa menjadikan target sebagai pembatas FPS atau menyalakan filter yang off. Tidak ada klaim boost dari sekadar menurunkan batas FPS.
 - **Ukuran UI mandiri** 60–160% per 10% melalui **− / persentase / +**; ketuk persentase untuk 100%. Profil tidak mengubah ukuran. Posisi klik baris langsung mengikuti guliran.
@@ -41,7 +55,7 @@ Ini **mod Minecraft Java/Fabric**, bukan APK mandiri. **Bedrock dan iOS tidak di
 
 ## Pilihan aman saat upgrade
 
-Optimisasi dan pembatas FPS mulai **off**; badge adalah satu-satunya pilihan default **on**. File `velowclient.properties` dan `velowclient-ui.properties` tetap dipakai. Pilihan badge yang sudah off tetap off setelah upgrade maupun Reset Defaults. Pengaturan tampilan terpisah dari profil performa.
+Pada pemasangan baru, optimisasi dan pembatas FPS mulai **off**, sedangkan badge mulai **on**. File `velowclient.properties` dan `velowclient-ui.properties` tetap dipakai. Pengaturan yang sudah tersimpan tidak dipaksa kembali ke default; pilihan badge yang sudah off tetap off setelah upgrade maupun Reset Defaults. Pengaturan tampilan terpisah dari profil performa.
 
 Badge bukan verifikasi identitas. Penanda dapat diamati server/pemain dan bisa difilter server. Mematikan **Players → VelowClient badges** menyembunyikan logo sekaligus menghentikan berbagi penanda.
 
