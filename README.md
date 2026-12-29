@@ -1,13 +1,19 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
-<h1 align="center">VelowClient 1.3</h1>
-<p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · 11 Minecraft Java versions · 1.20.1–1.21.4</p>
-<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.3/VelowClient-1.3.jar"><strong>Download VelowClient-1.3.jar</strong></a> · <a href="docs/RELEASE-1.3.md">What’s new</a> · <a href="docs/TESTING.md">Frame times &amp; tests</a></p>
+<h1 align="center">VelowClient 1.4</h1>
+<p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4</p>
+<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.4/VelowClient-1.4.jar"><strong>Download VelowClient-1.4.jar</strong></a> · <a href="docs/RELEASE-1.4.md">What’s new</a> · <a href="docs/TESTING.md">Frame times &amp; tests</a></p>
 
-**Updated 1.3 · Automatic player tags.** [TAB and nametag badges](#player-badges) start on. All optimizations and FPS limits start off. The filename is unchanged. If you already had 1.3, your saved choices carry over, including **Off** for badges.
+**New in 1.4 · A calmer workspace.** Eight coordinated themes, Plex typography, optional menu effects and a new ribbon logo. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Your saved choices carry over, including **Off** for badges. Appearance preferences are saved separately.
 
 **Right Shift** opens and closes the panel in a world, on the title screen or while paused. **×** returns to the previous screen. The menu and sidebar animate as you move between pages. English and Indonesian labels follow the game language.
 
-![The Optimizer page with Vanilla selected and every switch off](docs/optimizer.png)
+![The 1.4 slate Optimizer page with Vanilla selected and every switch off](docs/1.4/optimizer.png)
+
+## Install
+
+1. Install Fabric Loader **0.20.1+** for **1.20.1, 1.21.1 or 1.21.4** with the Java runtime listed below.
+2. Put **`VelowClient-1.4.jar`** and the matching **Fabric API** in your instance's `mods` folder. Remove the previous VelowClient JAR; do not install the CI test driver or the separate 26.3 development JAR.
+3. Launch the Fabric profile and press **Right Shift**. Choose a profile or enable individual controls; your choices are saved locally.
 
 ## Terrain and crowds
 
@@ -20,7 +26,7 @@
 
 Crowd detail and gear hiding preserve nearby players, your target, and sneaking or outlined players.
 
-In [Linux software-rendering tests](docs/TESTING.md), the median frame time reduction across 11 versions was **6.47% for terrain rebuilds** and **6.02% for a 48-player crowd**. Slow frames (p95) improved on 10 versions for terrain and seven for crowds.
+[Automated tests](docs/TESTING.md) compare five workloads with each control off and on, and verify ordered terrain uploads and eight chunk crossings. Results use Linux software rendering, not physical-GPU or Android measurements. There is no universal FPS-gain promise.
 
 ## Optimizer
 
@@ -75,20 +81,28 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 
 </details>
 
+## Appearance
+
+Choose **Slate, Ocean, Sage, Iris, Clay, Mist, Rose or Graphite**. Appearance never changes optimization profiles, FPS limits or badge sharing.
+
+**Menu effects** offers Off, Soft and Atmosphere. Effects run only while the panel is open; **Reduced motion** removes transitions and moving motes. Compact pages scroll, with input restricted to visible controls. English and Indonesian labels follow the game language.
+
+[All eight themes](docs/1.4/README.md) · [Appearance preview](docs/1.4/theme-slate.png) · [Compact Players panel](docs/1.4/players-compact.png)
+
 ## Player badges
 
 **Players → VelowClient badges** controls both display and sharing. Turn it off to hide logos immediately on your screen and stop sharing. Changing profiles preserves this setting.
 
-- **Ordinary servers:** two players using the updated 1.3 JAR with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
+- **Ordinary servers:** players using 1.4 or the automatic-tags update of 1.3 with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
 - **Servers with the Fabric relay:** the relay shares participants’ UUIDs for the session. It also supports distant TAB entries and the original 1.3 clients with badges enabled.
 
 **TAB logo** sits on the same line as the player’s name, either **Left** or **Right**. **Nametag logo** controls the side independently above the character. Both start on the right. Positions are saved locally and only affect your view.
 
 | Nametag left · TAB right | Nametag right · TAB left |
 | :---: | :---: |
-| ![Logo before the overhead name and after the TAB name](docs/nametag-left.png) | ![Logo after the overhead name and before the TAB name](docs/tab-left.png) |
+| ![Logo before the overhead name and after the TAB name](docs/1.4/nametag-left.png) | ![Logo after the overhead name and before the TAB name](docs/1.4/tab-left.png) |
 
-[Players panel](docs/players.png) · [Default positions](docs/badges.png)
+[Players panel](docs/1.4/players.png) · [Default positions](docs/1.4/badges.png)
 
 Without the relay, clients send a short pattern in the spare bit of Minecraft’s skin-layer settings. The seven visible layers stay unchanged. Servers and nearby clients can observe the marker. Some servers filter or reject it, and other mods may use the same bit. A logo cannot verify identity. VelowClient contacts no external badge service and clears the list on disconnect.
 
@@ -98,11 +112,13 @@ Without the relay, clients send a short pattern in the spare bit of Minecraft’
 
 | Java runtime | Minecraft Java versions |
 | --- | --- |
-| 17 | 1.20.1 · 1.20.2 · 1.20.3 · 1.20.4 |
-| 21 | 1.20.5 · 1.20.6 · 1.21 · 1.21.1 · 1.21.2 · 1.21.3 · 1.21.4 |
+| 17 | 1.20.1 |
+| 21 | 1.21.1 · 1.21.4 |
+
+**Need another version?** [VelowClient 1.3](https://github.com/VelowGaw/VelowClient/releases/tag/v1.3) remains available for its 11 original targets. **26.3 is a separate development port, not included or supported in the 1.4 release JAR.**
 
 **PC & laptop** · Minecraft Java with Fabric. **Android** · A Fabric-capable Java launcher with a mapped menu key. The Mobile profile lowers the gameplay cap to 45 FPS, menus to 30 and background rendering to 10. Bedrock is unsupported.
 
 Tested on Linux with software rendering. Physical desktop and laptop GPUs, Windows, macOS and Android remain unverified.
 
-Independent implementation inspired by Astralite’s performance features and [OneClient’s interface](https://www.polyfrost.org/projects/oneclient). [Outfit Medium](src/main/resources/assets/velowclient/font/ofl.txt) uses the SIL Open Font License 1.1.
+Independent implementation inspired by Astralite’s performance features and [OneClient’s interface](https://www.polyfrost.org/projects/oneclient). [IBM Plex Sans](src/main/resources/assets/velowclient/font/plex-ofl.txt) and the retained [Outfit font](src/main/resources/assets/velowclient/font/ofl.txt) use the SIL Open Font License 1.1. The ribbon logo is original vector artwork.

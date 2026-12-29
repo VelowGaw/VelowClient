@@ -92,8 +92,13 @@ public final class SmokeClient implements ClientModInitializer {
             int accepted = 0;
             for (int i = 0; i < 128; i++) {
                 var item = new ItemEntity(game.level,pos.x + 6,pos.y,pos.z,new ItemStack(Items.STONE));
+                // 26.3 assigns IDs when entities enter a level, not in their constructor.
+                // These isolated render fixtures are deliberately never added to the world.
+                item.setId(-10_000 - i);
                 item.setOnGround(true); item.setDeltaMovement(0,0,0);
                 if (!Optimizer.skip(item,pos.x,pos.y,pos.z)) accepted++;
+                if (i == 0 && Optimizer.skip(item,pos.x,pos.y,pos.z))
+                    throw new AssertionError("Representative hidden on a repeated visibility check");
             }
             if (accepted != (profile == Settings.Profile.VANILLA ? 128 : 1)) throw new AssertionError("Items: " + profile + " " + accepted);
             if (profile == Settings.Profile.BOOST && game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 36,pos.y,pos.z,0,0,0) != null)

@@ -2,6 +2,16 @@
 
 [GitHub Actions](https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml) runs Minecraft Java in a flat world on Linux with Xvfb and Mesa software rendering. The benchmark uses Peaceful difficulty and disables natural mob spawning to prevent slimes from moving or killing the observer. The test driver is excluded from the release.
 
+## 1.4 · Release verification
+
+The 1.4 universal JAR targets **1.20.1, 1.21.1 and 1.21.4**. The version matrix is read from the packager rather than maintained independently in the workflow. Every engine runs the shared JUnit suite, including appearance persistence/contrast, clipped input bounds, independent settings, render budgets, discovery and FIFO work. The Python release/resource tools have 19 regression tests, run normally and again with assertions disabled. These also check English/Indonesian label parity, font files/licenses, the badge bitmap and all 16 navigation icons.
+
+Each production game job checks the same universal JAR's SHA-256, the selected engine and minimum Java runtime; all eight theme previews; independent TAB/nametag positions; two clients without the relay; the world filters; five ABBA frame-time comparisons; and terrain completion. The final `release-candidate` gate rechecks the artifacts and writes `release-evidence.json`. A preliminary `universal` artifact alone is not release approval.
+
+26.3 uses a separate Java-25 development project and SDL/EGL launch. It is excluded from the universal JAR. Its smoke test does not establish terrain scheduling, debris, relay or independent multiplayer coverage. Those features must be validated before that engine can enter a release.
+
+The sections below are historical **1.3** and **0.2.0** results; their 11-version percentages must not be presented as new 1.4 measurements. Physical GPUs, Windows, macOS and Android remain unverified.
+
 ## 1.3 · Automatic tags
 
 On [all 11 versions](https://github.com/VelowGaw/VelowClient/actions/runs/52400064964), two Minecraft clients detected each other without a badge relay. Both showed the logo in TAB and on the other player’s nametag.
