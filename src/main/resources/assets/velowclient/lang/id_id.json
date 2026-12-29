@@ -134,5 +134,8 @@
   "velow.reset": "Reset Default",
   "velow.scroll.up": "Gulir ke atas",
   "velow.scroll.down": "Gulir ke bawah",
+  "velow.scale.smaller": "Perkecil UI",
+  "velow.scale.larger": "Perbesar UI",
+  "velow.scale.reset": "Reset ukuran UI ke 100%% (terpisah dari skala GUI Minecraft)",
   "velow.unavailable": "Belum tersedia di versi Minecraft ini. Pilihan tersimpan tetap dipertahankan."
 }

@@ -10,7 +10,7 @@ import net.minecraft.util.Language;
 import io.github.velowgaw.velow.Appearance;
 import io.github.velowgaw.velow.VelowClient;
 
-/** Shared painting primitives; all positions in Minecraft GUI units. */
+/** Shared painting primitives; positions use the independently scaled menu canvas. */
 final class Panel {
     private static final Identifier FONT = Identifier.of("velowclient", "ui");
     private static final Identifier HEADING = Identifier.of("velowclient", "heading");
@@ -109,6 +109,14 @@ final class Panel {
             this.action = action;
         }
         @Override public void onPress() { action.run(); }
+
+        // Newer vanilla widget renderers compare local mouse input with GUI-space scissors.
+        // The menu owns clipping and input conversion, so update hover in menu coordinates here.
+        void renderMenu(DrawContext g, int mx, int my) {
+            if (!visible) return;
+            hovered = isMouseOver(mx,my);
+            paint(g);
+        }
 
         // Yarn calls this renderButton in 1.20.1 and 1.20.2, renderWidget thereafter.
         protected void renderButton(DrawContext g, int mx, int my, float delta) {

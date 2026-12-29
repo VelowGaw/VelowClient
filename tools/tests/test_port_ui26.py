@@ -25,6 +25,16 @@ class NativeUiTest(unittest.TestCase):
             self.assertIn('SettingsSearch.matches', screen)
             self.assertIn('public void onClose()', screen)
             self.assertIn('extractContents(GuiGraphicsExtractor', panel)
+            self.assertIn('isHovered = isMouseOver(mx,my)', panel)
+            self.assertIn('void renderMenu(GuiGraphicsExtractor', panel)
+            self.assertIn('row.renderMenu(g,rowMouseX,my - lift - slide)', screen)
+            self.assertIn('MenuViewport.of(client.getWindow().getWidth(),client.getWindow().getHeight()', screen)
+            self.assertIn('matrices.scale((float)viewport.scaleX(),(float)viewport.scaleY())', screen)
+            self.assertIn('matrices.translate(0,offset)', screen)
+            self.assertIn('x = viewport.localX(x)', screen)
+            self.assertIn('viewport.screenLeft(layout.body())', screen)
+            self.assertNotIn('getFramebufferWidth', screen)
+            self.assertNotIn('getFramebufferHeight', screen)
 
 
 if __name__ == '__main__':

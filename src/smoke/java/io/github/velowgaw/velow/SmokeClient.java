@@ -1,6 +1,8 @@
 package io.github.velowgaw.velow;
 
 import io.github.velowgaw.velow.ui.VelowScreen;
+import io.github.velowgaw.velow.ui.MenuLayout;
+import io.github.velowgaw.velow.ui.MenuViewport;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -120,9 +122,9 @@ public final class SmokeClient implements ClientModInitializer {
                         if (worldTicks < 8) return;
                         capture(client, "players-compact.png");
                         var tab = button(client.currentScreen, "TAB logo");
-                        if (tab.getY() + tab.getHeight() > client.getWindow().getScaledHeight())
+                        if (tab.getY() + tab.getHeight() > viewport(client).height())
                             throw new AssertionError("TAB logo button outside the panel");
-                        client.currentScreen.mouseClicked(tab.getX() + tab.getWidth() - 20, tab.getY() + 10, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                        clickUi(client,"TAB logo");
                         if (VelowClient.SETTINGS.get(Settings.Option.TAB_SIDE) != 1) throw new AssertionError("Compact TAB control");
                         press(client.currentScreen, "TAB logo");
                         shift(client);
@@ -145,8 +147,7 @@ public final class SmokeClient implements ClientModInitializer {
                     }
                     case 5 -> {
                         if (worldTicks < 10) return;
-                        var close = button(client.currentScreen, "Close");
-                        client.currentScreen.mouseClicked(close.getX() + 5, close.getY() + 5, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                        clickUi(client,"Close");
                     }
                     case 6 -> {
                         if (client.currentScreen != pause) return;
@@ -187,10 +188,15 @@ public final class SmokeClient implements ClientModInitializer {
                 title.mouseClicked(launcher.getX() + 5,launcher.getY() + 5,GLFW.GLFW_MOUSE_BUTTON_LEFT);
                 if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Title toggle failed");
             } else if (client.currentScreen instanceof VelowScreen screen) {
-                if (++shown == 15) {
+                ++shown;
+                if (shown == 5) checkUiSize(client);
+                if (shown == 7) checkGuiScale(client,1);
+                if (shown == 9) capture(client,"ui-gui-1.png");
+                if (shown == 10) checkGuiScale(client,3);
+                if (shown == 12) { capture(client,"ui-gui-3.png"); checkGuiScale(client,2); }
+                if (shown == 15) {
                     button(screen, "Block debris");
-                    var search = button(screen,"Search settings...");
-                    client.currentScreen.mouseClicked(search.getX() + 6,search.getY() + 8,GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                    clickUi(client,"Search settings...");
                     for (char letter : "ambient".toCharArray()) client.currentScreen.charTyped(letter,0);
                     button(screen,"Ambient particles");
                     if (client.currentScreen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("TAB logo")))
@@ -370,6 +376,7 @@ public final class SmokeClient implements ClientModInitializer {
         StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
         report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
         report.append("UI search, reset and tap access passed\n");
+        report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;
             VelowClient.SETTINGS.apply(profile);
@@ -467,6 +474,42 @@ public final class SmokeClient implements ClientModInitializer {
     }
 
     private static void press(Screen screen, String name) { button(screen, name).onPress(); }
+
+    private static MenuViewport viewport(MinecraftClient client) {
+        var window = client.getWindow();
+        return MenuViewport.of(window.getFramebufferWidth(),window.getFramebufferHeight(),window.getScaledWidth(),window.getScaledHeight(),VelowClient.LOOK.uiScale());
+    }
+    private static void clickUi(MinecraftClient client,String name) {
+        var control = button(client.currentScreen,name);
+        var view = viewport(client);
+        if (!client.currentScreen.mouseClicked((control.getX() + control.getWidth() / 2.0) * view.scaleX(),
+                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),GLFW.GLFW_MOUSE_BUTTON_LEFT))
+            throw new AssertionError("Missed scaled control: " + name);
+    }
+    private static void checkUiSize(MinecraftClient client) {
+        clickUi(client,"Smaller UI");
+        if (VelowClient.LOOK.uiScale() != 90) throw new AssertionError("UI did not shrink");
+        clickUi(client,"Larger UI"); clickUi(client,"Larger UI");
+        if (VelowClient.LOOK.uiScale() != 110) throw new AssertionError("UI did not grow");
+        try {
+            if (Appearance.load(Path.of("config/velowclient-ui.properties")).uiScale() != 110)
+                throw new AssertionError("UI size did not persist");
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+        clickUi(client,"Reset UI size to 100% (independent of Minecraft GUI scale)");
+        if (VelowClient.LOOK.uiScale() != 100) throw new AssertionError("UI size reset failed");
+    }
+    private static void checkGuiScale(MinecraftClient client,int scale) {
+        var before = viewport(client);
+        var layout = MenuLayout.of(before.width(),before.height());
+        client.options.getGuiScale().setValue(scale); client.onResolutionChanged();
+        var after = viewport(client);
+        if (!layout.equals(MenuLayout.of(after.width(),after.height())) || VelowClient.LOOK.uiScale() != 100)
+            throw new AssertionError("Minecraft GUI scale changed menu size");
+        clickUi(client,"Ambient particles");
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click missed");
+        clickUi(client,"Ambient particles");
+        if (VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click did not restore");
+    }
 
     private static PressableWidget button(Screen screen, String name) {
         return screen.children().stream().filter(PressableWidget.class::isInstance).map(PressableWidget.class::cast)

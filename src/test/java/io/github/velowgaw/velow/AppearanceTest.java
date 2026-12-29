@@ -43,12 +43,46 @@ class AppearanceTest {
         assertEquals(0xff94a3b8,theme.muted); assertEquals(0xff5e81ac,theme.accent);
         var look = new Appearance(); var settings = new Settings();
         settings.step(Settings.Option.BADGES,1); settings.step(Settings.Option.TAB_SIDE,1);
-        look.theme(Appearance.Theme.ROSE); look.effects(Appearance.Effects.ATMOSPHERE); look.toggleMotion();
+        look.theme(Appearance.Theme.ROSE); look.effects(Appearance.Effects.ATMOSPHERE); look.toggleMotion(); look.uiScale(140);
         settings.apply(Settings.Profile.BOOST);
         settings.apply(Settings.Profile.VANILLA); look.reset();
         assertEquals(theme,look.theme()); assertEquals(Appearance.Effects.SOFT,look.effects());
         assertFalse(look.reducedMotion()); assertTrue(settings.matches(Settings.Profile.VANILLA));
+        assertEquals(Appearance.DEFAULT_UI_SCALE,look.uiScale());
         assertFalse(settings.enabled(Settings.Option.BADGES)); assertEquals(1,settings.get(Settings.Option.TAB_SIDE));
+    }
+    @Test void uiSizeRoundTripsWithoutChangingOtherPreferences(@TempDir Path root) throws Exception {
+        var path = root.resolve("appearance.properties");
+        var look = new Appearance();
+        look.theme(Appearance.Theme.IRIS); look.effects(Appearance.Effects.OFF); look.toggleMotion();
+        for (int size = Appearance.MIN_UI_SCALE; size <= Appearance.MAX_UI_SCALE; size += 10) {
+            look.uiScale(size); look.save(path);
+            var restored = Appearance.load(path);
+            assertEquals(size,restored.uiScale()); assertEquals(Appearance.Theme.IRIS,restored.theme());
+            assertEquals(Appearance.Effects.OFF,restored.effects()); assertTrue(restored.reducedMotion());
+        }
+    }
+    @Test void oldAndMalformedUiSizeSettingsRemainSafe(@TempDir Path root) throws Exception {
+        var path = root.resolve("appearance.properties");
+        assertEquals(100,Appearance.load(path).uiScale());
+        for (String value : new String[]{"", "UI_SCALE=broken\n", "UI_SCALE=999999999999999999999\n"}) {
+            Files.writeString(path,"THEME=ROSE\n" + value);
+            var look = Appearance.load(path);
+            assertEquals(100,look.uiScale()); assertEquals(Appearance.Theme.ROSE,look.theme());
+        }
+        Files.writeString(path,"UI_SCALE=-999\n"); assertEquals(Appearance.MIN_UI_SCALE,Appearance.load(path).uiScale());
+        Files.writeString(path,"UI_SCALE=999\n"); assertEquals(Appearance.MAX_UI_SCALE,Appearance.load(path).uiScale());
+        Files.writeString(path,"UI_SCALE= 120 \n"); assertEquals(120,Appearance.load(path).uiScale());
+    }
+    @Test void uiSizeIsIndependentOfPerformanceProfiles() {
+        var look = new Appearance(); var settings = new Settings();
+        look.uiScale(80); settings.step(Settings.Option.BADGES,1);
+        for (var profile : Settings.Profile.values()) {
+            settings.apply(profile);
+            assertEquals(80,look.uiScale()); assertFalse(settings.enabled(Settings.Option.BADGES));
+        }
+        look.uiScale(Integer.MIN_VALUE); assertEquals(Appearance.MIN_UI_SCALE,look.uiScale());
+        look.uiScale(Integer.MAX_VALUE); assertEquals(Appearance.MAX_UI_SCALE,look.uiScale());
     }
     private static double contrast(int a,int b) {
         return (luminance(a) + .05) / (luminance(b) + .05);

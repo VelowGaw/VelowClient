@@ -239,6 +239,7 @@ jobs:
             run/velow-ui.png
             run/search.png
             run/reset.png
+            run/ui-gui-*.png
             run/players.png
             run/players-compact.png
             run/badges.png
