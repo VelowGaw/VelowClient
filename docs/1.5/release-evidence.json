@@ -1,0 +1,225 @@
+{
+  "version": "1.5",
+  "sha256": "82c83eec4425c0f0186edc88bfbd47491eb110bef3a82baf8645b01c6ee3bd3c",
+  "file": "VelowClient-1.5.jar",
+  "commit": "52b4679adcf7723909ce2a73cb713bc01348f679",
+  "run": "https://github.com/VelowGaw/VelowClient/actions/runs/52552834184",
+  "engines": [
+    {
+      "minecraft": "1.20.1",
+      "java": 17,
+      "unit_tests": 38,
+      "screenshots": 17,
+      "peer_clients": 2,
+      "scenes": {
+        "DROPS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 15.535,
+          "p95_ms": 21.325
+        },
+        "DROPS=1": {
+          "frames": 120,
+          "events": 30600,
+          "p50_ms": 9.344,
+          "p95_ms": 13.837
+        },
+        "CROWD=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 16.863,
+          "p95_ms": 28.153
+        },
+        "CROWD=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 15.184,
+          "p95_ms": 24.189
+        },
+        "GEAR=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 16.019,
+          "p95_ms": 20.486
+        },
+        "GEAR=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 12.758,
+          "p95_ms": 15.931
+        },
+        "MARKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 18.477,
+          "p95_ms": 23.645
+        },
+        "MARKS=1": {
+          "frames": 120,
+          "events": 34560,
+          "p50_ms": 16.896,
+          "p95_ms": 19.637
+        },
+        "CHUNKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 10.461,
+          "p95_ms": 15.094
+        },
+        "CHUNKS=1": {
+          "frames": 120,
+          "events": 887,
+          "p50_ms": 9.85,
+          "p95_ms": 13.348
+        }
+      }
+    },
+    {
+      "minecraft": "1.21.1",
+      "java": 21,
+      "unit_tests": 38,
+      "screenshots": 17,
+      "peer_clients": 2,
+      "scenes": {
+        "DROPS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 10.905,
+          "p95_ms": 16.399
+        },
+        "DROPS=1": {
+          "frames": 120,
+          "events": 30600,
+          "p50_ms": 5.851,
+          "p95_ms": 7.877
+        },
+        "CROWD=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 10.76,
+          "p95_ms": 18.355
+        },
+        "CROWD=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 10.225,
+          "p95_ms": 17.167
+        },
+        "GEAR=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 9.573,
+          "p95_ms": 11.53
+        },
+        "GEAR=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 8.475,
+          "p95_ms": 12.19
+        },
+        "MARKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 11.27,
+          "p95_ms": 13.781
+        },
+        "MARKS=1": {
+          "frames": 120,
+          "events": 34560,
+          "p50_ms": 10.812,
+          "p95_ms": 17.524
+        },
+        "CHUNKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 6.798,
+          "p95_ms": 11.948
+        },
+        "CHUNKS=1": {
+          "frames": 120,
+          "events": 888,
+          "p50_ms": 7.018,
+          "p95_ms": 11.049
+        }
+      }
+    },
+    {
+      "minecraft": "1.21.4",
+      "java": 21,
+      "unit_tests": 38,
+      "screenshots": 17,
+      "peer_clients": 2,
+      "scenes": {
+        "DROPS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 12.005,
+          "p95_ms": 18.645
+        },
+        "DROPS=1": {
+          "frames": 120,
+          "events": 30600,
+          "p50_ms": 8.168,
+          "p95_ms": 12.173
+        },
+        "CROWD=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 15.112,
+          "p95_ms": 22.257
+        },
+        "CROWD=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 13.846,
+          "p95_ms": 22.392
+        },
+        "GEAR=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 13.148,
+          "p95_ms": 16.254
+        },
+        "GEAR=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 11.416,
+          "p95_ms": 15.147
+        },
+        "MARKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 16.309,
+          "p95_ms": 24.591
+        },
+        "MARKS=1": {
+          "frames": 120,
+          "events": 34560,
+          "p50_ms": 14.082,
+          "p95_ms": 17.557
+        },
+        "CHUNKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 8.913,
+          "p95_ms": 13.546
+        },
+        "CHUNKS=1": {
+          "frames": 120,
+          "events": 885,
+          "p50_ms": 8.417,
+          "p95_ms": 11.945
+        }
+      }
+    },
+    {
+      "minecraft": "26.3",
+      "java": 25,
+      "unit_tests": 38,
+      "screenshots": 13,
+      "peer_clients": 0,
+      "coverage": "native UI and world smoke; no terrain/debris or independent peer benchmark",
+      "scenes": {}
+    }
+  ]
+}

@@ -1,46 +1,86 @@
-# VelowClient 1.5
+# VelowClient 1.5 — UI charcoal, akses PC/HP, dan Minecraft 26.3
 
-## One JAR, four Minecraft versions
+**Satu JAR Fabric untuk Minecraft Java 1.20.1, 1.21.1, 1.21.4 dan 26.3.** Versi 26.3 kini berada di JAR universal yang sama, bukan unduhan development terpisah. Fabric Loader memilih engine yang sesuai versi game.
 
-`VelowClient-1.5.jar` contains the exact engines for **1.20.1, 1.21.1, 1.21.4 and 26.3**. Fabric Loader 0.20.1+ selects only the matching engine. Install the Fabric API for your Minecraft version. Use Java 17, 21, 21 and 25 respectively.
+## Unduhan dan persyaratan
 
-PC/laptop users can use Right Shift or the title/pause **VelowClient** button. Android Java-launcher users can tap that button, use the regular controls and on-screen scroll arrows, and close with ×. No optimization or Mobile preset is forced based on the operating system. Bedrock, iOS and a standalone APK are not supported. A phone launcher must itself support Fabric, the version's Java runtime and graphics backend, especially the 26.3 SDL client.
+Unduh **`VelowClient-1.5.jar`** pada bagian Assets. Gunakan **Fabric Loader 0.20.1+**, **Fabric API yang sesuai versi Minecraft**, dan runtime berikut:
 
-## Charcoal workspace
+| Minecraft Java | Runtime |
+| --- | --- |
+| 1.20.1 | Java 17 |
+| 1.21.1 / 1.21.4 | Java 21 |
+| 26.3 | Java 25 |
 
-| Element | Value |
+**PC/laptop:** Minecraft Java dengan Fabric. **HP Android:** launcher Minecraft Java yang mendukung Fabric, runtime dan renderer versi tersebut; 26.3 secara khusus memerlukan dukungan SDL/Java 25. Ini **bukan APK mandiri**; **Bedrock dan iOS tidak didukung**. Dukungan perangkat fisik tidak boleh disimpulkan dari screenshot CI.
+
+## Perubahan UI
+
+| Elemen | Spesifikasi |
 | --- | --- |
 | Background | `#121417` |
-| Sidebar / cards | `#181B20` |
-| 1px borders and dividers | `#262B33` |
-| Headings | `#F1F5F9` |
-| Descriptions | `#94A3B8` |
-| Muted blue accent | `#5E81AC` |
-| Menu and feature names | Plus Jakarta Sans SemiBold 600 |
-| Descriptions | Plus Jakarta Sans Regular 400 |
-| Live FPS, row numbers, client/game version | Geist Mono Medium 500 |
+| Sidebar dan kartu | `#181B20` |
+| Border/divider 1px | `#262B33` |
+| Judul | `#F1F5F9` |
+| Deskripsi | `#94A3B8` |
+| Aksen biru kalem | `#5E81AC` |
+| Judul menu/nama fitur | Plus Jakarta Sans SemiBold 600 |
+| Deskripsi | Plus Jakarta Sans Regular 400 |
+| FPS, nomor kartu dan versi | Geist Mono Medium 500 |
 
-- Search sits immediately left of the **live** FPS badge; it is not a hard-coded “55 FPS”. Smaller screens move search/FPS below the page title instead of overlapping controls.
-- Search filters feature names and descriptions across pages, using English or Indonesian labels. All words must match, case-insensitively. Backspace edits; Escape clears; Enter leaves search focus.
-- PERFORMANCE and SYSTEM headings organize the sidebar. The bottom status box shows the actual Minecraft version and current profile, with a green saved-status dot. Compact views use two lines.
-- Feature cards have a subtle icon tile, fine border, index on wide views and OFF/ON badge next to the toggle. Unimplemented native controls say N/A.
-- The footer retains saved-local status and adds **Reset Defaults**. Long pages also show tap-friendly scroll controls. Reset restores Vanilla performance and Slate appearance without re-enabling badge sharing or changing logo positions.
-- Eight palettes, reduced motion, menu effects and saved preferences are retained. No neon, remote font requests, tracking or extra menu shaders are added.
+- Search settings di kiri badge **FPS aktual**; angka tidak dipaksa menjadi 55 FPS. Pada GUI kecil, search/FPS pindah ke baris di bawah judul agar tidak bertumpuk.
+- Pencarian mencakup nama dan deskripsi fitur lintas halaman, mengikuti bahasa Inggris/Indonesia game. Semua kata harus cocok, tanpa membedakan huruf besar/kecil. Backspace menghapus, Escape membersihkan, Enter keluar dari fokus pencarian.
+- Sidebar berlabel PERFORMANCE/SYSTEM, serta kotak versi Minecraft dan profil aktif dengan indikator hijau. Tampilan ringkas memakai dua baris status.
+- Setiap kartu fitur memiliki ikon redup, border tipis, nomor urut pada tampilan lebar, dan badge OFF/ON di kiri toggle. Kontrol native yang belum tersedia ditandai N/A.
+- Footer menambahkan **Reset Defaults** sejajar status penyimpanan lokal. Reset memulihkan performa Vanilla dan tampilan Slate, **tanpa mengaktifkan kembali berbagi badge** atau mengubah posisi logo.
+- Sidebar ringkas dilebarkan agar label tidak melewati divider. Tooltip memiliki jeda singkat agar tidak langsung menutupi kontrol.
+- Delapan tema, menu effects, reduced motion dan pilihan tersimpan dipertahankan. Font dibundel untuk offline dengan lisensi OFL; tidak ada pengunduhan font atau shader menu tambahan.
 
-## 26.3 scope
+## Instalasi / upgrade dan kontrol
 
-The Java-25 native engine is now packaged and production-launched from the **same universal JAR**, not a separate development download. Its generated UI comes from the shared workspace source.
+1. Pasang Fabric Loader dan Fabric API untuk versi Minecraft yang didukung.
+2. Hapus JAR VelowClient lama dari folder `mods` instance, lalu masukkan **`VelowClient-1.5.jar`**. Jangan memasang engine individual, CI smoke driver, atau paket `Source code` sebagai mod.
+3. Jalankan Fabric. **Right Shift** membuka/menutup panel; atau klik/ketuk **VelowClient** pada layar judul/pause. Tombol **×** kembali ke layar sebelumnya.
+4. Halaman panjang dapat digulir dengan roda mouse atau tombol gulir di layar. HP tidak memerlukan tombol fisik Right Shift untuk mengakses panel; pencarian memakai fasilitas keyboard/input teks launcher.
+5. Pilih profil atau aktifkan fitur satu per satu. Profil **Mobile**: gameplay 45 FPS, menu 30, background 10. Profil ini tidak dipaksakan berdasarkan OS.
 
-- Native item/XP coalescing, ambient particles, world/detail filters, player detail, badge display/discovery and frame budgets are present.
-- Chunk pacing and block-debris hooks are **not implemented** on 26.3 and cannot be toggled in the UI; saved choices remain intact for other versions.
-- There is no 26.3 server relay entrypoint. Direct badge discovery is implemented, but the 26.3 smoke test does not establish independent two-client coverage.
-- Native spawner filtering suppresses the extracted block-entity rendering; the 1.20/1.21 hook only intercepts the miniature renderer.
-- The 26.3 gate verifies engine selection, Java 25, native UI/search/reset, compact layout, all themes, world creation, repeated item rendering and near/far particles. Legacy versions retain their stronger two-client, ABBA frame-time and terrain-completion gates. No unsupported FPS improvement or feature-parity claim is made.
+File `velowclient.properties` dan `velowclient-ui.properties` tetap dipakai. Optimisasi/pembatas FPS default off; hanya badge default on untuk instalasi baru. Pilihan badge yang sudah off tetap off saat upgrade atau Reset Defaults. Mematikan badge menghentikan tampilan dan berbagi penanda. Penanda dapat diamati/difilter server dan bukan bukti identitas.
 
-## Verification and upgrade
+## Batasan 26.3 — baca sebelum memasang
 
-Only a successful **release-candidate** artifact is approved by the workflow. The candidate records the exact universal SHA-256 and per-version coverage in `release-evidence.json`; screenshots are in `game-*`. Physical GPUs, Windows/macOS and real Android launchers still require device testing. CI uses Linux software rendering.
+- UI native, rendering/coalescing item/XP, ambient particles, filter dunia/detail, detail pemain, badge langsung dan pembatas frame tersedia.
+- **Chunk pacing dan block debris belum diimplementasikan** pada 26.3, sehingga ditandai **N/A** dan tidak bisa diaktifkan lewat UI. Pilihan tersimpan tidak diubah hanya karena membuka panel pada versi itu.
+- **Relay server 26.3 belum tersedia.** Discovery langsung ada, tetapi pengujian native belum membuktikan dua client multiplayer independen.
+- Filter spawner native meniadakan hasil rendering block entity; hook 1.20/1.21 hanya mengintersep renderer miniatur. Simulasi dunia tidak diubah.
+- Pengujian native memeriksa Java 25, pemilihan engine, UI/search/reset, layout ringkas, semua tema, pembuatan dunia, item berulang serta partikel dekat/jauh. Ini **bukan** bukti cakupan terrain/debris, benchmark ABBA, atau multiplayer yang setara dengan engine lama.
 
-Existing `velowclient.properties` and `velowclient-ui.properties` are reused. Your saved badge opt-out survives both upgrade and Reset Defaults. Do not install multiple VelowClient versions, individual engine JARs or the CI smoke driver.
+## Hasil pengujian
 
-Fonts are bundled for offline use with their OFL licenses: static Regular/SemiBold from [tokotype/PlusJakartaSans](https://github.com/tokotype/PlusJakartaSans/tree/master/fonts/ttf) and static Medium from [vercel/geist-font](https://github.com/vercel/geist-font/tree/main/fonts/GeistMono/ttf). Regression tests inspect the font weight metadata (400/600/500).
+[GitHub Actions run 52552834184](https://github.com/VelowGaw/VelowClient/actions/runs/52552834184) lulus seluruh job dan gate `release-candidate`, memakai **JAR universal yang sama** pada keempat versi.
+
+| Minecraft | Java | Tes JUnit lulus | Screenshot | Client peer independen |
+| --- | ---: | ---: | ---: | ---: |
+| 1.20.1 | 17 | 38 | 17 | 2 |
+| 1.21.1 | 21 | 38 | 17 | 2 |
+| 1.21.4 | 21 | 38 | 17 | 2 |
+| 26.3 | 25 | 38 | 13 | 0 |
+
+Total **152 tes Java dan 64 screenshot**. **24 tes Python** juga lulus normal dan dengan assertions dimatikan, termasuk metadata font 400/600/500, matriks rilis lengkap, resource/lisensi, generator UI dan bukti per engine. Tiga engine lama tetap melewati pengujian dua client tanpa relay, frame-time ABBA, FIFO upload dan delapan perpindahan chunk.
+
+**CI menggunakan Linux software rendering. Windows/macOS, GPU PC/laptop fisik dan launcher Android nyata masih perlu pengujian perangkat. Tidak ada janji kenaikan FPS universal.**
+
+### Aset dan checksum
+
+- `VelowClient-1.5.jar` — satu-satunya JAR mod yang perlu dipasang, bersama Fabric API.
+- `jar.sha256` — verifikasi dengan `sha256sum -c jar.sha256` pada folder unduhan.
+- `release-evidence.json` — commit kode yang diuji, URL CI, checksum dan cakupan tiap engine. Commit kode teruji: `52b4679adcf7723909ce2a73cb713bc01348f679`; perubahan sesudahnya hanya dokumentasi/screenshot.
+
+SHA-256 JAR:
+
+```text
+82c83eec4425c0f0186edc88bfbd47491eb110bef3a82baf8645b01c6ee3bd3c
+```
+
+[Panduan Bahasa Indonesia](https://github.com/VelowGaw/VelowClient/blob/main/README.id.md) · [English README](https://github.com/VelowGaw/VelowClient/blob/main/README.md) · [Galeri screenshot asli](https://github.com/VelowGaw/VelowClient/blob/main/docs/1.5/README.md) · [Changelog](https://github.com/VelowGaw/VelowClient/blob/main/CHANGELOG.md)
+
+Font baru memakai SIL OFL 1.1: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans/tree/master/fonts/ttf) dan [Geist Mono](https://github.com/vercel/geist-font/tree/main/fonts/GeistMono/ttf). Lisensi ikut dibundel; font lama tetap disimpan beserta lisensinya. Rilis lama tetap tersedia. Untuk rollback, ganti JAR dengan versi lama yang kompatibel; simpan cadangan konfigurasi jika ingin memulihkan pilihan persis sebelumnya.

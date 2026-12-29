@@ -4,6 +4,8 @@
 
 ## 1.5 · Release verification
 
+**Verified run:** [52552834184](https://github.com/VelowGaw/VelowClient/actions/runs/52552834184), code commit `52b4679`. All four engines passed 38 JUnit tests each (152 total); 64 in-game screenshots and the per-engine production gates passed. The 24 Python tests passed normally and with assertions disabled. [Screenshots, exact checksum and machine-readable evidence](1.5/README.md).
+
 The 1.5 universal JAR targets **1.20.1, 1.21.1, 1.21.4 and 26.3**. The version matrix is read from the packager. The legacy engines build on Java 21; the native engine uses Java 25. Every engine runs the shared JUnit suite, including appearance persistence/contrast and exact Slate palette, desktop/phone layout and input bounds, search, reset privacy, independent settings, render budgets, discovery and FIFO work. Python packaging/evidence/resource regression tests run normally and with assertions disabled. They also check English/Indonesian parity, actual 400/600/500 font weights, licenses, badge bitmap and all 16 icons.
 
 Every production game job checks the same universal JAR's SHA-256, selected engine and minimum Java runtime, search/reset/menu access and all eight themes. The three legacy game jobs also verify independent TAB/nametag positions, two clients without the relay, world filters, five ABBA frame-time comparisons and terrain completion. The final `release-candidate` gate rechecks artifacts and writes `release-evidence.json`. A preliminary `universal` artifact alone is not release approval.

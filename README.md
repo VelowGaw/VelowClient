@@ -1,18 +1,20 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
 <h1 align="center">VelowClient 1.5</h1>
 <p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4 / 26.3<br>Desktop &amp; laptop · Android Java launchers</p>
-<p align="center"><a href="https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml"><strong>1.5 builds &amp; verified release-candidate</strong></a> · <a href="docs/RELEASE-1.5.md">What’s new</a> · <a href="docs/TESTING.md">Frame times &amp; tests</a></p>
+<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.5/VelowClient-1.5.jar"><strong>Download VelowClient-1.5.jar</strong></a> · <a href="docs/RELEASE-1.5.md">Release notes</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.id.md">Bahasa Indonesia</a></p>
 
 **New in 1.5 · Quiet, connected, accessible.** A charcoal workspace with Plus Jakarta Sans 400/600, Geist Mono 500 counters, bordered feature cards, category labels, live version/profile status, searchable settings and **Reset Defaults**. Eight themes remain available. **26.3 is now included in the same JAR**, using its native Java-25 engine; see the feature limits below. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
 
 **Right Shift** opens and closes the panel in a world, on the title screen or while paused. On phones, **tap VelowClient** on the title or pause screen; no physical keyboard is required to open, configure or close the menu. **×** returns to the previous screen. Long pages support the mouse wheel and on-screen scroll buttons. English and Indonesian labels follow the game language. Search uses the launcher's text-input/keyboard facility.
 
-The old [1.4 screenshots](docs/1.4/README.md) are archived, not previews of 1.5. Each successful 1.5 CI run provides real in-game screenshots in `game-*` artifacts.
+![VelowClient 1.5 on Minecraft 1.21.4: charcoal Optimizer, search, live FPS and Reset Defaults](docs/1.5/optimizer.png)
+
+[1.5 in-game gallery and verification](docs/1.5/README.md) · [Archived 1.4 screenshots](docs/1.4/README.md). Images are unedited production captures, not mockups or physical-device benchmarks.
 
 ## Install
 
 1. Install Fabric Loader **0.20.1+** for **1.20.1, 1.21.1, 1.21.4 or 26.3** with the Java runtime listed below.
-2. From a successful 1.5 Actions run, download **`release-candidate`**, extract **`VelowClient-1.5.jar`** and put it alongside the matching **Fabric API** in your instance's `mods` folder. Remove previous VelowClient JARs. Never install the engine or test-driver artifacts separately. A `universal` artifact without a successful candidate gate is not release approval.
+2. Download **`VelowClient-1.5.jar`** from [GitHub Releases](https://github.com/VelowGaw/VelowClient/releases/tag/v1.5) and put it alongside the matching **Fabric API** in your instance's `mods` folder. Remove previous VelowClient JARs. Never install engine or test-driver artifacts separately. Development builds must pass the `release-candidate` gate; a preliminary `universal` artifact alone is not release approval.
 3. Launch Fabric, press **Right Shift** or tap **VelowClient** on the title/pause screen. Choose a profile or enable individual controls; choices are saved locally. **Reset Defaults** restores Vanilla performance settings and the Slate appearance, but preserves badge sharing and logo positions.
 
 ## Terrain and crowds
@@ -93,7 +95,7 @@ Choose **Slate, Ocean, Sage, Iris, Clay, Mist, Rose or Graphite**. Appearance ne
 
 **Players → VelowClient badges** controls both display and sharing. Turn it off to hide logos immediately on your screen and stop sharing. Changing profiles preserves this setting.
 
-- **Ordinary servers:** players using 1.4 or the automatic-tags update of 1.3 with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
+- **Ordinary servers:** players using 1.5, 1.4 or the automatic-tags update of 1.3 with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
 - **Servers with the Fabric relay:** the relay shares participants’ UUIDs for the session. It also supports distant TAB entries and the original 1.3 clients with badges enabled.
 
 **TAB logo** sits on the same line as the player’s name, either **Left** or **Right**. **Nametag logo** controls the side independently above the character. Both start on the right. Positions are saved locally and only affect your view.

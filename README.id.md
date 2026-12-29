@@ -1,0 +1,60 @@
+<p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="Logo VelowClient"></p>
+<h1 align="center">VelowClient 1.5</h1>
+<p align="center">Pengaturan rendering dan frame rate Minecraft Java, dengan UI dark mode yang kalem.<br>Satu JAR Fabric untuk <strong>1.20.1 · 1.21.1 · 1.21.4 · 26.3</strong></p>
+<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.5/VelowClient-1.5.jar"><strong>Unduh VelowClient-1.5.jar</strong></a> · <a href="docs/RELEASE-1.5.md">Catatan rilis</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.md">English</a></p>
+
+![UI Optimizer VelowClient 1.5 pada Minecraft 1.21.4](docs/1.5/optimizer.png)
+
+## Yang baru di 1.5
+
+- **26.3 masuk ke JAR universal**, bukan unduhan development terpisah. Loader memilih engine sesuai versi Minecraft.
+- UI charcoal minimalis: background `#121417`, sidebar/kartu `#181B20`, border/divider 1px `#262B33`, judul `#F1F5F9`, deskripsi `#94A3B8`, aksen biru kalem `#5E81AC`.
+- **Plus Jakarta Sans 600** untuk judul/nama fitur dan **400** untuk deskripsi. **Geist Mono 500** untuk FPS, nomor kartu dan versi. Font dibundel untuk penggunaan offline dengan lisensi OFL.
+- Pencarian pengaturan di sebelah kiri FPS **langsung dari game**, bukan angka 55 FPS buatan. Pada layar ringkas, pencarian/FPS pindah ke baris bawah judul.
+- Kategori PERFORMANCE/SYSTEM, kotak status versi/profil dengan titik hijau, ikon kartu, nomor urut pada panel lebar, serta badge OFF/ON di samping toggle.
+- **Reset Defaults** di footer. Mengembalikan performa ke Vanilla dan tampilan ke Slate, tanpa mengaktifkan kembali berbagi badge atau mengubah posisi logo.
+- Tombol **VelowClient** pada layar judul/pause untuk klik atau sentuh; × untuk kembali. Halaman panjang memiliki tombol gulir di layar. Delapan tema, reduced motion dan pilihan tersimpan tetap tersedia.
+
+## Perangkat dan versi
+
+| Minecraft Java | Runtime | Perangkat |
+| --- | --- | --- |
+| 1.20.1 | Java 17 | PC/laptop atau launcher Java Android yang kompatibel |
+| 1.21.1 / 1.21.4 | Java 21 | PC/laptop atau launcher Java Android yang kompatibel |
+| 26.3 | Java 25 | Memerlukan dukungan versi 26.3, SDL dan renderer dari game/launcher |
+
+Ini **mod Minecraft Java/Fabric**, bukan APK mandiri. **Bedrock dan iOS tidak didukung.** Tidak semua launcher HP menyediakan runtime dan renderer yang diperlukan, terutama untuk 26.3. Pengujian otomatis memakai Linux software rendering; perangkat Android nyata, Windows/macOS serta GPU PC/laptop fisik belum diverifikasi.
+
+## Cara memasang atau memperbarui
+
+1. Pasang Minecraft Java versi yang didukung dengan **Fabric Loader 0.20.1+** dan runtime pada tabel.
+2. Unduh **`VelowClient-1.5.jar`** dari [rilis v1.5](https://github.com/VelowGaw/VelowClient/releases/tag/v1.5), bukan `Source code`, engine individual atau mod driver pengujian.
+3. Masukkan JAR itu dan **Fabric API yang sesuai versi Minecraft** ke folder `mods` instance yang sama. Hapus JAR VelowClient lama agar tidak terpasang ganda.
+4. Jalankan profil Fabric. **PC/laptop:** tekan Right Shift atau klik VelowClient pada layar judul/pause. **HP:** ketuk tombol VelowClient pada layar judul/pause; tombol fisik Right Shift tidak diperlukan untuk membuka atau menutup panel.
+5. Pilih profil atau atur fitur satu per satu. Profil **Mobile** membatasi gameplay 45 FPS, menu 30 dan background 10; tidak dipaksakan otomatis. Pencarian memakai fasilitas input teks/keyboard launcher.
+
+## Pilihan aman saat upgrade
+
+Optimisasi dan pembatas FPS mulai **off**; badge adalah satu-satunya pilihan default **on**. File `velowclient.properties` dan `velowclient-ui.properties` tetap dipakai. Pilihan badge yang sudah off tetap off setelah upgrade maupun Reset Defaults. Pengaturan tampilan terpisah dari profil performa.
+
+Badge bukan verifikasi identitas. Penanda dapat diamati server/pemain dan bisa difilter server. Mematikan **Players → VelowClient badges** menyembunyikan logo sekaligus menghentikan berbagi penanda.
+
+## Batasan khusus 26.3
+
+- **Chunk pacing dan block debris belum diimplementasikan**: tertulis N/A dan tidak dapat diaktifkan di UI native. Jangan menganggap semua fitur sudah setara dengan 1.20/1.21.
+- Discovery badge langsung tersedia; **relay server 26.3 belum tersedia**. Pengujian native belum mencakup dua client multiplayer independen atau benchmark terrain ABBA.
+- Filter spawner native menyembunyikan hasil rendering block entity, bukan hanya hook miniatur seperti engine lama. Simulasi dunia tidak diubah.
+
+## Bukti pengujian dan unduhan
+
+[Build terverifikasi](https://github.com/VelowGaw/VelowClient/actions/runs/52552834184): **152 tes Java**, 24 tes Python yang dijalankan normal dan dengan assertions dimatikan, serta **64 screenshot dalam game**. Keempat versi memakai JAR universal yang sama. Tiga engine lama juga lolos pemeriksaan terrain, benchmark berpasangan dan dua client tanpa relay; cakupan 26.3 adalah smoke test UI/dunia/item/partikel.
+
+- [Galeri screenshot asli dan rincian cakupan](docs/1.5/README.md)
+- [Bukti JSON](docs/1.5/release-evidence.json) · [Checksum SHA-256](docs/1.5/jar.sha256)
+- [Catatan rilis lengkap dan aset unduhan](https://github.com/VelowGaw/VelowClient/releases/tag/v1.5)
+
+Hasil CI bukan janji kenaikan FPS pada semua perangkat. SHA-256 JAR:
+
+```text
+82c83eec4425c0f0186edc88bfbd47491eb110bef3a82baf8645b01c6ee3bd3c
+```
