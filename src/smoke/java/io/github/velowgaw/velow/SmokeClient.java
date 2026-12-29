@@ -193,7 +193,7 @@ public final class SmokeClient implements ClientModInitializer {
                     client.currentScreen.mouseClicked(search.getX() + 6,search.getY() + 8,GLFW.GLFW_MOUSE_BUTTON_LEFT);
                     for (char letter : "ambient".toCharArray()) client.currentScreen.charTyped(letter,0);
                     button(screen,"Ambient particles");
-                    if (screen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("TAB logo")))
+                    if (client.currentScreen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("TAB logo")))
                         throw new AssertionError("Search did not filter unrelated settings");
                 }
                 if (shown == 20) capture(client,"search.png");

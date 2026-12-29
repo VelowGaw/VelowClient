@@ -53,7 +53,7 @@ public final class SmokeClient implements ClientModInitializer {
             shown++;
             if (shown == 10) {
                 press(screen,"Search settings...");
-                for (char letter : "ambient".toCharArray()) screen.charTyped(new net.minecraft.client.input.CharacterEvent(letter,0));
+                for (char letter : "ambient".toCharArray()) screen.charTyped(new net.minecraft.client.input.CharacterEvent(letter));
                 button(screen,"Ambient particles");
                 if (screen.children().stream().anyMatch(c -> c instanceof AbstractButton b && b.getMessage().getString().equals("TAB logo")))
                     throw new AssertionError("Search did not filter unrelated settings");

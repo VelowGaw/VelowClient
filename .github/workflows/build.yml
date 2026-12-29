@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Compile and test the Java-25 release engine
         working-directory: next
-        run: sh gradlew build --stacktrace
+        run: sh gradlew build smokeJar --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: engine-26.3
