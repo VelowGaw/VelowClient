@@ -505,9 +505,19 @@ public final class SmokeClient implements ClientModInitializer {
     private static void clickUi(MinecraftClient client,String name) {
         var control = button(client.currentScreen,name);
         var view = viewport(client);
-        if (!client.currentScreen.mouseClicked((control.getX() + control.getWidth() / 2.0) * view.scaleX(),
-                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),GLFW.GLFW_MOUSE_BUTTON_LEFT))
+        double x = control.getX() + control.getWidth() / 2.0, y = control.getY() + control.getHeight() / 2.0;
+        int offset = menuShift(client.currentScreen,"lift");
+        if (MenuLayout.of(view.width(),view.height()).containsRows(x,y)) offset += menuShift(client.currentScreen,"slide");
+        if (!client.currentScreen.mouseClicked(x * view.scaleX(),
+                 (y + offset) * view.scaleY(),GLFW.GLFW_MOUSE_BUTTON_LEFT))
             throw new AssertionError("Missed scaled control: " + name);
+    }
+    private static int menuShift(Screen screen,String name) {
+        // Test-only reflection: tap the last painted position, including in-flight opening/page motion.
+        try {
+            var field = VelowScreen.class.getDeclaredField(name); field.setAccessible(true);
+            return field.getInt(screen);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
     private static void checkUiSize(MinecraftClient client) {
         clickUi(client,"Smaller UI");

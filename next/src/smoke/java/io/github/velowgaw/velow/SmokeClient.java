@@ -153,9 +153,19 @@ public final class SmokeClient implements ClientModInitializer {
     private static void clickUi(Minecraft game,String name) {
         var control = button(game.gui.screen(),name);
         var view = viewport(game);
-        var event = new net.minecraft.client.input.MouseButtonEvent((control.getX() + control.getWidth() / 2.0) * view.scaleX(),
-                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
+        double x = control.getX() + control.getWidth() / 2.0, y = control.getY() + control.getHeight() / 2.0;
+        int offset = menuShift(game.gui.screen(),"lift");
+        if (MenuLayout.of(view.width(),view.height()).containsRows(x,y)) offset += menuShift(game.gui.screen(),"slide");
+        var event = new net.minecraft.client.input.MouseButtonEvent(x * view.scaleX(),
+                 (y + offset) * view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
         if (!game.gui.screen().mouseClicked(event,false)) throw new AssertionError("Missed scaled control: " + name);
+    }
+    private static int menuShift(Screen screen,String name) {
+        // Test-only reflection: tap the last painted position, not a pre-animation widget rectangle.
+        try {
+            var field = VelowScreen.class.getDeclaredField(name); field.setAccessible(true);
+            return field.getInt(screen);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
     private static void checkUiSize(Minecraft game) {
         clickUi(game,"Smaller UI");
