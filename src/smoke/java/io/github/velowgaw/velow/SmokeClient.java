@@ -213,6 +213,7 @@ public final class SmokeClient implements ClientModInitializer {
                     // The driver is remapped in isolation. Resolve inherited methods on Minecraft's Screen.
                     if (client.currentScreen.children().size() < 14) throw new AssertionError("Missing optimizer controls");
                     capture(client, "velow-ui.png");
+                    checkMenuTextures("velow-ui.png");
                     press(screen, "Chunk pacing");
                     press(screen, "Item & XP optimizer");
                     press(screen, "World");
@@ -315,6 +316,27 @@ public final class SmokeClient implements ClientModInitializer {
         GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
         try (var image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
             image.writeTo(Path.of(name));
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    private static void checkMenuTextures(String path) {
+        try {
+            var image = javax.imageio.ImageIO.read(Path.of(path).toFile());
+            // Convert menu units straight to screenshot pixels, independent of Minecraft GUI scale.
+            var pixels = MenuViewport.of(image.getWidth(),image.getHeight(),image.getWidth(),image.getHeight(),VelowClient.LOOK.uiScale());
+            var layout = MenuLayout.of(pixels.width(),pixels.height());
+            int navHeight = layout.navStride() - 2;
+            int[][] regions = {{layout.left() + 12,layout.top() + 13,22},
+                    {layout.left() + 16,layout.navY(1) + (navHeight - 11) / 2,11}};
+            for (int i = 0; i < regions.length; i++) {
+                int[] region = regions[i]; int visible = 0;
+                for (int y = pixels.screenTop(region[1]); y < pixels.screenBottom(region[1] + region[2]); y++)
+                    for (int x = pixels.screenLeft(region[0]); x < pixels.screenRight(region[0] + region[2]); x++) {
+                        int rgb = image.getRGB(x,y), r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+                        if (i == 0 ? b > 130 && b - r > 60 && b - g > 25 : r > 180 && g > 180 && b > 180) visible++;
+                    }
+                if (visible < (i == 0 ? 20 : 8)) throw new AssertionError("Menu texture covered by queued fills: region=" + i + ", pixels=" + visible);
+            }
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
