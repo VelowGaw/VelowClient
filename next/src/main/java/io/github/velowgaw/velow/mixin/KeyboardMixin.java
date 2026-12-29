@@ -20,7 +20,7 @@ abstract class KeyboardMixin {
         if (action == InputConstants.RELEASE || !VelowClient.menuKey(key)) return;
         var client = Minecraft.getInstance();
         var screen = client.gui.screen();
-        if (client.gui.overlay() != null || !(screen == null || screen instanceof TitleScreen || screen instanceof PauseScreen || screen instanceof VelowScreen)) return;
+        if (client.gui.overlay() != null || !(screen == null || screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof PauseScreen || screen instanceof VelowScreen)) return;
         ci.cancel();
         if (action != InputConstants.PRESS) return;
         if (screen instanceof VelowScreen panel) panel.toggle();

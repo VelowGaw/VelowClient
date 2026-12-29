@@ -92,11 +92,6 @@ public final class ClientTools {
             if(!c.options.sprintKey.isPressed()) p.setSprinting(false);
             sprintOwned=false;
         }
-        boolean sneak=c.options.sneakKey.isPressed();
-        if(!OPTIONS.enabled(Feature.TOGGLE_SNEAK) || !active) { sneaking=false; }
-        else if(sneak && !sneakDown) sneaking=!sneaking;
-        if(sneaking) p.setSneaking(true);
-        sneakDown=sneak;
         String message=CHAT.poll(now,handler,OPTIONS.enabled(Feature.AUTO_GG),active);
         if(message!=null) c.getNetworkHandler().sendChatMessage(message);
         while(quick!=null && quick.wasPressed()) sendQuick(active,now);
@@ -112,6 +107,14 @@ public final class ClientTools {
         if(!OPTIONS.enabled(Feature.QUICK_TEXT) || c.getNetworkHandler()==null) return;
         String text=CHAT.quick(OPTIONS.quickText(),now,active);
         if(text!=null) c.getNetworkHandler().sendChatMessage(text);
+    }
+    public static boolean sneak(boolean physical) {
+        var c=MinecraftClient.getInstance();
+        if(!OPTIONS.enabled(Feature.TOGGLE_SNEAK) || c.currentScreen!=null || !c.isWindowFocused()) {
+            sneakDown=physical;sneaking=false;return physical;
+        }
+        if(physical && !sneakDown)sneaking=!sneaking;
+        sneakDown=physical;return sneaking;
     }
     private static void line(Feature f,String value) { LINES.put(f,new String[]{value}); }
     private static String decimal(double value) { long n=Math.round(value*10); return n/10+"."+Math.abs(n%10); }
@@ -133,7 +136,7 @@ public final class ClientTools {
             case CPS -> line(f,LEFT.count(now)+" / "+RIGHT.count(now)+" CPS");
             case REACH -> line(f,displayName(f)+" "+decimal(reach)+" m");
             case COMBO -> line(f,displayName(f)+" "+combo);
-            case PACKS -> line(f,displayName(f)+" "+c.getResourcePackManager().getEnabledNames().size());
+            case PACKS -> line(f,displayName(f)+" "+c.getResourcePackManager().getEnabledProfiles().size());
             case ARMOR -> {
                 var slots=new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
                 var result=new java.util.ArrayList<String>(4);

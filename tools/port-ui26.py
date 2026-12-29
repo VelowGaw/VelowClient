@@ -42,7 +42,7 @@ for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'H
         'I18n.translate(': 'I18n.get(', 'clearAndInit()': 'rebuildWidgets()',
         'addDrawableChild(': 'addRenderableWidget(',
         '.getCurrentFps()': '.getFps()', 'client.setScreen(': 'client.gui.setScreen(',
-        'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', 'c.options.hudHidden': 'c.options.hideGui',
+        'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', 'c.options.hudHidden': 'c.gui.hud.isHidden()',
         'c.textRenderer': 'c.font', 'PressableWidget': 'AbstractButton',
         '.getScaledWidth()': '.getGuiScaledWidth()', '.getScaledHeight()': '.getGuiScaledHeight()',
         'b.onPress()': 'b.onPress(new net.minecraft.client.input.KeyEvent(257,0,0))',

@@ -13,6 +13,11 @@ public final class HudOverlay {
         var c=MinecraftClient.getInstance();
         if(c.world==null || c.player==null || c.options.hudHidden || c.currentScreen instanceof HudEditorScreen) return;
         paint(g,c.getWindow().getScaledWidth(),c.getWindow().getScaledHeight(),false);
+        if(ClientTools.OPTIONS.enabled(Feature.CROSSHAIR) && c.currentScreen==null) {
+            int x=c.getWindow().getScaledWidth()/2,y=c.getWindow().getScaledHeight()/2;
+            box(g,x-4,y,3,1,palette().accent);box(g,x+2,y,3,1,palette().accent);
+            box(g,x,y-4,1,3,palette().accent);box(g,x,y+2,1,3,palette().accent);
+        }
     }
     static int itemWidth(Feature f) {
         int w=80;

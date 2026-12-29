@@ -6,7 +6,7 @@
     "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin", "ShadowMixin",
     "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin", "KeyboardMixin",
     "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "HitMarkMixin", "BlockDetailMixin",
-    "PlayerPartsAccess", "BadgeOptionsMixin"
+    "PlayerPartsAccess", "BadgeOptionsMixin", "ComfortMixin", "ToggleSneakMixin", "BossHudMixin", "ChatTimeMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

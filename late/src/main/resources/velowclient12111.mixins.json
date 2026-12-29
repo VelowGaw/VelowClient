@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "io.github.velowgaw.velow.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin", "ShadowMixin",
+    "FrameMixin", "SignMixin", "SoundMixin", "CloudMixin", "KeyboardMixin",
+    "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "HitMarkMixin", "BlockDetailMixin",
+    "PlayerPartsAccess", "BadgeOptionsMixin", "ComfortMixin", "ToggleSneakMixin", "BossHudMixin", "ChatTimeMixin"
+  ],
+  "injectors": {"defaultRequire": 1}
+}
