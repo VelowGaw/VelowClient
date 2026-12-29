@@ -18,16 +18,28 @@ class ResourcesTest(unittest.TestCase):
                 self.assertTrue(value.strip(), key)
 
     def test_ui_fonts_and_their_licenses_are_present(self):
-        for name in ('ui', 'heading'):
+        for name, filename, weight in (('ui', 'jakarta-regular.ttf', 400),
+                                       ('heading', 'jakarta-semibold.ttf', 600),
+                                       ('mono', 'geist-mono-medium.ttf', 500)):
             data = json.loads((ASSETS / f'velowclient/font/{name}.json').read_text())
             provider = data['providers'][0]
             self.assertEqual('ttf', provider['type'])
             namespace, path = provider['file'].split(':')
             # Minecraft's TTF loader prepends font/, unlike bitmap texture providers.
             font = ASSETS / namespace / 'font' / path
-            self.assertTrue(font.read_bytes().startswith(b'\x00\x01\x00\x00'), str(font))
+            self.assertEqual(filename, path)
+            data_bytes = font.read_bytes()
+            self.assertTrue(data_bytes.startswith(b'\x00\x01\x00\x00'), str(font))
+            tables = struct.unpack_from('>H', data_bytes, 4)[0]
+            for index in range(tables):
+                tag, _, offset, _ = struct.unpack_from('>4sIII', data_bytes, 12 + index * 16)
+                if tag == b'OS/2':
+                    self.assertEqual(weight, struct.unpack_from('>H', data_bytes, offset + 4)[0])
+                    break
+            else:
+                self.fail(f'{font}: missing OS/2 weight metadata')
             self.assertIn({'type': 'reference', 'id': 'minecraft:default'}, data['providers'])
-        for license in ('ofl.txt', 'plex-ofl.txt'):
+        for license in ('ofl.txt', 'plex-ofl.txt', 'jakarta-ofl.txt', 'geist-ofl.txt'):
             self.assertIn('SIL OPEN FONT LICENSE', (ASSETS / 'velowclient/font' / license).read_text())
 
     def test_badge_bitmap_uses_the_packaged_logo_alias(self):

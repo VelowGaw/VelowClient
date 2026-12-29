@@ -12,5 +12,9 @@ abstract class ScreenBase extends Screen {
     }
     protected void delay(ClickableWidget widget) { widget.setTooltipDelay(550); }
     protected boolean wheel(double x, double y, double amount) { return false; }
+    protected boolean type(int codepoint) { return false; }
+    protected boolean searchKey(int key) { return false; }
+    @Override public boolean charTyped(char c, int modifiers) { return type(c) || super.charTyped(c,modifiers); }
+    @Override public boolean keyPressed(int key, int scan, int modifiers) { return searchKey(key) || super.keyPressed(key,scan,modifiers); }
     @Override public boolean mouseScrolled(double x, double y, double amount) { return wheel(x, y, amount); }
 }

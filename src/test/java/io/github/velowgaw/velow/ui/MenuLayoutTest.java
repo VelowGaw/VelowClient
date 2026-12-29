@@ -31,4 +31,16 @@ class MenuLayoutTest {
             assertFalse(l.containsRows(l.body(),l.rowBottom()));
         }
     }
+    @Test void searchFpsNavigationAndTouchScrollFitDesktopAndPhone() {
+        for (var size : new int[][]{{320,240},{360,240},{427,240},{640,360},{960,540},{360,640}}) {
+            var l = MenuLayout.of(size[0],size[1]);
+            assertTrue(l.searchX() >= l.body());
+            assertTrue(l.searchX() + l.searchWidth() <= l.fpsX() - 8);
+            assertTrue(l.fpsX() + 62 <= l.body() + l.content());
+            assertTrue(l.searchY() + 20 < l.rowTop());
+            assertTrue(l.navY(7) + l.navStride() < l.top() + l.height() - 32);
+            int scroll = l.scroll(Integer.MAX_VALUE,10,l.stride(10));
+            assertEquals(l.rowBottom(),l.rowTop() + 10 * l.stride(10) - scroll);
+        }
+    }
 }

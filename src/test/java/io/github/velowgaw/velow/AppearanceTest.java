@@ -31,9 +31,24 @@ class AppearanceTest {
             assertTrue(contrast(theme.muted,theme.card) >= 4.5,theme.name());
             for (int shift : new int[]{0,8,16}) {
                 int component = theme.background >> shift & 255;
-                assertTrue(component >= 24 && component <= 90,theme.name());
+                assertTrue(component >= 18 && component <= 90,theme.name());
             }
         }
+    }
+    @Test void slateMatchesThe15PaletteAndResetIsIndependentOfSharing() {
+        var theme = Appearance.Theme.SLATE;
+        assertEquals(0xff121417,theme.background);
+        assertEquals(0xff181b20,theme.sidebar); assertEquals(theme.sidebar,theme.card);
+        assertEquals(0xff262b33,theme.border); assertEquals(0xfff1f5f9,theme.text);
+        assertEquals(0xff94a3b8,theme.muted); assertEquals(0xff5e81ac,theme.accent);
+        var look = new Appearance(); var settings = new Settings();
+        settings.step(Settings.Option.BADGES,1); settings.step(Settings.Option.TAB_SIDE,1);
+        look.theme(Appearance.Theme.ROSE); look.effects(Appearance.Effects.ATMOSPHERE); look.toggleMotion();
+        settings.apply(Settings.Profile.BOOST);
+        settings.apply(Settings.Profile.VANILLA); look.reset();
+        assertEquals(theme,look.theme()); assertEquals(Appearance.Effects.SOFT,look.effects());
+        assertFalse(look.reducedMotion()); assertTrue(settings.matches(Settings.Profile.VANILLA));
+        assertFalse(settings.enabled(Settings.Option.BADGES)); assertEquals(1,settings.get(Settings.Option.TAB_SIDE));
     }
     private static double contrast(int a,int b) {
         return (luminance(a) + .05) / (luminance(b) + .05);

@@ -26,48 +26,27 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - name: Compile and test the separate 26.3 port (not yet included in release assembly)
+      - name: Compile and test the Java-25 release engine
         working-directory: next
         run: sh gradlew build --stacktrace
-      - name: Install Mesa EGL and software Vulkan for SDL's headless window
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
-      - name: Open the production 26.3 client and exercise the native UI and world
-        working-directory: next
-        timeout-minutes: 8
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          SDL_VIDEO_DRIVER: x11
-          # SDL's sRGB GLX visual selection fails under Xvfb. Use Mesa's real EGL context,
-          # without spoofing OpenGL versions or skipping any in-game assertions.
-          SDL_VIDEO_FORCE_EGL: '1'
-          ALSOFT_DRIVERS: 'null'
-        run: |
-          mkdir -p run
-          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
-          xvfb-run -a -s '-screen 0 1600x900x24' glxinfo -B > run/graphics.txt
-          timeout --kill-after=20s 6m xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew --no-daemon testPort --stacktrace
-          grep -Fx 'Java 25' run/world-check.txt
-          grep -Fx 'Engine 26.3' run/world-check.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine-26.3
+          path: next/build/libs/VelowClient-*+mc26.3.jar
+          retention-days: 2
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: port-26.3-development
+          name: tests-26.3
           path: |
-            next/build/libs/*.jar
             next/build/reports/tests/
             next/build/test-results/test/
-            next/run/*.png
-            next/run/world-check.txt
-            next/run/graphics.txt
-            next/run/logs/latest.log
-            next/run/crash-reports/
           if-no-files-found: warn
 
   candidate:
     name: Verified release candidate
-    needs: [targets, universal, game, port26]
+    needs: [targets, universal, game, game26]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -103,6 +82,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       versions: ${{ steps.list.outputs.versions }}
+      legacy: ${{ steps.list.outputs.legacy }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -113,8 +93,8 @@ jobs:
           python3 -O -m unittest discover -s tools/tests -v
       - id: list
         run: |
-          # The Java-25 engine has its own toolchain and must pass separately before release assembly.
           echo "versions=$(python3 tools/universal.py --targets)" >> "$GITHUB_OUTPUT"
+          echo "legacy=$(python3 tools/universal.py --legacy-targets)" >> "$GITHUB_OUTPUT"
   fabric:
     needs: targets
     runs-on: ubuntu-24.04
@@ -122,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ${{ fromJSON(needs.targets.outputs.versions) }}
+        mc: ${{ fromJSON(needs.targets.outputs.legacy) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -168,7 +148,7 @@ jobs:
 
   universal:
     runs-on: ubuntu-24.04
-    needs: [targets, fabric]
+    needs: [targets, fabric, port26]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -199,7 +179,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ${{ fromJSON(needs.targets.outputs.versions) }}
+        mc: ${{ fromJSON(needs.targets.outputs.legacy) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -257,6 +237,8 @@ jobs:
           path: |
             run/jar.sha256
             run/velow-ui.png
+            run/search.png
+            run/reset.png
             run/players.png
             run/players-compact.png
             run/badges.png
@@ -278,4 +260,62 @@ jobs:
             run/pair/crash-reports/
             run/pair/guest/logs/
             run/pair/guest/crash-reports/
+          if-no-files-found: warn
+
+  game26:
+    name: Production universal JAR on 26.3
+    needs: universal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: universal
+          path: dist
+      - name: Install Mesa EGL and software Vulkan for SDL's headless window
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
+      - name: Launch the same four-engine release JAR on Java 25
+        working-directory: next
+        timeout-minutes: 10
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          SDL_VIDEO_DRIVER: x11
+          SDL_VIDEO_FORCE_EGL: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          (cd ../dist && sha256sum -c jar.sha256)
+          mkdir -p run
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
+          xvfb-run -a -s '-screen 0 1600x900x24' glxinfo -B > run/graphics.txt
+          timeout --kill-after=20s 8m xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew --no-daemon testPort --stacktrace
+          grep -Fx 'Java 25' run/world-check.txt
+          grep -Fx 'Engine 26.3' run/world-check.txt
+          cp ../dist/jar.sha256 run/
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: game-26.3
+          path: |
+            next/run/*.png
+            next/run/jar.sha256
+            next/run/world-check.txt
+            next/run/graphics.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: diagnostics-26.3
+          path: |
+            next/run/logs/
+            next/run/crash-reports/
           if-no-files-found: warn

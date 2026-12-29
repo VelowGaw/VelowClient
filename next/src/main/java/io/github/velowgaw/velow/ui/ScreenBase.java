@@ -12,5 +12,9 @@ abstract class ScreenBase extends Screen {
         return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
     }
     protected boolean wheel(double x,double y,double amount) { return false; }
+    protected boolean type(int codepoint) { return false; }
+    protected boolean searchKey(int key) { return false; }
+    @Override public boolean charTyped(net.minecraft.client.input.CharacterEvent event) { return type(event.codepoint()) || super.charTyped(event); }
+    @Override public boolean keyPressed(net.minecraft.client.input.KeyEvent event) { return searchKey(event.key()) || super.keyPressed(event); }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical) { return wheel(x,y,vertical); }
 }

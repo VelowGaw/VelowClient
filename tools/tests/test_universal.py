@@ -18,7 +18,7 @@ class UniversalTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.targets = list(universal.RELEASE_TARGETS)
-        (self.root / 'gradle.properties').write_text('mod_version=1.4\nloader_version=0.20.1\n')
+        (self.root / 'gradle.properties').write_text('mod_version=1.5\nloader_version=0.20.1\n')
         self.source = self.root / 'src/main/resources'
         self.source.mkdir(parents=True)
         (self.source / 'fabric.mod.json').write_text(json.dumps({
@@ -31,16 +31,15 @@ class UniversalTest(unittest.TestCase):
             self.engine(mc)
 
     def engine(self, mc, change=None, extra=None):
+        environment, entrypoints, mixins = universal.engine_contract(mc)
         manifest = {
-            'id': 'velowclient_engine', 'version': f'1.4-mc.{mc}', 'environment': '*',
-            'entrypoints': {'main': ['io.github.velowgaw.velow.BadgeRelay'],
-                            'client': ['io.github.velowgaw.velow.VelowClient']},
-            'mixins': ['velowclient.mixins.json'],
-            'depends': {'minecraft': mc, 'velowclient': '1.4', 'fabricloader': '>=0.20.1',
-                        'fabric-api': '*', 'java': '>=17' if mc == '1.20.1' else '>=21'}}
+            'id': 'velowclient_engine', 'version': f'1.5-mc.{mc}', 'environment': environment,
+            'entrypoints': entrypoints, 'mixins': mixins,
+            'depends': {'minecraft': mc, 'velowclient': '1.5', 'fabricloader': '>=0.20.1',
+                        'fabric-api': '*', 'java': f'>={universal.java_level(mc)}'}}
         if change:
             change(manifest)
-        path = self.root / f'engines/VelowClient-1.4+mc{mc}.jar'
+        path = self.root / f'engines/VelowClient-1.5+mc{mc}.jar'
         with ZipFile(path, 'w') as jar:
             jar.writestr('fabric.mod.json', json.dumps(manifest))
             jar.writestr('io/github/velowgaw/velow/VelowClient.class', b'fixture-class')
@@ -56,10 +55,10 @@ class UniversalTest(unittest.TestCase):
             self.assertNotIn('entrypoints', manifest)
             self.assertNotIn('mixins', manifest)
             self.assertNotIn('custom', manifest)
-            self.assertEqual(3, len(manifest['jars']))
+            self.assertEqual(4, len(manifest['jars']))
             self.assertFalse(any(path.endswith('.class') for path in jar.namelist()))
             for mc in self.targets:
-                path = f'META-INF/jars/VelowClient-1.4+mc{mc}.jar'
+                path = f'META-INF/jars/VelowClient-1.5+mc{mc}.jar'
                 self.assertEqual((self.root / 'engines' / Path(path).name).read_bytes(), jar.read(path))
 
     def test_packaging_is_reproducible_and_icons_are_identical(self):
@@ -96,7 +95,7 @@ class UniversalTest(unittest.TestCase):
                     universal.assemble(self.targets, self.root)
 
     def test_duplicate_zip_entries_are_rejected(self):
-        path = self.root / f'engines/VelowClient-1.4+mc{self.targets[0]}.jar'
+        path = self.root / f'engines/VelowClient-1.5+mc{self.targets[0]}.jar'
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', UserWarning)
             with ZipFile(path, 'a') as jar:
@@ -112,6 +111,22 @@ class UniversalTest(unittest.TestCase):
             universal.assemble(self.targets, self.root)
         self.assertEqual(previous, output.read_bytes())
         self.assertEqual([output], list(output.parent.iterdir()))
+
+    def test_native_engine_requires_java25_and_client_only_metadata(self):
+        for field, value in (('environment', '*'), ('mixins', ['velowclient.mixins.json']),
+                             ('entrypoints', {'main': ['io.github.velowgaw.velow.BadgeRelay']})):
+            with self.subTest(field=field):
+                self.engine('26.3', lambda m: m.update({field: value}))
+                with self.assertRaisesRegex(ValueError, '26.3'):
+                    universal.assemble(self.targets, self.root)
+        self.engine('26.3', lambda m: m['depends'].update(java='>=21'))
+        with self.assertRaises(ValueError):
+            universal.assemble(self.targets, self.root)
+
+    def test_all_four_targets_are_required_including_the_native_engine(self):
+        self.assertEqual(['1.20.1', '1.21.1', '1.21.4', '26.3'], self.targets)
+        with self.assertRaises(ValueError):
+            universal.assemble(list(universal.LEGACY_TARGETS), self.root)
 
 
 if __name__ == '__main__':

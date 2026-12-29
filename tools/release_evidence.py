@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-from universal import RELEASE_TARGETS
+from universal import RELEASE_TARGETS, java_level
 
 
 def collect(root=Path('.')):
@@ -22,18 +22,23 @@ def collect(root=Path('.')):
               'run': f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
               'engines': []}
     themes = ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite')
-    pictures = ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left')
     for mc in RELEASE_TARGETS:
+        native = mc == '26.3'
+        pictures = (('optimizer', 'players', 'players-compact', 'search', 'reset') if native else
+                    ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_text() != checksum:
             raise ValueError(f'{mc}: game job tested a different JAR')
-        java = 17 if mc == '1.20.1' else 21
+        java = java_level(mc)
         world = (game / 'world-check.txt').read_text().splitlines()
         if world[:2] != [f'Java {java}', f'Engine {mc}']:
             raise ValueError(f'{mc}: wrong engine or Java runtime')
-        for file, expected in (
+        if 'UI search, reset and tap access passed' not in world:
+            raise ValueError(f'{mc}: missing UI interaction checks')
+        peers = () if native else (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
-                ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay')):
+                ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay'))
+        for file, expected in peers:
             if expected not in (game / file).read_text().splitlines():
                 raise ValueError(f'{mc}: missing independent peer check: {file}')
         for picture in (*pictures, *(f'theme-{theme}' for theme in themes)):
@@ -50,6 +55,14 @@ def collect(root=Path('.')):
                 raise ValueError(f'{mc}: failed, errored or skipped tests in {file.name}')
         if count == 0:
             raise ValueError(f'{mc}: no unit tests ran')
+        if native:
+            if 'Native world, item coalescing and particles passed' not in world:
+                raise ValueError(f'{mc}: missing native world checks')
+            report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
+                                      'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
+                                      'coverage': 'native UI and world smoke; no terrain/debris or independent peer benchmark',
+                                      'scenes': {}})
+            continue
         scene_text = (game / 'scene.txt').read_text()
         scenes = {}
         for line in scene_text.splitlines():
@@ -80,7 +93,7 @@ if __name__ == '__main__':
     for engine in report['engines']:
         summary.append('| {minecraft} | {java} | {unit_tests} | {screenshots} | {peer_clients} |'.format(**engine))
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
-                    '26.3 is a separate development port, not included in this candidate.',
+                    'All four engines are included. 26.3 uses native UI/world smoke coverage; terrain pacing, block debris and relay are unavailable there.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])
     text = '\n'.join(summary) + '\n'
     print(text)

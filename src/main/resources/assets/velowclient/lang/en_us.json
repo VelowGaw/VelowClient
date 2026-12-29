@@ -125,5 +125,14 @@
   "velow.effect.atmosphere": "Ambient",
   "velow.reduced_motion": "Reduced motion",
   "velow.reduced_motion.desc": "Disable transitions and moving decorative effects.",
-  "velow.on": "On"
+  "velow.on": "On",
+  "velow.category.performance": "PERFORMANCE",
+  "velow.category.system": "SYSTEM",
+  "velow.search": "Search settings...",
+  "velow.search.results": "Search results",
+  "velow.search.empty": "No matching settings.",
+  "velow.reset": "Reset Defaults",
+  "velow.scroll.up": "Scroll up",
+  "velow.scroll.down": "Scroll down",
+  "velow.unavailable": "Not available on this Minecraft version. Saved choice is preserved."
 }

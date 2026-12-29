@@ -39,7 +39,7 @@ def api = configurations.detachedConfiguration(dependencies.create('net.fabricmc
 api.transitive = false
 tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
-    mods.setFrom(tasks.named('jar'), tasks.named('smokeJar'), api)
+    mods.setFrom(files('../dist/VelowClient-' + rootProps.mod_version + '.jar'), tasks.named('smokeJar'), api)
     useXVFB.set(false)
     programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
     jvmArgs.addAll('-Xmx2G')
@@ -52,12 +52,7 @@ tasks.register('generateUi', Exec) {
 }
 compileJava.dependsOn tasks.named('generateUi')
 processResources {
-    from('../src/main/resources') { include 'assets/**' }
-    // Standalone development JARs need the bitmap-font texture too. Universal assembly
-    // normally creates this alias; copying only assets/** left native badges as missing glyphs.
-    from('../src/main/resources/assets/velowclient/icon.png') {
-        into 'assets/velowclient/textures/font'
-    }
+    // Fonts and artwork live once at the root of the universal release JAR.
     inputs.property('version',rootProps.mod_version)
     filesMatching('fabric.mod.json') { expand(version: rootProps.mod_version, loader: rootProps.loader_version) }
 }

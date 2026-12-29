@@ -138,7 +138,7 @@ public final class SmokeClient implements ClientModInitializer {
                         if (client.currentScreen != null) return;
                         pause = new GameMenuScreen(true);
                         client.setScreen(pause);
-                        checkNoLauncher(pause);
+                        checkLauncher(pause);
                         shift(client);
                         press(client.currentScreen, "Profiles");
                         press(client.currentScreen, "Mobile");
@@ -180,14 +180,26 @@ public final class SmokeClient implements ClientModInitializer {
                 }
                 client.getWindow().setWindowedSize(1280, 720);
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
-                checkNoLauncher(title);
+                checkLauncher(title);
                 tap(client, GLFW.GLFW_KEY_LEFT_SHIFT);
                 if (client.currentScreen != title) throw new AssertionError("Left Shift toggled the panel");
-                shift(client);
+                var launcher = button(title,"VelowClient");
+                title.mouseClicked(launcher.getX() + 5,launcher.getY() + 5,GLFW.GLFW_MOUSE_BUTTON_LEFT);
                 if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Title toggle failed");
             } else if (client.currentScreen instanceof VelowScreen screen) {
                 if (++shown == 15) {
                     button(screen, "Block debris");
+                    var search = button(screen,"Search settings...");
+                    client.currentScreen.mouseClicked(search.getX() + 6,search.getY() + 8,GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                    for (char letter : "ambient".toCharArray()) client.currentScreen.charTyped(letter,0);
+                    button(screen,"Ambient particles");
+                    if (screen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("TAB logo")))
+                        throw new AssertionError("Search did not filter unrelated settings");
+                }
+                if (shown == 20) capture(client,"search.png");
+                if (shown == 25) {
+                    client.currentScreen.keyPressed(GLFW.GLFW_KEY_ESCAPE,0,0);
+                    button(screen,"Block debris");
                     press(screen, "Optimizer");
                 }
                 if (shown == 35) {
@@ -258,8 +270,15 @@ public final class SmokeClient implements ClientModInitializer {
                     press(screen, "Menu effects");
                     if (VelowClient.LOOK.effects() != Appearance.Effects.OFF) throw new AssertionError("Effects off");
                     press(screen, "Menu effects");
+                    press(screen,"Reset Defaults");
+                    if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA)
+                            || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
+                            || VelowClient.LOOK.theme() != Appearance.Theme.SLATE
+                            || VelowClient.LOOK.effects() != Appearance.Effects.SOFT)
+                        throw new AssertionError("Reset defaults or preserved badge preference");
                     press(screen, "Monitor");
                 }
+                if (shown == 135) capture(client,"reset.png");
                 if (shown != 140) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
                 if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
@@ -350,6 +369,7 @@ public final class SmokeClient implements ClientModInitializer {
         var dispatcher = client.getEntityRenderDispatcher();
         StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
         report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
+        report.append("UI search, reset and tap access passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;
             VelowClient.SETTINGS.apply(profile);
@@ -424,9 +444,10 @@ public final class SmokeClient implements ClientModInitializer {
         catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
-    private static void checkNoLauncher(Screen screen) {
-        if (screen.children().stream().anyMatch(child -> child instanceof PressableWidget w
-                && w.getMessage().getString().equals("VelowClient"))) throw new AssertionError("Unexpected menu shortcut");
+    private static void checkLauncher(Screen screen) {
+        long count = screen.children().stream().filter(child -> child instanceof PressableWidget w
+                && w.getMessage().getString().equals("VelowClient")).count();
+        if (count != 1) throw new AssertionError("Expected one touch-accessible menu shortcut, found " + count);
     }
 
     private static void shift(MinecraftClient client) {

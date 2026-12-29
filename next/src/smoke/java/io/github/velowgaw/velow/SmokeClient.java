@@ -29,6 +29,12 @@ public final class SmokeClient implements ClientModInitializer {
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || FabricLoader.getInstance().isDevelopmentEnvironment()) throw new AssertionError("Production CI only");
+        var loader = FabricLoader.getInstance();
+        var root = loader.getModContainer("velowclient").orElseThrow();
+        var engine = loader.getModContainer("velowclient_engine").orElseThrow();
+        if (!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString() + "-mc.26.3")
+                || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
+            throw new AssertionError("Expected only the matching 26.3 engine from the universal JAR");
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
     private void tick(Minecraft game) {
@@ -40,25 +46,45 @@ public final class SmokeClient implements ClientModInitializer {
             for (var option : Settings.Option.values()) if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES))
                 throw new AssertionError("Fresh setting: " + option);
             game.getWindow().setWindowed(1280,720);
-            shift(game);
-            if (!(game.gui.screen() instanceof VelowScreen)) throw new AssertionError("Right Shift did not open menu");
+            press(screen,"VelowClient");
+            if (!(game.gui.screen() instanceof VelowScreen)) throw new AssertionError("Menu shortcut did not open panel");
             opened = true;
         } else if (!creating && screen instanceof VelowScreen) {
             shown++;
-            if (shown == 10) press(screen,"Optimizer");
-            if (shown == 15) capture(game,"optimizer.png");
-            if (shown == 20) press(screen,"Players");
-            if (shown == 25) capture(game,"players.png");
-            if (shown == 30) press(screen,"Appearance");
-            if (shown >= 35 && shown < 75 && shown % 5 == 0) {
-                var theme = Appearance.Theme.values()[(shown - 35) / 5];
+            if (shown == 10) {
+                press(screen,"Search settings...");
+                for (char letter : "ambient".toCharArray()) screen.charTyped(new net.minecraft.client.input.CharacterEvent(letter,0));
+                button(screen,"Ambient particles");
+                if (screen.children().stream().anyMatch(c -> c instanceof AbstractButton b && b.getMessage().getString().equals("TAB logo")))
+                    throw new AssertionError("Search did not filter unrelated settings");
+            }
+            if (shown == 15) capture(game,"search.png");
+            if (shown == 20) {
+                screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE,0,0)); press(screen,"Optimizer");
+                press(screen,"Chunk pacing");
+                if (VelowClient.SETTINGS.enabled(Settings.Option.CHUNKS)) throw new AssertionError("Unavailable option changed");
+            }
+            if (shown == 25) capture(game,"optimizer.png");
+            if (shown == 30) press(screen,"Players");
+            if (shown == 35) capture(game,"players.png");
+            if (shown == 40) press(screen,"Appearance");
+            if (shown >= 45 && shown < 85 && shown % 5 == 0) {
+                var theme = Appearance.Theme.values()[(shown - 45) / 5];
                 press(screen,theme.name().substring(0,1) + theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));
             }
-            if (shown >= 37 && shown < 77 && (shown - 37) % 5 == 0) capture(game,"theme-" + VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT) + ".png");
-            if (shown == 80) {
+            if (shown >= 47 && shown < 87 && (shown - 47) % 5 == 0) capture(game,"theme-" + VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT) + ".png");
+            if (shown == 85) {
                 press(screen,"Slate"); press(screen,"Profiles"); press(screen,"Mobile");
                 if (VelowClient.BUDGET.cap(120,true,false) != 45) throw new AssertionError("Mobile cap");
-                press(screen,"Vanilla");
+                press(screen,"Reset Defaults");
+                if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA) || VelowClient.LOOK.theme() != Appearance.Theme.SLATE
+                        || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) throw new AssertionError("Reset defaults");
+                press(screen,"Players"); game.getWindow().setWindowed(720,480);
+            }
+            if (shown == 90) capture(game,"players-compact.png");
+            if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
+            if (shown == 100) {
+                capture(game,"reset.png");
                 creating = true; shift(game);
             }
         } else if (creating && !started && screen instanceof TitleScreen) {
@@ -72,8 +98,8 @@ public final class SmokeClient implements ClientModInitializer {
         } else if (game.level != null && game.player != null && screen == null) {
             if (++worldTicks < 40) return;
             checkWorld(game);
-            if (captures < 10) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nNative UI, themes, defaults, world, item coalescing and particles passed\n"); }
+            if (captures < 13) return;
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
@@ -112,8 +138,10 @@ public final class SmokeClient implements ClientModInitializer {
         game.keyboardHandler.keyPress(game.getWindow().handle(),InputConstants.RELEASE,event);
     }
     private static void press(Screen screen,String name) {
-        var button = screen.children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(name))
+        button(screen,name).onPress(new KeyEvent(InputConstants.KEY_RETURN,0,0));
+    }
+    private static AbstractButton button(Screen screen,String name) {
+        return screen.children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(name))
                 .map(c -> (AbstractButton)c).findFirst().orElseThrow(() -> new AssertionError("Missing control: " + name));
-        button.onPress(new KeyEvent(InputConstants.KEY_RETURN,0,0));
     }
 }

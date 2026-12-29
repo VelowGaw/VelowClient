@@ -6,7 +6,8 @@
   "environment": "client",
   "authors": ["VelowGaw"],
   "license": "LicenseRef-All-Rights-Reserved",
+  "custom": {"modmenu": {"parent": "velowclient", "badges": ["library"]}},
   "entrypoints": {"client": ["io.github.velowgaw.velow.VelowClient"]},
   "mixins": ["velowclient26.mixins.json"],
-  "depends": {"minecraft": "26.3", "java": ">=25", "fabricloader": ">=${loader}", "fabric-api": "*"}
+  "depends": {"velowclient": "${version}", "minecraft": "26.3", "java": ">=25", "fabricloader": ">=${loader}", "fabric-api": "*"}
 }

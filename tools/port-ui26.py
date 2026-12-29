@@ -22,10 +22,11 @@ for name in ('Panel', 'VelowScreen'):
         'ClickableWidget': 'AbstractWidget', 'PressableWidget': 'AbstractButton',
         'NarrationMessageBuilder': 'NarrationElementOutput',
         'Text.literal': 'Component.literal', 'Text text': 'Component text',
-        'static Text styled': 'static Component styled',
+        'static Text ': 'static Component ',
         'Identifier.of(': 'Identifier.fromNamespaceAndPath(',
         '.withFont(FONT)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(FONT))',
         '.withFont(HEADING)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(HEADING))',
+        '.withFont(MONO)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(MONO))',
         '.styled(style ->': '.withStyle(style ->',
         '.textRenderer': '.font', 'textRenderer.': 'font.', 'textRenderer,': 'font,',
         'g.drawText(': 'g.text(', 'g.drawBorder(': 'g.outline(',
@@ -66,4 +67,4 @@ for name in ('Panel', 'VelowScreen'):
             'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y();')
         source = source.replace('.mouseClicked(x,localY,button)',
             '.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x,localY,event.buttonInfo()),doubleClick)')
-    (output / f'{name}.java').write_text('// Generated from the shared 1.4 workspace; edit its source, not this file.\n' + source)
+    (output / f'{name}.java').write_text('// Generated from the shared 1.5 workspace; edit its source, not this file.\n' + source)

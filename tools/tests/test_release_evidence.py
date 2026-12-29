@@ -21,21 +21,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
                          GITHUB_REPOSITORY='owner/repo', GITHUB_RUN_ID='123')
         env.start()
         self.addCleanup(env.stop)
-        (self.root / 'gradle.properties').write_text('mod_version=1.4\n')
+        (self.root / 'gradle.properties').write_text('mod_version=1.5\n')
         dist = self.root / 'dist'
         dist.mkdir()
-        (dist / 'VelowClient-1.4.jar').write_bytes(b'fixture-jar')
-        checksum = hashlib.sha256(b'fixture-jar').hexdigest() + '  VelowClient-1.4.jar\n'
+        (dist / 'VelowClient-1.5.jar').write_bytes(b'fixture-jar')
+        checksum = hashlib.sha256(b'fixture-jar').hexdigest() + '  VelowClient-1.5.jar\n'
         (dist / 'jar.sha256').write_text(checksum)
         for mc in RELEASE_TARGETS:
             game = self.game(mc)
             (game / 'pair/guest').mkdir(parents=True)
             (game / 'jar.sha256').write_text(checksum)
-            java = 17 if mc == '1.20.1' else 21
-            (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\n')
+            java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
+            (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n')
             (game / 'pair/host.txt').write_text('host saw VelowGuest in TAB and nametag without relay\n')
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
-            for picture in ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left',
+            for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             scenes = [f'{option}={enabled}; frames=120; events={enabled * 100}; p50=10.000 ms; p95=20.000 ms'
@@ -52,12 +52,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def test_collects_only_complete_verified_evidence(self):
         report = collect(self.root)
         self.assertEqual(list(RELEASE_TARGETS), [e['minecraft'] for e in report['engines']])
-        self.assertEqual(93, sum(e['unit_tests'] for e in report['engines']))
+        self.assertEqual(124, sum(e['unit_tests'] for e in report['engines']))
         self.assertEqual('fixture-commit', report['commit'])
         self.assertEqual(report, json.loads(json.dumps(report)))
 
     def test_tampered_jar_is_rejected(self):
-        (self.root / 'dist/VelowClient-1.4.jar').write_bytes(b'changed-after-testing')
+        (self.root / 'dist/VelowClient-1.5.jar').write_bytes(b'changed-after-testing')
         with self.assertRaisesRegex(ValueError, 'checksum'):
             collect(self.root)
 
@@ -97,6 +97,25 @@ class ReleaseEvidenceTest(unittest.TestCase):
         (self.game() / 'theme-slate.png').write_bytes(b'not-a-png')
         with self.assertRaisesRegex(ValueError, 'screenshot'):
             collect(self.root)
+
+    def test_native_runtime_world_and_ui_evidence_are_required(self):
+        file = self.game('26.3') / 'world-check.txt'
+        original = file.read_text()
+        for marker in ('UI search, reset and tap access passed', 'Native world, item coalescing and particles passed'):
+            with self.subTest(marker=marker):
+                file.write_text(original.replace(marker, ''))
+                with self.assertRaises(ValueError):
+                    collect(self.root)
+
+    def test_native_coverage_never_claims_legacy_peers_or_scenes(self):
+        for path in (self.game('26.3') / 'pair').rglob('*.txt'):
+            path.unlink()
+        (self.game('26.3') / 'scene.txt').unlink()
+        native = collect(self.root)['engines'][-1]
+        self.assertEqual(25, native['java'])
+        self.assertEqual(0, native['peer_clients'])
+        self.assertEqual({}, native['scenes'])
+        self.assertEqual(13, native['screenshots'])
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ import java.util.Properties;
 /** Shared menu preferences, independent of performance profiles and badge sharing. */
 public final class Appearance {
     public enum Theme {
-        SLATE(0x222c39, 0x283442, 0x303e4e, 0x39495b, 0x495b70, 0xe9eef5, 0xb8c6d6, 0x95badb, 0xa5d5cb),
+        SLATE(0x121417, 0x181b20, 0x181b20, 0x20252c, 0x262b33, 0xf1f5f9, 0x94a3b8, 0x5e81ac, 0x86b89a),
         OCEAN(0x22313e, 0x283c4b, 0x304756, 0x395262, 0x4c6678, 0xe5eff5, 0xb5ccd8, 0x8ec8df, 0xa3d9cf),
         SAGE(0x29332f, 0x303d37, 0x3a493f, 0x46574a, 0x576c5c, 0xeaf0e8, 0xc0cebd, 0xb2cda6, 0xb6dace),
         IRIS(0x302c3d, 0x393447, 0x443e53, 0x504962, 0x655a79, 0xefebf5, 0xc9bfd9, 0xc1afe4, 0xaed9d1),
@@ -38,6 +38,7 @@ public final class Appearance {
     public void theme(Theme value) { theme = java.util.Objects.requireNonNull(value); }
     public void effects(Effects value) { effects = java.util.Objects.requireNonNull(value); }
     public void toggleMotion() { reducedMotion = !reducedMotion; }
+    public void reset() { theme = Theme.SLATE; effects = Effects.SOFT; reducedMotion = false; }
 
     public static Appearance load(Path path) throws IOException {
         var result = new Appearance();

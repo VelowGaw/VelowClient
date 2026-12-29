@@ -125,5 +125,14 @@
   "velow.effect.atmosphere": "Suasana",
   "velow.reduced_motion": "Kurangi gerakan",
   "velow.reduced_motion.desc": "Matikan transisi dan efek dekorasi yang bergerak.",
-  "velow.on": "Aktif"
+  "velow.on": "Aktif",
+  "velow.category.performance": "PERFORMA",
+  "velow.category.system": "SISTEM",
+  "velow.search": "Cari pengaturan...",
+  "velow.search.results": "Hasil pencarian",
+  "velow.search.empty": "Tidak ada pengaturan yang cocok.",
+  "velow.reset": "Reset Default",
+  "velow.scroll.up": "Gulir ke atas",
+  "velow.scroll.down": "Gulir ke bawah",
+  "velow.unavailable": "Belum tersedia di versi Minecraft ini. Pilihan tersimpan tetap dipertahankan."
 }

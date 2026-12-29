@@ -27,6 +27,7 @@ public final class VelowClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Badges.init();
+        io.github.velowgaw.velow.ui.MenuAccess.init();
         open = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.open",
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.velowclient"));
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
@@ -67,6 +68,10 @@ public final class VelowClient implements ClientModInitializer {
     }
 
     public static boolean isMenuKey(int key, int scanCode) { return open != null && open.matchesKey(key, scanCode); }
+    public static boolean supports(Settings.Option option) { return true; }
+    public static String gameVersion() {
+        return FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString();
+    }
 
     private static Settings load() {
         try { return Settings.load(FILE); }

@@ -1,19 +1,19 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
-<h1 align="center">VelowClient 1.4</h1>
-<p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4</p>
-<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.4/VelowClient-1.4.jar"><strong>Download VelowClient-1.4.jar</strong></a> · <a href="docs/RELEASE-1.4.md">What’s new</a> · <a href="docs/TESTING.md">Frame times &amp; tests</a></p>
+<h1 align="center">VelowClient 1.5</h1>
+<p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4 / 26.3<br>Desktop &amp; laptop · Android Java launchers</p>
+<p align="center"><a href="https://github.com/VelowGaw/VelowClient/actions/workflows/build.yml"><strong>1.5 builds &amp; verified release-candidate</strong></a> · <a href="docs/RELEASE-1.5.md">What’s new</a> · <a href="docs/TESTING.md">Frame times &amp; tests</a></p>
 
-**New in 1.4 · A calmer workspace.** Eight coordinated themes, Plex typography, optional menu effects and a new ribbon logo. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Your saved choices carry over, including **Off** for badges. Appearance preferences are saved separately.
+**New in 1.5 · Quiet, connected, accessible.** A charcoal workspace with Plus Jakarta Sans 400/600, Geist Mono 500 counters, bordered feature cards, category labels, live version/profile status, searchable settings and **Reset Defaults**. Eight themes remain available. **26.3 is now included in the same JAR**, using its native Java-25 engine; see the feature limits below. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
 
-**Right Shift** opens and closes the panel in a world, on the title screen or while paused. **×** returns to the previous screen. The menu and sidebar animate as you move between pages. English and Indonesian labels follow the game language.
+**Right Shift** opens and closes the panel in a world, on the title screen or while paused. On phones, **tap VelowClient** on the title or pause screen; no physical keyboard is required to open, configure or close the menu. **×** returns to the previous screen. Long pages support the mouse wheel and on-screen scroll buttons. English and Indonesian labels follow the game language. Search uses the launcher's text-input/keyboard facility.
 
-![The 1.4 slate Optimizer page with Vanilla selected and every switch off](docs/1.4/optimizer.png)
+The old [1.4 screenshots](docs/1.4/README.md) are archived, not previews of 1.5. Each successful 1.5 CI run provides real in-game screenshots in `game-*` artifacts.
 
 ## Install
 
-1. Install Fabric Loader **0.20.1+** for **1.20.1, 1.21.1 or 1.21.4** with the Java runtime listed below.
-2. Put **`VelowClient-1.4.jar`** and the matching **Fabric API** in your instance's `mods` folder. Remove the previous VelowClient JAR; do not install the CI test driver or the separate 26.3 development JAR.
-3. Launch the Fabric profile and press **Right Shift**. Choose a profile or enable individual controls; your choices are saved locally.
+1. Install Fabric Loader **0.20.1+** for **1.20.1, 1.21.1, 1.21.4 or 26.3** with the Java runtime listed below.
+2. From a successful 1.5 Actions run, download **`release-candidate`**, extract **`VelowClient-1.5.jar`** and put it alongside the matching **Fabric API** in your instance's `mods` folder. Remove previous VelowClient JARs. Never install the engine or test-driver artifacts separately. A `universal` artifact without a successful candidate gate is not release approval.
+3. Launch Fabric, press **Right Shift** or tap **VelowClient** on the title/pause screen. Choose a profile or enable individual controls; choices are saved locally. **Reset Defaults** restores Vanilla performance settings and the Slate appearance, but preserves badge sharing and logo positions.
 
 ## Terrain and crowds
 
@@ -114,11 +114,14 @@ Without the relay, clients send a short pattern in the spare bit of Minecraft’
 | --- | --- |
 | 17 | 1.20.1 |
 | 21 | 1.21.1 · 1.21.4 |
+| 25 | 26.3 |
 
-**Need another version?** [VelowClient 1.3](https://github.com/VelowGaw/VelowClient/releases/tag/v1.3) remains available for its 11 original targets. **26.3 is a separate development port, not included or supported in the 1.4 release JAR.**
+**26.3 feature limits:** native rendering, item coalescing, particles, player detail, frame limits and UI are included. **Chunk pacing and block debris are marked N/A and cannot be toggled** on that version. It uses direct badge discovery, not the optional server relay. Its production smoke test does not claim independent multiplayer or the legacy ABBA terrain/performance coverage. Spawner filtering on 26.3 hides the extracted block-entity render, not just a separately intercepted miniature. See [release notes](docs/RELEASE-1.5.md).
 
-**PC & laptop** · Minecraft Java with Fabric. **Android** · A Fabric-capable Java launcher with a mapped menu key. The Mobile profile lowers the gameplay cap to 45 FPS, menus to 30 and background rendering to 10. Bedrock is unsupported.
+**Need another version?** [VelowClient 1.3](https://github.com/VelowGaw/VelowClient/releases/tag/v1.3) remains available for its 11 original targets.
+
+**PC & laptop** · Minecraft Java with Fabric. **Android** · A Fabric-capable Java launcher with the matching Java runtime and renderer; 26.3 specifically requires launcher support for its Java-25/SDL client. This is not a standalone APK. The Mobile profile caps gameplay at 45 FPS, menus at 30 and background rendering at 10. Bedrock and iOS are unsupported.
 
 Tested on Linux with software rendering. Physical desktop and laptop GPUs, Windows, macOS and Android remain unverified.
 
-Independent implementation inspired by Astralite’s performance features and [OneClient’s interface](https://www.polyfrost.org/projects/oneclient). [IBM Plex Sans](src/main/resources/assets/velowclient/font/plex-ofl.txt) and the retained [Outfit font](src/main/resources/assets/velowclient/font/ofl.txt) use the SIL Open Font License 1.1. The ribbon logo is original vector artwork.
+Independent implementation inspired by Astralite’s performance features and [OneClient’s interface](https://www.polyfrost.org/projects/oneclient). [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt), [Geist Mono](src/main/resources/assets/velowclient/font/geist-ofl.txt), retained [IBM Plex Sans](src/main/resources/assets/velowclient/font/plex-ofl.txt) and [Outfit](src/main/resources/assets/velowclient/font/ofl.txt) use SIL OFL 1.1. The ribbon logo is original vector artwork.

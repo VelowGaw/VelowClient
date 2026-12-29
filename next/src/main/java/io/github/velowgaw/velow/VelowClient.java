@@ -26,12 +26,19 @@ public final class VelowClient implements ClientModInitializer {
     private Object world;
 
     @Override public void onInitializeClient() {
+        io.github.velowgaw.velow.ui.MenuAccess.init();
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("velowclient","menu"));
         open = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.velowclient.open",InputConstants.Type.KEYBOARD,InputConstants.KEY_RSHIFT,category));
         ClientTickEvents.START_CLIENT_TICK.register(client -> { BUDGET.beginTick(); Optimizer.beginTick(); });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
     public static boolean menuKey(KeyEvent key) { return open != null && open.matches(key); }
+    public static boolean supports(Settings.Option option) {
+        return option != Settings.Option.CHUNKS && option != Settings.Option.DEBRIS;
+    }
+    public static String gameVersion() {
+        return FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString();
+    }
     private void tick(Minecraft client) {
         Badges.tick(client);
         Crowd.tick(client);

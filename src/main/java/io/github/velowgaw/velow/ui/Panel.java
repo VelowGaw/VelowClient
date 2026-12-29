@@ -14,6 +14,7 @@ import io.github.velowgaw.velow.VelowClient;
 final class Panel {
     private static final Identifier FONT = Identifier.of("velowclient", "ui");
     private static final Identifier HEADING = Identifier.of("velowclient", "heading");
+    private static final Identifier MONO = Identifier.of("velowclient", "mono");
     private static final Identifier ICONS = Identifier.of("velowclient", "icons.png");
     private static final Identifier LOGO = Identifier.of("velowclient", "icon.png");
 
@@ -51,14 +52,24 @@ final class Panel {
     }
 
     static Text styled(String s) { return Text.literal(s).styled(style -> style.withFont(FONT)); }
+    static Text titled(String s) { return Text.literal(s).styled(style -> style.withFont(HEADING)); }
+    static Text numbered(String s) { return Text.literal(s).styled(style -> style.withFont(MONO)); }
 
     static void heading(DrawContext g, String s, int x, int y) {
         g.drawText(MinecraftClient.getInstance().textRenderer,
-                Text.literal(s).styled(style -> style.withFont(HEADING)), x, y, palette().text, false);
+                titled(s), x, y, palette().text, false);
     }
 
     static void label(DrawContext g, String s, int x, int y, int color) {
         g.drawText(MinecraftClient.getInstance().textRenderer, styled(s), x, y, color, false);
+    }
+    static void mono(DrawContext g, String s, int x, int y, int color) {
+        g.drawText(MinecraftClient.getInstance().textRenderer, numbered(s), x, y, color, false);
+    }
+    static void monoCenter(DrawContext g, String s, int x, int y, int color) {
+        var font = MinecraftClient.getInstance().textRenderer;
+        Text text = numbered(s);
+        g.drawText(font, text, x - font.getWidth(text) / 2, y - 4, color, false);
     }
 
     static void center(DrawContext g, String s, int x, int y, int color) {
@@ -68,9 +79,14 @@ final class Panel {
     }
 
     static void fit(DrawContext g, String s, int x, int y, int w, int color) {
+        fitText(g,styled(s),x,y,w,color);
+    }
+    static void fitHeading(DrawContext g, String s, int x, int y, int w, int color) {
+        fitText(g,titled(s),x,y,w,color);
+    }
+    private static void fitText(DrawContext g, Text text, int x, int y, int w, int color) {
         if (w < 10) return;
         var font = MinecraftClient.getInstance().textRenderer;
-        Text text = styled(s);
         if (font.getWidth(text) <= w) g.drawText(font, text, x, y, color, false);
         else {
             var shortened = font.trimToWidth(text, w - 10);

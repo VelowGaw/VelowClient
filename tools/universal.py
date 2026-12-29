@@ -6,11 +6,25 @@ import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-RELEASE_TARGETS = ('1.20.1', '1.21.1', '1.21.4')
+LEGACY_TARGETS = ('1.20.1', '1.21.1', '1.21.4')
+RELEASE_TARGETS = (*LEGACY_TARGETS, '26.3')
+
+
+def java_level(mc):
+    return 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
+
+
+def engine_contract(mc):
+    native = mc == '26.3'
+    entrypoints = {'client': ['io.github.velowgaw.velow.VelowClient']}
+    if not native:
+        entrypoints['main'] = ['io.github.velowgaw.velow.BadgeRelay']
+    return ('client' if native else '*', entrypoints,
+            ['velowclient26.mixins.json' if native else 'velowclient.mixins.json'])
 
 
 def assemble(targets, root=Path('.')):
-    # Never publish a partial matrix or let a development engine silently become supported.
+    # Never publish a partial matrix, even when a toolchain or game test fails.
     if not isinstance(targets, list) or targets != list(RELEASE_TARGETS):
         raise ValueError(f'Release targets must be exactly {list(RELEASE_TARGETS)}')
     props = dict(line.split('=', 1) for line in (root / 'gradle.properties').read_text().splitlines() if '=' in line)
@@ -32,14 +46,13 @@ def assemble(targets, root=Path('.')):
             if len(names) != len(set(names)) or src.testzip() is not None:
                 raise ValueError(f'{mc}: corrupt or duplicate engine entries')
             data = json.loads(src.read('fabric.mod.json'))
-            java = 17 if mc == '1.20.1' else 21
+            java = java_level(mc)
+            environment, entrypoints, mixins = engine_contract(mc)
             expected = {'minecraft': mc, 'velowclient': version, 'java': f'>={java}',
                         'fabricloader': '>=' + props['loader_version'], 'fabric-api': '*'}
             if (data.get('id') != 'velowclient_engine' or data.get('version') != f'{version}-mc.{mc}'
-                    or data.get('depends') != expected or data.get('environment') != '*'
-                    or data.get('entrypoints') != {'main': ['io.github.velowgaw.velow.BadgeRelay'],
-                                                    'client': ['io.github.velowgaw.velow.VelowClient']}
-                    or data.get('mixins') != ['velowclient.mixins.json']):
+                    or data.get('depends') != expected or data.get('environment') != environment
+                    or data.get('entrypoints') != entrypoints or data.get('mixins') != mixins):
                 raise ValueError(f'{mc}: engine metadata does not match the release')
             if any(path.startswith('assets/') or path.endswith('.jar')
                    or any(name in path for name in ('SmokeClient', 'RenderScene', 'ScenePlayer', 'PeerCheck'))
@@ -72,6 +85,8 @@ def assemble(targets, root=Path('.')):
 if __name__ == '__main__':
     if sys.argv[1:] == ['--targets']:
         print(json.dumps(RELEASE_TARGETS, separators=(',', ':')))
+    elif sys.argv[1:] == ['--legacy-targets']:
+        print(json.dumps(LEGACY_TARGETS, separators=(',', ':')))
     elif os.environ.get('GITHUB_ACTIONS') != 'true':
         sys.exit('Packaging is handled by GitHub Actions.')
     else:
