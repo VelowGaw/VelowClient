@@ -39,6 +39,8 @@ public final class VelowScreen extends ScreenBase {
     private String query = "";
     private boolean searchFocused;
     private Action searchControl;
+    private Action tooltipRow;
+    private long tooltipSince;
 
     public VelowScreen(Screen parent) {
         super(Text.literal("VelowClient"));
@@ -122,7 +124,7 @@ public final class VelowScreen extends ScreenBase {
             Option option = options[i];
             String number = i < 9 ? "0" + (i + 1) : Integer.toString(i + 1);
             String name = title(option), desc = tr(key(option) + ".desc");
-            row(name,desc,i,(g,x,y,b,a,over) -> {
+            row(name,VelowClient.supports(option) ? desc : tr("unavailable"),i,(g,x,y,b,a,over) -> {
                 var c = palette();
                 boolean available = VelowClient.supports(option);
                 boolean on = available && option.toggle() && SETTINGS.enabled(option);
@@ -289,19 +291,25 @@ public final class VelowScreen extends ScreenBase {
         fit(g,footer,layout.body() + 1,t + h - 16,layout.content() - (rowCount * stride > layout.viewport() ? 140 : 98),c.muted);
         effects(g,now);
         matrices.pop();
+        Action pointed = null;
+        int pointedIndex = -1;
         if (!motion.closing() && layout.containsRows(mx,my - lift)) {
             // Clipped rows are not rendered, so their cached hover flag can be stale after scrolling.
             for (int i = 0; i < rows.size(); i++) if (rows.get(i).isMouseOver(mx,my - lift - slide)) {
-                var lines = textRenderer.wrapLines(styled(descriptions.get(i)),Math.min(230,Math.max(80,width - 32)));
-                int tw = Math.min(246,width - 16),th = lines.size() * 11 + 14;
-                int tx = Math.max(8,Math.min(mx + 12,width - tw - 8));
-                int ty = my + 17 + th < height ? my + 17 : Math.max(8,my - th - 8);
-                box(g,tx - 1,ty - 1,tw + 2,th + 2,c.border);
-                box(g,tx,ty,tw,th,c.sidebar);
-                for (int line = 0; line < lines.size(); line++)
-                    g.drawText(textRenderer,lines.get(line),tx + 8,ty + 7 + line * 11,c.text,false);
+                pointed = rows.get(i); pointedIndex = i;
                 break;
             }
+        }
+        if (pointed != tooltipRow) { tooltipRow = pointed; tooltipSince = now; }
+        if (pointed != null && now - tooltipSince >= 600_000_000L) {
+            var lines = textRenderer.wrapLines(styled(descriptions.get(pointedIndex)),Math.min(230,Math.max(80,width - 32)));
+            int tw = Math.min(246,width - 16),th = lines.size() * 11 + 14;
+            int tx = Math.max(8,Math.min(mx + 12,width - tw - 8));
+            int ty = my + 17 + th < height ? my + 17 : Math.max(8,my - th - 8);
+            box(g,tx - 1,ty - 1,tw + 2,th + 2,c.border);
+            box(g,tx,ty,tw,th,c.sidebar);
+            for (int line = 0; line < lines.size(); line++)
+                g.drawText(textRenderer,lines.get(line),tx + 8,ty + 7 + line * 11,c.text,false);
         }
     }
 

@@ -5,7 +5,7 @@ public record MenuLayout(int left, int top, int width, int height, int rail) {
     public static MenuLayout of(int screenWidth, int screenHeight) {
         int w = Math.max(1, Math.min(720, screenWidth - 16));
         int h = Math.max(1, Math.min(400, screenHeight - 8));
-        return new MenuLayout((screenWidth - w) / 2, (screenHeight - h) / 2, w, h, w >= 480 ? 130 : 86);
+        return new MenuLayout((screenWidth - w) / 2, (screenHeight - h) / 2, w, h, w >= 480 ? 130 : 100);
     }
     public int body() { return left + rail + 12; }
     public int content() { return width - rail - 24; }
