@@ -1,0 +1,154 @@
+package io.github.velowgaw.velow;
+
+import io.github.velowgaw.velow.modules.ChatActions;
+import io.github.velowgaw.velow.modules.ClickWindow;
+import io.github.velowgaw.velow.modules.Modules;
+import io.github.velowgaw.velow.modules.Modules.Feature;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.util.hit.EntityHitResult;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.EnumMap;
+
+/** Tick-owned utilities. HUD render only consumes cached strings; disabled features do no sampling. */
+public final class ClientTools {
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("velowclient-modules.properties");
+    public static final Modules OPTIONS = load();
+    private static final EnumMap<Feature,String[]> LINES = new EnumMap<>(Feature.class);
+    private static final String[] EMPTY = new String[0];
+    private static final ChatActions CHAT = new ChatActions();
+    private static final ClickWindow LEFT = new ClickWindow(), RIGHT = new ClickWindow();
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static KeyBinding quick, zoom;
+    private static Object connection, world;
+    private static int ticks, combo;
+    private static long lastAttack;
+    private static double reach;
+    private static boolean attackDown, useDown, sneakDown, sneaking, sprintOwned;
+    public static String warning = "";
+
+    private ClientTools() {}
+    private static Modules load() {
+        try { return Modules.load(FILE); }
+        catch (IOException e) { LoggerFactory.getLogger("VelowClient").warn("Could not read module preferences; utilities remain off",e); return new Modules(); }
+    }
+    public static boolean save() {
+        try { OPTIONS.save(FILE); return true; }
+        catch (IOException e) { LoggerFactory.getLogger("VelowClient").warn("Could not save module preferences",e); return false; }
+    }
+    public static void init() {
+        quick = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.quick_text",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_UNKNOWN,"category.velowclient"));
+        zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.velowclient"));
+        HudRenderCallback.EVENT.register((g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g));
+        ClientReceiveMessageEvents.GAME.register((message,overlay) -> {
+            if (!overlay) CHAT.systemMessage(message.getString(),System.nanoTime(),MinecraftClient.getInstance().getNetworkHandler(),OPTIONS.enabled(Feature.AUTO_GG));
+        });
+    }
+    public static String[] lines(Feature f) { return LINES.getOrDefault(f,EMPTY); }
+    public static String displayName(Feature f) { return net.minecraft.client.resource.language.I18n.translate("velow.module."+f.key()); }
+    public static boolean zooming() {
+        var c=MinecraftClient.getInstance();
+        return OPTIONS.enabled(Feature.ZOOM) && zoom!=null && zoom.isPressed() && c.world!=null && c.currentScreen==null && c.isWindowFocused();
+    }
+    public static void tick(MinecraftClient c) {
+        Object handler=c.getNetworkHandler();
+        if (handler!=connection || world!=c.world) {
+            connection=handler; world=c.world; CHAT.reset(handler); LEFT.clear(); RIGHT.clear(); LINES.clear();
+            combo=ticks=0; attackDown=useDown=sneakDown=sneaking=sprintOwned=false; warning="";
+        }
+        if(c.player==null || c.world==null) return;
+        boolean active=c.currentScreen==null && c.isWindowFocused() && !c.isPaused();
+        long now=System.nanoTime();
+        var p=c.player;
+        boolean attack=c.options.attackKey.isPressed(), use=c.options.useKey.isPressed();
+        if(active) {
+            if(attack && !attackDown) {
+                LEFT.click(now);
+                if(c.crosshairTarget instanceof EntityHitResult hit) {
+                    reach=p.getEyePos().distanceTo(hit.getPos()); combo=now-lastAttack<3_000_000_000L?combo+1:1; lastAttack=now;
+                }
+            }
+            if(use && !useDown) RIGHT.click(now);
+        }
+        attackDown=attack; useDown=use;
+        if(now-lastAttack>3_000_000_000L) combo=0;
+        if(OPTIONS.enabled(Feature.SPRINT) && active && c.options.forwardKey.isPressed()
+                && !p.isSneaking() && !p.isUsingItem() && !p.horizontalCollision && !p.isTouchingWater()
+                && (p.getHungerManager().getFoodLevel()>6 || p.getAbilities().allowFlying)) {
+            if(!p.isSprinting()) { p.setSprinting(true); sprintOwned=true; }
+        } else if(sprintOwned) {
+            if(!c.options.sprintKey.isPressed()) p.setSprinting(false);
+            sprintOwned=false;
+        }
+        boolean sneak=c.options.sneakKey.isPressed();
+        if(!OPTIONS.enabled(Feature.TOGGLE_SNEAK) || !active) { sneaking=false; }
+        else if(sneak && !sneakDown) sneaking=!sneaking;
+        if(sneaking) p.setSneaking(true);
+        sneakDown=sneak;
+        String message=CHAT.poll(now,handler,OPTIONS.enabled(Feature.AUTO_GG),active);
+        if(message!=null) c.getNetworkHandler().sendChatMessage(message);
+        while(quick!=null && quick.wasPressed()) sendQuick(active,now);
+        if(++ticks%4!=0) return; // At most 5 Hz, independent of FPS.
+        for(var f:Feature.values()) if(f.hud() && OPTIONS.enabled(f)) sample(c,f,now);
+        warning="";
+        var held=p.getMainHandStack();
+        if(OPTIONS.enabled(Feature.TOOL_WARNING) && held.isDamageable() && held.getMaxDamage()-held.getDamage()<=Math.max(10,held.getMaxDamage()/10))
+            warning=held.getName().getString()+" · "+(held.getMaxDamage()-held.getDamage())+" durability";
+    }
+    public static void sendQuick(boolean active,long now) {
+        var c=MinecraftClient.getInstance();
+        if(!OPTIONS.enabled(Feature.QUICK_TEXT) || c.getNetworkHandler()==null) return;
+        String text=CHAT.quick(OPTIONS.quickText(),now,active);
+        if(text!=null) c.getNetworkHandler().sendChatMessage(text);
+    }
+    private static void line(Feature f,String value) { LINES.put(f,new String[]{value}); }
+    private static String decimal(double value) { long n=Math.round(value*10); return n/10+"."+Math.abs(n%10); }
+    private static void sample(MinecraftClient c,Feature f,long now) {
+        var p=c.player;
+        switch(f) {
+            case FPS -> line(f,c.getCurrentFps()+" FPS");
+            case COORDINATES -> line(f,"XYZ "+p.getBlockX()+" / "+p.getBlockY()+" / "+p.getBlockZ());
+            case DIRECTION -> line(f,p.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT));
+            case SPEED -> line(f,decimal(p.getVelocity().horizontalLength()*20)+" m/s");
+            case PING -> { var e=c.getNetworkHandler().getPlayerListEntry(p.getUuid()); line(f,e==null?"-- ms":e.getLatency()+" ms"); }
+            case MEMORY -> { var r=Runtime.getRuntime(); line(f,(r.totalMemory()-r.freeMemory())/1048576+" / "+r.maxMemory()/1048576+" MiB"); }
+            case CLOCK -> line(f,LocalTime.now().format(CLOCK));
+            case DAY -> line(f,displayName(f)+" "+(c.world.getTimeOfDay()/24000+1));
+            case BIOME -> line(f,c.world.getBiome(p.getBlockPos()).getKey().map(k->k.getValue().getPath().replace('_',' ')).orElse("--"));
+            case SERVER -> line(f,c.isInSingleplayer()?"Singleplayer":c.getCurrentServerEntry()==null?"Multiplayer":c.getCurrentServerEntry().name);
+            case SATURATION -> line(f,displayName(f)+" "+decimal(p.getHungerManager().getSaturationLevel()));
+            case KEYSTROKES -> line(f,(c.options.forwardKey.isPressed()?"W":"·")+" "+(c.options.leftKey.isPressed()?"A":"·")+" "+(c.options.backKey.isPressed()?"S":"·")+" "+(c.options.rightKey.isPressed()?"D":"·")+(p.isSprinting()?"  SPRINT":""));
+            case CPS -> line(f,LEFT.count(now)+" / "+RIGHT.count(now)+" CPS");
+            case REACH -> line(f,displayName(f)+" "+decimal(reach)+" m");
+            case COMBO -> line(f,displayName(f)+" "+combo);
+            case PACKS -> line(f,displayName(f)+" "+c.getResourcePackManager().getEnabledNames().size());
+            case ARMOR -> {
+                var slots=new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
+                var result=new java.util.ArrayList<String>(4);
+                for(var slot:slots) { var s=p.getEquippedStack(slot); if(!s.isEmpty()) result.add(s.getName().getString()+(s.isDamageable()?" "+(s.getMaxDamage()-s.getDamage()):"")); }
+                LINES.put(f,result.isEmpty()?new String[]{displayName(f)+" --"}:result.toArray(String[]::new));
+            }
+            case EFFECTS -> {
+                var result=new java.util.ArrayList<String>(8);
+                for(var effect:p.getStatusEffects()) {
+                    if(result.size()==8) break;
+                    result.add(net.minecraft.text.Text.translatable(effect.getTranslationKey()).getString()+" "+(effect.getAmplifier()+1)+" · "+Math.max(0,effect.getDuration()/20)+"s");
+                }
+                LINES.put(f,result.isEmpty()?new String[]{displayName(f)+" --"}:result.toArray(String[]::new));
+            }
+            default -> { }
+        }
+    }
+}

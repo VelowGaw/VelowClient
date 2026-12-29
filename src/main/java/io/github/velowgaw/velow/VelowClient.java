@@ -27,6 +27,7 @@ public final class VelowClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Badges.init();
+        ClientTools.init();
         io.github.velowgaw.velow.ui.MenuAccess.init();
         open = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.open",
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.velowclient"));
@@ -38,6 +39,7 @@ public final class VelowClient implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
+        ClientTools.tick(client);
         Badges.tick(client);
         Crowd.tick(client);
         if (lastWorld != client.world) {

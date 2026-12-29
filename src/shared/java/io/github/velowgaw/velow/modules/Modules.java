@@ -1,0 +1,112 @@
+package io.github.velowgaw.velow.modules;
+
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Properties;
+
+/** Independent, opt-in client utilities. Performance profiles never change these preferences. */
+public final class Modules {
+    public enum Group { HUD, MOVEMENT, COMFORT, UTILITY }
+    public enum Feature {
+        FPS, COORDINATES, DIRECTION, SPEED, PING, MEMORY, CLOCK, DAY, BIOME, SERVER,
+        ARMOR, EFFECTS, SATURATION, KEYSTROKES, CPS, REACH, COMBO, PACKS,
+        SPRINT(Group.MOVEMENT), TOGGLE_SNEAK(Group.MOVEMENT),
+        ZOOM(Group.COMFORT), NO_HURT_CAM(Group.COMFORT), NO_BOSS_BAR(Group.COMFORT),
+        CROSSHAIR(Group.COMFORT),
+        AUTO_GG(Group.UTILITY), QUICK_TEXT(Group.UTILITY), TOOL_WARNING(Group.UTILITY),
+        CHAT_TIMESTAMPS(Group.UTILITY);
+
+        public final Group group;
+        Feature() { this(Group.HUD); }
+        Feature(Group group) { this.group = group; }
+        public String key() { return name().toLowerCase(Locale.ROOT); }
+        public boolean hud() { return group == Group.HUD; }
+    }
+
+    public record Position(int x, int y) {
+        public Position { x = clamp(x, 0, 1000); y = clamp(y, 0, 1000); }
+        public int pixelX(int screen, int size) { return Math.max(0, screen - size) * x / 1000; }
+        public int pixelY(int screen, int size) { return Math.max(0, screen - size) * y / 1000; }
+        public static Position fromPixels(int x, int y, int w, int h, int sw, int sh) {
+            return new Position(sw <= w ? 0 : (int)((long)x * 1000 / (sw - w)),
+                    sh <= h ? 0 : (int)((long)y * 1000 / (sh - h)));
+        }
+    }
+
+    private final EnumSet<Feature> enabled = EnumSet.noneOf(Feature.class);
+    private final EnumMap<Feature,Position> positions = new EnumMap<>(Feature.class);
+    private int scale = 100;
+    private String quickText = "gg";
+    private boolean home = true;
+
+    public Modules() { resetPositions(); }
+    public boolean enabled(Feature feature) { return enabled.contains(feature); }
+    public void toggle(Feature feature) { if (!enabled.remove(feature)) enabled.add(feature); }
+    public void set(Feature feature, boolean value) { if (value) enabled.add(feature); else enabled.remove(feature); }
+    public Position position(Feature feature) { return positions.getOrDefault(feature,new Position(0,0)); }
+    public void position(Feature feature, Position position) { if (feature.hud()) positions.put(feature,position); }
+    public int scale() { return scale; }
+    public void scale(int percent) { scale = clamp(percent,75,150); }
+    public String quickText() { return quickText; }
+    public void quickText(String text) { quickText = safeMessage(text); }
+    public boolean home() { return home; }
+    public void toggleHome() { home = !home; }
+    public void resetPositions() {
+        int i = 0;
+        for (var f : Feature.values()) if (f.hud()) { positions.put(f,new Position(i / 9 * 820,15 + i % 9 * 96)); i++; }
+    }
+    public void disableAll() { enabled.clear(); }
+
+    public static String safeMessage(String text) {
+        if (text == null) return "";
+        // A quick-chat action cannot silently become a server command or contain packet separators.
+        text = text.strip();
+        if (text.startsWith("/")) return "";
+        StringBuilder clean = new StringBuilder();
+        text.codePoints().filter(c -> !Character.isISOControl(c) && c != 0x00a7).limit(120).forEach(clean::appendCodePoint);
+        return clean.toString();
+    }
+    private static int clamp(int n,int min,int max) { return Math.max(min,Math.min(max,n)); }
+    private static int integer(Properties p,String key,int fallback) {
+        try { return Integer.parseInt(p.getProperty(key,"")); } catch (NumberFormatException ignored) { return fallback; }
+    }
+    public static Modules load(Path path) throws IOException {
+        Modules result = new Modules();
+        if (!Files.exists(path)) return result;
+        Properties p = new Properties();
+        try (var reader = Files.newBufferedReader(path)) { p.load(reader); }
+        catch (IllegalArgumentException invalid) { throw new IOException("Malformed module preferences",invalid); }
+        for (var f : Feature.values()) {
+            result.set(f,"true".equals(p.getProperty(f.name())));
+            if (f.hud()) {
+                Position pos = result.position(f);
+                result.position(f,new Position(integer(p,f.name()+".x",pos.x),integer(p,f.name()+".y",pos.y)));
+            }
+        }
+        result.scale(integer(p,"HUD_SCALE",100));
+        result.quickText(p.getProperty("QUICK_MESSAGE","gg"));
+        result.home = !"false".equals(p.getProperty("HOME"));
+        return result;
+    }
+    public void save(Path path) throws IOException {
+        Properties p = new Properties();
+        for (var f : Feature.values()) {
+            p.setProperty(f.name(),Boolean.toString(enabled(f)));
+            if (f.hud()) { p.setProperty(f.name()+".x",""+position(f).x); p.setProperty(f.name()+".y",""+position(f).y); }
+        }
+        p.setProperty("HUD_SCALE",""+scale); p.setProperty("QUICK_MESSAGE",quickText); p.setProperty("HOME",""+home);
+        Path parent = path.toAbsolutePath().getParent(); Files.createDirectories(parent);
+        Path tmp = Files.createTempFile(parent,"velow-modules-",".tmp");
+        try {
+            try (var writer = Files.newBufferedWriter(tmp)) { p.store(writer,"VelowClient 2.0 | opt-in client modules"); }
+            try { Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING); }
+            catch (AtomicMoveNotSupportedException e) { Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING); }
+        } finally { Files.deleteIfExists(tmp); }
+    }
+}

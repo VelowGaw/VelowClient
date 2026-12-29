@@ -93,6 +93,9 @@ public final class VelowScreen extends ScreenBase {
                     if (over) box(g,x,y,b,a,palette().hover);
                     icon(g,12,x + 5,y + 5,10);
                 },this::close));
+        addDrawableChild(new Action(l + w - 193,t + h - 23,52,20,tr("modules"),
+                (g,x,y,b,a,over) -> fitHeading(g,tr("modules"),x+2,y+6,b-4,palette().accent),
+                () -> client.setScreen(new HubScreen(this))));
         searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,tr("search"),
                 (g,x,y,b,a,over) -> {
                     var c = palette();
@@ -278,8 +281,8 @@ public final class VelowScreen extends ScreenBase {
         box(g,l,t,rail,h,c.sidebar);
         g.fill(l + rail,t,l + rail + 1,t + h,c.border);
         logo(g,l + 12,t + 13,22);
-        if (rail > 100) { heading(g,"VelowClient",l + 40,t + 15); mono(g,"1.6",l + 40,t + 30,c.muted); }
-        else { heading(g,"Velow",l + 38,t + 14); mono(g,"1.6",l + 38,t + 28,c.muted); }
+        if (rail > 100) { heading(g,"VelowClient",l + 40,t + 15); mono(g,"2.0",l + 40,t + 30,c.muted); }
+        else { heading(g,"Velow",l + 38,t + 14); mono(g,"2.0",l + 38,t + 28,c.muted); }
         label(g,tr("category.performance"),l + 12,layout.navTop() - 12,c.muted);
         label(g,tr("category.system"),l + 12,layout.navY(6) - 12,c.muted);
         fitHeading(g,query.isBlank() ? title(page) : tr("search.results"),layout.body() + 1,t + 13,

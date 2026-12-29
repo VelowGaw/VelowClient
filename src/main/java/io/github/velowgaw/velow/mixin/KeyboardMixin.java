@@ -21,7 +21,7 @@ abstract class KeyboardMixin {
         var client = MinecraftClient.getInstance();
         if (window != client.getWindow().getHandle() || client.getOverlay() != null) return;
         var screen = client.currentScreen;
-        if (!(screen instanceof VelowScreen || screen instanceof TitleScreen || screen instanceof GameMenuScreen
+        if (!(screen instanceof VelowScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof TitleScreen || screen instanceof GameMenuScreen
                 || (screen == null && client.world != null && client.player != null))) return;
         ci.cancel();
         if (action != GLFW.GLFW_PRESS) return; // Holding the key must not reopen or close the panel.

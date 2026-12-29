@@ -57,6 +57,12 @@ tasks.register('generateUi', Exec) {
     commandLine 'python3', '../tools/port-ui26.py', layout.buildDirectory.dir('generated/ui').get().asFile.absolutePath
 }
 compileJava.dependsOn tasks.named('generateUi')
+tasks.register('generateTools', Exec) {
+    inputs.files(file('../src/main/java/io/github/velowgaw/velow/ClientTools.java'),file('../tools/port-tools26.py'))
+    outputs.file(layout.buildDirectory.file('generated/ui/io/github/velowgaw/velow/ClientTools.java'))
+    commandLine 'python3', '../tools/port-tools26.py', layout.buildDirectory.dir('generated/ui').get().asFile.absolutePath
+}
+compileJava.dependsOn tasks.named('generateTools')
 processResources {
     // Fonts and artwork live once at the root of the universal release JAR.
     inputs.property('version',rootProps.mod_version)
