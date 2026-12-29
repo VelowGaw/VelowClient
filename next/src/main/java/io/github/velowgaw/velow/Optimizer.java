@@ -30,7 +30,7 @@ public final class Optimizer {
     public static boolean skip(Entity e,double cameraX,double cameraY,double cameraZ) {
         if (!enabled) return false;
         var type = e.getType();
-        boolean decor = decorations && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
+        boolean decor = decorations && (type == EntityTypes.ITEM_FRAME || type == EntityTypes.GLOW_ITEM_FRAME || type == EntityTypes.PAINTING);
         boolean drop = (drops || items) && (e instanceof ItemEntity || e instanceof ExperienceOrb);
         boolean cart = carts && (e instanceof AbstractMinecart || e instanceof PrimedTnt);
         boolean stand = (stands || decorations) && e instanceof ArmorStand;
@@ -66,7 +66,7 @@ public final class Optimizer {
             variant = (armor.isSmall() ? 1 : 0) | (armor.showArms() ? 2 : 0) | Math.floorMod(Math.round(armor.getYRot() / 5),72) << 2;
         } else if (shot) {
             if (distance < 64) return false;
-            if (type != EntityType.ARROW && type != EntityType.SPECTRAL_ARROW) {
+            if (type != EntityTypes.ARROW && type != EntityTypes.SPECTRAL_ARROW) {
                 var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
                 if (!id.getNamespace().equals("minecraft") || !id.getPath().equals("wind_charge")) return false;
             }

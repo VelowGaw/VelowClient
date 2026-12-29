@@ -53,6 +53,11 @@ tasks.register('generateUi', Exec) {
 compileJava.dependsOn tasks.named('generateUi')
 processResources {
     from('../src/main/resources') { include 'assets/**' }
+    // Standalone development JARs need the bitmap-font texture too. Universal assembly
+    // normally creates this alias; copying only assets/** left native badges as missing glyphs.
+    from('../src/main/resources/assets/velowclient/icon.png') {
+        into 'assets/velowclient/textures/font'
+    }
     inputs.property('version',rootProps.mod_version)
     filesMatching('fabric.mod.json') { expand(version: rootProps.mod_version, loader: rootProps.loader_version) }
 }

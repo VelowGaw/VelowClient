@@ -2,42 +2,78 @@
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-if os.environ.get('GITHUB_ACTIONS') != 'true':
-    sys.exit('Packaging is handled by GitHub Actions.')
+RELEASE_TARGETS = ('1.20.1', '1.21.1', '1.21.4')
 
-props = dict(line.split('=', 1) for line in Path('gradle.properties').read_text().splitlines() if '=' in line)
-version = props['mod_version']
-targets = json.loads(sys.argv[1])
-source = Path('src/main/resources')
-manifest = json.loads((source / 'fabric.mod.json').read_text())
-for key in ('entrypoints', 'mixins', 'custom'):
-    del manifest[key]
-manifest.update(id='velowclient', name='VelowClient', version=version, jars=[],
-                icon='assets/velowclient/icon.png',
-                description='Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.')
-manifest['depends'] = {'minecraft': targets, 'java': '>=17', 'fabric-api': '*',
-                       'fabricloader': '>=' + props['loader_version'], 'velowclient_engine': '*'}
 
-output = Path('dist') / f'VelowClient-{version}.jar'
-output.parent.mkdir(exist_ok=True)
-with ZipFile(output, 'w') as jar:
+def assemble(targets, root=Path('.')):
+    # Never publish a partial matrix or let a development engine silently become supported.
+    if not isinstance(targets, list) or targets != list(RELEASE_TARGETS):
+        raise ValueError(f'Release targets must be exactly {list(RELEASE_TARGETS)}')
+    props = dict(line.split('=', 1) for line in (root / 'gradle.properties').read_text().splitlines() if '=' in line)
+    version = props['mod_version']
+    source = root / 'src/main/resources'
+    manifest = json.loads((source / 'fabric.mod.json').read_text())
+    for key in ('entrypoints', 'mixins', 'custom'):
+        manifest.pop(key, None)
+    manifest.update(id='velowclient', name='VelowClient', version=version, jars=[],
+                    icon='assets/velowclient/icon.png',
+                    description='Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.')
+    manifest['depends'] = {'minecraft': targets, 'java': '>=17', 'fabric-api': '*',
+                           'fabricloader': '>=' + props['loader_version'], 'velowclient_engine': '*'}
+    engines = []
     for mc in targets:
-        engine = Path('engines') / f'VelowClient-{version}+mc{mc}.jar'
+        engine = root / 'engines' / f'VelowClient-{version}+mc{mc}.jar'
         with ZipFile(engine) as src:
+            names = src.namelist()
+            if len(names) != len(set(names)) or src.testzip() is not None:
+                raise ValueError(f'{mc}: corrupt or duplicate engine entries')
             data = json.loads(src.read('fabric.mod.json'))
-            assert data['id'] == 'velowclient_engine' and data['version'] == f'{version}-mc.{mc}'
-            assert data['depends']['minecraft'] == mc and data['depends']['velowclient'] == version
-            assert not any(path.startswith('assets/') for path in src.namelist())
+            java = 17 if mc == '1.20.1' else 21
+            expected = {'minecraft': mc, 'velowclient': version, 'java': f'>={java}',
+                        'fabricloader': '>=' + props['loader_version'], 'fabric-api': '*'}
+            if (data.get('id') != 'velowclient_engine' or data.get('version') != f'{version}-mc.{mc}'
+                    or data.get('depends') != expected or data.get('environment') != '*'
+                    or data.get('entrypoints') != {'main': ['io.github.velowgaw.velow.BadgeRelay'],
+                                                    'client': ['io.github.velowgaw.velow.VelowClient']}
+                    or data.get('mixins') != ['velowclient.mixins.json']):
+                raise ValueError(f'{mc}: engine metadata does not match the release')
+            if any(path.startswith('assets/') or path.endswith('.jar')
+                   or any(name in path for name in ('SmokeClient', 'RenderScene', 'ScenePlayer', 'PeerCheck'))
+                   for path in names):
+                raise ValueError(f'{mc}: engine contains shared resources, nested mods or test drivers')
         path = 'META-INF/jars/' + engine.name
         manifest['jars'].append({'file': path})
-        jar.writestr(ZipInfo(path), engine.read_bytes(), ZIP_STORED)
-    for file in sorted((source / 'assets').rglob('*')):
-        if file.is_file():
-            jar.writestr(ZipInfo(file.relative_to(source).as_posix()), file.read_bytes(), ZIP_DEFLATED)
+        engines.append((path, engine.read_bytes()))
     icon = (source / manifest['icon']).read_bytes()
-    jar.writestr(ZipInfo('assets/velowclient/textures/font/icon.png'), icon, ZIP_DEFLATED)
-    jar.writestr(ZipInfo('fabric.mod.json'), json.dumps(manifest, indent=2), ZIP_DEFLATED)
-print(f'{output}: {len(targets)} engines, {output.stat().st_size} bytes')
+    output = root / 'dist' / f'VelowClient-{version}.jar'
+    output.parent.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=output.parent, suffix='.tmp', delete=False) as file:
+        temp = Path(file.name)
+    try:
+        with ZipFile(temp, 'w') as jar:
+            for path, content in engines:
+                jar.writestr(ZipInfo(path), content, ZIP_STORED)
+            badge_icon = 'assets/velowclient/textures/font/icon.png'
+            for file in sorted((source / 'assets').rglob('*')):
+                if file.is_file() and file.relative_to(source).as_posix() != badge_icon:
+                    jar.writestr(ZipInfo(file.relative_to(source).as_posix()), file.read_bytes(), ZIP_DEFLATED)
+            jar.writestr(ZipInfo(badge_icon), icon, ZIP_DEFLATED)
+            jar.writestr(ZipInfo('fabric.mod.json'), json.dumps(manifest, indent=2), ZIP_DEFLATED)
+        temp.replace(output)
+    finally:
+        temp.unlink(missing_ok=True)
+    return output
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--targets']:
+        print(json.dumps(RELEASE_TARGETS, separators=(',', ':')))
+    elif os.environ.get('GITHUB_ACTIONS') != 'true':
+        sys.exit('Packaging is handled by GitHub Actions.')
+    else:
+        output = assemble(json.loads(sys.argv[1]))
+        print(f'{output}: {len(RELEASE_TARGETS)} engines, {output.stat().st_size} bytes')

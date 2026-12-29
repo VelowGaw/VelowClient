@@ -1,0 +1,118 @@
+"""Release contract checks using synthetic engines; no Minecraft download or launch."""
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import warnings
+from zipfile import ZipFile
+
+spec = importlib.util.spec_from_file_location('universal', Path(__file__).resolve().parents[1] / 'universal.py')
+universal = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(universal)
+
+
+class UniversalTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.targets = list(universal.RELEASE_TARGETS)
+        (self.root / 'gradle.properties').write_text('mod_version=1.4\nloader_version=0.20.1\n')
+        self.source = self.root / 'src/main/resources'
+        self.source.mkdir(parents=True)
+        (self.source / 'fabric.mod.json').write_text(json.dumps({
+            'schemaVersion': 1, 'entrypoints': {}, 'mixins': [], 'custom': {}}))
+        self.assets = self.source / 'assets/velowclient'
+        self.assets.mkdir(parents=True)
+        (self.assets / 'icon.png').write_bytes(b'fixture-icon')
+        (self.root / 'engines').mkdir()
+        for mc in self.targets:
+            self.engine(mc)
+
+    def engine(self, mc, change=None, extra=None):
+        manifest = {
+            'id': 'velowclient_engine', 'version': f'1.4-mc.{mc}', 'environment': '*',
+            'entrypoints': {'main': ['io.github.velowgaw.velow.BadgeRelay'],
+                            'client': ['io.github.velowgaw.velow.VelowClient']},
+            'mixins': ['velowclient.mixins.json'],
+            'depends': {'minecraft': mc, 'velowclient': '1.4', 'fabricloader': '>=0.20.1',
+                        'fabric-api': '*', 'java': '>=17' if mc == '1.20.1' else '>=21'}}
+        if change:
+            change(manifest)
+        path = self.root / f'engines/VelowClient-1.4+mc{mc}.jar'
+        with ZipFile(path, 'w') as jar:
+            jar.writestr('fabric.mod.json', json.dumps(manifest))
+            jar.writestr('io/github/velowgaw/velow/VelowClient.class', b'fixture-class')
+            if extra:
+                jar.writestr(extra, b'fixture-extra')
+        return path
+
+    def test_manifest_contains_only_the_exact_supported_matrix(self):
+        with ZipFile(universal.assemble(self.targets, self.root)) as jar:
+            manifest = json.loads(jar.read('fabric.mod.json'))
+            self.assertEqual(self.targets, manifest['depends']['minecraft'])
+            self.assertEqual('velowclient', manifest['id'])
+            self.assertNotIn('entrypoints', manifest)
+            self.assertNotIn('mixins', manifest)
+            self.assertNotIn('custom', manifest)
+            self.assertEqual(3, len(manifest['jars']))
+            self.assertFalse(any(path.endswith('.class') for path in jar.namelist()))
+            for mc in self.targets:
+                path = f'META-INF/jars/VelowClient-1.4+mc{mc}.jar'
+                self.assertEqual((self.root / 'engines' / Path(path).name).read_bytes(), jar.read(path))
+
+    def test_packaging_is_reproducible_and_icons_are_identical(self):
+        first = universal.assemble(self.targets, self.root).read_bytes()
+        second = universal.assemble(self.targets, self.root).read_bytes()
+        self.assertEqual(first, second)
+        with ZipFile(universal.assemble(self.targets, self.root)) as jar:
+            self.assertEqual(jar.read('assets/velowclient/icon.png'),
+                             jar.read('assets/velowclient/textures/font/icon.png'))
+
+    def test_invalid_matrices_are_rejected_before_output(self):
+        for targets in ([], self.targets[:2], self.targets + ['26.3'], self.targets + self.targets,
+                        list(reversed(self.targets)), '1.21.4', None):
+            with self.subTest(targets=targets), self.assertRaises(ValueError):
+                universal.assemble(targets, self.root)
+        self.assertFalse((self.root / 'dist').exists())
+
+    def test_metadata_drift_is_rejected_even_with_python_optimizations(self):
+        for field, value in (('id', 'wrong'), ('version', '1.3'), ('environment', 'client'),
+                             ('entrypoints', {}), ('mixins', []), ('depends', {})):
+            with self.subTest(field=field):
+                self.engine(self.targets[0], lambda m: m.update({field: value}))
+                with self.assertRaises(ValueError):
+                    universal.assemble(self.targets, self.root)
+        self.assertFalse((self.root / 'dist').exists())
+
+    def test_shared_resources_nested_jars_and_test_drivers_cannot_leak(self):
+        for extra in ('assets/velowclient/icon.png', 'META-INF/jars/unexpected.jar',
+                      'io/github/velowgaw/velow/SmokeClient.class',
+                      'io/github/velowgaw/velow/PeerCheck$Guest.class'):
+            with self.subTest(extra=extra):
+                self.engine(self.targets[0], extra=extra)
+                with self.assertRaises(ValueError):
+                    universal.assemble(self.targets, self.root)
+
+    def test_duplicate_zip_entries_are_rejected(self):
+        path = self.root / f'engines/VelowClient-1.4+mc{self.targets[0]}.jar'
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', UserWarning)
+            with ZipFile(path, 'a') as jar:
+                jar.writestr('fabric.mod.json', '{}')
+        with self.assertRaises(ValueError):
+            universal.assemble(self.targets, self.root)
+
+    def test_failed_assembly_preserves_the_previous_candidate(self):
+        output = universal.assemble(self.targets, self.root)
+        previous = output.read_bytes()
+        (self.assets / 'icon.png').unlink()
+        with self.assertRaises(FileNotFoundError):
+            universal.assemble(self.targets, self.root)
+        self.assertEqual(previous, output.read_bytes())
+        self.assertEqual([output], list(output.parent.iterdir()))
+
+
+if __name__ == '__main__':
+    unittest.main()

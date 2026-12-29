@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   port26:
     runs-on: ubuntu-24.04
@@ -53,10 +57,17 @@ jobs:
     outputs:
       versions: ${{ steps.list.outputs.versions }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test the release contract (also with Python assertions disabled)
+        run: |
+          python3 -m unittest discover -s tools/tests -v
+          python3 -O -m unittest discover -s tools/tests -v
       - id: list
         run: |
           # The Java-25 engine has its own toolchain and must pass separately before release assembly.
-          echo 'versions=["1.20.1","1.21.1","1.21.4"]' >> "$GITHUB_OUTPUT"
+          echo "versions=$(python3 tools/universal.py --targets)" >> "$GITHUB_OUTPUT"
   fabric:
     needs: targets
     runs-on: ubuntu-24.04
@@ -98,6 +109,15 @@ jobs:
           path: dist/*.jar
           retention-days: 2
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: tests-${{ matrix.mc }}
+          path: |
+            build/test-results/test/
+            build/reports/tests/
+            build.log
+          if-no-files-found: warn
 
   universal:
     runs-on: ubuntu-24.04
@@ -200,3 +220,15 @@ jobs:
             run/pair/guest/guest.txt
             run/theme-*.png
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: diagnostics-${{ matrix.mc }}
+          path: |
+            run/logs/
+            run/crash-reports/
+            run/pair/logs/
+            run/pair/crash-reports/
+            run/pair/guest/logs/
+            run/pair/guest/crash-reports/
+          if-no-files-found: warn
