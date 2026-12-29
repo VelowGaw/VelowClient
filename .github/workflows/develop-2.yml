@@ -37,9 +37,10 @@ jobs:
             sh gradlew build smokeJar --stacktrace
           elif [ '${{ matrix.mc }}' = '1.21.11' ]; then
             cd late
-            sh gradlew build --stacktrace
+            sh gradlew build remapSmokeJar --stacktrace
           else
             sh gradlew build -Pmc=${{ matrix.mc }} --stacktrace
+            sh gradlew remapJar -Pmc=${{ matrix.mc }} -Psmoke --stacktrace
           fi
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

@@ -45,7 +45,8 @@ import java.nio.file.Files;
 
 /** Separate test mod: run against the public artifact in a production Fabric launch. */
 public final class SmokeClient implements ClientModInitializer {
-    private int ticks, shown, worldTicks;
+    private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks;
+    private boolean checkedModules;
     private boolean creating, started, done, closingTitle;
     private int stage;
     private Screen pause;
@@ -169,14 +170,17 @@ public final class SmokeClient implements ClientModInitializer {
                 }
                 worldTicks = 0;
                 stage++;
-            } else if (closingTitle && client.currentScreen instanceof TitleScreen) {
+            } else if (closingTitle && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
                 closingTitle = false;
                 creating = true;
                 client.getWindow().setWindowedSize(720, 480);
                 client.options.getViewDistance().setValue(3);
                 client.options.getSimulationDistance().setValue(5);
                 openWorldCreator(client);
-            } else if (!creating && client.currentScreen instanceof TitleScreen title) {
+            } else if (!creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
+                Screen title=client.currentScreen;
+                if(++homeTicks<6)return;
+                capture(client,"home.png");
                 for (var option : Settings.Option.values()) {
                     if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES)) throw new AssertionError("Default: " + option);
                 }
@@ -186,7 +190,8 @@ public final class SmokeClient implements ClientModInitializer {
                 tap(client, GLFW.GLFW_KEY_LEFT_SHIFT);
                 if (client.currentScreen != title) throw new AssertionError("Left Shift toggled the panel");
                 var launcher = button(title,"VelowClient");
-                title.mouseClicked(launcher.getX() + 5,launcher.getY() + 5,GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                var homeView=viewport(client);
+                title.mouseClicked((launcher.getX()+5)*homeView.scaleX(),(launcher.getY()+5)*homeView.scaleY(),GLFW.GLFW_MOUSE_BUTTON_LEFT);
                 if (!(client.currentScreen instanceof VelowScreen)) throw new AssertionError("Title toggle failed");
             } else if (client.currentScreen instanceof VelowScreen screen) {
                 ++shown;
@@ -287,11 +292,25 @@ public final class SmokeClient implements ClientModInitializer {
                     press(screen, "Monitor");
                 }
                 if (shown == 135) capture(client,"reset.png");
+                if (shown == 136 && !checkedModules) press(screen,"Modules & HUD");
                 if (shown != 140) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
                 if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
                 shift(client);
                 closingTitle = true;
+            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HubScreen hub) {
+                if(++moduleTicks==1) {
+                    for(var f:io.github.velowgaw.velow.modules.Modules.Feature.values())if(ClientTools.OPTIONS.enabled(f))throw new AssertionError("Unexpected module default: "+f);
+                    press(hub,"FPS");press(hub,"Coordinates");press(hub,"Auto sprint");
+                    VelowClient.SETTINGS.apply(Settings.Profile.MOBILE);
+                    if(!ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.FPS)
+                            || ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
+                    VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+                }
+                if(moduleTicks==5){capture(client,"modules.png");press(hub,"Edit HUD layout");}
+                if(moduleTicks==6 && checkedModules)hub.close();
+            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor) {
+                if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;editor.close();}
             } else if (!started && client.currentScreen instanceof CreateWorldScreen create) {
                 started = true;
                 createWorld(create);
@@ -391,7 +410,7 @@ public final class SmokeClient implements ClientModInitializer {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
-    private static void checkWorld(MinecraftClient client) {
+    private void checkWorld(MinecraftClient client) {
         var eye = client.gameRenderer.getCamera().getPos();
         var frustum = new Frustum(new Matrix4f(), new Matrix4f().scaling(1f / 64));
         frustum.setPosition(eye.x, eye.y, eye.z);
@@ -399,6 +418,10 @@ public final class SmokeClient implements ClientModInitializer {
         StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
         report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
         report.append("UI search, reset and tap access passed\n");
+        if(!checkedModules)throw new AssertionError("Module workspace not tested");
+        capture(client,"hud.png");
+        ClientTools.OPTIONS.disableAll();
+        report.append("2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;

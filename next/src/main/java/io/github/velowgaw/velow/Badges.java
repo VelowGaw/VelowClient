@@ -16,10 +16,12 @@ public final class Badges {
             .withColor(0xffffff).withBold(false).withItalic(false).withObfuscated(false));
     private static ClientPacketListener connection;
     private static UUID local;
+    private static final DecoratedNames<Component> LABELS = new DecoratedNames<>(4096,Badges::mark);
+    private static final DecoratedNames<Component> TABS = new DecoratedNames<>(4096,Badges::mark);
 
     static void tick(Minecraft client) {
         var handler = client.getConnection();
-        if (handler != connection) { SIGNAL.clear(); local = null; connection = handler; }
+        if (handler != connection) { SIGNAL.clear(); LABELS.clear(); TABS.clear(); local = null; connection = handler; }
         if (handler == null || client.player == null || client.level == null) return;
         if (!VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) {
             if (local != null) {
@@ -46,7 +48,10 @@ public final class Badges {
     public static Component decorate(Component original,UUID id,Settings.Option side) {
         if (original == null || local == null || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) return original;
         if (!local.equals(id) && !SIGNAL.known(id,connection.getPlayerInfo(id))) return original;
-        return VelowClient.SETTINGS.get(side) == 1 ? Component.empty().append(MARK).append(" ").append(original)
+        return (side==Settings.Option.TAB_SIDE?TABS:LABELS).get(id,original,VelowClient.SETTINGS.get(side));
+    }
+    private static Component mark(Component original,int side) {
+        return side == 1 ? Component.empty().append(MARK).append(" ").append(original)
                 : Component.empty().append(original).append(" ").append(MARK);
     }
 }

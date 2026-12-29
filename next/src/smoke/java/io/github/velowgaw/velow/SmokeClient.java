@@ -27,7 +27,8 @@ import java.nio.file.Path;
 
 /** CI-only, separate production test mod. Never packaged with the engine. */
 public final class SmokeClient implements ClientModInitializer {
-    private int tick,shown,worldTicks,captures;
+    private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks;
+    private boolean checkedModules;
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || FabricLoader.getInstance().isDevelopmentEnvironment()) throw new AssertionError("Production CI only");
@@ -45,7 +46,9 @@ public final class SmokeClient implements ClientModInitializer {
         if (++tick > 3600) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         var screen = game.gui.screen();
-        if (!opened && screen instanceof TitleScreen) {
+        if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
+            if(++homeTicks<6)return;
+            capture(game,"home.png");
             for (var option : Settings.Option.values()) if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES))
                 throw new AssertionError("Fresh setting: " + option);
             game.getWindow().setWindowed(1280,720);
@@ -88,12 +91,26 @@ public final class SmokeClient implements ClientModInitializer {
                 press(screen,"Players"); game.getWindow().setWindowed(720,480);
             }
             if (shown == 90) capture(game,"players-compact.png");
+            if (shown == 91 && !checkedModules) press(screen,"Modules & HUD");
             if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
             if (shown == 100) {
                 capture(game,"reset.png");
                 creating = true; shift(game);
             }
-        } else if (creating && !started && screen instanceof TitleScreen) {
+        } else if (screen instanceof io.github.velowgaw.velow.ui.HubScreen hub) {
+            if(++moduleTicks==1){
+                for(var f:io.github.velowgaw.velow.modules.Modules.Feature.values())if(ClientTools.OPTIONS.enabled(f))throw new AssertionError("Unexpected module default: "+f);
+                press(hub,"FPS");press(hub,"Coordinates");press(hub,"Auto sprint");
+                VelowClient.SETTINGS.apply(Settings.Profile.MOBILE);
+                if(!ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.FPS)
+                        || ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
+                VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+            }
+            if(moduleTicks==5){capture(game,"modules.png");press(hub,"Edit HUD layout");}
+            if(moduleTicks==6 && checkedModules)hub.onClose();
+        } else if(screen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor){
+            if(++editorTicks==5){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
+        } else if (creating && !started && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
             started = true;
             CreateWorldScreen.openFresh(game,() -> game.gui.setScreen(screen));
         } else if (screen instanceof CreateWorldScreen create) {
@@ -103,9 +120,11 @@ public final class SmokeClient implements ClientModInitializer {
             press(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString());
         } else if (game.level != null && game.player != null && screen == null) {
             if (++worldTicks < 40) return;
-            checkWorld(game);
-            if (captures < 13) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n"); }
+            if(worldTicks==40)checkWorld(game);
+            if(!checkedModules)throw new AssertionError("Module workspace not tested");
+            if(worldTicks==40)capture(game,"hud.png");
+            if (worldTicks<45 || captures < 17) return;
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }

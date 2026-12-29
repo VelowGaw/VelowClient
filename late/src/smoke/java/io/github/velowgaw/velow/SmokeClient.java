@@ -1,0 +1,110 @@
+package io.github.velowgaw.velow;
+
+import io.github.velowgaw.velow.ui.*;
+import io.github.velowgaw.velow.modules.Modules.Feature;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.widget.PressableWidget;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.text.Text;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.gen.WorldPresets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
+/** Production-only 1.21.11 smoke driver. Not included in the release engine. */
+public final class SmokeClient implements ClientModInitializer {
+    private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures;
+    private boolean opened,creating,worldStarted,checkedModules,done;
+    @Override public void onInitializeClient(){
+        var loader=FabricLoader.getInstance();
+        if(loader.isDevelopmentEnvironment() || !"true".equals(System.getenv("GITHUB_ACTIONS")))throw new AssertionError("Production CI only");
+        var root=loader.getModContainer("velowclient").orElseThrow();var engine=loader.getModContainer("velowclient_engine").orElseThrow();
+        if(!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString()+"-mc.1.21.11")
+                || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size()!=1)throw new AssertionError("Incorrect universal engine selection");
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+    private void tick(MinecraftClient c){
+        if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
+        if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
+        if(!opened && s instanceof HomeScreen){
+            if(++home<6)return;capture(c,"home.png");c.getWindow().setWindowedSize(1280,720);
+            press(s,"VelowClient");opened=true;
+        }else if(s instanceof VelowScreen && !creating){
+            shown++;
+            if(shown==5)press(s,"Optimizer");
+            if(shown==10)capture(c,"optimizer.png");
+            if(shown==12){press(s,"Search settings...");for(char letter:"ambient".toCharArray())s.charTyped(new CharInput(letter,0));button(s,"Ambient particles");}
+            if(shown==15)capture(c,"search.png");
+            if(shown==20){s.keyPressed(new KeyInput(256,0,0));press(s,"Players");}
+            if(shown==25)capture(c,"players.png");
+            if(shown==30)c.getWindow().setWindowedSize(720,480);
+            if(shown==35)capture(c,"players-compact.png");
+            if(shown==40){c.getWindow().setWindowedSize(1280,720);press(s,"Appearance");}
+            if(shown>=45 && shown<85 && shown%5==0){var theme=Appearance.Theme.values()[(shown-45)/5];press(s,theme.name().substring(0,1)+theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));}
+            if(shown>=47 && shown<87 && (shown-47)%5==0)capture(c,"theme-"+VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT)+".png");
+            if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
+            if(shown==90)capture(c,"reset.png");
+            if(shown==95)press(s,"Modules & HUD");
+            if(shown==100){creating=true;((VelowScreen)s).close();}
+        }else if(s instanceof HubScreen hub){
+            if(++hubTicks==1){
+                for(var f:Feature.values())if(ClientTools.OPTIONS.enabled(f))throw new AssertionError("Unexpected default "+f);
+                press(s,"FPS");press(s,"Coordinates");press(s,"Auto sprint");
+                VelowClient.SETTINGS.apply(Settings.Profile.MOBILE);
+                if(!ClientTools.OPTIONS.enabled(Feature.FPS)||ClientTools.OPTIONS.enabled(Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
+                VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+            }
+            if(hubTicks==5)capture(c,"modules.png");
+            if(hubTicks==10)press(s,"Edit HUD layout");
+            if(hubTicks==11 && checkedModules)hub.close();
+        }else if(s instanceof HudEditorScreen editor){
+            if(++editorTicks==5)capture(c,"hud-editor.png");
+            if(editorTicks==10){checkedModules=true;editor.close();}
+        }else if(creating && !worldStarted && s instanceof HomeScreen){
+            worldStarted=true;CreateWorldScreen.show(c,()->c.setScreen(s));
+        }else if(s instanceof CreateWorldScreen create){
+            var creator=create.getWorldCreator();creator.setWorldName("Velow CI");creator.setSeed("147");creator.setGenerateStructures(false);creator.setDifficulty(Difficulty.PEACEFUL);
+            creator.setWorldType(creator.getNormalWorldTypes().stream().filter(t->t.preset()!=null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
+            press(s,Text.translatable("selectWorld.create").getString());
+        }else if(c.world!=null && c.player!=null && s==null){
+            if(++worldTicks==40){checkWorld(c);capture(c,"hud.png");}
+            if(worldTicks<45 || captures<17)return;
+            if(!checkedModules)throw new AssertionError("Modules untested");
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");}
+            catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
+        }
+    }
+    private static void checkWorld(MinecraftClient c){
+        var pos=c.gameRenderer.getCamera().getCameraPos();
+        for(var profile:new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}){
+            VelowClient.SETTINGS.apply(profile);VelowClient.BUDGET.reset();Optimizer.beginFrame();int accepted=0;
+            for(int i=0;i<128;i++){var item=new ItemEntity(c.world,pos.x+6,pos.y,pos.z,new ItemStack(Items.STONE));item.setOnGround(true);item.setVelocity(0,0,0);if(!Optimizer.skip(item,pos.x,pos.y,pos.z))accepted++;}
+            if(accepted!=(profile==Settings.Profile.VANILLA?128:1))throw new AssertionError("Coalescing "+profile+": "+accepted);
+            if(profile==Settings.Profile.BOOST && c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+36,pos.y,pos.z,0,0,0)!=null)throw new AssertionError("Distant smoke");
+            if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+2,pos.y,pos.z,0,0,0)==null)throw new AssertionError("Nearby smoke");
+        }
+        Text original=Text.literal("Player");
+        if(!Badges.tab(original,c.player.getUuid()).getString().contains("\ue001"))throw new AssertionError("Local badge missing");
+        VelowClient.SETTINGS.step(Settings.Option.BADGES,1);
+        if(Badges.tab(original,c.player.getUuid())!=original)throw new AssertionError("Badge opt-out ignored");
+        VelowClient.SETTINGS.step(Settings.Option.BADGES,1);
+    }
+    private void capture(MinecraftClient c,String name){
+        ScreenshotRecorder.takeScreenshot(c.getFramebuffer(),image->{try(image){image.writeTo(Path.of(name));captures++;}catch(IOException e){throw new UncheckedIOException(e);}});
+    }
+    private static PressableWidget button(Screen s,String text){return s.children().stream().filter(PressableWidget.class::isInstance).map(PressableWidget.class::cast).filter(b->b.getMessage().getString().equals(text)).findFirst().orElseThrow(()->new AssertionError("Missing control: "+text));}
+    private static void press(Screen s,String text){button(s,text).onPress(new KeyInput(257,0,0));}
+}

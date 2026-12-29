@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class SignMixin {
     @Inject(method="renderText",at=@At("HEAD"),cancellable=true)
     private void velow$text(SignBlockEntityRenderState state,MatrixStack matrices,OrderedRenderCommandQueue queue,boolean front,CallbackInfo ci){
-        var camera=MinecraftClient.getInstance().gameRenderer.getCamera();var eye=camera.getPos();
+        var camera=MinecraftClient.getInstance().gameRenderer.getCamera();var eye=camera.getCameraPos();
         var text=front?state.frontText:state.backText;
         if(text!=null && !text.isGlowing() && camera.isReady() && VelowClient.BUDGET.skipSign(state.pos.getSquaredDistanceFromCenter(eye.x,eye.y,eye.z))){VelowClient.BUDGET.skippedDraw();ci.cancel();}
     }

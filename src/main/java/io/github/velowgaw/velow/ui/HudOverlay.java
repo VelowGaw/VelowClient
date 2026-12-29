@@ -8,6 +8,9 @@ import static io.github.velowgaw.velow.ui.Panel.*;
 
 /** Small cached HUD surfaces; no blur, framebuffer, shader or full-screen rendering pass. */
 public final class HudOverlay {
+    private static final Feature[] FEATURES=Feature.values();
+    private static final String[][] MEASURED=new String[FEATURES.length][];
+    private static final int[] WIDTHS=new int[FEATURES.length];
     private HudOverlay() {}
     public static void render(DrawContext g) {
         var c=MinecraftClient.getInstance();
@@ -20,10 +23,13 @@ public final class HudOverlay {
         }
     }
     static int itemWidth(Feature f) {
+        String[] lines=ClientTools.lines(f);
+        if(MEASURED[f.ordinal()]==lines && WIDTHS[f.ordinal()]>0)return WIDTHS[f.ordinal()];
         int w=80;
         var c=MinecraftClient.getInstance();
-        for(String line:ClientTools.lines(f)) w=Math.max(w,c.textRenderer.getWidth(styled(line))+16);
-        return Math.min(280,w);
+        for(String line:lines) w=Math.max(w,c.textRenderer.getWidth(styled(line))+16);
+        MEASURED[f.ordinal()]=lines;WIDTHS[f.ordinal()]=Math.min(280,w);
+        return WIDTHS[f.ordinal()];
     }
     static int itemHeight(Feature f) { return Math.max(1,ClientTools.lines(f).length)*12+10; }
     static void paint(DrawContext g,int sw,int sh,boolean editing) {
@@ -32,7 +38,7 @@ public final class HudOverlay {
             float scale=options.scale()/100f;
             int w=Math.max(1,(int)(sw/scale)),h=Math.max(1,(int)(sh/scale));
             var matrices=g.getMatrices(); matrices.push(); matrices.scale(scale,scale,1);
-            for(var f:Feature.values()) if(f.hud() && options.enabled(f)) {
+            for(var f:FEATURES) if(f.hud() && options.enabled(f)) {
                 int bw=Math.min(w,itemWidth(f)),bh=itemHeight(f);
                 var p=options.position(f); int x=p.pixelX(w,bw),y=p.pixelY(h,bh);
                 box(g,x,y,bw,bh,alpha(palette().sidebar,210));

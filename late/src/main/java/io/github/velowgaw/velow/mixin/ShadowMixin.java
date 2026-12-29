@@ -14,7 +14,7 @@ abstract class ShadowMixin {
     @Inject(method="updateShadow(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/render/entity/state/EntityRenderState;)V",at=@At("HEAD"),cancellable=true)
     private void velow$shadow(Entity entity,EntityRenderState state,CallbackInfo ci){
         var camera=net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera();
-        if(VelowClient.BUDGET.skipShadow(entity.squaredDistanceTo(camera.getPos())) || Crowd.reduce(entity,Settings.Option.CROWD)){
+        if(VelowClient.BUDGET.skipShadow(entity.squaredDistanceTo(camera.getCameraPos())) || Crowd.reduce(entity,Settings.Option.CROWD)){
             state.shadowPieces.clear();ci.cancel();
         }
     }

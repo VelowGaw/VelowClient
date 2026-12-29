@@ -28,6 +28,7 @@ public final class ClientTools {
     public static final Modules OPTIONS = load();
     private static final EnumMap<Feature,String[]> LINES = new EnumMap<>(Feature.class);
     private static final String[] EMPTY = new String[0];
+    private static final Feature[] FEATURES=Feature.values();
     private static final ChatActions CHAT = new ChatActions();
     private static final ClickWindow LEFT = new ClickWindow(), RIGHT = new ClickWindow();
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -96,7 +97,7 @@ public final class ClientTools {
         if(message!=null) c.getNetworkHandler().sendChatMessage(message);
         while(quick!=null && quick.wasPressed()) sendQuick(active,now);
         if(++ticks%4!=0) return; // At most 5 Hz, independent of FPS.
-        for(var f:Feature.values()) if(f.hud() && OPTIONS.enabled(f)) sample(c,f,now);
+        for(var f:FEATURES) if(f.hud() && OPTIONS.enabled(f)) sample(c,f,now);
         warning="";
         var held=p.getMainHandStack();
         if(OPTIONS.enabled(Feature.TOOL_WARNING) && held.isDamageable() && held.getMaxDamage()-held.getDamage()<=Math.max(10,held.getMaxDamage()/10))
@@ -116,7 +117,10 @@ public final class ClientTools {
         if(physical && !sneakDown)sneaking=!sneaking;
         sneakDown=physical;return sneaking;
     }
-    private static void line(Feature f,String value) { LINES.put(f,new String[]{value}); }
+    private static void line(Feature f,String value) {
+        String[] old=LINES.get(f);
+        if(old==null || old.length!=1 || !old[0].equals(value)) LINES.put(f,new String[]{value});
+    }
     private static String decimal(double value) { long n=Math.round(value*10); return n/10+"."+Math.abs(n%10); }
     private static void sample(MinecraftClient c,Feature f,long now) {
         var p=c.player;

@@ -26,6 +26,35 @@ tasks.register('generatePort', Exec) {
     commandLine 'python3','../tools/port-12111.py',layout.buildDirectory.dir('generated/main').get().asFile.absolutePath
 }
 compileJava.dependsOn tasks.named('generatePort')
+sourceSets {
+    smoke {
+        java.setSrcDirs(['src/smoke/java'])
+        resources.setSrcDirs(['src/smoke/resources'])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+tasks.register('smokeJar',Jar) {
+    archiveBaseName='VelowTest'
+    from(sourceSets.smoke.output)
+}
+tasks.register('remapSmokeJar',net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn tasks.named('smokeJar')
+    inputFile.set(tasks.named('smokeJar').flatMap { it.archiveFile })
+    archiveBaseName='VelowTest'
+    archiveClassifier='remapped'
+    sourceNamespace='named'
+    targetNamespace='intermediary'
+}
+def api=configurations.detachedConfiguration(dependencies.create('net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'))
+api.transitive=false
+tasks.register('testPort',net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(21) })
+    mods.setFrom(files('../dist/VelowClient-'+props.mod_version+'.jar'),tasks.named('remapSmokeJar'),api)
+    useXVFB.set(false)
+    programArgs.addAll('--username','Player123','--accessToken','0','--version','1.21.11')
+    jvmArgs.addAll('-Xmx2G')
+}
 processResources {
     inputs.property('version',props.mod_version)
     filesMatching('fabric.mod.json') { expand(version:props.mod_version,loader:props.loader_version) }

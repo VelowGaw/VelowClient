@@ -14,7 +14,7 @@ abstract class ScreenBase extends Screen {
     protected boolean searchKey(int k){return false;}
     protected boolean drag(double x,double y,int b){return false;}
     protected boolean release(double x,double y,int b){return false;}
-    protected static boolean shiftDown(){long h=MinecraftClient.getInstance().getWindow().getHandle();return InputUtil.isKeyPressed(h,340)||InputUtil.isKeyPressed(h,344);}
+    protected static boolean shiftDown(){var w=MinecraftClient.getInstance().getWindow();return InputUtil.isKeyPressed(w,340)||InputUtil.isKeyPressed(w,344);}
     @Override public boolean charTyped(CharInput e){return type(e.codepoint())||super.charTyped(e);}
     @Override public boolean keyPressed(KeyInput e){return searchKey(e.key())||super.keyPressed(e);}
     @Override public boolean mouseDragged(Click e,double dx,double dy){return drag(e.x(),e.y(),e.button())||super.mouseDragged(e,dx,dy);}

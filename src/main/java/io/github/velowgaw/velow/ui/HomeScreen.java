@@ -22,7 +22,7 @@ public final class HomeScreen extends ScreenBase {
         clearText();buttons.clear();
         view=MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
         int w=view.width(),h=view.height(),bw=Math.min(252,w-32),x=(w-bw)/2;
-        int y=Math.max(76,h/2-54),step=Math.min(40,Math.max(26,(h-y-44)/5));
+        int y=Math.max(88,h/2-32),step=Math.min(40,Math.max(22,(h-y-44)/5));
         link(x,y,bw,step-5,I18n.translate("menu.singleplayer"),()->activate("menu.singleplayer"));
         link(x,y+step,bw,step-5,I18n.translate("menu.multiplayer"),()->activate("menu.multiplayer"));
         link(x,y+step*2,bw,step-5,tr("modules"),()->client.setScreen(new HubScreen(this)));
@@ -53,10 +53,15 @@ public final class HomeScreen extends ScreenBase {
         // A static architectural background rather than an expensive panorama/post-process.
         box(g,0,0,Math.max(4,w/80),h,palette().accent);
         box(g,w*3/4,0,w/4,h,blend(palette().background,palette().sidebar,.45f));
-        int titleY=Math.max(18,h/2-140);
-        logo(g,w/2-30,titleY,60);
-        center(g,"VelowClient",w/2,titleY+74,palette().text);
-        monoCenter(g,"2.0 / "+gameVersion(),w/2,titleY+91,palette().muted);
+        int first=Math.max(88,h/2-32);
+        if(h<340){
+            logo(g,w/2-72,first-36,22);heading(g,"VelowClient 2.0",w/2-42,first-29);
+        }else{
+            int titleY=first-112;
+            logo(g,w/2-30,titleY,60);
+            center(g,"VelowClient",w/2,titleY+74,palette().text);
+            monoCenter(g,"2.0 / "+gameVersion(),w/2,titleY+91,palette().muted);
+        }
         for(var b:buttons)b.renderMenu(g,(int)view.localX(mx),(int)view.localY(my));
         fit(g,tr("home.caption"),130,h-21,w-275,palette().muted);
         matrices.pop();

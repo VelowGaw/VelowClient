@@ -17,7 +17,7 @@ abstract class BlockDetailMixin {
         var type=block.getType();
         boolean skip=type==BlockEntityType.MOB_SPAWNER && VelowClient.SETTINGS.enabled(Settings.Option.SPAWNERS);
         if(!skip && VelowClient.SETTINGS.enabled(Settings.Option.BLOCKS) && (type==BlockEntityType.CAMPFIRE || type==BlockEntityType.LECTERN || type==BlockEntityType.ENCHANTING_TABLE)){
-            var camera=MinecraftClient.getInstance().gameRenderer.getCamera();var eye=camera.getPos();
+            var camera=MinecraftClient.getInstance().gameRenderer.getCamera();var eye=camera.getCameraPos();
             skip=camera.isReady() && VelowClient.BUDGET.skipBlockDetail(block.getPos().getSquaredDistanceFromCenter(eye.x,eye.y,eye.z));
         }
         if(skip){VelowClient.BUDGET.skippedDraw();cir.setReturnValue(null);}

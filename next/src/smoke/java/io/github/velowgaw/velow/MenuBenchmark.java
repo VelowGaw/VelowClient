@@ -16,7 +16,8 @@ final class MenuBenchmark extends Screen {
     private MenuBenchmark() { super(Component.literal("Velow menu benchmark")); }
     static void start() {
         ClientTickEvents.END_CLIENT_TICK.register(game -> {
-            if (game.gui.overlay() == null && game.gui.screen() instanceof TitleScreen) {
+            if (game.gui.overlay() == null && (game.gui.screen() instanceof TitleScreen
+                    || (game.gui.screen() != null && game.gui.screen().getClass().getSimpleName().equals("HomeScreen")))) {
                 game.getWindow().setWindowed(720,480);
                 game.options.enableVsync().set(false); game.options.framerateLimit().set(260);
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);

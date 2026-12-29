@@ -40,6 +40,7 @@ public final class Modules {
     }
 
     private final EnumSet<Feature> enabled = EnumSet.noneOf(Feature.class);
+    private static final Position ZERO = new Position(0,0);
     private final EnumMap<Feature,Position> positions = new EnumMap<>(Feature.class);
     private int scale = 100;
     private String quickText = "gg";
@@ -49,7 +50,7 @@ public final class Modules {
     public boolean enabled(Feature feature) { return enabled.contains(feature); }
     public void toggle(Feature feature) { if (!enabled.remove(feature)) enabled.add(feature); }
     public void set(Feature feature, boolean value) { if (value) enabled.add(feature); else enabled.remove(feature); }
-    public Position position(Feature feature) { return positions.getOrDefault(feature,new Position(0,0)); }
+    public Position position(Feature feature) { return positions.getOrDefault(feature,ZERO); }
     public void position(Feature feature, Position position) { if (feature.hud()) positions.put(feature,position); }
     public int scale() { return scale; }
     public void scale(int percent) { scale = clamp(percent,75,150); }

@@ -15,6 +15,11 @@ for path,source in sources.items():
         continue
     replacements={
         'EntityRenderDispatcher':'EntityRenderManager',
+        'camera.getPos()':'camera.getCameraPos()',
+        '.getProfile().getId()':'.getProfile().id()',
+        '.getGameProfile().getId()':'.getGameProfile().id()',
+        'minecart.hasCustomBlock()':'minecart.getContainedBlock() != minecart.getDefaultContainedBlock()',
+        'g.drawBorder(':'g.drawStrokedRectangle(',
         'BlockEntityRenderDispatcher':'BlockEntityRenderManager',
         '.getEntityRenderDispatcher()':'.getEntityRenderManager()',
         '.withFont(FONT)':'.withFont(new net.minecraft.text.StyleSpriteSource.Font(FONT))',
@@ -54,6 +59,10 @@ for path,source in sources.items():
     if name=='Panel':
         # PressableWidget now accepts an input object and handles click metadata itself.
         source=source.replace('@Override public void onPress()','@Override public void onPress(net.minecraft.client.input.AbstractInput input)')
+        start=source.index('        // Yarn calls this renderButton')
+        end=source.index('        private void paint(',start)
+        source=source[:start]+'''        @Override protected void drawIcon(DrawContext g,int mx,int my,float delta) { paint(g); }
+'''+source[end:]
     for old,new in replacements.items():
         source=source.replace(old,new)
     target=output/path
