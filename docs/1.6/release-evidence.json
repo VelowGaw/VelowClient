@@ -1,0 +1,669 @@
+{
+  "version": "1.6",
+  "sha256": "6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a",
+  "file": "VelowClient-1.6.jar",
+  "commit": "e65eb7a9281793d25f694fa607fde51215efc62e",
+  "run": "https://github.com/VelowGaw/VelowClient/actions/runs/52593967097",
+  "engines": [
+    {
+      "minecraft": "1.20.1",
+      "java": 17,
+      "unit_tests": 62,
+      "screenshots": 17,
+      "peer_clients": 2,
+      "scenes": {
+        "DROPS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 13.103,
+          "p95_ms": 19.423
+        },
+        "DROPS=1": {
+          "frames": 120,
+          "events": 30600,
+          "p50_ms": 8.091,
+          "p95_ms": 12.196
+        },
+        "CROWD=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 14.712,
+          "p95_ms": 25.33
+        },
+        "CROWD=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 13.453,
+          "p95_ms": 20.47
+        },
+        "GEAR=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 12.963,
+          "p95_ms": 15.594
+        },
+        "GEAR=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 10.78,
+          "p95_ms": 12.3
+        },
+        "MARKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 15.808,
+          "p95_ms": 21.316
+        },
+        "MARKS=1": {
+          "frames": 120,
+          "events": 34560,
+          "p50_ms": 14.121,
+          "p95_ms": 17.069
+        },
+        "CHUNKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 8.931,
+          "p95_ms": 15.829
+        },
+        "CHUNKS=1": {
+          "frames": 120,
+          "events": 888,
+          "p50_ms": 8.179,
+          "p95_ms": 10.727
+        }
+      },
+      "menu_benchmark": {
+        "baseline": {
+          "schema": 1,
+          "release": "1.5",
+          "minecraft": "1.20.1",
+          "sha256": "92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc",
+          "settings": {
+            "vsync": false,
+            "profile": "VANILLA",
+            "height": 480,
+            "fps_limit": 260,
+            "width": 720
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU menu submission; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 48.338204,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p95": 0.154252,
+              "p50": 0.061312
+            },
+            "frame_ms": {
+              "p95": 16.896584,
+              "p50": 16.7431995
+            },
+            "allocated_bytes": {
+              "p95": 1056.0,
+              "p50": 876.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p95": 3.440686,
+              "p50": 2.23982
+            },
+            "frame_ms": {
+              "p95": 16.90235,
+              "p50": 16.737752
+            },
+            "allocated_bytes": {
+              "p95": 516672.0,
+              "p50": 511292.0
+            }
+          }
+        },
+        "current": {
+          "schema": 1,
+          "release": "1.6",
+          "minecraft": "1.20.1",
+          "sha256": "6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a",
+          "settings": {
+            "width": 720,
+            "fps_limit": 260,
+            "height": 480,
+            "profile": "VANILLA",
+            "vsync": false
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU menu submission; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 45.171399,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.054968,
+              "p95": 0.072609
+            },
+            "frame_ms": {
+              "p50": 16.7396695,
+              "p95": 16.863712
+            },
+            "allocated_bytes": {
+              "p50": 828.0,
+              "p95": 1088.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.8872105,
+              "p95": 1.265735
+            },
+            "frame_ms": {
+              "p50": 16.7384515,
+              "p95": 16.875282
+            },
+            "allocated_bytes": {
+              "p50": 102008.0,
+              "p95": 105832.0
+            }
+          }
+        },
+        "current_over_baseline": {
+          "cpu_ms": {
+            "p50": 0.39610794617424616,
+            "p95": 0.36787286023775495
+          },
+          "frame_ms": {
+            "p50": 1.0000417917531577,
+            "p95": 0.9983985658798924
+          }
+        },
+        "limits": "Same-runner Linux software rendering; CPU timing is not GPU time. No Android or universal FPS-gain claim."
+      }
+    },
+    {
+      "minecraft": "1.21.1",
+      "java": 21,
+      "unit_tests": 62,
+      "screenshots": 17,
+      "peer_clients": 2,
+      "scenes": {
+        "DROPS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 12.855,
+          "p95_ms": 17.926
+        },
+        "DROPS=1": {
+          "frames": 120,
+          "events": 30600,
+          "p50_ms": 7.522,
+          "p95_ms": 12.483
+        },
+        "CROWD=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 13.311,
+          "p95_ms": 22.566
+        },
+        "CROWD=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 11.982,
+          "p95_ms": 19.113
+        },
+        "GEAR=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 12.332,
+          "p95_ms": 14.724
+        },
+        "GEAR=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 9.999,
+          "p95_ms": 12.47
+        },
+        "MARKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 14.124,
+          "p95_ms": 18.448
+        },
+        "MARKS=1": {
+          "frames": 120,
+          "events": 34560,
+          "p50_ms": 13.253,
+          "p95_ms": 16.213
+        },
+        "CHUNKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 8.483,
+          "p95_ms": 13.294
+        },
+        "CHUNKS=1": {
+          "frames": 120,
+          "events": 719,
+          "p50_ms": 7.902,
+          "p95_ms": 10.782
+        }
+      },
+      "menu_benchmark": {
+        "baseline": {
+          "schema": 1,
+          "release": "1.5",
+          "minecraft": "1.21.1",
+          "sha256": "92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc",
+          "settings": {
+            "height": 480,
+            "profile": "VANILLA",
+            "vsync": false,
+            "width": 720,
+            "fps_limit": 260
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU menu submission; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 62.095899,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.0706565,
+              "p95": 0.141845
+            },
+            "frame_ms": {
+              "p50": 16.7420565,
+              "p95": 17.193159
+            },
+            "allocated_bytes": {
+              "p50": 860.0,
+              "p95": 1048.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 2.043726,
+              "p95": 2.732823
+            },
+            "frame_ms": {
+              "p50": 16.7412915,
+              "p95": 17.181721
+            },
+            "allocated_bytes": {
+              "p50": 459304.0,
+              "p95": 466984.0
+            }
+          }
+        },
+        "current": {
+          "schema": 1,
+          "release": "1.6",
+          "minecraft": "1.21.1",
+          "sha256": "6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a",
+          "settings": {
+            "profile": "VANILLA",
+            "height": 480,
+            "fps_limit": 260,
+            "width": 720,
+            "vsync": false
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU menu submission; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 20.016284,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.068799,
+              "p95": 0.122104
+            },
+            "frame_ms": {
+              "p50": 16.7436315,
+              "p95": 17.167647
+            },
+            "allocated_bytes": {
+              "p50": 860.0,
+              "p95": 1048.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.876861,
+              "p95": 1.122377
+            },
+            "frame_ms": {
+              "p50": 16.7382675,
+              "p95": 17.164139
+            },
+            "allocated_bytes": {
+              "p50": 93568.0,
+              "p95": 94840.0
+            }
+          }
+        },
+        "current_over_baseline": {
+          "cpu_ms": {
+            "p50": 0.42905017600206685,
+            "p95": 0.41070241285293635
+          },
+          "frame_ms": {
+            "p50": 0.9998193687745058,
+            "p95": 0.9989767032068556
+          }
+        },
+        "limits": "Same-runner Linux software rendering; CPU timing is not GPU time. No Android or universal FPS-gain claim."
+      }
+    },
+    {
+      "minecraft": "1.21.4",
+      "java": 21,
+      "unit_tests": 62,
+      "screenshots": 17,
+      "peer_clients": 2,
+      "scenes": {
+        "DROPS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 9.127,
+          "p95_ms": 14.208
+        },
+        "DROPS=1": {
+          "frames": 120,
+          "events": 30600,
+          "p50_ms": 6.63,
+          "p95_ms": 10.27
+        },
+        "CROWD=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 10.638,
+          "p95_ms": 18.141
+        },
+        "CROWD=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 9.647,
+          "p95_ms": 15.657
+        },
+        "GEAR=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 9.633,
+          "p95_ms": 13.327
+        },
+        "GEAR=1": {
+          "frames": 120,
+          "events": 5760,
+          "p50_ms": 8.37,
+          "p95_ms": 11.246
+        },
+        "MARKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 11.833,
+          "p95_ms": 14.915
+        },
+        "MARKS=1": {
+          "frames": 120,
+          "events": 34560,
+          "p50_ms": 10.625,
+          "p95_ms": 12.635
+        },
+        "CHUNKS=0": {
+          "frames": 120,
+          "events": 0,
+          "p50_ms": 6.925,
+          "p95_ms": 12.021
+        },
+        "CHUNKS=1": {
+          "frames": 120,
+          "events": 1492,
+          "p50_ms": 6.469,
+          "p95_ms": 9.171
+        }
+      },
+      "menu_benchmark": {
+        "baseline": {
+          "schema": 1,
+          "release": "1.5",
+          "minecraft": "1.21.4",
+          "sha256": "92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc",
+          "settings": {
+            "vsync": false,
+            "width": 720,
+            "fps_limit": 260,
+            "height": 480,
+            "profile": "VANILLA"
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU menu submission; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 39.326417,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.002674,
+              "p95": 0.008763
+            },
+            "frame_ms": {
+              "p50": 16.7298865,
+              "p95": 17.191284
+            },
+            "allocated_bytes": {
+              "p50": 184.0,
+              "p95": 184.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.857689,
+              "p95": 1.325085
+            },
+            "frame_ms": {
+              "p50": 16.7322575,
+              "p95": 17.212264
+            },
+            "allocated_bytes": {
+              "p50": 299104.0,
+              "p95": 305376.0
+            }
+          }
+        },
+        "current": {
+          "schema": 1,
+          "release": "1.6",
+          "minecraft": "1.21.4",
+          "sha256": "6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a",
+          "settings": {
+            "profile": "VANILLA",
+            "vsync": false,
+            "width": 720,
+            "fps_limit": 260,
+            "height": 480
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU menu submission; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 32.4492,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p95": 0.007301,
+              "p50": 0.002974
+            },
+            "frame_ms": {
+              "p95": 17.221784,
+              "p50": 16.7335275
+            },
+            "allocated_bytes": {
+              "p95": 184.0,
+              "p50": 136.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p95": 0.9592,
+              "p50": 0.6206205
+            },
+            "frame_ms": {
+              "p95": 17.22653,
+              "p50": 16.728858
+            },
+            "allocated_bytes": {
+              "p95": 94576.0,
+              "p50": 91520.0
+            }
+          }
+        },
+        "current_over_baseline": {
+          "cpu_ms": {
+            "p50": 0.7235961986221112,
+            "p95": 0.7238780908394555
+          },
+          "frame_ms": {
+            "p50": 0.9997968295670802,
+            "p95": 1.000828827631275
+          }
+        },
+        "limits": "Same-runner Linux software rendering; CPU timing is not GPU time. No Android or universal FPS-gain claim."
+      }
+    },
+    {
+      "minecraft": "26.3",
+      "java": 25,
+      "unit_tests": 62,
+      "screenshots": 13,
+      "peer_clients": 0,
+      "coverage": "native UI and world smoke; no terrain/debris or independent peer benchmark",
+      "scenes": {},
+      "menu_benchmark": {
+        "baseline": {
+          "schema": 1,
+          "release": "1.5",
+          "minecraft": "26.3",
+          "sha256": "92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc",
+          "settings": {
+            "width": 720,
+            "fps_limit": 260,
+            "height": 480,
+            "profile": "VANILLA",
+            "vsync": false
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU extraction; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 9.997385,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.003055,
+              "p95": 0.005208
+            },
+            "frame_ms": {
+              "p50": 42.525694,
+              "p95": 50.750719
+            },
+            "allocated_bytes": {
+              "p50": 336.0,
+              "p95": 408.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.6944985,
+              "p95": 1.053541
+            },
+            "frame_ms": {
+              "p50": 48.1328065,
+              "p95": 57.962018
+            },
+            "allocated_bytes": {
+              "p50": 235960.0,
+              "p95": 238904.0
+            }
+          }
+        },
+        "current": {
+          "schema": 1,
+          "release": "1.6",
+          "minecraft": "26.3",
+          "sha256": "6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a",
+          "settings": {
+            "profile": "VANILLA",
+            "vsync": false,
+            "width": 720,
+            "fps_limit": 260,
+            "height": 480
+          },
+          "warmup_per_phase": 80,
+          "samples_per_phase": 240,
+          "method": "ABBA blank/menu/menu/blank; 80 warmup + 240 samples per phase; 720x480; VSync off; cap 260; Linux software rendering",
+          "timing_scope": "CPU extraction; frame intervals include renderer and submission",
+          "cold_menu_cpu_ms": 9.465854,
+          "allocated_bytes_supported": true,
+          "blank": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.002383,
+              "p95": 0.004917
+            },
+            "frame_ms": {
+              "p50": 42.6990165,
+              "p95": 50.516582
+            },
+            "allocated_bytes": {
+              "p50": 336.0,
+              "p95": 408.0
+            }
+          },
+          "menu": {
+            "frames": 480,
+            "cpu_ms": {
+              "p50": 0.229295,
+              "p95": 0.348306
+            },
+            "frame_ms": {
+              "p50": 44.8984365,
+              "p95": 53.067257
+            },
+            "allocated_bytes": {
+              "p50": 66896.0,
+              "p95": 67376.0
+            }
+          }
+        },
+        "current_over_baseline": {
+          "cpu_ms": {
+            "p50": 0.33015910041562363,
+            "p95": 0.33060507374653664
+          },
+          "frame_ms": {
+            "p50": 0.9328032118800303,
+            "p95": 0.9155522673485936
+          }
+        },
+        "limits": "Same-runner Linux software rendering; CPU timing is not GPU time. No Android or universal FPS-gain claim."
+      }
+    }
+  ]
+}

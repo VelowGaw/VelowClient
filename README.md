@@ -1,24 +1,24 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
-<h1 align="center">VelowClient 1.5</h1>
+<h1 align="center">VelowClient 1.6</h1>
 <p align="center"><strong>Control how much Minecraft draws in busy worlds.</strong><br>One Fabric JAR · Minecraft Java 1.20.1 / 1.21.1 / 1.21.4 / 26.3<br>Desktop &amp; laptop · Android Java launchers</p>
-<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.5/VelowClient-1.5.jar"><strong>Download VelowClient-1.5.jar</strong></a> · <a href="docs/RELEASE-1.5.md">Release notes</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.id.md">Bahasa Indonesia</a></p>
+<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.6/VelowClient-1.6.jar"><strong>Download VelowClient-1.6.jar</strong></a> · <a href="docs/RELEASE-1.6.md">Release notes</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.id.md">Bahasa Indonesia</a></p>
 
-**New in 1.5 · Quiet, connected, accessible.** A compact charcoal workspace with IBM Plex Sans 400/500, Geist Mono 500 counters, aligned feature cards, category labels, live version/profile status, searchable settings and **Reset Defaults**. Eight themes remain available. **26.3 is now included in the same JAR**, using its native Java-25 engine; see the feature limits below. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
+**New in 1.6 · Less menu work, clearer diagnostics.** Legacy menu batching, bounded text/layout caches and simple rectangular surfaces reduce repeated drawing work. Decorative VFX are removed; eight themes, independent UI size and optional lightweight animations remain. Monitor now exposes gameplay **frame-time p50/p95**, including real long stalls instead of dropping them. All four versions still share one JAR. [TAB and nametag badges](#player-badges) start on; all optimizations and FPS limits start off. Saved choices carry over, including **Off** for badges.
 
-**1.5 UI refinement:** the existing v1.5 download is updated in place with the cleaner font, compact layout and independent menu sizing described below. If you installed the original 1.5 build, download the JAR again and replace the old file. There is no version bump to 1.6.
+**No universal FPS-gain claim:** the reported vivo Y21 frame drops are not verified fixed. Menu comparisons use the published 1.5 JAR and the candidate on the same Linux software-rendering runner, not a physical phone. Adaptive targets never become hidden FPS caps. [Method and limitations](docs/PERFORMANCE-1.6.md).
 
 **Right Shift** opens and closes the panel in a world, on the title screen or while paused. On phones, **tap VelowClient** on the title or pause screen; no physical keyboard is required to open, configure or close the menu. **×** returns to the previous screen. Long pages support the mouse wheel and on-screen scroll buttons. English and Indonesian labels follow the game language. Search uses the launcher's text-input/keyboard facility.
 
-![VelowClient 1.5 on Minecraft 1.21.4: charcoal Optimizer, search, live FPS and Reset Defaults](docs/1.5/optimizer.png)
+![VelowClient 1.6 Optimizer on Minecraft 1.21.4, captured from the tested production JAR](docs/1.6/optimizer.png)
 
-[1.5 in-game gallery and verification](docs/1.5/README.md) · [Archived 1.4 screenshots](docs/1.4/README.md). Images are unedited production captures, not mockups or physical-device benchmarks.
+[1.6 in-game gallery and evidence](docs/1.6/README.md) · [Archived 1.5 gallery](docs/1.5/README.md). Images are unedited production captures. Their live FPS counters are not physical-device benchmarks or promised performance.
 
-> **1.6 is in development, not released:** menu batching/caching and frame-time diagnostics are under test. The reported vivo Y21 drops are not verified fixed. [Test method and limitations](docs/PERFORMANCE-1.6.md).
+> **Verified production build:** [CI run 52593967097](https://github.com/VelowGaw/VelowClient/actions/runs/52593967097) passed all four engines and the candidate gate: **248 Java tests, 32 Python tests (normal and `-O`), 64 required screenshots plus GUI-scale captures**. [Exact evidence, checksum and menu results](docs/1.6/README.md#tested-artifact-and-menu-comparison). Physical Android results remain unverified.
 
 ## Install
 
 1. Install Fabric Loader **0.20.1+** for **1.20.1, 1.21.1, 1.21.4 or 26.3** with the Java runtime listed below.
-2. Download **`VelowClient-1.5.jar`** from [GitHub Releases](https://github.com/VelowGaw/VelowClient/releases/tag/v1.5) and put it alongside the matching **Fabric API** in your instance's `mods` folder. Remove previous VelowClient JARs. Never install engine or test-driver artifacts separately. Development builds must pass the `release-candidate` gate; a preliminary `universal` artifact alone is not release approval.
+2. Download **`VelowClient-1.6.jar`** from [GitHub Releases](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6) and put it alongside the matching **Fabric API** in your instance's `mods` folder. Remove previous VelowClient JARs. Never install engine or test-driver artifacts separately. Development builds must pass the `release-candidate` gate; a preliminary `universal` artifact alone is not release approval.
 3. Launch Fabric, press **Right Shift** or tap **VelowClient** on the title/pause screen. Choose a profile or enable individual controls; choices are saved locally. **Reset Defaults** restores Vanilla performance settings and the Slate appearance, but preserves badge sharing and logo positions.
 
 ## Terrain and crowds
@@ -83,7 +83,7 @@ Ranges below follow **Standard / Lean / Minimal** detail. Only enabled filters u
 
 **Gameplay** includes chat and inventory. **Menu** covers the title and pause screens. **Background** applies when the window loses focus. The lowest applicable cap wins. A target guides detail adjustments; it never caps FPS.
 
-**Monitor** charts 30 FPS samples and counts skipped particles, renders, sounds, deferred terrain work and simplified player renders during active play.
+**Monitor** charts 30 FPS samples and counts skipped particles, renders, sounds, deferred terrain work and simplified player renders during active play. Gameplay **p50/p95 frame times** use the latest 120 intervals, even with adaptation off, and retain the last partial sample when you open the panel. Menus/loading/paused/background states break the interval sequence; real active-gameplay stalls above 500 ms stay in the statistics. Empty data appears as `--`. This recent window is not a full-session benchmark, and p95 is not the slowest frame: isolated hitches can leave it unchanged. Use an external raw-interval recorder for rare-drop comparisons.
 
 </details>
 
@@ -93,24 +93,24 @@ Choose **Slate, Ocean, Sage, Iris, Clay, Mist, Rose or Graphite**. Appearance ne
 
 **Independent UI size:** use **− / percentage / +** above the sidebar status to resize the whole menu from **60% to 160%**, in 10% steps. Click/tap the percentage to restore **100%**. The default is smaller than the original 1.5 panel. Size is saved in `config/velowclient-ui.properties` as `UI_SCALE`. Resizing this menu never changes Minecraft's GUI scale or the inventory/HUD size; changing the game's GUI scale does not resize this menu. Very small windows fit the panel automatically so the resize controls stay reachable. Performance profiles preserve the size; **Reset Defaults** restores 100%.
 
-**Menu effects** offers Off, Soft and Atmosphere. Effects run only while the panel is open; **Reduced motion** removes transitions and moving motes. Compact pages scroll, with input restricted to visible controls. English and Indonesian labels follow the game language.
+**Menu animations** toggles lightweight opening, closing and page transitions. Decorative menu VFX and the old Off/Soft/Atmosphere control are removed. Existing `REDUCED_MOTION` is respected; obsolete `EFFECTS` values are ignored without losing your theme or UI size. Compact pages scroll, with hitboxes updated immediately and input restricted to visible controls. English and Indonesian labels follow the game language.
 
-[All eight themes](docs/1.4/README.md) · [Appearance preview](docs/1.4/theme-slate.png) · [Compact Players panel](docs/1.4/players-compact.png)
+[Appearance and all eight themes](docs/1.6/README.md#appearance) · [Appearance preview](docs/1.6/theme-slate.png) · [Compact Players panel](docs/1.6/players-compact.png)
 
 ## Player badges
 
 **Players → VelowClient badges** controls both display and sharing. Turn it off to hide logos immediately on your screen and stop sharing. Changing profiles preserves this setting.
 
-- **Ordinary servers:** players using 1.5, 1.4 or the automatic-tags update of 1.3 with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
+- **Ordinary servers:** players using 1.6, 1.5, 1.4 or the automatic-tags update of 1.3 with badges enabled can recognize each other within tracking range. If the first signal arrives during loading, the logo may appear on the next refresh, about 20 seconds later. It can stay in TAB for about 50 seconds after the last signal.
 - **Servers with the Fabric relay:** the relay shares participants’ UUIDs for the session. It also supports distant TAB entries and the original 1.3 clients with badges enabled.
 
 **TAB logo** sits on the same line as the player’s name, either **Left** or **Right**. **Nametag logo** controls the side independently above the character. Both start on the right. Positions are saved locally and only affect your view.
 
 | Nametag left · TAB right | Nametag right · TAB left |
 | :---: | :---: |
-| ![Logo before the overhead name and after the TAB name](docs/1.4/nametag-left.png) | ![Logo after the overhead name and before the TAB name](docs/1.4/tab-left.png) |
+| ![Logo before the overhead name and after the TAB name in 1.6](docs/1.6/nametag-left.png) | ![Logo after the overhead name and before the TAB name in 1.6](docs/1.6/tab-left.png) |
 
-[Players panel](docs/1.4/players.png) · [Default positions](docs/1.4/badges.png)
+[Players panel](docs/1.6/players.png) · [Default positions](docs/1.6/badges.png)
 
 Without the relay, clients send a short pattern in the spare bit of Minecraft’s skin-layer settings. The seven visible layers stay unchanged. Servers and nearby clients can observe the marker. Some servers filter or reject it, and other mods may use the same bit. A logo cannot verify identity. VelowClient contacts no external badge service and clears the list on disconnect.
 
@@ -124,7 +124,7 @@ Without the relay, clients send a short pattern in the spare bit of Minecraft’
 | 21 | 1.21.1 · 1.21.4 |
 | 25 | 26.3 |
 
-**26.3 feature limits:** native rendering, item coalescing, particles, player detail, frame limits and UI are included. **Chunk pacing and block debris are marked N/A and cannot be toggled** on that version. It uses direct badge discovery, not the optional server relay. Its production smoke test does not claim independent multiplayer or the legacy ABBA terrain/performance coverage. Spawner filtering on 26.3 hides the extracted block-entity render, not just a separately intercepted miniature. See [release notes](docs/RELEASE-1.5.md).
+**26.3 feature limits:** native rendering, item coalescing, particles, player detail, frame limits and UI are included. **Chunk pacing and block debris are marked N/A and cannot be toggled** on that version. It uses direct badge discovery, not the optional server relay. Its production smoke and menu benchmark do not establish independent multiplayer or legacy terrain/debris coverage. Spawner filtering on 26.3 hides the extracted block-entity render, not just a separately intercepted miniature. See [release notes](docs/RELEASE-1.6.md).
 
 **Need another version?** [VelowClient 1.3](https://github.com/VelowGaw/VelowClient/releases/tag/v1.3) remains available for its 11 original targets.
 

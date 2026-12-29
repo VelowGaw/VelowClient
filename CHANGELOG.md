@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6 — unreleased
+## 1.6 — 2026-12-30
 
 - Batch legacy menu fills/text instead of flushing each primitive; replace nine-piece rounded boxes with single rectangles. Modern/native engines keep their existing deferred rendering.
 - Bound and cache styled labels, measured widths, clipped text, translations and tooltip wrapping. Invalidate on menu initialization and language/resource reload; synchronize row hitboxes immediately after scrolling.
@@ -8,7 +8,8 @@
 - Prime opt-in adaptive work relief before the first FPS sample, respecting explicit FPS limits without turning the adaptive target into a frame cap. Clear old pressure when the effective target changes.
 - Record bounded gameplay frame-time p50/p95 even with adaptation disabled. Preserve the last partial sample when opening Monitor and include real gameplay stalls above 500 ms; exclude menus/loading/background via lifecycle checks, not by deleting slow frames.
 - Require same-runner menu/control ABBA evidence against the checksum-pinned published 1.5 JAR for all four engines. Record CPU submission/extraction, total frame intervals and supported allocation counters separately; report regressions honestly. The release gate rejects missing reports, mismatched JARs/settings and incomplete/non-finite measurements.
-- **Not released or verified on physical Android hardware.** These changes do not establish that the vivo Y21 frame drops are fixed. See [test method and limits](docs/PERFORMANCE-1.6.md).
+- Verified [production run 52593967097](https://github.com/VelowGaw/VelowClient/actions/runs/52593967097): 248 Java tests, 32 Python tests normally and with `-O`, 64 required screenshots plus GUI-scale captures, all four game launches and the exact-JAR candidate gate. Keep the tested JAR/checksum/evidence unchanged; update English/Indonesian guides and the [unedited 1.6 gallery](docs/1.6/README.md).
+- Menu CPU p95 was lower on all four tested engines, while legacy frame intervals stayed almost unchanged; 1.21.4 frame p95 increased slightly. Preserve every result rather than claiming a universal FPS boost. **Physical Android hardware remains unverified; the vivo Y21 drops are not established fixed.** See [test method and limits](docs/PERFORMANCE-1.6.md).
 
 ## 1.5 — UI refinement
 

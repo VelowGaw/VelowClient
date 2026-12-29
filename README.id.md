@@ -1,24 +1,25 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="Logo VelowClient"></p>
-<h1 align="center">VelowClient 1.5</h1>
+<h1 align="center">VelowClient 1.6</h1>
 <p align="center">Pengaturan rendering dan frame rate Minecraft Java, dengan UI dark mode yang kalem.<br>Satu JAR Fabric untuk <strong>1.20.1 · 1.21.1 · 1.21.4 · 26.3</strong></p>
-<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.5/VelowClient-1.5.jar"><strong>Unduh VelowClient-1.5.jar</strong></a> · <a href="docs/RELEASE-1.5.md">Catatan rilis</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/VelowGaw/VelowClient/releases/download/v1.6/VelowClient-1.6.jar"><strong>Unduh VelowClient-1.6.jar</strong></a> · <a href="docs/RELEASE-1.6.md">Catatan rilis</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.md">English</a></p>
 
-![UI Optimizer VelowClient 1.5 pada Minecraft 1.21.4](docs/1.5/optimizer.png)
+![UI Optimizer VelowClient 1.6 pada Minecraft 1.21.4 dari JAR produksi yang diuji](docs/1.6/optimizer.png)
 
-> **Pengembangan 1.6 belum dirilis:** batching/cache menu dan diagnostik frame-time sedang diuji. Belum ada bukti drop FPS vivo Y21 sudah teratasi. [Metode pengujian dan batasannya](docs/PERFORMANCE-1.6.md).
+> **Seluruh gate CI 1.6 lolos**, tetapi belum ada bukti drop FPS vivo Y21 sudah teratasi. Screenshot memakai angka FPS langsung dari game, bukan angka pengganti atau janji performa perangkat. [Metode dan batasan pengujian](docs/PERFORMANCE-1.6.md).
 
-## Yang baru di 1.5
+## Yang baru di 1.6
 
-**Pembaruan UI 1.5:** rilis v1.5 diperbarui di tempat dengan font, layout ringkas dan ukuran UI mandiri di bawah. Jika sudah memasang build 1.5 sebelumnya, unduh ulang JAR dan ganti file lama. Nomor versi tetap **1.5**, bukan 1.6.
+**Pembaruan terpisah dari 1.5:** gunakan `VelowClient-1.6.jar` dan hapus JAR lama agar tidak terpasang ganda. Tag/aset rilis 1.5 tidak diganti. Pengaturan lama tetap dibaca.
 
-- **26.3 masuk ke JAR universal**, bukan unduhan development terpisah. Loader memilih engine sesuai versi Minecraft.
-- UI charcoal minimalis: background `#121417`, sidebar/kartu `#181B20`, border/divider 1px `#262B33`, judul `#F1F5F9`, deskripsi `#94A3B8`, aksen biru kalem `#5E81AC`.
-- **IBM Plex Sans Medium 500** untuk judul/nama fitur dan **Regular 400** untuk deskripsi, menggantikan font Jakarta yang lebih bulat. **Geist Mono 500** untuk FPS, persentase ukuran dan versi. Font dibundel untuk penggunaan offline dengan lisensi OFL.
-- Pencarian pengaturan di sebelah kiri FPS **langsung dari game**, bukan angka 55 FPS buatan. Pada layar ringkas, pencarian/FPS pindah ke baris bawah judul.
-- Panel awal lebih kecil, teks rata sejajar dan kartu lebih rapat. Ikon berulang, nomor kartu dan kotak status ganda dihilangkan; kategori PERFORMANCE/SYSTEM, status versi/profil dan indikator toggle tetap jelas.
-- **Ukuran UI terpisah dari GUI scale Minecraft.** Tombol **− / persentase / +** di sidebar mengatur 60–160% per 10%. Ketuk persentase untuk kembali ke 100%. Pilihan tersimpan di `UI_SCALE` pada `config/velowclient-ui.properties`; profil performa tidak mengubahnya. Jendela sangat kecil menyesuaikan batas ukuran agar kontrol tetap terjangkau.
-- **Reset Defaults** di footer. Mengembalikan performa ke Vanilla, tampilan ke Slate dan ukuran UI ke 100%, tanpa mengaktifkan kembali berbagi badge atau mengubah posisi logo.
-- Tombol **VelowClient** pada layar judul/pause untuk klik atau sentuh; × untuk kembali. Halaman panjang memiliki tombol gulir di layar. Delapan tema, reduced motion dan pilihan tersimpan tetap tersedia.
+- **Batching menu 1.20.1/1.21.1**, kotak persegi sederhana serta cache label/lebar/pemotongan teks/terjemahan/tooltip yang terbatas. Engine 1.21.4/26.3 tetap memakai batching bawaan. Oversampling font turun dari 4× ke 2×.
+- **VFX dekoratif dihapus.** Delapan tema charcoal, IBM Plex Sans 400/500, Geist Mono 500 dan pencarian tetap ada. **Animasi menu** mengatur transisi ringan; animasi buka dimulai ketika menu benar-benar tampil. Pilihan reduced motion lama dihormati, `EFFECTS` lama diabaikan.
+- **Monitor p50/p95 gameplay:** 120 interval frame terakhir, tetap bekerja saat target adaptif off. Jeda nyata di atas 500 ms tidak dibuang; data parsial disimpan saat panel dibuka. Menu/loading/jeda/background dipisahkan berdasarkan status game. Data kosong ditulis `--`, bukan 0 ms palsu.
+- **Respons adaptif lebih awal**, tanpa menjadikan target sebagai pembatas FPS atau menyalakan filter yang off. Tidak ada klaim boost dari sekadar menurunkan batas FPS.
+- **Ukuran UI mandiri** 60–160% per 10% melalui **− / persentase / +**; ketuk persentase untuk 100%. Profil tidak mengubah ukuran. Posisi klik baris langsung mengikuti guliran.
+- **Reset Defaults** memulihkan Vanilla, Slate, animasi aktif dan ukuran 100%, tanpa mengaktifkan kembali berbagi badge atau mengubah posisi logo. Tombol VelowClient di layar judul/pause dan × tetap mendukung klik/sentuh.
+- **Satu JAR empat versi**, termasuk native 26.3. Benchmark menu 1.5/kandidat wajib memakai baseline ber-checksum dan pengaturan sama. Bukti Linux CI bukan bukti hasil pada HP nyata.
+
+p50 adalah median interval frame; p95 bukan frame terburuk. Lonjakan yang sangat jarang bisa tidak mengubah p95. Gunakan pencatat interval mentah yang sama pada kedua rilis untuk membandingkan drop sesekali; Monitor bukan benchmark satu sesi penuh.
 
 ## Perangkat dan versi
 
@@ -33,7 +34,7 @@ Ini **mod Minecraft Java/Fabric**, bukan APK mandiri. **Bedrock dan iOS tidak di
 ## Cara memasang atau memperbarui
 
 1. Pasang Minecraft Java versi yang didukung dengan **Fabric Loader 0.20.1+** dan runtime pada tabel.
-2. Unduh **`VelowClient-1.5.jar`** dari [rilis v1.5](https://github.com/VelowGaw/VelowClient/releases/tag/v1.5), bukan `Source code`, engine individual atau mod driver pengujian.
+2. Unduh **`VelowClient-1.6.jar`** dari [rilis v1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6), bukan `Source code`, engine individual atau mod driver pengujian.
 3. Masukkan JAR itu dan **Fabric API yang sesuai versi Minecraft** ke folder `mods` instance yang sama. Hapus JAR VelowClient lama agar tidak terpasang ganda.
 4. Jalankan profil Fabric. **PC/laptop:** tekan Right Shift atau klik VelowClient pada layar judul/pause. **HP:** ketuk tombol VelowClient pada layar judul/pause; tombol fisik Right Shift tidak diperlukan untuk membuka atau menutup panel.
 5. Pilih profil atau atur fitur satu per satu. Profil **Mobile** membatasi gameplay 45 FPS, menu 30 dan background 10; tidak dipaksakan otomatis. Pencarian memakai fasilitas input teks/keyboard launcher.
@@ -52,14 +53,11 @@ Badge bukan verifikasi identitas. Penanda dapat diamati server/pemain dan bisa d
 
 ## Bukti pengujian dan unduhan
 
-[Build terverifikasi](https://github.com/VelowGaw/VelowClient/actions/runs/52571270705): **192 tes Java**, 25 tes Python yang dijalankan normal dan dengan assertions dimatikan, serta **64 screenshot wajib dalam game**, ditambah capture perbandingan GUI scale. Keempat versi memakai JAR universal yang sama. Tes UI memeriksa resize, penyimpanan/reset ukuran dan klik pada GUI scale 1/3. Tiga engine lama juga lolos pemeriksaan terrain, benchmark berpasangan dan dua client tanpa relay; cakupan 26.3 adalah smoke test UI/dunia/item/partikel.
+[Run terverifikasi 52593967097](https://github.com/VelowGaw/VelowClient/actions/runs/52593967097) lolos kompilasi dan peluncuran keempat engine: **248 tes Java**, **32 tes Python** normal dan `-O`, **64 screenshot wajib** ditambah capture GUI scale. Pemeriksaan mencakup UI/search/reset/resize/klik pada GUI scale 1/3 serta JAR universal yang sama. Engine lama juga memeriksa terrain, workload gameplay off/on dan dua client tanpa relay; native 26.3 memakai smoke test UI/dunia/item/partikel. Semua versi menyertakan perbandingan **menu** 1.5/1.6; ini bukan perbandingan gameplay antar-rilis. CPU menu p95 lebih rendah pada run ini, tetapi interval frame legacy hampir sama dan p95 1.21.4 sedikit lebih tinggi; hasil lengkap tetap ditampilkan.
 
-- [Galeri screenshot asli dan rincian cakupan](docs/1.5/README.md)
-- [Bukti JSON](docs/1.5/release-evidence.json) · [Checksum SHA-256](docs/1.5/jar.sha256)
-- [Catatan rilis lengkap dan aset unduhan](https://github.com/VelowGaw/VelowClient/releases/tag/v1.5)
+- [Galeri screenshot asli dan rincian cakupan](docs/1.6/README.md)
+- [Bukti JSON](docs/1.6/release-evidence.json) · [Checksum SHA-256](docs/1.6/jar.sha256)
+- [Catatan rilis lengkap dan aset unduhan](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6)
+- [Arsip 1.5](docs/1.5/README.md)
 
-Hasil CI bukan janji kenaikan FPS pada semua perangkat. SHA-256 JAR:
-
-```text
-92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc
-```
+Hasil CI bukan janji kenaikan FPS pada semua perangkat. Untuk memeriksa unduhan, gunakan `sha256sum -c jar.sha256` pada folder JAR dan file checksum dari rilis yang sama.
