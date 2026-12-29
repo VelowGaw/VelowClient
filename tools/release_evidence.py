@@ -7,6 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from universal import RELEASE_TARGETS, java_level
+from menu_evidence import compare
 
 
 def collect(root=Path('.')):
@@ -55,13 +56,14 @@ def collect(root=Path('.')):
                 raise ValueError(f'{mc}: failed, errored or skipped tests in {file.name}')
         if count == 0:
             raise ValueError(f'{mc}: no unit tests ran')
+        menu = compare(game, mc, props['mod_version'], digest)
         if native:
             if 'Native world, item coalescing and particles passed' not in world:
                 raise ValueError(f'{mc}: missing native world checks')
             report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
                                       'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
                                       'coverage': 'native UI and world smoke; no terrain/debris or independent peer benchmark',
-                                      'scenes': {}})
+                                      'scenes': {}, 'menu_benchmark': menu})
             continue
         scene_text = (game / 'scene.txt').read_text()
         scenes = {}
@@ -79,7 +81,7 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: incomplete frame-time or terrain checks')
         report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
                                   'screenshots': len(pictures) + len(themes), 'peer_clients': 2,
-                                  'scenes': scenes})
+                                  'scenes': scenes, 'menu_benchmark': menu})
     return report
 
 
@@ -92,6 +94,14 @@ if __name__ == '__main__':
                '| --- | ---: | ---: | ---: | ---: |']
     for engine in report['engines']:
         summary.append('| {minecraft} | {java} | {unit_tests} | {screenshots} | {peer_clients} |'.format(**engine))
+    summary.extend(['', '### Menu comparison: published 1.5 → candidate', '',
+                    '| Minecraft | CPU p95 (ms) | Frame interval p95 (ms) |',
+                    '| --- | ---: | ---: |'])
+    for engine in report['engines']:
+        menu = engine['menu_benchmark']
+        old, new = menu['baseline']['menu'], menu['current']['menu']
+        summary.append(f'| {engine["minecraft"]} | {old["cpu_ms"]["p95"]:.3f} → {new["cpu_ms"]["p95"]:.3f}'
+                       f' | {old["frame_ms"]["p95"]:.3f} → {new["frame_ms"]["p95"]:.3f} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
                     'All four engines are included. 26.3 uses native UI/world smoke coverage; terrain pacing, block debris and relay are unavailable there.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])

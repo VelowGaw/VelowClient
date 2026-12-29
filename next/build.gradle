@@ -25,7 +25,7 @@ sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/ui'))
 sourceSets.test.java.srcDir('../src/test/java')
 sourceSets {
     smoke {
-        java.setSrcDirs(['src/smoke/java'])
+        java.setSrcDirs(['src/smoke/java','../src/smoke/shared'])
         resources.setSrcDirs(['src/smoke/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + compileClasspath
@@ -39,10 +39,16 @@ def api = configurations.detachedConfiguration(dependencies.create('net.fabricmc
 api.transitive = false
 tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
-    mods.setFrom(files('../dist/VelowClient-' + rootProps.mod_version + '.jar'), tasks.named('smokeJar'), api)
+    mods.setFrom(files(findProperty('testJar') ?: '../dist/VelowClient-' + rootProps.mod_version + '.jar'), tasks.named('smokeJar'), api)
     useXVFB.set(false)
     programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
     jvmArgs.addAll('-Xmx2G')
+    if (project.hasProperty('menuBenchmark')) {
+        def label = findProperty('benchLabel') ?: 'current'
+        runDir.set(project.layout.projectDirectory.dir("run/menu-${label}"))
+        jvmArgs.addAll('-Dvelow.menuBenchmark=true', '-Dvelow.benchLabel=' + label)
+        jvmArgs.add('-Dvelow.benchSha256=' + (findProperty('benchSha256') ?: ''))
+    }
 }
 
 tasks.register('generateUi', Exec) {

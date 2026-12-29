@@ -55,20 +55,27 @@ test { useJUnitPlatform() }
 def smoke = project.hasProperty('smoke')
 if (smoke) {
     sourceSets.main.java.srcDir('src/smoke/java')
+    sourceSets.main.java.srcDir('src/smoke/shared')
     sourceSets.main.java.srcDir(project.mc.startsWith('1.21') ? 'src/smoke/parts21' : 'src/smoke/parts20')
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/RenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/RenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
     tasks.register('testUniversal', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
         javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaLevel) })
-        mods.setFrom(tasks.named('remapJar'), api, files("dist/VelowClient-${mod_version}.jar"))
+        mods.setFrom(tasks.named('remapJar'), api, files(findProperty('testJar') ?: "dist/VelowClient-${mod_version}.jar"))
         useXVFB.set(false)
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
+        if (project.hasProperty('menuBenchmark')) {
+            def label = findProperty('benchLabel') ?: 'current'
+            runDir.set(project.layout.projectDirectory.dir("run/menu-${label}"))
+            jvmArgs.addAll('-Dvelow.menuBenchmark=true', '-Dvelow.benchLabel=' + label)
+            jvmArgs.add('-Dvelow.benchSha256=' + (findProperty('benchSha256') ?: ''))
+        }
         if (project.hasProperty('peers')) {
             runDir.set(project.layout.projectDirectory.dir('run/pair'))
             jvmArgs.add('-Dvelow.peers=host')

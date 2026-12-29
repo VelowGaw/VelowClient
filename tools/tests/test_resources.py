@@ -62,6 +62,21 @@ class ResourcesTest(unittest.TestCase):
         self.assertEqual(b'\x89PNG\r\n\x1a\n', png[:8])
         self.assertEqual((16 * 32, 32), struct.unpack('>II', png[16:24]))
 
+    def test_only_legacy_engines_use_the_runnable_batching_scope(self):
+        legacy = ROOT / 'src/platform/legacy/io/github/velowgaw/velow/ui/Textures.java'
+        modern = ROOT / 'src/platform/modern/io/github/velowgaw/velow/ui/Textures.java'
+        native = ROOT / 'next/src/main/java/io/github/velowgaw/velow/ui/Textures.java'
+        self.assertIn('g.draw(paint)', legacy.read_text())
+        for source in (modern, native):
+            self.assertIn('paint.run()', source.read_text())
+            self.assertNotIn('g.draw(paint)', source.read_text())
+
+    def test_separate_benchmark_driver_accepts_the_pinned_baseline_and_candidate(self):
+        driver = json.loads((ROOT / 'src/smoke/resources/fabric.mod.json').read_text())
+        self.assertEqual(['1.5', '${release}'], driver['depends']['velowclient'])
+        self.assertEqual('${mc}', driver['depends']['minecraft'])
+        self.assertEqual('velowclient_test', driver['id'])
+
 
 if __name__ == '__main__':
     unittest.main()

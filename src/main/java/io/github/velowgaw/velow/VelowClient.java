@@ -52,19 +52,20 @@ public final class VelowClient implements ClientModInitializer {
             return;
         }
         long now = System.nanoTime();
+        int cap = client.options.getMaxFps().getValue();
+        if (client.options.getEnableVsync().getValue()) {
+            int refresh = client.getWindow().getRefreshRate();
+            if (refresh > 0) cap = Math.min(cap,refresh);
+        }
         // Give Minecraft's one-second FPS counter a full sample after returning to the game.
-        if (nextSample == 0 || now - nextSample > 2_000_000_000L) {
+        if (nextSample == 0) {
             BUDGET.interrupt();
             nextSample = now + 2_000_000_000L;
         } else if (now >= nextSample) {
-            int cap = client.options.getMaxFps().getValue();
-            if (client.options.getEnableVsync().getValue()) {
-                int refresh = client.getWindow().getRefreshRate();
-                if (refresh > 0) cap = Math.min(cap, refresh);
-            }
             BUDGET.sample(client.getCurrentFps(), cap);
             nextSample = now + 1_000_000_000L;
         }
+        BUDGET.prepare(cap);
     }
 
     public static boolean isMenuKey(int key, int scanCode) { return open != null && open.matchesKey(key, scanCode); }

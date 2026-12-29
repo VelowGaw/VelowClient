@@ -47,8 +47,11 @@ public final class VelowClient implements ClientModInitializer {
             BUDGET.interrupt(); nextSample = 0; return;
         }
         long now = System.nanoTime();
-        if (nextSample == 0 || now - nextSample > 2_000_000_000L) nextSample = now + 2_000_000_000L;
-        else if (now >= nextSample) { BUDGET.sample(client.getFps(),client.options.framerateLimit().get()); nextSample = now + 1_000_000_000L; }
+        int cap = client.options.framerateLimit().get();
+        // The native window exposes no reliable refresh query: do not invent a refresh rate.
+        if (nextSample == 0) { BUDGET.interrupt(); nextSample = now + 2_000_000_000L; }
+        else if (now >= nextSample) { BUDGET.sample(client.getFps(),cap); nextSample = now + 1_000_000_000L; }
+        BUDGET.prepare(cap);
     }
     private static Settings load() {
         try { return Settings.load(FILE); }

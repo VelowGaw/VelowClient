@@ -15,7 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class FrameMixin {
     @Inject(method = "extract",at = @At("HEAD"))
     private void velow$begin(CallbackInfo ci) {
-        Optimizer.beginFrame(); VelowClient.BUDGET.frame(System.nanoTime());
+        Optimizer.beginFrame();
+        var game = net.minecraft.client.Minecraft.getInstance();
+        if (game.gui.screen() == null && game.isWindowActive() && !game.isPaused() && game.gui.overlay() == null)
+            VelowClient.BUDGET.frame(System.nanoTime());
+        else VelowClient.BUDGET.interrupt();
     }
     @Inject(method = "isEntityVisible",at = @At("RETURN"),cancellable = true)
     private void velow$visible(Entity entity,Frustum frustum,double x,double y,double z,float distance,long tick,CallbackInfoReturnable<Boolean> cir) {

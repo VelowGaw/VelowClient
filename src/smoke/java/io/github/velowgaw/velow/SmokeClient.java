@@ -60,6 +60,7 @@ public final class SmokeClient implements ClientModInitializer {
         if (loader.isDevelopmentEnvironment() || !engine.getMetadata().getVersion().getFriendlyString().equals(expected)
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
             throw new AssertionError("Expected exactly one engine: " + expected);
+        if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
         if (System.getProperty("velow.peers") != null) {
             new PeerCheck().start();
             return;
@@ -212,6 +213,7 @@ public final class SmokeClient implements ClientModInitializer {
                     // The driver is remapped in isolation. Resolve inherited methods on Minecraft's Screen.
                     if (client.currentScreen.children().size() < 14) throw new AssertionError("Missing optimizer controls");
                     capture(client, "velow-ui.png");
+                    checkMenuTextures("velow-ui.png");
                     press(screen, "Chunk pacing");
                     press(screen, "Item & XP optimizer");
                     press(screen, "World");
@@ -270,17 +272,17 @@ public final class SmokeClient implements ClientModInitializer {
                 }
                 if (shown == 130) {
                     press(screen, "Slate");
-                    // Last controls are on the scrollable part of Appearance.
-                    press(screen, "Menu effects");
-                    if (VelowClient.LOOK.effects() != Appearance.Effects.ATMOSPHERE) throw new AssertionError("Effect switch");
-                    press(screen, "Menu effects");
-                    if (VelowClient.LOOK.effects() != Appearance.Effects.OFF) throw new AssertionError("Effects off");
-                    press(screen, "Menu effects");
+                    press(screen, "Menu animations");
+                    if (!VelowClient.LOOK.reducedMotion()) throw new AssertionError("Animation toggle");
+                    press(screen, "Menu animations");
+                    if (VelowClient.LOOK.reducedMotion()) throw new AssertionError("Animations not restored");
+                    // Use Minecraft's Screen owner so isolated driver remapping finds the inherited method.
+                    if (client.currentScreen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("Menu effects")))
+                        throw new AssertionError("Removed VFX control still present");
                     press(screen,"Reset Defaults");
                     if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA)
                             || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
-                            || VelowClient.LOOK.theme() != Appearance.Theme.SLATE
-                            || VelowClient.LOOK.effects() != Appearance.Effects.SOFT)
+                            || VelowClient.LOOK.theme() != Appearance.Theme.SLATE || VelowClient.LOOK.reducedMotion())
                         throw new AssertionError("Reset defaults or preserved badge preference");
                     press(screen, "Monitor");
                 }
@@ -314,6 +316,27 @@ public final class SmokeClient implements ClientModInitializer {
         GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
         try (var image = ScreenshotRecorder.takeScreenshot(client.getFramebuffer())) {
             image.writeTo(Path.of(name));
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    private static void checkMenuTextures(String path) {
+        try {
+            var image = javax.imageio.ImageIO.read(Path.of(path).toFile());
+            // Convert menu units straight to screenshot pixels, independent of Minecraft GUI scale.
+            var pixels = MenuViewport.of(image.getWidth(),image.getHeight(),image.getWidth(),image.getHeight(),VelowClient.LOOK.uiScale());
+            var layout = MenuLayout.of(pixels.width(),pixels.height());
+            int navHeight = layout.navStride() - 2;
+            int[][] regions = {{layout.left() + 12,layout.top() + 13,22},
+                    {layout.left() + 16,layout.navY(1) + (navHeight - 11) / 2,11}};
+            for (int i = 0; i < regions.length; i++) {
+                int[] region = regions[i]; int visible = 0;
+                for (int y = pixels.screenTop(region[1]); y < pixels.screenBottom(region[1] + region[2]); y++)
+                    for (int x = pixels.screenLeft(region[0]); x < pixels.screenRight(region[0] + region[2]); x++) {
+                        int rgb = image.getRGB(x,y), r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+                        if (i == 0 ? b > 130 && b - r > 60 && b - g > 25 : r > 180 && g > 180 && b > 180) visible++;
+                    }
+                if (visible < (i == 0 ? 20 : 8)) throw new AssertionError("Menu texture covered by queued fills: region=" + i + ", pixels=" + visible);
+            }
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 
@@ -482,9 +505,19 @@ public final class SmokeClient implements ClientModInitializer {
     private static void clickUi(MinecraftClient client,String name) {
         var control = button(client.currentScreen,name);
         var view = viewport(client);
-        if (!client.currentScreen.mouseClicked((control.getX() + control.getWidth() / 2.0) * view.scaleX(),
-                (control.getY() + control.getHeight() / 2.0) * view.scaleY(),GLFW.GLFW_MOUSE_BUTTON_LEFT))
+        double x = control.getX() + control.getWidth() / 2.0, y = control.getY() + control.getHeight() / 2.0;
+        int offset = menuShift(client.currentScreen,"lift");
+        if (MenuLayout.of(view.width(),view.height()).containsRows(x,y)) offset += menuShift(client.currentScreen,"slide");
+        if (!client.currentScreen.mouseClicked(x * view.scaleX(),
+                 (y + offset) * view.scaleY(),GLFW.GLFW_MOUSE_BUTTON_LEFT))
             throw new AssertionError("Missed scaled control: " + name);
+    }
+    private static int menuShift(Screen screen,String name) {
+        // Test-only reflection: tap the last painted position, including in-flight opening/page motion.
+        try {
+            var field = VelowScreen.class.getDeclaredField(name); field.setAccessible(true);
+            return field.getInt(screen);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
     private static void checkUiSize(MinecraftClient client) {
         clickUi(client,"Smaller UI");

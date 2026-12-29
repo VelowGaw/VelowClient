@@ -14,6 +14,7 @@ public final class RenderBudget {
     public static final int HISTORY = 30;
     private final int[] history = new int[HISTORY];
     private final Settings settings;
+    private final FrameTimes timings = new FrameTimes();
     private int cursor, count, slow, fast, tier, admitted;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
     private int paced, lastPaced, simplified, lastSimplified, bursts;
@@ -26,6 +27,7 @@ public final class RenderBudget {
     }
 
     public int tier() { return tier; }
+    public FrameTimes timings() { return timings; }
     // Short spikes only affect newly created effects and queued work, never visibility of existing items.
     public int workTier() { return relief > 0 ? Math.min(2, tier + 1) : tier; }
     public int samples() { return count; }
@@ -52,6 +54,7 @@ public final class RenderBudget {
     public int weatherRange() { return LEVELS[tier].weatherRange; }
 
     public void reset() {
+        timings.reset();
         tier = settings.get(DETAIL);
         cursor = count = lastSkipped = lastDraws = lastSounds = 0;
         lastPaced = lastSimplified = 0;
@@ -64,9 +67,22 @@ public final class RenderBudget {
     public void interrupt() {
         admitted = bursts = debris = skipped = draws = sounds = paced = simplified = slow = fast = 0;
         lastFrame = slowThreshold = slowFrames = relief = 0;
+        timings.pause();
+    }
+
+    /** Prime the work budget before the first one-second FPS sample; never change the frame cap. */
+    public void prepare(int vanillaLimit) {
+        int target = Math.min(settings.get(TARGET),cap(vanillaLimit,true,false));
+        long threshold = target <= 0 ? 0 : 1_600_000_000L / target;
+        if (slowThreshold != threshold) {
+            lastFrame = 0; slowFrames = relief = slow = fast = 0;
+        }
+        slowThreshold = threshold;
+        if (target <= 0) { tier = settings.get(DETAIL); slowFrames = relief = 0; }
     }
 
     public void frame(long now) {
+        timings.frame(now);
         if (slowThreshold == 0) return;
         long elapsed = now - lastFrame;
         if (lastFrame == 0 || elapsed > 500_000_000L || elapsed <= 0) {
@@ -94,9 +110,11 @@ public final class RenderBudget {
     /** Called at most once per second. Hysteresis prevents oscillating on a single slow frame. */
     public void sample(int fps, int vanillaLimit) {
         if (fps <= 0) { interrupt(); return; }
+        prepare(vanillaLimit);
         history[cursor] = fps;
         cursor = (cursor + 1) % HISTORY;
         count = Math.min(count + 1, HISTORY);
+        timings.sample();
         lastSkipped = skipped;
         lastDraws = draws;
         lastSounds = sounds;
