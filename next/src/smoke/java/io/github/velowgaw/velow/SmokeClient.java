@@ -37,6 +37,7 @@ public final class SmokeClient implements ClientModInitializer {
         if (!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString() + "-mc.26.3")
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
             throw new AssertionError("Expected only the matching 26.3 engine from the universal JAR");
+        if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
     private void tick(Minecraft game) {

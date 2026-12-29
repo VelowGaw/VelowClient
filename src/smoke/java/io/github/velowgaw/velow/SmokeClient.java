@@ -60,6 +60,7 @@ public final class SmokeClient implements ClientModInitializer {
         if (loader.isDevelopmentEnvironment() || !engine.getMetadata().getVersion().getFriendlyString().equals(expected)
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
             throw new AssertionError("Expected exactly one engine: " + expected);
+        if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
         if (System.getProperty("velow.peers") != null) {
             new PeerCheck().start();
             return;
@@ -270,17 +271,16 @@ public final class SmokeClient implements ClientModInitializer {
                 }
                 if (shown == 130) {
                     press(screen, "Slate");
-                    // Last controls are on the scrollable part of Appearance.
-                    press(screen, "Menu effects");
-                    if (VelowClient.LOOK.effects() != Appearance.Effects.ATMOSPHERE) throw new AssertionError("Effect switch");
-                    press(screen, "Menu effects");
-                    if (VelowClient.LOOK.effects() != Appearance.Effects.OFF) throw new AssertionError("Effects off");
-                    press(screen, "Menu effects");
+                    press(screen, "Menu animations");
+                    if (!VelowClient.LOOK.reducedMotion()) throw new AssertionError("Animation toggle");
+                    press(screen, "Menu animations");
+                    if (VelowClient.LOOK.reducedMotion()) throw new AssertionError("Animations not restored");
+                    if (screen.children().stream().anyMatch(c -> c instanceof PressableWidget b && b.getMessage().getString().equals("Menu effects")))
+                        throw new AssertionError("Removed VFX control still present");
                     press(screen,"Reset Defaults");
                     if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA)
                             || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)
-                            || VelowClient.LOOK.theme() != Appearance.Theme.SLATE
-                            || VelowClient.LOOK.effects() != Appearance.Effects.SOFT)
+                            || VelowClient.LOOK.theme() != Appearance.Theme.SLATE || VelowClient.LOOK.reducedMotion())
                         throw new AssertionError("Reset defaults or preserved badge preference");
                     press(screen, "Monitor");
                 }

@@ -2,13 +2,14 @@ package io.github.velowgaw.velow.ui;
 
 /** Shared monotonic transitions, independent of frame rate and game ticks. */
 final class Motion {
-    private static final long OPEN = 180_000_000L, CLOSE = 135_000_000L, PAGE = 170_000_000L;
+    private static final long OPEN = 220_000_000L, CLOSE = 135_000_000L, PAGE = 170_000_000L;
     private long start, change;
     private double from, railFrom;
     private int destination, direction;
     private boolean closing;
 
     Motion(long now) { start = now; change = now - PAGE; }
+    void open(long now) { start = now; from = 0; closing = false; }
 
     private static double ease(long elapsed, long duration) {
         double t = Math.max(0, Math.min(1, (double) elapsed / duration));

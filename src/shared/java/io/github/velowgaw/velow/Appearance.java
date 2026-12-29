@@ -27,22 +27,18 @@ public final class Appearance {
         }
         private static int opaque(int value) { return value | 0xff000000; }
     }
-    public enum Effects { OFF, SOFT, ATMOSPHERE }
     public static final int MIN_UI_SCALE = 60, MAX_UI_SCALE = 160, DEFAULT_UI_SCALE = 100;
     private Theme theme = Theme.SLATE;
-    private Effects effects = Effects.SOFT;
     private boolean reducedMotion;
     private int uiScale = DEFAULT_UI_SCALE;
 
     public Theme theme() { return theme; }
-    public Effects effects() { return effects; }
     public boolean reducedMotion() { return reducedMotion; }
     public int uiScale() { return uiScale; }
     public void uiScale(int value) { uiScale = Math.max(MIN_UI_SCALE, Math.min(MAX_UI_SCALE, value)); }
     public void theme(Theme value) { theme = java.util.Objects.requireNonNull(value); }
-    public void effects(Effects value) { effects = java.util.Objects.requireNonNull(value); }
     public void toggleMotion() { reducedMotion = !reducedMotion; }
-    public void reset() { theme = Theme.SLATE; effects = Effects.SOFT; reducedMotion = false; uiScale = DEFAULT_UI_SCALE; }
+    public void reset() { theme = Theme.SLATE; reducedMotion = false; uiScale = DEFAULT_UI_SCALE; }
 
     public static Appearance load(Path path) throws IOException {
         var result = new Appearance();
@@ -52,8 +48,7 @@ public final class Appearance {
         catch (IllegalArgumentException e) { return result; }
         try { result.theme = Theme.valueOf(props.getProperty("THEME", "SLATE")); }
         catch (IllegalArgumentException ignored) { }
-        try { result.effects = Effects.valueOf(props.getProperty("EFFECTS", "SOFT")); }
-        catch (IllegalArgumentException ignored) { }
+        // Legacy EFFECTS values are deliberately ignored: decorative VFX were removed in 1.6.
         result.reducedMotion = Boolean.parseBoolean(props.getProperty("REDUCED_MOTION", "false"));
         try { result.uiScale(Integer.parseInt(props.getProperty("UI_SCALE", "100").trim())); }
         catch (NumberFormatException ignored) { }
@@ -62,7 +57,7 @@ public final class Appearance {
 
     public void save(Path path) throws IOException {
         var props = new Properties();
-        props.setProperty("THEME", theme.name()); props.setProperty("EFFECTS", effects.name());
+        props.setProperty("THEME", theme.name());
         props.setProperty("REDUCED_MOTION", Boolean.toString(reducedMotion));
         props.setProperty("UI_SCALE", Integer.toString(uiScale));
         var parent = path.toAbsolutePath().getParent();

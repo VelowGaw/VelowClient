@@ -25,7 +25,10 @@ abstract class FrameMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void velow$beginFrame(CallbackInfo ci) {
         Optimizer.beginFrame();
-        if (VelowClient.SETTINGS.enabled(Settings.Option.TARGET)) VelowClient.BUDGET.frame(System.nanoTime());
+        var client = MinecraftClient.getInstance();
+        if (client.currentScreen == null && client.isWindowFocused() && !client.isPaused() && client.getOverlay() == null)
+            VelowClient.BUDGET.frame(System.nanoTime());
+        else VelowClient.BUDGET.interrupt();
         // Rotate one extra slot when the same nearby sections keep becoming dirty.
         velow$priority = velow$priority < velow$overflow ? velow$priority + 1 : 0;
         velow$overflow = 0;

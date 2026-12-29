@@ -5,6 +5,8 @@
 
 ![UI Optimizer VelowClient 1.5 pada Minecraft 1.21.4](docs/1.5/optimizer.png)
 
+> **Pengembangan 1.6 belum dirilis:** batching/cache menu dan diagnostik frame-time sedang diuji. Belum ada bukti drop FPS vivo Y21 sudah teratasi. [Metode pengujian dan batasannya](docs/PERFORMANCE-1.6.md).
+
 ## Yang baru di 1.5
 
 **Pembaruan UI 1.5:** rilis v1.5 diperbarui di tempat dengan font, layout ringkas dan ukuran UI mandiri di bawah. Jika sudah memasang build 1.5 sebelumnya, unduh ulang JAR dan ganti file lama. Nomor versi tetap **1.5**, bukan 1.6.

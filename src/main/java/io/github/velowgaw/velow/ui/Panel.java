@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.text.Text;
+import net.minecraft.text.OrderedText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
 import io.github.velowgaw.velow.Appearance;
@@ -17,6 +18,19 @@ final class Panel {
     private static final Identifier MONO = Identifier.of("velowclient", "mono");
     private static final Identifier ICONS = Identifier.of("velowclient", "icons.png");
     private static final Identifier LOGO = Identifier.of("velowclient", "icon.png");
+    private static final BoundedCache<String,Label> BODY_TEXT = new BoundedCache<>(192,s -> new Label(styled(s)));
+    private static final BoundedCache<String,Label> TITLES = new BoundedCache<>(128,s -> new Label(titled(s)));
+    private static final BoundedCache<String,Label> NUMBERS = new BoundedCache<>(64,s -> new Label(numbered(s)));
+
+    private static final class Label {
+        final Text text;
+        final int width;
+        int clippedAt = -1, shortenedWidth;
+        OrderedText clipped;
+        Label(Text text) { this.text = text; width = MinecraftClient.getInstance().textRenderer.getWidth(text); }
+    }
+
+    static void clearText() { BODY_TEXT.clear(); TITLES.clear(); NUMBERS.clear(); }
 
     private Panel() {}
     static Appearance.Theme palette() { return VelowClient.LOOK.theme(); }
@@ -31,16 +45,7 @@ final class Panel {
 
     static void box(DrawContext g, int x, int y, int w, int h, int color) {
         if (w < 1 || h < 1) return;
-        if (w < 12 || h < 12) { g.fill(x, y, x + w, y + h, color); return; }
-        g.fill(x + 5, y, x + w - 5, y + 1, color);
-        g.fill(x + 3, y + 1, x + w - 3, y + 2, color);
-        g.fill(x + 2, y + 2, x + w - 2, y + 3, color);
-        g.fill(x + 1, y + 3, x + w - 1, y + 5, color);
-        g.fill(x, y + 5, x + w, y + h - 5, color);
-        g.fill(x + 1, y + h - 5, x + w - 1, y + h - 3, color);
-        g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, color);
-        g.fill(x + 3, y + h - 2, x + w - 3, y + h - 1, color);
-        g.fill(x + 5, y + h - 1, x + w - 5, y + h, color);
+        g.fill(x, y, x + w, y + h, color);
     }
 
     static void icon(DrawContext g, int index, int x, int y, int size) {
@@ -57,41 +62,45 @@ final class Panel {
 
     static void heading(DrawContext g, String s, int x, int y) {
         g.drawText(MinecraftClient.getInstance().textRenderer,
-                titled(s), x, y, palette().text, false);
+                TITLES.get(s).text, x, y, palette().text, false);
     }
 
     static void label(DrawContext g, String s, int x, int y, int color) {
-        g.drawText(MinecraftClient.getInstance().textRenderer, styled(s), x, y, color, false);
+        g.drawText(MinecraftClient.getInstance().textRenderer, BODY_TEXT.get(s).text, x, y, color, false);
     }
     static void mono(DrawContext g, String s, int x, int y, int color) {
-        g.drawText(MinecraftClient.getInstance().textRenderer, numbered(s), x, y, color, false);
+        g.drawText(MinecraftClient.getInstance().textRenderer, NUMBERS.get(s).text, x, y, color, false);
     }
     static void monoCenter(DrawContext g, String s, int x, int y, int color) {
         var font = MinecraftClient.getInstance().textRenderer;
-        Text text = numbered(s);
-        g.drawText(font, text, x - font.getWidth(text) / 2, y - 4, color, false);
+        var label = NUMBERS.get(s);
+        g.drawText(font, label.text, x - label.width / 2, y - 4, color, false);
     }
 
     static void center(DrawContext g, String s, int x, int y, int color) {
         var font = MinecraftClient.getInstance().textRenderer;
-        Text text = styled(s);
-        g.drawText(font, text, x - font.getWidth(text) / 2, y - 4, color, false);
+        var label = BODY_TEXT.get(s);
+        g.drawText(font, label.text, x - label.width / 2, y - 4, color, false);
     }
 
     static void fit(DrawContext g, String s, int x, int y, int w, int color) {
-        fitText(g,styled(s),x,y,w,color);
+        fitText(g,BODY_TEXT.get(s),x,y,w,color);
     }
     static void fitHeading(DrawContext g, String s, int x, int y, int w, int color) {
-        fitText(g,titled(s),x,y,w,color);
+        fitText(g,TITLES.get(s),x,y,w,color);
     }
-    private static void fitText(DrawContext g, Text text, int x, int y, int w, int color) {
+    private static void fitText(DrawContext g, Label label, int x, int y, int w, int color) {
         if (w < 10) return;
         var font = MinecraftClient.getInstance().textRenderer;
-        if (font.getWidth(text) <= w) g.drawText(font, text, x, y, color, false);
+        if (label.width <= w) g.drawText(font, label.text, x, y, color, false);
         else {
-            var shortened = font.trimToWidth(text, w - 10);
-            g.drawText(font, Language.getInstance().reorder(shortened), x, y, color, false);
-            label(g, "...", x + font.getWidth(shortened), y, color);
+            if (label.clippedAt != w) {
+                var shortened = font.trimToWidth(label.text, w - 10);
+                label.clipped = Language.getInstance().reorder(shortened);
+                label.shortenedWidth = font.getWidth(shortened); label.clippedAt = w;
+            }
+            g.drawText(font, label.clipped, x, y, color, false);
+            label(g, "...", x + label.shortenedWidth, y, color);
         }
     }
 

@@ -13,6 +13,8 @@
 
 [1.5 in-game gallery and verification](docs/1.5/README.md) · [Archived 1.4 screenshots](docs/1.4/README.md). Images are unedited production captures, not mockups or physical-device benchmarks.
 
+> **1.6 is in development, not released:** menu batching/caching and frame-time diagnostics are under test. The reported vivo Y21 drops are not verified fixed. [Test method and limitations](docs/PERFORMANCE-1.6.md).
+
 ## Install
 
 1. Install Fabric Loader **0.20.1+** for **1.20.1, 1.21.1, 1.21.4 or 26.3** with the Java runtime listed below.

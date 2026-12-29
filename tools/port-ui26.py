@@ -16,6 +16,8 @@ for name in ('Panel', 'VelowScreen'):
         'net.minecraft.client.gui.widget.ClickableWidget': 'net.minecraft.client.gui.components.AbstractWidget',
         'net.minecraft.client.resource.language.I18n': 'net.minecraft.client.resources.language.I18n',
         'net.minecraft.text.Text': 'net.minecraft.network.chat.Component',
+        'net.minecraft.text.OrderedText': 'net.minecraft.util.FormattedCharSequence',
+        'OrderedText': 'FormattedCharSequence',
         'net.minecraft.util.Identifier': 'net.minecraft.resources.Identifier',
         'net.minecraft.util.Language': 'net.minecraft.locale.Language',
         'DrawContext': 'GuiGraphicsExtractor', 'MinecraftClient': 'Minecraft',
@@ -71,4 +73,4 @@ for name in ('Panel', 'VelowScreen'):
             'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y();')
         source = source.replace('.mouseClicked(x,localY,button)',
             '.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x,localY,event.buttonInfo()),doubleClick)')
-    (output / f'{name}.java').write_text('// Generated from the shared 1.5 workspace; edit its source, not this file.\n' + source)
+    (output / f'{name}.java').write_text('// Generated from the shared workspace; edit its source, not this file.\n' + source)

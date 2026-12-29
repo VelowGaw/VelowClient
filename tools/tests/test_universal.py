@@ -88,6 +88,8 @@ class UniversalTest(unittest.TestCase):
     def test_shared_resources_nested_jars_and_test_drivers_cannot_leak(self):
         for extra in ('assets/velowclient/icon.png', 'META-INF/jars/unexpected.jar',
                       'io/github/velowgaw/velow/SmokeClient.class',
+                      'io/github/velowgaw/velow/MenuBenchmark.class',
+                      'io/github/velowgaw/velow/MenuMetrics.class',
                       'io/github/velowgaw/velow/PeerCheck$Guest.class'):
             with self.subTest(extra=extra):
                 self.engine(self.targets[0], extra=extra)

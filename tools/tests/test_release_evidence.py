@@ -10,6 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release_evidence import collect
 from universal import RELEASE_TARGETS
+from menu_evidence import BASELINE_SHA256, SETTINGS
 
 
 class ReleaseEvidenceTest(unittest.TestCase):
@@ -21,11 +22,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
                          GITHUB_REPOSITORY='owner/repo', GITHUB_RUN_ID='123')
         env.start()
         self.addCleanup(env.stop)
-        (self.root / 'gradle.properties').write_text('mod_version=1.5\n')
+        (self.root / 'gradle.properties').write_text('mod_version=1.6\n')
         dist = self.root / 'dist'
         dist.mkdir()
-        (dist / 'VelowClient-1.5.jar').write_bytes(b'fixture-jar')
-        checksum = hashlib.sha256(b'fixture-jar').hexdigest() + '  VelowClient-1.5.jar\n'
+        (dist / 'VelowClient-1.6.jar').write_bytes(b'fixture-jar')
+        digest = hashlib.sha256(b'fixture-jar').hexdigest()
+        checksum = digest + '  VelowClient-1.6.jar\n'
         (dist / 'jar.sha256').write_text(checksum)
         for mc in RELEASE_TARGETS:
             game = self.game(mc)
@@ -42,6 +44,13 @@ class ReleaseEvidenceTest(unittest.TestCase):
                       for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') for enabled in (0, 1)]
             scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
             (game / 'scene.txt').write_text('\n'.join(scenes))
+            for label, version, sha256 in (('baseline', '1.5', BASELINE_SHA256), ('current', '1.6', digest)):
+                stats = {'frames': 480, 'cpu_ms': {'p50': 1.0, 'p95': 2.0},
+                         'frame_ms': {'p50': 10.0, 'p95': 20.0}, 'allocated_bytes': {'p50': 1024, 'p95': 2048}}
+                menu = {'schema': 1, 'release': version, 'minecraft': mc, 'sha256': sha256, 'settings': SETTINGS,
+                        'warmup_per_phase': 80, 'samples_per_phase': 240, 'cold_menu_cpu_ms': 10,
+                        'allocated_bytes_supported': True, 'blank': stats, 'menu': stats}
+                (game / f'menu-{label}.json').write_text(json.dumps(menu))
             tests = self.root / f'evidence/tests-{mc}/test-results/test'
             tests.mkdir(parents=True)
             (tests / 'TEST-fixture.xml').write_text('<testsuite tests="31" failures="0" errors="0" skipped="0"/>')
@@ -57,7 +66,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(report, json.loads(json.dumps(report)))
 
     def test_tampered_jar_is_rejected(self):
-        (self.root / 'dist/VelowClient-1.5.jar').write_bytes(b'changed-after-testing')
+        (self.root / 'dist/VelowClient-1.6.jar').write_bytes(b'changed-after-testing')
         with self.assertRaisesRegex(ValueError, 'checksum'):
             collect(self.root)
 
@@ -116,6 +125,66 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(0, native['peer_clients'])
         self.assertEqual({}, native['scenes'])
         self.assertEqual(13, native['screenshots'])
+
+    def test_both_menu_reports_are_required_for_every_engine(self):
+        for mc in RELEASE_TARGETS:
+            for label in ('baseline', 'current'):
+                with self.subTest(mc=mc, label=label):
+                    file = self.game(mc) / f'menu-{label}.json'
+                    original = file.read_text()
+                    file.unlink()
+                    with self.assertRaisesRegex(ValueError, 'menu benchmark'):
+                        collect(self.root)
+                    file.write_text(original)
+
+    def test_menu_benchmarks_pin_both_jars_engine_and_settings(self):
+        for label in ('baseline', 'current'):
+            file = self.game() / f'menu-{label}.json'
+            original = json.loads(file.read_text())
+            for key, value in (('sha256', 'wrong'), ('release', '0.1'), ('minecraft', '26.3'),
+                               ('settings', {**SETTINGS, 'fps_limit': 30}), ('warmup_per_phase', 0), ('samples_per_phase', 1)):
+                with self.subTest(label=label, key=key):
+                    file.write_text(json.dumps({**original, key: value}))
+                    with self.assertRaisesRegex(ValueError, 'menu benchmark'):
+                        collect(self.root)
+                    file.write_text(json.dumps(original))
+
+    def test_incomplete_nonfinite_and_inverted_menu_measurements_are_rejected(self):
+        file = self.game() / 'menu-current.json'
+        original = file.read_text()
+        for metric in ('cpu_ms', 'frame_ms', 'allocated_bytes'):
+            for value in (float('nan'), float('inf'), -1, None):
+                with self.subTest(metric=metric, value=value):
+                    data = json.loads(original)
+                    data['menu'][metric]['p95'] = value
+                    file.write_text(json.dumps(data))
+                    with self.assertRaisesRegex(ValueError, 'percentiles'):
+                        collect(self.root)
+        for group in ('menu', 'blank'):
+            data = json.loads(original)
+            data[group]['frames'] = 479
+            file.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, 'incomplete menu'):
+                collect(self.root)
+
+    def test_menu_regression_is_reported_instead_of_being_presented_as_a_boost(self):
+        file = self.game() / 'menu-current.json'
+        data = json.loads(file.read_text())
+        data['menu']['frame_ms']['p95'] = 40
+        file.write_text(json.dumps(data))
+        menu = collect(self.root)['engines'][2]['menu_benchmark']
+        self.assertEqual(2.0, menu['current_over_baseline']['frame_ms']['p95'])
+
+    def test_unsupported_allocation_measurements_are_explicit_not_fake_zeroes(self):
+        file = self.game() / 'menu-current.json'
+        data = json.loads(file.read_text())
+        data['allocated_bytes_supported'] = False
+        file.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'unsupported allocations'):
+            collect(self.root)
+        data['menu']['allocated_bytes'] = data['blank']['allocated_bytes'] = None
+        file.write_text(json.dumps(data))
+        collect(self.root)
 
 
 if __name__ == '__main__':

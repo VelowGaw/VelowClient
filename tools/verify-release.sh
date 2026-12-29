@@ -44,15 +44,15 @@ for mc in "$@"; do
     grep -Fq "$field" <<< "$engine" || { echo "$mc: missing $field" >&2; exit 1; }
   done
   contents=$(unzip -Z1 "$jar")
-  if grep -Eiq 'SmokeClient|RenderScene|ScenePlayer|PeerCheck|Test.class|astralite|oneclient|\.jar$|^assets/' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|Test.class|astralite|oneclient|\.jar$|^assets/' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
   fi
   if [[ $mc == 26.3 ]]; then
     grep -Fq '"environment":"client"' <<< "$engine"
     grep -Fxq 'velowclient26.mixins.json' <<< "$contents"
-    for file in VelowClient Settings RenderBudget Appearance Optimizer Badges Crowd BadgeSignal Presence \
-        SpatialIndex ChunkWork ui/Panel ui/VelowScreen ui/MenuAccess ui/MenuLayout ui/SettingsSearch \
+    for file in VelowClient Settings RenderBudget FrameTimes Appearance Optimizer Badges Crowd BadgeSignal Presence \
+        SpatialIndex ChunkWork ui/Panel ui/VelowScreen ui/MenuAccess ui/MenuLayout ui/SettingsSearch ui/BoundedCache \
         mixin/KeyboardMixin mixin/FrameMixin mixin/PlayerPartsAccess mixin/BadgeOptionsMixin \
         mixin/TabBadgeMixin mixin/PlayerLabelMixin mixin/PlayerDetailMixin mixin/ShadowMixin \
         mixin/ParticleManagerMixin mixin/WeatherMixin mixin/CloudMixin mixin/SoundMixin \
@@ -64,9 +64,9 @@ for mc in "$@"; do
   grep -Fq '"environment":"*"' <<< "$engine"
   grep -Fq '"main":["io.github.velowgaw.velow.BadgeRelay"]' <<< "$engine"
   refmap=$(unzip -p "$jar" 'VelowClient-refmap.json')
-  for file in VelowClient RenderBudget Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
+  for file in VelowClient RenderBudget FrameTimes Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
       BadgeRelay Badges BadgeClientPackets BadgePackets BadgeSignal Presence ChunkWork Crowd Appearance \
-      ui/MenuLayout ui/MenuAccess ui/SettingsSearch \
+      ui/MenuLayout ui/MenuAccess ui/SettingsSearch ui/BoundedCache \
       mixin/PlayerPartsAccess mixin/BadgeOptionsMixin \
       mixin/UploadAccess mixin/PlayerDetailMixin mixin/PlayerLabelMixin mixin/TabBadgeMixin \
       mixin/HitMarkMixin mixin/BlockDetailMixin \

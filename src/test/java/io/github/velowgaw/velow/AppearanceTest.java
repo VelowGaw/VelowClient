@@ -13,9 +13,9 @@ class AppearanceTest {
         assertEquals(Appearance.Theme.SLATE,look.theme());
         assertFalse(look.reducedMotion());
         for (var theme : Appearance.Theme.values()) {
-            look.theme(theme); look.effects(Appearance.Effects.OFF); look.save(path);
+            look.theme(theme); look.save(path);
             var restored = Appearance.load(path);
-            assertEquals(theme,restored.theme()); assertEquals(Appearance.Effects.OFF,restored.effects());
+            assertEquals(theme,restored.theme());
             var config = new Settings();
             for (var profile : Settings.Profile.values()) { config.apply(profile); assertEquals(theme,look.theme()); }
         }
@@ -43,10 +43,10 @@ class AppearanceTest {
         assertEquals(0xff94a3b8,theme.muted); assertEquals(0xff5e81ac,theme.accent);
         var look = new Appearance(); var settings = new Settings();
         settings.step(Settings.Option.BADGES,1); settings.step(Settings.Option.TAB_SIDE,1);
-        look.theme(Appearance.Theme.ROSE); look.effects(Appearance.Effects.ATMOSPHERE); look.toggleMotion(); look.uiScale(140);
+        look.theme(Appearance.Theme.ROSE); look.toggleMotion(); look.uiScale(140);
         settings.apply(Settings.Profile.BOOST);
         settings.apply(Settings.Profile.VANILLA); look.reset();
-        assertEquals(theme,look.theme()); assertEquals(Appearance.Effects.SOFT,look.effects());
+        assertEquals(theme,look.theme());
         assertFalse(look.reducedMotion()); assertTrue(settings.matches(Settings.Profile.VANILLA));
         assertEquals(Appearance.DEFAULT_UI_SCALE,look.uiScale());
         assertFalse(settings.enabled(Settings.Option.BADGES)); assertEquals(1,settings.get(Settings.Option.TAB_SIDE));
@@ -54,12 +54,12 @@ class AppearanceTest {
     @Test void uiSizeRoundTripsWithoutChangingOtherPreferences(@TempDir Path root) throws Exception {
         var path = root.resolve("appearance.properties");
         var look = new Appearance();
-        look.theme(Appearance.Theme.IRIS); look.effects(Appearance.Effects.OFF); look.toggleMotion();
+        look.theme(Appearance.Theme.IRIS); look.toggleMotion();
         for (int size = Appearance.MIN_UI_SCALE; size <= Appearance.MAX_UI_SCALE; size += 10) {
             look.uiScale(size); look.save(path);
             var restored = Appearance.load(path);
             assertEquals(size,restored.uiScale()); assertEquals(Appearance.Theme.IRIS,restored.theme());
-            assertEquals(Appearance.Effects.OFF,restored.effects()); assertTrue(restored.reducedMotion());
+            assertTrue(restored.reducedMotion());
         }
     }
     @Test void oldAndMalformedUiSizeSettingsRemainSafe(@TempDir Path root) throws Exception {
@@ -83,6 +83,16 @@ class AppearanceTest {
         }
         look.uiScale(Integer.MIN_VALUE); assertEquals(Appearance.MIN_UI_SCALE,look.uiScale());
         look.uiScale(Integer.MAX_VALUE); assertEquals(Appearance.MAX_UI_SCALE,look.uiScale());
+    }
+    @Test void legacyVfxPreferencesAreIgnoredWithoutLosingOtherChoices(@TempDir Path root) throws Exception {
+        var path = root.resolve("appearance.properties");
+        for (String effect : new String[]{"ATMOSPHERE","SOFT","OFF","broken"}) {
+            Files.writeString(path,"EFFECTS=" + effect + "\nTHEME=IRIS\nREDUCED_MOTION=true\nUI_SCALE=80\n");
+            var look = Appearance.load(path);
+            assertEquals(Appearance.Theme.IRIS,look.theme()); assertTrue(look.reducedMotion()); assertEquals(80,look.uiScale());
+            look.save(path);
+            assertFalse(Files.readString(path).contains("EFFECTS="));
+        }
     }
     private static double contrast(int a,int b) {
         return (luminance(a) + .05) / (luminance(b) + .05);

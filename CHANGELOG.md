@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6 — unreleased
+
+- Batch legacy menu fills/text instead of flushing each primitive; replace nine-piece rounded boxes with single rectangles. Modern/native engines keep their existing deferred rendering.
+- Bound and cache styled labels, measured widths, clipped text, translations and tooltip wrapping. Invalidate on menu initialization and language/resource reload; synchronize row hitboxes immediately after scrolling.
+- Remove decorative menu VFX and their controls, retaining themes, independent UI size and optional opening/closing/page animations. Ignore legacy `EFFECTS` values without losing other appearance preferences. Start opening transitions on the first visible frame.
+- Prime opt-in adaptive work relief before the first FPS sample, respecting explicit FPS limits without turning the adaptive target into a frame cap. Clear old pressure when the effective target changes.
+- Record bounded gameplay frame-time p50/p95 even with adaptation disabled. Preserve the last partial sample when opening Monitor and include real gameplay stalls above 500 ms; exclude menus/loading/background via lifecycle checks, not by deleting slow frames.
+- Require same-runner menu/control ABBA evidence against the checksum-pinned published 1.5 JAR for all four engines. Record CPU submission/extraction, total frame intervals and supported allocation counters separately; report regressions honestly. The release gate rejects missing reports, mismatched JARs/settings and incomplete/non-finite measurements.
+- **Not released or verified on physical Android hardware.** These changes do not establish that the vivo Y21 frame drops are fixed. See [test method and limits](docs/PERFORMANCE-1.6.md).
+
 ## 1.5 — UI refinement
 
 - Replace the rounded Jakarta menu face with bundled IBM Plex Sans Regular 400 / Medium 500; retain Geist Mono for counters.
