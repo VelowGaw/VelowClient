@@ -2,7 +2,8 @@
 import json
 import math
 
-BASELINE_SHA256 = '92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc'
+BASELINE_VERSION = '1.6'
+BASELINE_SHA256 = '6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a'
 SETTINGS = {'width': 720, 'height': 480, 'fps_limit': 260, 'vsync': False, 'profile': 'VANILLA'}
 
 
@@ -40,7 +41,7 @@ def measurement(path, minecraft, release, sha256):
 
 
 def compare(game, minecraft, version, sha256):
-    baseline = measurement(game / 'menu-baseline.json', minecraft, '1.5', BASELINE_SHA256)
+    baseline = measurement(game / 'menu-baseline.json', minecraft, BASELINE_VERSION, BASELINE_SHA256)
     current = measurement(game / 'menu-current.json', minecraft, version, sha256)
     ratios = {metric: {p: current['menu'][metric][p] / baseline['menu'][metric][p] for p in ('p50', 'p95')}
               for metric in ('cpu_ms', 'frame_ms')}

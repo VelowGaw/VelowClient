@@ -60,7 +60,7 @@ def collect(root=Path('.')):
                 raise ValueError(f'{mc}: failed, errored or skipped tests in {file.name}')
         if count == 0:
             raise ValueError(f'{mc}: no unit tests ran')
-        # The published 1.5 baseline has no 1.21.11 engine. Never invent a comparison.
+        # The published 1.6 baseline has no 1.21.11 engine. Never invent a comparison.
         menu = None if late else compare(game, mc, props['mod_version'], digest)
         if late:
             if '1.21.11 world, item coalescing, particles and relay badge opt-out passed' not in world:
@@ -107,7 +107,7 @@ if __name__ == '__main__':
                '| --- | ---: | ---: | ---: | ---: |']
     for engine in report['engines']:
         summary.append('| {minecraft} | {java} | {unit_tests} | {screenshots} | {peer_clients} |'.format(**engine))
-    summary.extend(['', '### Menu comparison: published 1.5 → candidate', '',
+    summary.extend(['', '### Menu comparison: published 1.6 → candidate', '',
                     '| Minecraft | CPU p95 (ms) | Frame interval p95 (ms) |',
                     '| --- | ---: | ---: |'])
     for engine in report['engines']:

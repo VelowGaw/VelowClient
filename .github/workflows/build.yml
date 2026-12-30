@@ -70,7 +70,7 @@ jobs:
           if-no-files-found: warn
 
   candidate:
-    name: Verified release candidate
+    name: Automated production candidate (not release approval)
     needs: [targets, universal, game, game12111, game26]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -225,19 +225,19 @@ jobs:
           (cd dist && sha256sum -c jar.sha256)
           ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke || ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke
           if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics)(\$.*)?\.class$'; then exit 1; fi
-      - name: Compare real menu frame times with the published 1.5 baseline (same runner)
+      - name: Compare real menu frame times with the published 1.6 baseline (same runner)
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ALSOFT_DRIVERS: 'null'
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p benchmark run/menu-baseline run/menu-current
-          gh release download v1.5 --repo "$GITHUB_REPOSITORY" --pattern VelowClient-1.5.jar --dir benchmark
-          echo '92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc  benchmark/VelowClient-1.5.jar' | sha256sum -c -
+          gh release download v1.6 --repo "$GITHUB_REPOSITORY" --pattern VelowClient-1.6.jar --dir benchmark
+          echo '6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a  benchmark/VelowClient-1.6.jar' | sha256sum -c -
           for label in baseline current; do
             printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > "run/menu-$label/options.txt"
             jar="$PWD/dist/VelowClient-$(sed -n 's/^mod_version=//p' gradle.properties).jar"
-            if [ "$label" = baseline ]; then jar="$PWD/benchmark/VelowClient-1.5.jar"; fi
+            if [ "$label" = baseline ]; then jar="$PWD/benchmark/VelowClient-1.6.jar"; fi
             digest=$(sha256sum "$jar" | cut -d ' ' -f 1)
             timeout --kill-after=20s 3m xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew testUniversal -Pmc=${{ matrix.mc }} -Psmoke -PmenuBenchmark -PbenchLabel="$label" -PbenchSha256="$digest" -PtestJar="$jar"
             cp "run/menu-$label/menu-$label.json" run/
@@ -395,7 +395,7 @@ jobs:
           grep -Fx 'Java 25' run/world-check.txt
           grep -Fx 'Engine 26.3' run/world-check.txt
           cp ../dist/jar.sha256 run/
-      - name: Compare native menu extraction and frame times against 1.5 (same runner)
+      - name: Compare native menu extraction and frame times against 1.6 (same runner)
         working-directory: next
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -405,12 +405,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p benchmark run/menu-baseline run/menu-current
-          gh release download v1.5 --repo "$GITHUB_REPOSITORY" --pattern VelowClient-1.5.jar --dir benchmark
-          echo '92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc  benchmark/VelowClient-1.5.jar' | sha256sum -c -
+          gh release download v1.6 --repo "$GITHUB_REPOSITORY" --pattern VelowClient-1.6.jar --dir benchmark
+          echo '6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a  benchmark/VelowClient-1.6.jar' | sha256sum -c -
           for label in baseline current; do
             printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > "run/menu-$label/options.txt"
             jar="$PWD/../dist/VelowClient-$(sed -n 's/^mod_version=//p' ../gradle.properties).jar"
-            if [ "$label" = baseline ]; then jar="$PWD/benchmark/VelowClient-1.5.jar"; fi
+            if [ "$label" = baseline ]; then jar="$PWD/benchmark/VelowClient-1.6.jar"; fi
             digest=$(sha256sum "$jar" | cut -d ' ' -f 1)
             timeout --kill-after=20s 3m xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew testPort -PmenuBenchmark -PbenchLabel="$label" -PbenchSha256="$digest" -PtestJar="$jar"
             cp "run/menu-$label/menu-$label.json" run/

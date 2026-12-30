@@ -45,12 +45,12 @@ final class PeerCheck {
             return;
         }
         if (client.getOverlay() != null) return;
-        if (host && !creating && client.currentScreen instanceof TitleScreen) {
+        if (host && !creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
             creating = true;
-            SmokeClient.openWorldCreator(client);
+            IntegrationCheck.openWorldCreator(client);
         } else if (host && !started && client.currentScreen instanceof CreateWorldScreen create) {
             started = true;
-            SmokeClient.createWorld(create);
+            IntegrationCheck.createWorld(create);
         }
         if (client.player == null || client.world == null || client.currentScreen != null) return;
         if (BadgeClientPackets.supported()) throw new AssertionError("Relay still available");

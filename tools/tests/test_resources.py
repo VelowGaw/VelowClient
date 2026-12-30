@@ -73,7 +73,7 @@ class ResourcesTest(unittest.TestCase):
 
     def test_separate_benchmark_driver_accepts_the_pinned_baseline_and_candidate(self):
         driver = json.loads((ROOT / 'src/smoke/resources/fabric.mod.json').read_text())
-        self.assertEqual(['1.5', '${release}'], driver['depends']['velowclient'])
+        self.assertEqual(['1.6', '${release}'], driver['depends']['velowclient'])
         self.assertEqual('${mc}', driver['depends']['minecraft'])
         self.assertEqual('velowclient_test', driver['id'])
 

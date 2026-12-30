@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release_evidence import collect
 from universal import RELEASE_TARGETS
-from menu_evidence import BASELINE_SHA256, SETTINGS
+from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 
 
 class ReleaseEvidenceTest(unittest.TestCase):
@@ -44,7 +44,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
                       for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') for enabled in (0, 1)]
             scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
             (game / 'scene.txt').write_text('\n'.join(scenes))
-            for label, version, sha256 in (('baseline', '1.5', BASELINE_SHA256), ('current', '1.6', digest)):
+            for label, version, sha256 in (('baseline', BASELINE_VERSION, BASELINE_SHA256), ('current', '1.6', digest)):
                 stats = {'frames': 480, 'cpu_ms': {'p50': 1.0, 'p95': 2.0},
                          'frame_ms': {'p50': 10.0, 'p95': 20.0}, 'allocated_bytes': {'p50': 1024, 'p95': 2048}}
                 menu = {'schema': 1, 'release': version, 'minecraft': mc, 'sha256': sha256, 'settings': SETTINGS,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0 — unreleased development
+
+- Add a Velow-branded home screen, searchable modules workspace and draggable/resizable HUD editor; preserve 1.6 settings and all eight Velow palettes.
+- Add opt-in HUD and gameplay utilities, with cached 5 Hz sampling, immutable active-module snapshots and no painting for disabled HUDs. Count physical CPS from input callbacks rather than losing fast clicks between ticks.
+- Add the 1.21.11 engine to universal packaging and production tests; fix its moved skin-layer accessor. Adapt SDL keyboard/mouse constants on 26.3 instead of reusing GLFW numbers.
+- Isolate new integration classes from the older-JAR benchmark bootstrap. Compare menus against the checksum-pinned **1.6**, not an older 1.5 baseline.
+- Inventory all **41 supplied FastClient modules** and explicitly record unfinished features/settings. No FastClient assets, accounts or external user-ping service are reused.
+- **Not released:** full feature parity, newer-engine optimization/peer coverage and physical Android/PC performance checks are still pending. See [2.0 status](docs/2.0/README.md).
+
 ## 1.6 — 2026-12-30
 
 - Batch legacy menu fills/text instead of flushing each primitive; replace nine-piece rounded boxes with single rectangles. Modern/native engines keep their existing deferred rendering.

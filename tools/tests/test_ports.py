@@ -41,6 +41,12 @@ class PortsTest(unittest.TestCase):
             editor = (Path(output) / 'io/github/velowgaw/velow/ui/HudEditorScreen.java').read_text()
             self.assertIn('logicalButton(event.button())', editor)
 
+    def test_late_badge_accessor_uses_the_new_declaring_class_and_field(self):
+        source = (ROOT / 'late/src/main/java/io/github/velowgaw/velow/mixin/PlayerPartsAccess.java').read_text()
+        self.assertIn('@Mixin(PlayerLikeEntity.class)', source)
+        self.assertIn('@Accessor("PLAYER_MODE_CUSTOMIZATION_ID")', source)
+        self.assertNotIn('PLAYER_MODEL_PARTS', source)
+
 
 if __name__ == '__main__':
     unittest.main()
