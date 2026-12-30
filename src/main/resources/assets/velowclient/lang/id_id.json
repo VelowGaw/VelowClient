@@ -17,6 +17,7 @@
   "velow.disable.modules": "Matikan semua modul",
   "velow.modules.local": "Opsional · tersimpan lokal · atur tombol di Kontrol Minecraft",
   "velow.vanilla.menu": "Menu Vanilla",
+  "velow.home.menu": "Menu utama Velow",
   "velow.home.caption": "HUD pilihanmu. Pengaturanmu. Satu klien.",
   "velow.module.fps": "FPS",
   "velow.module.fps.desc": "Frame rate game terbaru",

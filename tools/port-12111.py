@@ -12,6 +12,11 @@ excluded={'FrameMixin','UploadAccess','SpawnerMixin','WeatherMixin','ShadowMixin
 for path,source in sources.items():
     name=path.stem
     if name in excluded:
+        stale=output/path
+        if stale.exists():
+            if not stale.read_text().startswith('// Generated from shared sources;'):
+                raise ValueError(f'Refusing to remove unrecognized generated output: {stale}')
+            stale.unlink()
         continue
     replacements={
         'EntityRenderDispatcher':'EntityRenderManager',
@@ -45,8 +50,11 @@ for path,source in sources.items():
         '"category.velowclient"':'category',
     }
     if name=='PlayerDetailMixin':
-        replacements.update({'net.minecraft.client.network.AbstractClientPlayerEntity':'net.minecraft.entity.PlayerLikeEntity',
-            'AbstractClientPlayerEntity':'PlayerLikeEntity','Lnet/minecraft/client/network/AbstractClientPlayerEntity;':'Lnet/minecraft/entity/PlayerLikeEntity;'})
+        # Descriptor substitutions must run before replacing the unqualified class
+        # name; otherwise an invalid client/network/PlayerLikeEntity target survives.
+        replacements.update({'Lnet/minecraft/client/network/AbstractClientPlayerEntity;':'Lnet/minecraft/entity/PlayerLikeEntity;',
+            'net.minecraft.client.network.AbstractClientPlayerEntity':'net.minecraft.entity.PlayerLikeEntity',
+            'AbstractClientPlayerEntity':'PlayerLikeEntity'})
     if name=='ClientTools':
         replacements.update({
             'import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;':'import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;',

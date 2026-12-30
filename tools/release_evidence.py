@@ -40,6 +40,8 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing UI interaction checks')
         if '2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed' not in world:
             raise ValueError(f'{mc}: missing 2.0 module interaction checks')
+        if 'All opt-in HUD samplers and client daylight passed' not in world:
+            raise ValueError(f'{mc}: missing HUD sampler/daylight checks')
         peers = () if native or late else (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
                 ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay'))

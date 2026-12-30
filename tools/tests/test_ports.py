@@ -52,6 +52,41 @@ class PortsTest(unittest.TestCase):
         self.assertNotIn('if(y<36)', source)
         self.assertIn('if(super.mouseClicked(x,y,button)) return true;', source)
 
+    def test_late_crowd_descriptor_uses_the_declaring_package(self):
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], check=True)
+            source = (Path(output) / 'io/github/velowgaw/velow/mixin/PlayerDetailMixin.java').read_text()
+            self.assertIn('updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;', source)
+            self.assertIn('import net.minecraft.entity.PlayerLikeEntity;', source)
+            self.assertIn('velow$detail(PlayerLikeEntity player,', source)
+            self.assertNotIn('AbstractClientPlayerEntity', source)
+            self.assertNotIn('client/network/PlayerLikeEntity', source)
+
+    def test_late_adapter_removes_only_its_own_obsolete_generated_overrides(self):
+        with tempfile.TemporaryDirectory() as output:
+            old = Path(output) / 'io/github/velowgaw/velow/mixin/PlayerPartsAccess.java'
+            old.parent.mkdir(parents=True)
+            old.write_text('// Generated from shared sources; edit the source or adapter.\nold output')
+            subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], check=True)
+            self.assertFalse(old.exists())
+            old.write_text('// user-owned file')
+            result = subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], capture_output=True)
+            self.assertNotEqual(0, result.returncode)
+            self.assertEqual('// user-owned file', old.read_text())
+
+    def test_late_adapter_is_repeatable_without_rewriting_unrelated_files(self):
+        with tempfile.TemporaryDirectory() as output:
+            command = [sys.executable, str(ROOT / 'tools/port-12111.py'), output]
+            subprocess.run(command, check=True)
+            root = Path(output)
+            first = {file.relative_to(root): file.read_bytes() for file in root.rglob('*.java')}
+            custom = root / 'Custom.java'
+            custom.write_text('// user-owned file')
+            subprocess.run(command, check=True)
+            second = {file.relative_to(root): file.read_bytes() for file in root.rglob('*.java') if file != custom}
+            self.assertEqual(first, second)
+            self.assertEqual('// user-owned file', custom.read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

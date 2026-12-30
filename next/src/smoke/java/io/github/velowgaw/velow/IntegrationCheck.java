@@ -105,6 +105,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 if(!ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.FPS)
                         || ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+                checkHomePreference(hub);
             }
             if(moduleTicks==5){capture(game,"modules.png");press(hub,"Edit HUD layout");}
             if(moduleTicks==6 && checkedModules)hub.onClose();
@@ -120,14 +121,26 @@ public final class IntegrationCheck implements ClientModInitializer {
             ui.setWorldType(ui.getNormalPresetList().stream().filter(t -> t.preset() != null && t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
             press(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString());
         } else if (game.level != null && game.player != null && screen == null) {
-            if (++worldTicks < 40) return;
+            if(++worldTicks==5)for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
+            if (worldTicks < 40) return;
             if(worldTicks==40)checkWorld(game);
             if(!checkedModules)throw new AssertionError("Module workspace not tested");
             if(worldTicks==40)capture(game,"hud.png");
             if (worldTicks<45 || captures < 17) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
+        }
+    }
+    private static void checkHomePreference(Screen screen) {
+        for(int i=0;i<2;i++) {
+            boolean before=ClientTools.OPTIONS.home();
+            press(screen,"Velow home menu · "+(before?"On":"Off"));
+            if(ClientTools.OPTIONS.home()==before)throw new AssertionError("Home menu toggle did not change");
+            try {
+                if(io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).home()==before)
+                    throw new AssertionError("Home menu preference did not persist");
+            } catch(IOException e){throw new UncheckedIOException(e);}
         }
     }
     private static void checkHudDrag(Minecraft game) {
@@ -154,6 +167,13 @@ public final class IntegrationCheck implements ClientModInitializer {
         });
     }
     private static void checkWorld(Minecraft game) {
+        for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values())if(feature.hud() && ClientTools.lines(feature).length==0)
+            throw new AssertionError("HUD sampler produced no lines: "+feature);
+        long originalTime=game.level.getOverworldClockTime();
+        ClientTools.OPTIONS.set(io.github.velowgaw.velow.modules.Modules.Feature.DAYLIGHT,true);
+        if(Math.floorMod(game.level.getOverworldClockTime(),24000)!=6000)throw new AssertionError("Native daylight did not affect the visual clock");
+        ClientTools.OPTIONS.set(io.github.velowgaw.velow.modules.Modules.Feature.DAYLIGHT,false);
+        if(game.level.getOverworldClockTime()!=originalTime)throw new AssertionError("Disabling daylight did not restore the native world clock");
         var camera = game.gameRenderer.mainCamera();
         var pos = camera.position();
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}) {

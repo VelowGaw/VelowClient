@@ -83,6 +83,9 @@ public final class IntegrationCheck implements ClientModInitializer {
             if (client.world != null && client.player != null && client.gameRenderer.getCamera().isReady()) {
                 if (stage == 0 && client.currentScreen != null) return;
                 worldTicks++;
+                if(stage==0 && worldTicks==5) {
+                    for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values()) if(feature.hud()) ClientTools.OPTIONS.set(feature,true);
+                }
                 switch (stage) {
                     case 0 -> {
                         if (worldTicks < 30) return;
@@ -306,6 +309,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     if(!ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.FPS)
                             || ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+                    checkHomePreference(hub);
                 }
                 if(moduleTicks==5){capture(client,"modules.png");press(hub,"Edit HUD layout");}
                 if(moduleTicks==6 && checkedModules)client.currentScreen.close();
@@ -317,6 +321,18 @@ public final class IntegrationCheck implements ClientModInitializer {
                 createWorld(create);
             }
         });
+    }
+
+    private static void checkHomePreference(Screen screen) {
+        for(int i=0;i<2;i++) {
+            boolean before=ClientTools.OPTIONS.home();
+            press(screen,"Velow home menu · "+(before?"On":"Off"));
+            if(ClientTools.OPTIONS.home()==before)throw new AssertionError("Home menu toggle did not change");
+            try {
+                if(io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).home()==before)
+                    throw new AssertionError("Home menu preference did not persist");
+            } catch(IOException e){throw new UncheckedIOException(e);}
+        }
     }
 
     private static void checkHudDrag(MinecraftClient c) {
@@ -436,9 +452,17 @@ public final class IntegrationCheck implements ClientModInitializer {
         report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
         report.append("UI search, reset and tap access passed\n");
         if(!checkedModules)throw new AssertionError("Module workspace not tested");
+        for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values()) if(feature.hud() && ClientTools.lines(feature).length==0)
+            throw new AssertionError("HUD sampler produced no lines: "+feature);
         capture(client,"hud.png");
+        long originalTime=client.world.getTimeOfDay();
+        ClientTools.OPTIONS.set(io.github.velowgaw.velow.modules.Modules.Feature.DAYLIGHT,true);
+        if(Math.floorMod(client.world.getTimeOfDay(),24000)!=6000)throw new AssertionError("Client daylight did not affect the visual clock");
+        ClientTools.OPTIONS.set(io.github.velowgaw.velow.modules.Modules.Feature.DAYLIGHT,false);
+        if(client.world.getTimeOfDay()!=originalTime)throw new AssertionError("Disabling daylight did not restore the world clock");
         ClientTools.OPTIONS.disableAll();
         report.append("2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");
+        report.append("All opt-in HUD samplers and client daylight passed\n");
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;

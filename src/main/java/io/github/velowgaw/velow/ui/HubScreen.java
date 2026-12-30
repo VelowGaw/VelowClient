@@ -35,9 +35,13 @@ public final class HubScreen extends ScreenBase {
         int i=1;for(var g:Group.values()) {var selected=g;control(left+i++*(bw+5),46,bw,24,tr("group."+g.name().toLowerCase(java.util.Locale.ROOT)),()->select(selected));}
         control(left,76,content/2-4,22,tr("search")+" "+query,()->{focus=1;});
         control(left+content/2+4,76,content/2-4,22,tr("quick.message")+" "+ClientTools.OPTIONS.quickText(),()->{focus=2;});
-        control(left,103,content/3-4,20,tr("optimizer"),()->client.setScreen(new VelowScreen(this)));
-        control(left+content/3,103,content/3-4,20,tr("hud.editor"),()->client.setScreen(new HudEditorScreen(this)));
-        control(left+content*2/3,103,content/3,20,tr("disable.modules"),()->{ClientTools.OPTIONS.disableAll();saved=ClientTools.save();});
+        int quarter=content/4;
+        control(left,103,quarter-4,20,tr("optimizer"),()->client.setScreen(new VelowScreen(this)));
+        control(left+quarter,103,quarter-4,20,tr("hud.editor"),()->client.setScreen(new HudEditorScreen(this)));
+        control(left+quarter*2,103,quarter-4,20,tr("home.menu")+" · "+tr(ClientTools.OPTIONS.home()?"on":"off"),()->{
+            ClientTools.OPTIONS.toggleHome();saved=ClientTools.save();clearAndInit();
+        });
+        control(left+quarter*3,103,content-quarter*3,20,tr("disable.modules"),()->{ClientTools.OPTIONS.disableAll();saved=ClientTools.save();});
         var features=new ArrayList<Feature>();
         for(var f:Feature.values()) if((group==null || f.group==group) && SettingsSearch.matches(query,ClientTools.displayName(f),tr("module."+f.key()+".desc"))) features.add(f);
         int cardW=(content-(columns-1)*6)/columns;
@@ -54,6 +58,8 @@ public final class HubScreen extends ScreenBase {
                         fit(g,tr("module."+f.key()+".desc"),x+10,y+29,b-20,c.muted);
                         label(g,tr(on?"on":"off"),x+10,y+45,on?c.accent:c.muted);
                     },()->{focus=0;ClientTools.OPTIONS.toggle(f);saved=ClientTools.save();});
+            card.visible=card.getY()+card.getHeight()>top && card.getY()<bottom;
+            card.active=card.visible;
             cards.add(card);addDrawableChild(card);
         }
         if(maxScroll>0) {

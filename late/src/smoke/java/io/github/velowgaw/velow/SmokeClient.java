@@ -66,6 +66,7 @@ public final class SmokeClient implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.MOBILE);
                 if(!ClientTools.OPTIONS.enabled(Feature.FPS)||ClientTools.OPTIONS.enabled(Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+                checkHomePreference(s);
             }
             if(hubTicks==5)capture(c,"modules.png");
             if(hubTicks==10)press(s,"Edit HUD layout");
@@ -81,11 +82,23 @@ public final class SmokeClient implements ClientModInitializer {
             creator.setWorldType(creator.getNormalWorldTypes().stream().filter(t->t.preset()!=null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
             press(s,Text.translatable("selectWorld.create").getString());
         }else if(c.world!=null && c.player!=null && s==null){
-            if(++worldTicks==40){checkWorld(c);capture(c,"hud.png");}
+            if(++worldTicks==5)for(var feature:Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
+            if(worldTicks==40){checkWorld(c);capture(c,"hud.png");}
             if(worldTicks<45 || captures<17)return;
             if(!checkedModules)throw new AssertionError("Modules untested");
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");}
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
+        }
+    }
+    private static void checkHomePreference(Screen screen){
+        for(int i=0;i<2;i++){
+            boolean before=ClientTools.OPTIONS.home();
+            press(screen,"Velow home menu · "+(before?"On":"Off"));
+            if(ClientTools.OPTIONS.home()==before)throw new AssertionError("Home menu toggle did not change");
+            try{
+                if(io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).home()==before)
+                    throw new AssertionError("Home menu preference did not persist");
+            }catch(IOException e){throw new UncheckedIOException(e);}
         }
     }
     private static void checkHudDrag(MinecraftClient c){
@@ -104,6 +117,12 @@ public final class SmokeClient implements ClientModInitializer {
         }catch(IOException e){throw new UncheckedIOException(e);}
     }
     private static void checkWorld(MinecraftClient c){
+        for(var feature:Feature.values())if(feature.hud() && ClientTools.lines(feature).length==0)throw new AssertionError("HUD sampler produced no lines: "+feature);
+        long originalTime=c.world.getTimeOfDay();
+        ClientTools.OPTIONS.set(Feature.DAYLIGHT,true);
+        if(Math.floorMod(c.world.getTimeOfDay(),24000)!=6000)throw new AssertionError("Client daylight did not affect the visual clock");
+        ClientTools.OPTIONS.set(Feature.DAYLIGHT,false);
+        if(c.world.getTimeOfDay()!=originalTime)throw new AssertionError("Disabling daylight did not restore the world clock");
         var pos=c.gameRenderer.getCamera().getCameraPos();
         for(var profile:new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}){
             VelowClient.SETTINGS.apply(profile);VelowClient.BUDGET.reset();Optimizer.beginFrame();int accepted=0;

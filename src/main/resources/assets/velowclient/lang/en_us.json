@@ -17,6 +17,7 @@
   "velow.disable.modules": "Disable all modules",
   "velow.modules.local": "Opt-in · saved locally · bind keys in Minecraft Controls",
   "velow.vanilla.menu": "Vanilla menu",
+  "velow.home.menu": "Velow home menu",
   "velow.home.caption": "Your HUD. Your settings. One client.",
   "velow.module.fps": "FPS",
   "velow.module.fps.desc": "Recent game frame rate",
