@@ -62,6 +62,14 @@ public final class ClientTools {
     }
     public static String[] lines(Feature f) { return LINES.getOrDefault(f,EMPTY); }
     public static String displayName(Feature f) { return net.minecraft.client.resource.language.I18n.translate("velow.module."+f.key()); }
+    /** One eligibility policy for replacing Vanilla and painting the replacement. */
+    public static boolean customCrosshair() {
+        if(!OPTIONS.enabled(Feature.CROSSHAIR))return false;
+        var c=MinecraftClient.getInstance();
+        return c.world!=null && c.player!=null && c.currentScreen==null && c.getOverlay()==null
+                && !c.options.hudHidden && !c.player.isSpectator()
+                && c.options.getPerspective()==net.minecraft.client.option.Perspective.FIRST_PERSON;
+    }
     public static double zoomFov(double original) {
         if (!OPTIONS.enabled(Feature.ZOOM)) { clearZoom(); return original; }
         var c=MinecraftClient.getInstance();

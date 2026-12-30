@@ -27,9 +27,10 @@ import java.nio.file.Path;
 
 /** CI-only, separate production test mod. Never packaged with the engine. */
 public final class IntegrationCheck implements ClientModInitializer {
-    private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks,zoomSettingsTicks;
-    private boolean checkedModules,checkedZoomSettings,checkedWorld;
+    private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks,zoomSettingsTicks,crosshairSettingsTicks;
+    private boolean checkedModules,checkedZoomSettings,checkedCrosshairSettings,checkedWorld;
     private ZoomCheck zoom;
+    private CrosshairCheck crosshair;
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || FabricLoader.getInstance().isDevelopmentEnvironment()) throw new AssertionError("Production CI only");
@@ -46,6 +47,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         if (done) return;
         if (++tick > 3600) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
+        if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         var screen = game.gui.screen();
         if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
             if(++homeTicks<6)return;
@@ -109,9 +111,11 @@ public final class IntegrationCheck implements ClientModInitializer {
                 checkHomePreference(hub);
             }
             if(moduleTicks==5){capture(game,"modules.png");clickModuleControl(game,"Comfort");clickModuleControl(game,"Settings · Zoom");}
-            if(moduleTicks==6)press(hub,"Edit HUD layout");
-            if(moduleTicks==7 && checkedModules)hub.onClose();
-        } else if(screen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen){
+            if(moduleTicks==6)clickModuleControl(game,"Settings · Crosshair");
+            if(moduleTicks==7)press(hub,"Edit HUD layout");
+            if(moduleTicks==8 && checkedModules)hub.onClose();
+        } else if(screen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen settings
+                && settings.feature()==io.github.velowgaw.velow.modules.Modules.Feature.ZOOM){
             if(++zoomSettingsTicks==1){
                 ZoomCheck.editSettings(name->clickModuleControl(game,name));
                 int scale=game.options.guiScale().get();
@@ -126,6 +130,21 @@ public final class IntegrationCheck implements ClientModInitializer {
             }
             if(zoomSettingsTicks==5)capture(game,"zoom-settings.png");
             if(zoomSettingsTicks==6){ZoomCheck.resetSettings(name->clickModuleControl(game,name));checkedZoomSettings=true;clickModuleControl(game,"Close");}
+        } else if(screen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen){
+            if(++crosshairSettingsTicks==1){
+                CrosshairCheck.editSettings(name->clickModuleControl(game,name),text->{for(char letter:text.toCharArray())game.gui.screen().charTyped(new net.minecraft.client.input.CharacterEvent(letter));});
+                clickModuleControl(game,"Shape");int scale=game.options.guiScale().get();
+                for(int size:new int[]{1,3}){
+                    game.options.guiScale().set(size);game.resizeGui();
+                    clickModuleControl(game,"Increase crosshair size");clickModuleControl(game,"Decrease crosshair size");
+                }
+                game.options.guiScale().set(scale);game.resizeGui();
+                clickModuleControl(game,"Close");clickModuleControl(game,"Settings · Crosshair");
+                CrosshairCheck.settings(io.github.velowgaw.velow.modules.CrosshairSettings.Style.SQUARE,7,1.5,3,0x18d25a);
+                clickModuleControl(game,"Color");
+            }
+            if(crosshairSettingsTicks==5)capture(game,"crosshair-settings.png");
+            if(crosshairSettingsTicks==6){CrosshairCheck.resetSettings(name->clickModuleControl(game,name));checkedCrosshairSettings=true;clickModuleControl(game,"Close");}
         } else if(screen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor){
             if(editorTicks==0)checkHudDrag(game);
             if(++editorTicks==5){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
@@ -140,14 +159,34 @@ public final class IntegrationCheck implements ClientModInitializer {
         } else if (game.level != null && game.player != null && screen == null) {
             if(++worldTicks==5)for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
             if(worldTicks>=20 && !checkZoom(game))return;
+            if(worldTicks>=20 && !checkCrosshair(game))return;
             if (worldTicks < 40) return;
-            if(!checkedModules || !checkedZoomSettings)throw new AssertionError("Module workspace or zoom settings not tested");
+            if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Module workspace, zoom or crosshair settings not tested");
             if(!checkedWorld){checkWorld(game);capture(game,"hud.png");checkedWorld=true;return;}
             if (captures < 18) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
+    }
+    private boolean checkCrosshair(Minecraft game){
+        if(crosshair==null){
+            var camera=game.options.getCameraType();boolean hidden=game.gui.hud.isHidden();float pitch=game.player.getXRot();
+            crosshair=new CrosshairCheck(new CrosshairCheck.Driver(){
+                public void mode(int phase){
+                    game.options.setCameraType(phase==8?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
+                    CrosshairCheck.nativeHidden(game.gui.hud,phase==0 || phase==9);game.player.setXRot(-90);
+                    game.gui.setScreen(phase==10?new io.github.velowgaw.velow.ui.HubScreen(null):null);
+                }
+                public int guiWidth(){return game.getWindow().getGuiScaledWidth();}
+                public int guiHeight(){return game.getWindow().getGuiScaledHeight();}
+                public void capture(String name,Runnable verify){
+                    Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(),image->{try(image){image.writeToFile(Path.of(name));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();});
+                }
+                public void restore(){game.gui.setScreen(null);game.options.setCameraType(camera);CrosshairCheck.nativeHidden(game.gui.hud,hidden);game.player.setXRot(pitch);}
+            });
+        }
+        return crosshair.tick();
     }
     private boolean checkZoom(Minecraft game){
         if(zoom==null){

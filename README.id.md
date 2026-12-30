@@ -25,6 +25,7 @@ VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimi
 - Menu utama Velow dapat dimatikan/dinyalakan; pencarian modul, HUD geser/resize, bahasa Indonesia/Inggris, delapan tema. Preferensi optimizer/tema/tag 1.6 dipertahankan.
 - HUD FPS/koordinat/ping/memori/CPS dan utilitas sprint, sneak, zoom, kamera cedera, chat serta peringatan alat bersifat opsional. Tag TAB/nametag punya posisi terpisah dan opt-out.
 - Pengaturan zoom: **1,5–10×** per 0,5×, aktivasi tahan/sakelar dan transisi **180 ms** opsional. Default tetap tahan 3× tanpa animasi; mengedit/reset pengaturan tidak menyalakan modul atau mengubah FOV Minecraft tersimpan. [Cakupan verifikasi terbaru](docs/2.0/README.md#configurable-zoom-continuation).
+- Pengaturan crosshair kini mencakup silang/titik/lingkaran/kotak, ukuran, ketebalan setengah piksel, jarak tengah serta warna RGB/hex tepat dengan pratinjau tanpa menyalakan modul. Geometri dicache agar tidak dihitung ulang setiap frame. **Verifikasi kelanjutan ini masih menunggu CI**; lihat [cakupan crosshair](docs/2.0/README.md#configurable-crosshair-continuation).
 - **Right Shift** / tombol **VelowClient** membuka optimizer; **Modul & HUD** membuka workspace.
 
 ## Status yang sebenarnya

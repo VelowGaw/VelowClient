@@ -15,14 +15,11 @@ public final class HudOverlay {
     public static void render(DrawContext g) {
         var c=MinecraftClient.getInstance();
         if(c.world==null || c.player==null || c.options.hudHidden || c.currentScreen instanceof HudEditorScreen) return;
-        if(ClientTools.OPTIONS.hud().isEmpty() && ClientTools.warning.isEmpty() && !ClientTools.OPTIONS.enabled(Feature.CROSSHAIR)) return;
-        paint(g,c.getWindow().getScaledWidth(),c.getWindow().getScaledHeight(),false);
-        if(ClientTools.OPTIONS.enabled(Feature.CROSSHAIR) && c.currentScreen==null
-                && c.options.getPerspective()==net.minecraft.client.option.Perspective.FIRST_PERSON && !c.player.isSpectator()) {
-            int x=c.getWindow().getScaledWidth()/2,y=c.getWindow().getScaledHeight()/2;
-            box(g,x-4,y,3,1,palette().accent);box(g,x+2,y,3,1,palette().accent);
-            box(g,x,y-4,1,3,palette().accent);box(g,x,y+2,1,3,palette().accent);
-        }
+        // Crosshair-only users must not pay for the HUD batching lambda/matrix/text path.
+        if(!ClientTools.OPTIONS.hud().isEmpty() || !ClientTools.warning.isEmpty())
+            paint(g,c.getWindow().getScaledWidth(),c.getWindow().getScaledHeight(),false);
+        if(ClientTools.customCrosshair())CrosshairPainter.draw(g,ClientTools.OPTIONS.crosshair(),
+                c.getWindow().getScaledWidth()/2,c.getWindow().getScaledHeight()/2);
     }
     static int itemWidth(Feature f) {
         String[] lines=ClientTools.lines(f);

@@ -26,9 +26,10 @@ import java.io.UncheckedIOException;
 
 /** Production-only 1.21.11 smoke driver. Not included in the release engine. */
 public final class SmokeClient implements ClientModInitializer {
-    private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures,zoomSettingsTicks;
-    private boolean opened,creating,worldStarted,checkedModules,checkedZoomSettings,checkedWorld,done;
+    private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures,zoomSettingsTicks,crosshairSettingsTicks;
+    private boolean opened,creating,worldStarted,checkedModules,checkedZoomSettings,checkedCrosshairSettings,checkedWorld,done;
     private ZoomCheck zoom;
+    private CrosshairCheck crosshair;
     @Override public void onInitializeClient(){
         var loader=FabricLoader.getInstance();
         if(loader.isDevelopmentEnvironment() || !"true".equals(System.getenv("GITHUB_ACTIONS")))throw new AssertionError("Production CI only");
@@ -40,6 +41,7 @@ public final class SmokeClient implements ClientModInitializer {
     private void tick(MinecraftClient c){
         if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
+        if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         if(!opened && s instanceof HomeScreen){
             if(++home<6)return;capture(c,"home.png");c.getWindow().setWindowedSize(1280,720);
             press(s,"VelowClient");opened=true;
@@ -71,9 +73,10 @@ public final class SmokeClient implements ClientModInitializer {
             }
             if(hubTicks==5)capture(c,"modules.png");
             if(hubTicks==10){clickModuleControl(c,"Comfort");clickModuleControl(c,"Settings · Zoom");}
-            if(hubTicks==11)press(s,"Edit HUD layout");
-            if(hubTicks==12 && checkedModules)s.close();
-        }else if(s instanceof ModuleSettingsScreen){
+            if(hubTicks==11)clickModuleControl(c,"Settings · Crosshair");
+            if(hubTicks==12)press(s,"Edit HUD layout");
+            if(hubTicks==13 && checkedModules)s.close();
+        }else if(s instanceof ModuleSettingsScreen settings && settings.feature()==Feature.ZOOM){
             if(++zoomSettingsTicks==1){
                 ZoomCheck.editSettings(name->clickModuleControl(c,name));
                 int scale=c.options.getGuiScale().getValue();
@@ -88,6 +91,21 @@ public final class SmokeClient implements ClientModInitializer {
             }
             if(zoomSettingsTicks==5)capture(c,"zoom-settings.png");
             if(zoomSettingsTicks==6){ZoomCheck.resetSettings(name->clickModuleControl(c,name));checkedZoomSettings=true;clickModuleControl(c,"Close");}
+        }else if(s instanceof ModuleSettingsScreen){
+            if(++crosshairSettingsTicks==1){
+                CrosshairCheck.editSettings(name->clickModuleControl(c,name),text->{for(char letter:text.toCharArray())c.currentScreen.charTyped(new CharInput(letter,0));});
+                clickModuleControl(c,"Shape");int scale=c.options.getGuiScale().getValue();
+                for(int size:new int[]{1,3}){
+                    c.options.getGuiScale().setValue(size);c.onResolutionChanged();
+                    clickModuleControl(c,"Increase crosshair size");clickModuleControl(c,"Decrease crosshair size");
+                }
+                c.options.getGuiScale().setValue(scale);c.onResolutionChanged();
+                clickModuleControl(c,"Close");clickModuleControl(c,"Settings · Crosshair");
+                CrosshairCheck.settings(io.github.velowgaw.velow.modules.CrosshairSettings.Style.SQUARE,7,1.5,3,0x18d25a);
+                clickModuleControl(c,"Color");
+            }
+            if(crosshairSettingsTicks==5)capture(c,"crosshair-settings.png");
+            if(crosshairSettingsTicks==6){CrosshairCheck.resetSettings(name->clickModuleControl(c,name));checkedCrosshairSettings=true;clickModuleControl(c,"Close");}
         }else if(s instanceof HudEditorScreen editor){
             if(editorTicks==0)checkHudDrag(c);
             if(++editorTicks==5)capture(c,"hud-editor.png");
@@ -101,13 +119,32 @@ public final class SmokeClient implements ClientModInitializer {
         }else if(c.world!=null && c.player!=null && s==null){
             if(++worldTicks==5)for(var feature:Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
             if(worldTicks>=20 && !checkZoom(c))return;
+            if(worldTicks>=20 && !checkCrosshair(c))return;
             if(worldTicks<40)return;
-            if(!checkedModules || !checkedZoomSettings)throw new AssertionError("Modules or zoom settings untested");
+            if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Modules, zoom or crosshair settings untested");
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
             if(captures<18)return;
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n");}
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
+    }
+    private boolean checkCrosshair(MinecraftClient c){
+        if(crosshair==null){
+            var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;float pitch=c.player.getPitch();
+            crosshair=new CrosshairCheck(new CrosshairCheck.Driver(){
+                public void mode(int phase){
+                    c.options.setPerspective(phase==8?net.minecraft.client.option.Perspective.THIRD_PERSON_BACK:net.minecraft.client.option.Perspective.FIRST_PERSON);
+                    c.options.hudHidden=phase==0 || phase==9;c.player.setPitch(-90);c.setScreen(phase==10?new HubScreen(null):null);
+                }
+                public int guiWidth(){return c.getWindow().getScaledWidth();}
+                public int guiHeight(){return c.getWindow().getScaledHeight();}
+                public void capture(String name,Runnable verify){
+                    ScreenshotRecorder.takeScreenshot(c.getFramebuffer(),image->{try(image){image.writeTo(Path.of(name));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();});
+                }
+                public void restore(){c.setScreen(null);c.options.setPerspective(perspective);c.options.hudHidden=hidden;c.player.setPitch(pitch);}
+            });
+        }
+        return crosshair.tick();
     }
     private boolean checkZoom(MinecraftClient c){
         if(zoom==null){

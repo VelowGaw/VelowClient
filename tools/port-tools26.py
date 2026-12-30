@@ -34,6 +34,8 @@ replacements = {
     'net.minecraft.text.Text.translatable': 'net.minecraft.network.chat.Component.translatable',
     '.isPressed()': '.isDown()', '.wasPressed()': '.consumeClick()',
     'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', 'c.getOverlay()': 'c.gui.overlay()', '.isWindowFocused()': '.isWindowActive()',
+    'c.options.hudHidden': 'c.gui.hud.isHidden()',
+    'c.options.getPerspective()==net.minecraft.client.option.Perspective.FIRST_PERSON': 'c.options.getCameraType()==net.minecraft.client.CameraType.FIRST_PERSON',
     '.sendChatMessage(': '.sendChat(',
     '.options.attackKey': '.options.keyAttack', '.options.useKey': '.options.keyUse',
     '.options.forwardKey': '.options.keyUp', '.options.leftKey': '.options.keyLeft',

@@ -55,7 +55,7 @@ def assemble(targets, root=Path('.')):
                     or data.get('entrypoints') != entrypoints or data.get('mixins') != mixins):
                 raise ValueError(f'{mc}: engine metadata does not match the release')
             if any(path.startswith('assets/') or path.endswith('.jar')
-                    or any(name in path for name in ('SmokeClient', 'IntegrationCheck', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics', 'ParticleBenchmark', 'ZoomCheck'))
+                    or any(name in path for name in ('SmokeClient', 'IntegrationCheck', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics', 'ParticleBenchmark', 'ZoomCheck', 'CrosshairCheck'))
                    for path in names):
                 raise ValueError(f'{mc}: engine contains shared resources, nested mods or test drivers')
         path = 'META-INF/jars/' + engine.name

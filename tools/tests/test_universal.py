@@ -94,6 +94,8 @@ class UniversalTest(unittest.TestCase):
                        'io/github/velowgaw/velow/ParticleBenchmark.class',
                        'io/github/velowgaw/velow/ZoomCheck.class',
                        'io/github/velowgaw/velow/ZoomCheck$Driver.class',
+                       'io/github/velowgaw/velow/CrosshairCheck.class',
+                       'io/github/velowgaw/velow/CrosshairCheck$Driver.class',
                       'io/github/velowgaw/velow/PeerCheck$Guest.class'):
             with self.subTest(extra=extra):
                 self.engine(self.targets[0], extra=extra)

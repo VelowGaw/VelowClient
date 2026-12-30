@@ -45,9 +45,10 @@ import java.nio.file.Files;
 
 /** Separate test mod: run against the public artifact in a production Fabric launch. */
 public final class IntegrationCheck implements ClientModInitializer {
-    private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks, zoomSettingsTicks;
-    private boolean checkedModules, checkedZoomSettings;
+    private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks, zoomSettingsTicks, crosshairSettingsTicks;
+    private boolean checkedModules, checkedZoomSettings, checkedCrosshairSettings;
     private ZoomCheck zoom;
+    private CrosshairCheck crosshair;
     private boolean creating, started, done, closingTitle;
     private int stage;
     private Screen pause;
@@ -78,6 +79,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if (++ticks > 6000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
+            if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
             // Move before the preceding UI frame, not only after it has already been captured.
             if (client.currentScreen instanceof VelowScreen)
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
@@ -91,6 +93,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     case 0 -> {
                         if (worldTicks < 30) return;
                         if (!checkZoom(client)) return;
+                        if (!checkCrosshair(client)) return;
                         checkWorld(client);
                         if (!Badges.status().equals("badges.active")) throw new AssertionError("Missing automatic relay join: " + Badges.status());
                         checkBadge(client, true);
@@ -314,9 +317,11 @@ public final class IntegrationCheck implements ClientModInitializer {
                     checkHomePreference(hub);
                 }
                 if(moduleTicks==5){capture(client,"modules.png");clickModuleControl(client,"Comfort");clickModuleControl(client,"Settings · Zoom");}
-                if(moduleTicks==6)press(hub,"Edit HUD layout");
-                if(moduleTicks==7 && checkedModules)client.currentScreen.close();
-            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen) {
+                if(moduleTicks==6)clickModuleControl(client,"Settings · Crosshair");
+                if(moduleTicks==7)press(hub,"Edit HUD layout");
+                if(moduleTicks==8 && checkedModules)client.currentScreen.close();
+            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen settings
+                    && settings.feature()==io.github.velowgaw.velow.modules.Modules.Feature.ZOOM) {
                 if(++zoomSettingsTicks==1) {
                     ZoomCheck.editSettings(name->clickModuleControl(client,name));
                     int scale=client.options.getGuiScale().getValue();
@@ -334,6 +339,21 @@ public final class IntegrationCheck implements ClientModInitializer {
                     ZoomCheck.resetSettings(name->clickModuleControl(client,name));checkedZoomSettings=true;
                     clickModuleControl(client,"Close");
                 }
+            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen) {
+                if(++crosshairSettingsTicks==1) {
+                    CrosshairCheck.editSettings(name->clickModuleControl(client,name),text->{for(char letter:text.toCharArray())client.currentScreen.charTyped(letter,0);});
+                    clickModuleControl(client,"Shape");int scale=client.options.getGuiScale().getValue();
+                    for(int size:new int[]{1,3}) {
+                        client.options.getGuiScale().setValue(size);client.onResolutionChanged();
+                        clickModuleControl(client,"Increase crosshair size");clickModuleControl(client,"Decrease crosshair size");
+                    }
+                    client.options.getGuiScale().setValue(scale);client.onResolutionChanged();
+                    clickModuleControl(client,"Close");clickModuleControl(client,"Settings · Crosshair");
+                    CrosshairCheck.settings(io.github.velowgaw.velow.modules.CrosshairSettings.Style.SQUARE,7,1.5,3,0x18d25a);
+                    clickModuleControl(client,"Color");
+                }
+                if(crosshairSettingsTicks==5)capture(client,"crosshair-settings.png");
+                if(crosshairSettingsTicks==6){CrosshairCheck.resetSettings(name->clickModuleControl(client,name));checkedCrosshairSettings=true;clickModuleControl(client,"Close");}
             } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor) {
                 if(editorTicks==0)checkHudDrag(client);
                 if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;client.currentScreen.close();}
@@ -342,6 +362,24 @@ public final class IntegrationCheck implements ClientModInitializer {
                 createWorld(create);
             }
         });
+    }
+
+    private boolean checkCrosshair(MinecraftClient c) {
+        if(crosshair==null) {
+            var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;float pitch=c.player.getPitch();
+            crosshair=new CrosshairCheck(new CrosshairCheck.Driver() {
+                public void mode(int phase) {
+                    c.options.setPerspective(phase==8?net.minecraft.client.option.Perspective.THIRD_PERSON_BACK:net.minecraft.client.option.Perspective.FIRST_PERSON);
+                    c.options.hudHidden=phase==0 || phase==9;c.player.setPitch(-90);
+                    c.setScreen(phase==10?new io.github.velowgaw.velow.ui.HubScreen(null):null);
+                }
+                public int guiWidth(){return c.getWindow().getScaledWidth();}
+                public int guiHeight(){return c.getWindow().getScaledHeight();}
+                public void capture(String name,Runnable verify){IntegrationCheck.capture(c,name);verify.run();}
+                public void restore(){c.setScreen(null);c.options.setPerspective(perspective);c.options.hudHidden=hidden;c.player.setPitch(pitch);}
+            });
+        }
+        return crosshair.tick();
     }
 
     private boolean checkZoom(MinecraftClient client) {
@@ -495,7 +533,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
         report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
         report.append("UI search, reset and tap access passed\n");
-        if(!checkedModules || !checkedZoomSettings)throw new AssertionError("Module workspace or zoom settings not tested");
+        if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Module workspace, zoom or crosshair settings not tested");
         for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values()) if(feature.hud() && ClientTools.lines(feature).length==0)
             throw new AssertionError("HUD sampler produced no lines: "+feature);
         capture(client,"hud.png");
@@ -508,6 +546,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         report.append("2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");
         report.append("All opt-in HUD samplers and client daylight passed\n");
         report.append(ZoomCheck.EVIDENCE).append('\n');
+        report.append(CrosshairCheck.EVIDENCE).append('\n');
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;

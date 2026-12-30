@@ -25,6 +25,7 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 - Switchable Velow home menu, module search, draggable/resizable HUD, English/Indonesian labels and eight themes. Existing 1.6 optimizer/theme/badge preferences are preserved.
 - Opt-in FPS/coordinates/ping/memory/CPS HUDs and sprint, sneak, zoom, camera, chat and tool-warning utilities. TAB/overhead badges have separate sides and an opt-out.
 - Zoom settings: **1.5–10×** in half steps, hold/toggle activation and optional **180 ms** transitions. Defaults preserve instant 3× hold zoom; editing/resetting settings never enables the module or changes Minecraft's saved FOV. [Current verification scope](docs/2.0/README.md#configurable-zoom-continuation).
+- Crosshair settings now include cross/dot/circle/square, size, half-pixel thickness, center gap and exact RGB/hex color with an opt-out preview. Cached geometry avoids rebuilding shapes each frame. **Verification for this continuation is pending**; see [crosshair scope](docs/2.0/README.md#configurable-crosshair-continuation).
 - **Right Shift** / the **VelowClient** button opens the optimizer; **Modules & HUD** opens the workspace.
 
 ## Actual status

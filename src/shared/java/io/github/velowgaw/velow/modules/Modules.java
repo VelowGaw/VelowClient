@@ -50,6 +50,7 @@ public final class Modules {
     private boolean home = true;
     private int zoomHalfSteps = 6;
     private boolean zoomHold = true, zoomSmooth;
+    private final CrosshairSettings crosshair = new CrosshairSettings();
 
     public Modules() { resetPositions(); }
     public boolean enabled(Feature feature) { return enabled.contains(feature); }
@@ -84,6 +85,7 @@ public final class Modules {
     public void toggleZoomSmooth() { zoomSmooth = !zoomSmooth; }
     /** Reset only this module's preferences, never opt the user into the module. */
     public void resetZoom() { zoomHalfSteps = 6; zoomHold = true; zoomSmooth = false; }
+    public CrosshairSettings crosshair() { return crosshair; }
     public void resetPositions() {
         int count=0;for(var f:Feature.values()) if(f.hud()) count++;
         int columns=Math.max(1,(count+8)/9),i=0;
@@ -128,6 +130,7 @@ public final class Modules {
         catch (NumberFormatException ignored) { /* Preserve the previous 3x behavior. */ }
         result.zoomHold = !"false".equals(p.getProperty("ZOOM_HOLD"));
         result.zoomSmooth = "true".equals(p.getProperty("ZOOM_SMOOTH"));
+        result.crosshair.load(p);
         return result;
     }
     public void save(Path path) throws IOException {
@@ -138,6 +141,7 @@ public final class Modules {
         }
         p.setProperty("HUD_SCALE",""+scale); p.setProperty("QUICK_MESSAGE",quickText); p.setProperty("HOME",""+home);
         p.setProperty("ZOOM_FACTOR",""+zoomFactor()); p.setProperty("ZOOM_HOLD",""+zoomHold); p.setProperty("ZOOM_SMOOTH",""+zoomSmooth);
+        crosshair.store(p);
         Path parent = path.toAbsolutePath().getParent(); Files.createDirectories(parent);
         Path tmp = Files.createTempFile(parent,"velow-modules-",".tmp");
         try {
