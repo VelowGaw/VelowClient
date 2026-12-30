@@ -33,4 +33,4 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 - [Five-version production validation passed](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232): 430 Java test executions, 59 Python tests (normal and `-O`), 97 required captures. Median smoke-burst allocation fell 92.53%; menu/specific-scene regressions remain [documented](docs/2.0/PERFORMANCE.md#hasil-terverifikasi-30-desember-2026).
 - Linux software rendering cannot establish Android or desktop-GPU gains. Release remains blocked on feature parity, gameplay/badge checks and matched physical-device measurements. [Evidence and remaining work](docs/2.0/README.md).
 
-[Changelog](CHANGELOG.md) · [2.0 development PR](https://github.com/VelowGaw/VelowClient/pull/3) · Last stable: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
+[Changelog](CHANGELOG.md) · [New-session handoff](docs/2.0/SESSION-HANDOFF.md) · [2.0 development PR](https://github.com/VelowGaw/VelowClient/pull/3) · Last stable: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).

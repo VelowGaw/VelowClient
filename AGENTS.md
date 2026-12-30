@@ -1,0 +1,26 @@
+# VelowClient: persistent project guidance
+
+## Start here in a new session
+
+1. Read [`docs/2.0/SESSION-HANDOFF.md`](docs/2.0/SESSION-HANDOFF.md), then the parity inventory and current PR checks. Do not depend on the previous chat.
+2. Continue **`feat/velowclient-2.0`**, PR **#3**, in `VelowGaw/VelowClient`. Check the remote head and local changes before editing or publishing. Do not overwrite somebody else's work.
+3. Keep the handoff current after substantial work: implemented changes, exact verification scope, pending CI, remaining blockers and the next concrete task. Never mark unrun checks as passed.
+
+## User priorities and release boundaries
+
+- Continue toward a complete 2.0, not merely a successful build. Prioritize actual rendering/CPU/allocation work for both Android Java launchers and desktop/laptop hardware, not FPS caps disguised as throughput gains.
+- User feedback: some benefit on a phone; no noticeable PC/laptop benefit yet. No matched physical-device measurements have been supplied. Never invent hardware results, universal FPS gains, completion percentages or release dates.
+- Update the GitHub development branch and English/Indonesian documentation. Explain important changes, evidence and limitations clearly and compactly; omit installation walkthroughs.
+- Do not merge main, create public tags/releases, bypass `release_readiness.py`, remove unfinished inventory entries, or mark 2.0 stable merely because CI passes. Ask for any changed release scope instead of silently weakening the requirements.
+- Preserve Velow branding and saved 1.6 preferences. Gameplay/chat modules stay opt-in; performance profiles must not enable them. Do not contact FastClient's external membership/account/cosmetic services or add a replacement endpoint without approval.
+
+## Architecture and verification
+
+- `src/shared/java`: Minecraft-independent policy/state and shared tests in `src/test/java`.
+- `src/main/java` + `src/platform/*`: Yarn engines 1.20.1/1.21.1/1.21.4. `late/`: 1.21.11. `next/`: native 26.3.
+- `tools/port-12111.py`, `tools/port-tools26.py`, `tools/port-ui26.py` generate adapters. Edit the source/adapter, **not generated build output**. Source substitutions must handle JVM descriptors before unqualified class names.
+- Full game builds/tests run in **GitHub Actions**. Development compile is not production launch approval. `.github/workflows/build.yml` runs the exact universal JAR using isolated test drivers on five versions; retain this separation.
+- Java runtimes: 17 for 1.20.1, 21 for 1.21.x, 25 for 26.3. The 1.21.11 build's Gradle runtime uses 25 but the production game must use 21.
+- Run Python contracts normally and with `-O`; shared Java tests; all five production launches; exact-JAR evidence/candidate gate. Before a public release, feature parity, newer-engine peer/scene coverage and physical-device checks must also pass `python3 tools/release_readiness.py`.
+- `particle-benchmark.json` measures render-thread factory calls/allocations, **not FPS/GPU time**. Menu comparison pins published 1.6. Keep unfavorable timings and raw samples instead of presenting only improvements.
+- Temporary investigation files and credentials must not be committed. A Termux snapshot may have no `.git`, broken `git`, and no local Java/Python; do not repair the whole environment or overwrite the snapshot as a shortcut. Prefer normal Git where functional; otherwise use authenticated `gh` with explicit remote-parent checks and non-forced fast-forward updates.
