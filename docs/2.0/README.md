@@ -7,12 +7,27 @@
 - Build: GitHub Actions only. The isolated driver must run the actual universal JAR, never development classes.
 - Source inventory: [local JAR audit](fastclient-inventory.json). [Feature parity](feature-parity.json) distinguishes implementation from verification.
 - Release blockers: unfinished FastClient modules/settings; terrain/debris/relay gaps on newer engines; independent badge discovery coverage on newer engines; physical Android and desktop/laptop measurements.
+- Optimization details, measured results and honest regressions: [PERFORMANCE.md](PERFORMANCE.md) (Indonesian).
 
 ## Captures and verified scope so far
 
-The current `home.png`, `modules.png`, `hud-editor.png` and `hud.png` are unedited captures from [run 52644423635](https://github.com/VelowGaw/VelowClient/actions/runs/52644423635), commit `70b99b59e8a9aeb3de4134fe87c8e09c4df34e59`. Its **26.3 production job passed** UI search/reset/resize, module defaults/profile isolation, HUD editor, item coalescing and particle checks. The overall run failed on the other engines; these pictures are not five-engine approval. Later input/performance fixes require another full run.
+**All five production jobs and the automated candidate gate passed in [run 52653540232](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232).** PR head: `fb475ba6421b6ee30c32fe64a3dc715a48928b6b`; Actions tested its merge with main, commit `92dbb42ac55382fe31e0246db20f7be3aa99bd45`. This is automated development evidence, not release approval.
 
-The main menu comparison now pins **1.6**. Earlier 1.5-to-2.0 measurements are not treated as the new update's improvement.
+| Minecraft | Java | Java test executions | Required captures | Independent peers / terrain scenes |
+| --- | ---: | ---: | ---: | --- |
+| 1.20.1 | 17 | 86 | 21 | Passed |
+| 1.21.1 | 21 | 86 | 21 | Passed |
+| 1.21.4 | 21 | 86 | 21 | Passed |
+| 1.21.11 | 21 | 86 | 17 | Not covered |
+| 26.3 | 25 | 86 | 17 | Not covered |
+
+There were **430 Java test executions** (86 shared tests on five engines), **59 Python tests** normally and again with `-O`, and **97 required captures** plus extra GUI-scale captures. Every engine passed the HUD samplers, drag/save, saved home toggle, reversible client daylight, item coalescing, ambient-density and close/combat-particle safeguards. Newer-engine smoke does not replace independent peer or terrain-scene coverage.
+
+Exact candidate SHA-256: `3be07719ef6274155c3370c9d6fddc0b8481105258a0aff07f4b517217a6b2a3`. [Checksum](jar.sha256) · [Unmodified machine-readable evidence, including raw particle samples](release-evidence.json). The JAR is the run's **release-candidate artifact**, not a published 2.0 release.
+
+`home.png`, `modules.png`, `hud-editor.png` and `hud.png` are unedited **26.3** captures from that run. The HUD capture deliberately enables every HUD sampler for testing; it is not the default or a recommended layout.
+
+The menu comparison pins published **1.6**. CPU p95 improved on 1.20.1 but regressed on 1.21.1/1.21.4/26.3 in this run; frame intervals changed little. A 1.21.1 stuck-projectile scene also regressed at p95. [Full figures and limits](PERFORMANCE.md#hasil-terverifikasi-30-desember-2026) are retained; no universal speedup is claimed. There is no published 1.21.11 baseline.
 
 FastClient's supplied JAR discovers users using its own external active-user manifest and ping service. Pointing VelowClient at that service would send usernames to another service and label FastClient users as Velow users. Velow currently keeps session-scoped UUID discovery/relay and makes no such external requests. A Velow-owned service needs a separately approved endpoint and privacy contract.
 

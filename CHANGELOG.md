@@ -10,6 +10,7 @@
 - Correct the 1.21.11 player-render mixin descriptor before class-name substitution; guard repeatable source generation and preserve handwritten overrides. Extend production checks to every HUD sampler, reversible client daylight and the saved home-menu toggle.
 - Isolate new integration classes from the older-JAR benchmark bootstrap. Compare menus against the checksum-pinned **1.6**, not an older 1.5 baseline.
 - Inventory all **41 supplied FastClient modules** and explicitly record unfinished features/settings. No FastClient assets, accounts or external user-ping service are reused.
+- Pass five-engine production [run 52653540232](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232): 430 Java test executions, 59 Python tests normally/with `-O`, 97 required captures and the exact-JAR candidate gate. Preserve raw particle samples/checksum and unedited 26.3 captures; report reduced factory allocation alongside menu/1.21.1 `MARKS` p95 regressions, not a universal FPS boost.
 - **Not released:** full feature parity, newer-engine optimization/peer coverage and physical Android/PC performance checks are still pending. See [2.0 status](docs/2.0/README.md).
 
 ## 1.6 — 2026-12-30

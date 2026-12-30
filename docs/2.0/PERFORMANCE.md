@@ -48,6 +48,35 @@ Build menggunakan satu JAR yang sama untuk lima versi. Selain unit test, interak
 
 **Durasi panggilan factory bukan frame-time, waktu GPU, atau hasil perangkat fisik.** Fixture berulang ini tidak mewakili kepadatan acak seluruh dunia. Pengurangan 64 → 1 tidak berarti FPS naik 64×. Hasil terbaru dan kekurangan dicatat di [status pengujian](README.md).
 
+## Hasil terverifikasi: 30 Desember 2026
+
+[Run 52653540232](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232) lulus seluruh lima engine dan gate kandidat. PR head `fb475ba`; commit merge yang diuji `92dbb42`. SHA-256 JAR: `3be07719ef6274155c3370c9d6fddc0b8481105258a0aff07f4b517217a6b2a3`. [Data asli beserta sampel mentah](release-evidence.json).
+
+**Factory asap, opsi mati → aktif; detail ringan, 64 permintaan per burst:**
+
+| Minecraft | Durasi p95 per burst (ms) | Median alokasi per burst (byte) |
+| --- | ---: | ---: |
+| 1.20.1 | 0,094201 → 0,044607 | 25.600 → 1.912 |
+| 1.21.1 | 0,116557 → 0,055394 | 25.600 → 1.912 |
+| 1.21.4 | 0,064035 → 0,048091 | 25.600 → 1.912 |
+| 1.21.11 | 0,083704 → 0,033696 | 25.600 → 1.912 |
+| 26.3 | 0,062565 → 0,032919 | 25.600 → 1.912 |
+
+Kelima engine menerima **64 → 1** asap berulang, sedangkan seluruh asap dekat dan crit dalam fixture tetap diterima. Median alokasi pada burst ini turun **92,53%**—bukan pengurangan RAM total atau kenaikan FPS sebesar itu. Ini pembandingan opsi pada JAR 2.0 yang sama, **bukan benchmark factory 1.6 versus 2.0**.
+
+**Hasil yang tidak boleh disembunyikan: menu 1.6 → kandidat 2.0, runner sama:**
+
+| Minecraft | CPU menu p95 (ms) | Interval frame p95 (ms) |
+| --- | ---: | ---: |
+| 1.20.1 | 1,335559 → 1,186384 | 16,886269 → 16,867503 |
+| 1.21.1 | 1,424947 → 1,575614 | 17,258888 → 17,287473 |
+| 1.21.4 | 1,148833 → 1,218036 | 17,234928 → 17,239507 |
+| 26.3 | 0,165069 → 0,167983 | 27,386280 → 27,542332 |
+
+CPU p95 menu memburuk pada tiga engine; interval frame hampir sama. Pada skenario `MARKS` 1.21.1, p95 juga memburuk **22,112 → 23,637 ms** walau median membaik. Skenario gameplay tersebut membandingkan toggle off/on pada 2.0, bukan versi lama/baru. Penyebab dan pengulangan pengukuran masih perlu diperiksa; tidak disimpulkan sebagai noise atau sudah diperbaiki. Tidak ada baseline rilis 1.21.11 yang bisa dibandingkan.
+
+Semua angka di atas berasal dari Linux software rendering. Hasil satu run ini mendukung pengurangan pekerjaan pada fixture partikel, **belum membuktikan optimasi sudah maksimal atau peningkatan pada GPU PC/HP fisik**.
+
 ## Tolok ukur HP dan PC yang masih diperlukan
 
 Gunakan JAR, dunia/rute, resolusi, renderer, Java, mod, jarak render/simulasi dan HUD yang sama. Lakukan pemanasan, lalu **off → on → on → off**, minimal 60 detik per fase. Untuk throughput gunakan cap/VSync yang sama dan tidak membatasi hasil; ukur mode hemat daya secara terpisah.
