@@ -17,7 +17,7 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 
 **Optimizations start off** to preserve existing choices and Vanilla rendering. **Boost** leaves gameplay uncapped; **Balanced** uses a 60 FPS adaptive target, not a forced 60 FPS cap. **Mobile** caps gameplay at 45 FPS and **Battery** at 30 FPS to save power—caps are not proof of higher throughput. Profiles never enable gameplay/chat modules.
 
-**User feedback:** some improvement is noticeable on a phone, but not yet on a laptop/PC. Physical-device gains have not been measured. Light scenes, existing FPS caps or terrain/shader/GPU bottlenecks may show little change. [Detailed scope and measurement method (Indonesian)](docs/2.0/PERFORMANCE.md).
+**Frame stability:** following reports of lag in 1.6, the FPS stabilizer now tracks repeated slow frames even at high average FPS. Monitor displays p50/p95/p99. Lighter item stacks limits ordinary resting drops beyond six blocks to two visible models, preserving the underlying item count. This option starts off for old files and is selected by Boost, Mobile and Battery. [Progress and outstanding checks](PROGRESS.md) · [Measurement method](docs/2.0/PERFORMANCE.md). Physical-device improvements remain unverified.
 
 ## Features and compatibility
 
@@ -25,7 +25,7 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 - Switchable Velow home menu, module search, draggable/resizable HUD, English/Indonesian labels and eight themes. Existing 1.6 optimizer/theme/badge preferences are preserved.
 - Opt-in FPS/coordinates/ping/memory/CPS HUDs and sprint, sneak, zoom, camera, chat and tool-warning utilities. TAB/overhead badges have separate sides and an opt-out.
 - Zoom settings: **1.5–10×** in half steps, hold/toggle activation and optional **180 ms** transitions. Defaults preserve instant 3× hold zoom; editing/resetting settings never enables the module or changes Minecraft's saved FOV. [Current verification scope](docs/2.0/README.md#configurable-zoom-continuation).
-- Crosshair settings now include cross/dot/circle/square, size, half-pixel thickness, center gap and exact RGB/hex color with an opt-out preview. Cached geometry avoids rebuilding shapes each frame. **Verification for this continuation is pending**; see [crosshair scope](docs/2.0/README.md#configurable-crosshair-continuation).
+- Crosshair settings include four shapes, size, half-pixel thickness, center gap and RGB/hex color with a preview. [UI, pixel and restoration checks passed across five engines](docs/2.0/crosshair/README.md).
 - **Right Shift** / the **VelowClient** button opens the optimizer; **Modules & HUD** opens the workspace.
 
 ## Actual status

@@ -21,7 +21,7 @@
         "gap": {"default": 2, "min": 0, "max": 15, "step": 1},
         "color": {"default_rgb": [255, 255, 255]}
       },
-      "velow": "Next concrete settings task. Current fixed first-person replacement does not expose these controls; retain partial status. Implement independently and test saved defaults/bounds, each rendered shape and vanilla crosshair restoration on all five engines."
+      "velow": "All listed controls are exposed. Saved defaults/bounds, shapes and Vanilla restoration passed on all five engines in run 52785205924. Spectator/debug/resource-pack and physical-device coverage is incomplete."
     }
   }
 }

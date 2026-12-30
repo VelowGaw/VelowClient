@@ -36,6 +36,17 @@ public final class Optimizer {
     }
     public static void beginTick() { AUDIO.begin(); }
 
+    public static int stackCopies(ItemEntity item, int original) {
+        if (original <= 2 || !SETTINGS.enabled(STACKS) || !item.isOnGround()) return original;
+        var client = MinecraftClient.getInstance();
+        var camera = client.gameRenderer.getCamera();
+        if (!camera.isReady() || item.getWorld() != client.world || item.hasCustomName() || item.hasPassengers()
+                || item.hasVehicle() || item.isOnFire() || item.isInvisible() || client.hasOutline(item)
+                || item.getStack().isEmpty() || !StackData.plain(item.getStack())) return original;
+        var velocity = item.getVelocity();
+        return BUDGET.stackCopies(original, item.squaredDistanceTo(camera.getPos()), velocity.horizontalLengthSquared(), velocity.y);
+    }
+
     public static boolean skip(Entity e, double cameraX, double cameraY, double cameraZ) {
         if (!filterEntities) return false;
         var type = e.getType();

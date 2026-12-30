@@ -19,8 +19,9 @@ public final class RenderBudget {
     private int cursor, count, slow, fast, tier, admitted;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
     private int paced, lastPaced, simplified, lastSimplified, bursts;
-    private int debris, slowFrames, relief;
-    private long lastFrame, slowThreshold;
+    private int debris;
+    private int copies;
+    private final FramePressure pressure = new FramePressure();
 
     public RenderBudget(Settings settings) {
         this.settings = settings;
@@ -30,7 +31,7 @@ public final class RenderBudget {
     public int tier() { return tier; }
     public FrameTimes timings() { return timings; }
     // Short spikes only affect newly created effects and queued work, never visibility of existing items.
-    public int workTier() { return relief > 0 ? Math.min(2, tier + 1) : tier; }
+    public int workTier() { return pressure.active() ? Math.min(2, tier + 1) : tier; }
     public int samples() { return count; }
     public int fps(int secondsAgo) {
         return secondsAgo < 0 || secondsAgo >= count ? 0 : history[(cursor + HISTORY - secondsAgo - 1) % HISTORY];
@@ -39,6 +40,7 @@ public final class RenderBudget {
     public int lastDraws() { return lastDraws; }
     public int lastSounds() { return lastSounds; }
     int pendingDraws() { return draws; }
+    int pendingCopies() { return copies; }
     public void skippedDraw() { draws++; }
     public void skippedSound() { sounds++; }
     public void paced() { paced++; }
@@ -66,8 +68,8 @@ public final class RenderBudget {
 
     // Ignore pauses, menus, loading spikes and intentionally slow background frames.
     public void interrupt() {
-        admitted = bursts = debris = skipped = draws = sounds = paced = simplified = slow = fast = 0;
-        lastFrame = slowThreshold = slowFrames = relief = 0;
+        admitted = bursts = debris = skipped = draws = copies = sounds = paced = simplified = slow = fast = 0;
+        pressure.reset();
         ambient.begin();
         timings.pause();
     }
@@ -75,26 +77,12 @@ public final class RenderBudget {
     /** Prime the work budget before the first one-second FPS sample; never change the frame cap. */
     public void prepare(int vanillaLimit) {
         int target = Math.min(settings.get(TARGET),cap(vanillaLimit,true,false));
-        long threshold = target <= 0 ? 0 : 1_600_000_000L / target;
-        if (slowThreshold != threshold) {
-            lastFrame = 0; slowFrames = relief = slow = fast = 0;
-        }
-        slowThreshold = threshold;
-        if (target <= 0) { tier = settings.get(DETAIL); slowFrames = relief = 0; }
+        if (pressure.target(target)) slow = fast = 0;
+        if (target <= 0) tier = settings.get(DETAIL);
     }
 
     public void frame(long now) {
-        timings.frame(now);
-        if (slowThreshold == 0) return;
-        long elapsed = now - lastFrame;
-        if (lastFrame == 0 || elapsed > 500_000_000L || elapsed <= 0) {
-            slowFrames = relief = 0;
-        } else {
-            slowFrames = ((slowFrames << 1) | (elapsed > slowThreshold ? 1 : 0)) & 255;
-            if (Integer.bitCount(slowFrames) >= 3) relief = 20;
-            else if (relief > 0) relief--;
-        }
-        lastFrame = now;
+        pressure.frame(timings.frame(now));
     }
 
     public int cap(int vanilla, boolean focused, boolean menu) {
@@ -122,13 +110,13 @@ public final class RenderBudget {
         lastSounds = sounds;
         lastPaced = paced;
         lastSimplified = simplified;
-        skipped = draws = sounds = paced = simplified = 0;
+        skipped = draws = copies = sounds = paced = simplified = 0;
         int base = settings.get(DETAIL);
-        int target = Math.min(settings.get(TARGET), cap(vanillaLimit, true, false));
-        if (target <= 0) { tier = base; slow = fast = relief = 0; slowThreshold = 0; return; }
-        slowThreshold = 1_600_000_000L / target;
-        slow = fps < target * 0.84 && tier < LEVELS.length - 1 ? slow + 1 : 0;
-        fast = fps >= target * 0.97 && tier > base ? fast + 1 : 0;
+        int target = pressure.target();
+        if (target <= 0) { tier = base; slow = fast = 0; return; }
+        boolean stuttering = pressure.finishSample();
+        slow = (fps < target * 0.84 || stuttering) && tier < LEVELS.length - 1 ? slow + 1 : 0;
+        fast = !stuttering && !pressure.active() && fps >= target * 0.97 && tier > base ? fast + 1 : 0;
         if (slow >= 3) { tier++; slow = 0; }
         if (fast >= 8) { tier--; fast = 0; }
     }
@@ -192,6 +180,15 @@ public final class RenderBudget {
 
     public boolean skipItem(double distanceSquared) {
         return settings.enabled(ITEMS) && distanceSquared > square(itemRange());
+    }
+
+    /** Reduce repeated meshes only. Two copies keep the visual distinction from a single item. */
+    public int stackCopies(int original, double distanceSquared, double horizontalSpeedSquared, double verticalSpeed) {
+        if (original <= 2 || !settings.enabled(STACKS) || !(distanceSquared > 36) || !Double.isFinite(distanceSquared)
+                || !(horizontalSpeedSquared <= 0.0004) || !(Math.abs(verticalSpeed) <= 0.12)) return original;
+        copies += original - 2;
+        draws += original - 2;
+        return 2;
     }
 
     public boolean skipShadow(double distanceSquared) {

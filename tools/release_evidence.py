@@ -1,6 +1,7 @@
 """Gate release candidates on evidence from every production game and unit-test job."""
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -94,18 +95,34 @@ def collect(root=Path('.')):
             continue
         scene_text = (game / 'scene.txt').read_text()
         scenes = {}
+        raw = {}
         for line in scene_text.splitlines():
-            match = re.fullmatch(r'(DROPS|CROWD|GEAR|MARKS|CHUNKS)=([01]); frames=(\d+); events=(\d+); p50=([\d.]+) ms; p95=([\d.]+) ms', line)
+            if line.startswith('raw_ns '):
+                _, key, values = line.split(' ', 2)
+                samples = json.loads(values)
+                if key in raw or not isinstance(samples, list) or len(samples) != 120 or any(type(v) is not int or v <= 0 for v in samples):
+                    raise ValueError(f'{mc}: invalid scene intervals: {key}')
+                raw[key] = samples
+                continue
+            match = re.fullmatch(r'(DROPS|CROWD|GEAR|MARKS|CHUNKS|STACKS)=([01]); frames=(\d+); events=(\d+); p50=([\d.]+) ms; p95=([\d.]+) ms', line)
             if match:
                 option, enabled, frames, events, p50, p95 = match.groups()
                 key = f'{option}={enabled}'
                 if key in scenes or int(frames) != 120 or not 0 < float(p50) <= float(p95):
                     raise ValueError(f'{mc}: invalid paired measurement: {line}')
                 scenes[key] = {'frames': int(frames), 'events': int(events), 'p50_ms': float(p50), 'p95_ms': float(p95)}
-        expected = {f'{option}={enabled}' for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') for enabled in (0, 1)}
-        if set(scenes) != expected or not re.search(r'^32 FIFO probes drained in \d+ frames$', scene_text, re.M) \
+        expected = {f'{option}={enabled}' for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS') for enabled in (0, 1)}
+        if set(scenes) != expected or set(raw) != expected or not re.search(r'^32 FIFO probes drained in \d+ frames$', scene_text, re.M) \
                 or 'Terrain ready at eight successive chunk crossings' not in scene_text.splitlines():
             raise ValueError(f'{mc}: incomplete frame-time or terrain checks')
+        for key, row in scenes.items():
+            ordered = sorted(raw[key])
+            if not math.isclose(row['p50_ms'], (ordered[59] + ordered[60]) / 2e6, abs_tol=.000501, rel_tol=0) \
+                    or not math.isclose(row['p95_ms'], ordered[113] / 1e6, abs_tol=.000501, rel_tol=0):
+                raise ValueError(f'{mc}: timing mismatch for {key}')
+            if (row['events'] > 0) != key.endswith('=1') or key == 'STACKS=1' and row['events'] != 3 * 256 * 120:
+                raise ValueError(f'{mc}: invalid render event count for {key}')
+            row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
         report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
                                   'screenshots': len(pictures) + len(themes), 'peer_clients': 2,
                                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles})
@@ -141,6 +158,14 @@ if __name__ == '__main__':
         old, new = particles['off'], particles['on']
         allocations = 'Unsupported' if old['allocated_bytes'] is None else f'{old["allocated_bytes"]["p95"]:.0f} → {new["allocated_bytes"]["p95"]:.0f}'
         summary.append(f'| {engine["minecraft"]} | {old["elapsed_ms"]["p95"]:.3f} → {new["elapsed_ms"]["p95"]:.3f} | {allocations} |')
+    summary.extend(['', '### Resting stacks: original → lighter (same JAR, 256 full stacks)', '',
+                    '| Minecraft | Copies saved / frame | p50 (ms) | p95 (ms) | p99 (ms) |',
+                    '| --- | ---: | ---: | ---: | ---: |'])
+    for engine in report['engines']:
+        if engine['scenes']:
+            off, on = (engine['scenes'][f'STACKS={n}'] for n in (0, 1))
+            values = ' | '.join(f'{off[k]:.3f} → {on[k]:.3f}' for k in ('p50_ms', 'p95_ms', 'p99_ms'))
+            summary.append(f'| {engine["minecraft"]} | {on["events"] // on["frames"]} | {values} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
                     'All five engines are included. 1.21.11 and 26.3 still have explicitly limited smoke coverage; this is not physical-device or feature-parity approval.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])

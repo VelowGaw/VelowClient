@@ -31,7 +31,7 @@
 - Koreksi integrasi saat CI awal: adapter 26.3 perlu memetakan overlay ke `c.gui.overlay()` (commit `60daf86a869e0464c8e3169159605740161d582d`). [Run 52662007611](https://github.com/VelowGaw/VelowClient/actions/runs/52662007611) kemudian berhenti karena callback keyboard 1.21.11 privat; driver diperbaiki dengan refleksi test-only ke `method_1466`, bukan melewati input asli atau mengubah visibilitas produksi. Capture zoom juga ditambahkan eksplisit ke upload artifact engine lama. Kedua run awal belum membuktikan launch produksi baru.
 - Audit statis JAR acuan yang diberikan pengguna (checksum sama dengan inventaris) disimpan di [`reference-settings.json`](reference-settings.json): zoom hanya memiliki tiga kontrol lokal yang diaudit—faktor default 4×, rentang 1,5–10×/0,5×, tahan aktif, smoothing mati. Velow sengaja mempertahankan default **3×** sebelumnya dan kurva waktu sendiri. Jangan mengarang gap kontrol scroll/sensitivity yang tidak ditemukan dalam audit lokal ini; yang masih belum dibuktikan ialah input/lifecycle lengkap, mouse rebinding dan perangkat fisik. Tidak mengeksekusi kelas atau menghubungi layanan acuan.
 
-### Kelanjutan menuju stable: crosshair (sedang dikerjakan)
+### Kelanjutan menuju stable: crosshair
 
 - Pengguna menegaskan lanjut menuju **stable**, bukan mengubah scope menjadi prerelease atau melewati gate. Remote awal tahap ini `584fd554ca49a619a558a20b2626a05e45264b38`; seluruh check PR head tersebut telah lulus. Satu perbedaan `gradlew.bat` lama tetap tidak disentuh/dipublish.
 - Tambahkan `CrosshairSettings` bersama: cross/dot/circle/square, ukuran 1–30, ketebalan 0,5–10 per 0,5, gap 0–15 dan RGB 8-bit tepat. Simpan di berkas modules yang sama tanpa mengubah opt-in/zoom/optimizer. Defaults pengaturan baru: silang putih ukuran 6, ketebalan 1, gap 2. Ukuran berarti panjang lengan cross, radius luar dot/circle atau setengah lebar square; gap hanya cross dan thickness hanya cross/outline.
@@ -39,6 +39,13 @@
 - Halaman modul memiliki tab Bentuk/Warna, pratinjau, stepper RGB dan input hex enam digit, serta reset tanpa mengubah consent. Tambahkan unit test defaults/migrasi/bounds/persist/cache/mask analitik; kontrak Python adapter/policy/painter; driver produksi `CrosshairCheck` dengan screenshot game aktual, bukan renderer pengganti.
 - Driver memeriksa UI pada GUI scale 1/3, file tersimpan, empat shape/RGB, pemulihan Vanilla, third-person, HUD tersembunyi dan menu; menambahkan marker dan 12 capture wajib per engine pada candidate gate. Native 26.3 menyetel state hidden HUD privat sebagai fixture test-only, bukan bukti input F1. Driver harus tetap terpisah dari engine publik dan bootstrap benchmark 1.6.
 - [Run 52715707831](https://github.com/VelowGaw/VelowClient/actions/runs/52715707831) pada `a875b9a`: 1.21.11/26.3 lulus; tiga engine lama melewati pemeriksaan crosshair, lalu gagal di `badges.png` (0 baris bersama). Ketiga screenshot menunjukkan tutorial gerakan menutupi logo TAB kanan pada 720×480. Driver uji kini menyetel `TutorialStep.NONE` sebelum membuat dunia; ambang piksel dan mod pemain tidak berubah. Matriks perbaikan dan gate masih menunggu CI. Spectator/debug/resource-pack, resolusi lain dan perangkat fisik masih perlu diuji.
+
+- Perbaikan `bdabed2` [lulus lima launch dan gate](https://github.com/VelowGaw/VelowClient/actions/runs/52785205924). [Bukti terpisah](crosshair/README.md): 585 eksekusi Java, 73 tes Python normal dan `-O`, 162 capture wajib. Tiga screenshot TAB gagal sebelumnya dibandingkan dengan hasil setelah perbaikan. Verifikasi checksum JAR dan marker lima engine cocok.
+
+### Prioritas baru: FPS Boost dan kestabilan
+
+- Pengguna melaporkan lag di 1.6. Hanya rilis saat seluruh fitur dan optimasi siap. Semua build, tes dan benchmark selanjutnya lewat GitHub Actions. Perbarui [PROGRESS.md](../../PROGRESS.md) di GitHub setiap tahap penting.
+- `FramePressure` memakai 32 interval terakhir untuk merespons tiga frame lambat, durasi 320 ms, dan sampel per detik terpisah agar lonjakan berkala tidak hilang di balik rata-rata FPS. Monitor menambah p99. `STACKS` membatasi model salinan per tumpukan biasa yang diam di luar enam blok. Kurangi komputasi dan alokasi label per frame menu. Uji dan pengukuran baru menunggu CI; jangan memakai checksum crosshair untuk perubahan ini.
 
 ## Yang sudah dikerjakan dan dibuktikan
 
@@ -69,7 +76,7 @@
 
 ## Pekerjaan berikutnya
 
-**Sekarang:** selesaikan dan periksa CI/piksel crosshair lima engine serta exact-JAR gate; perbaiki penyebab gagal tanpa melonggarkan assertion. Setelah bukti aktual disimpan, lanjutkan settings HUD (koordinat/dimension conversion, armor/potion icons, keystrokes grafis) sesuai inventaris. Jalur crosshair: `CrosshairSettings`, `ModuleSettingsScreen`, `CrosshairPainter`, `HudOverlay` dan `CrosshairMixin` (native memakai `extractCrosshair`); edit source/adapter, bukan output generated. Pertahankan opt-in dan pemulihan Vanilla. Rilis stable masih menunggu fitur lengkap, peer/scene engine baru, layanan approved bila relevan dan pengukuran fisik Android/PC—bukan hanya CI.
+**Sekarang:** periksa hasil Boost/stabilizer, termasuk interval mentah `STACKS`, p95/p99 seluruh skenario dan waktu menu versus 1.6. Tinjau regresi, lengkapi bukti fisik dan lanjutkan pengaturan HUD (koordinat/dimension conversion, armor/potion icons, keystrokes grafis). Pertahankan opt-in dan pemulihan Vanilla. Rilis stable masih menunggu fitur lengkap, peer/scene engine baru, layanan approved bila relevan dan pengukuran fisik Android/PC.
 
 Tetap jalankan seluruh matriks; jangan mengubah status menjadi `implemented` hanya karena ada enum/tombol. Jika tidak dapat menyamai perilaku/pengaturan yang diaudit, catat gap yang tepat.
 

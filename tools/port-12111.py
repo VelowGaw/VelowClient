@@ -21,6 +21,7 @@ for path,source in sources.items():
     replacements={
         'EntityRenderDispatcher':'EntityRenderManager',
         'camera.getPos()':'camera.getCameraPos()',
+        'item.getWorld()':'item.getEntityWorld()',
         '.getProfile().getId()':'.getProfile().id()',
         '.getGameProfile().getId()':'.getGameProfile().id()',
         'minecart.hasCustomBlock()':'minecart.getContainedBlock() != minecart.getDefaultContainedBlock()',

@@ -26,7 +26,7 @@ final class RenderScene {
     private static final int ITEMS = 256, WARMUP = 20, SAMPLES = 60;
     private static final int PLAYERS = 48;
     private static final Settings.Option[] SCENES = {Settings.Option.DROPS, Settings.Option.CROWD,
-            Settings.Option.GEAR, Settings.Option.MARKS, Settings.Option.CHUNKS};
+            Settings.Option.GEAR, Settings.Option.MARKS, Settings.Option.CHUNKS, Settings.Option.STACKS};
     private final StringBuilder report = new StringBuilder("Flat world; 720x480; ABBA; software rendering\n");
     private final long[][] intervals = new long[2][SAMPLES * 2];
     private final int[] counts = new int[2];
@@ -47,8 +47,13 @@ final class RenderScene {
 
     void start(MinecraftClient game) {
         client = game;
+        addItems(game,6);
+        configure();
+    }
+
+    private static void addItems(MinecraftClient game, int distance) {
         var eye = game.gameRenderer.getCamera().getPos();
-        var pos = eye.add(game.player.getRotationVec(1).multiply(6));
+        var pos = eye.add(game.player.getRotationVec(1).multiply(distance));
         for (int i = 0; i < ITEMS; i++) {
             // Pin position for identical work each frame. Never send these entities to the server.
             var item = new ItemEntity(game.world, pos.x, pos.y - 0.3, pos.z, new ItemStack(Items.STONE, 64)) {
@@ -59,7 +64,6 @@ final class RenderScene {
             item.setId(-2000 - i);
             add(game.world, item);
         }
-        configure();
     }
 
     static OtherClientPlayerEntity player(MinecraftClient game, int i, double lateral, double distance) {
@@ -92,6 +96,7 @@ final class RenderScene {
             case 0 -> VelowClient.BUDGET.pendingDraws();
             case 1 -> VelowClient.BUDGET.pendingSimplified();
             case 2, 3 -> VelowClient.BUDGET.pendingDraws();
+            case 5 -> VelowClient.BUDGET.pendingCopies();
             default -> VelowClient.BUDGET.pendingPaced();
         };
     }
@@ -130,12 +135,13 @@ final class RenderScene {
         if (++phase < 4) { configure(); return; }
         for (int i = 0; i < 2; i++) {
             long[] sample = intervals[i];
+            report.append("raw_ns ").append(SCENES[scene]).append('=').append(i).append(' ').append(Arrays.toString(sample)).append('\n');
             Arrays.sort(sample);
             report.append(String.format(Locale.ROOT, "%s=%d; frames=%d; events=%d; p50=%.3f ms; p95=%.3f ms%n",
                     SCENES[scene], i, counts[i], skipped[i], (sample[SAMPLES - 1] + sample[SAMPLES]) / 2e6,
                     sample[(int)Math.ceil(sample.length * 0.95) - 1] / 1e6));
         }
-        System.out.print(report);
+        System.out.println("Measured " + SCENES[scene] + " events: " + Arrays.toString(skipped));
         if (skipped[0] != 0 || skipped[1] == 0 || (scene == 0 && skipped[1] != (long)(ITEMS - 1) * counts[1])
                 || (scene >= 1 && scene <= 3 && skipped[1] < counts[1] * 8L)) throw new AssertionError(report.toString());
         if (scene == 0) {
@@ -160,6 +166,14 @@ final class RenderScene {
         } else if (scene == 3) {
             for (int i = 0; i < PLAYERS; i++) client.world.removeEntity(-3000 - i, Entity.RemovalReason.DISCARDED);
         } else if (scene == 4) {
+            addItems(client,8);
+        } else if (scene == 5) {
+            if (skipped[1] != 3L * ITEMS * counts[1]) throw new AssertionError("Unexpected stack copies: " + skipped[1]);
+            for (int i=0;i<ITEMS;i++) {
+                var item = (ItemEntity)client.world.getEntityById(-2000-i);
+                if (item.getStack().getCount()!=64) throw new AssertionError("Stack size changed during rendering");
+                client.world.removeEntity(-2000-i,Entity.RemovalReason.DISCARDED);
+            }
             // Deterministic real-queue check in addition to the variable timing scene.
             VelowClient.SETTINGS.step(Settings.Option.CHUNKS, 1);
             var uploads = ((UploadAccess) client.worldRenderer.getChunkBuilder()).velow$uploads();

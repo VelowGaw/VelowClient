@@ -25,7 +25,7 @@
     {"source":"SprintModule","replacement":"SPRINT","status":"implemented"},
     {"source":"ToggleSneak","replacement":"TOGGLE_SNEAK","status":"implemented"},
     {"source":"BlockOverlayModule","status":"pending"},
-    {"source":"Crosshair","replacement":"CROSSHAIR","status":"partial","gap":"Saved cross/dot/circle/square, size 1-30, thickness 0.5-10, gap 0-15 and exact RGB/hex controls added with cached half-pixel geometry; five-engine UI/pixel/restoration validation pending. Spectator/debug/resource-pack and physical-device parity remain unverified (reference-settings.json)"},
+    {"source":"Crosshair","replacement":"CROSSHAIR","status":"partial","gap":"Saved shapes, size, thickness, gap and RGB/hex passed five-engine UI/pixel/restoration checks in run 52785205924. Spectator/debug/resource-pack and physical-device parity remain unverified (reference-settings.json)"},
     {"source":"DamageIndicator","status":"pending"},
     {"source":"FastClientSkinsModule","status":"external-service","gap":"Needs an approved Velow-owned skin/cosmetic service; FastClient account service not reused"},
     {"source":"FullbrightModule","status":"pending"},

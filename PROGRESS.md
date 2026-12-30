@@ -1,0 +1,21 @@
+# VelowClient 2.0 — lanjut dari sini
+
+Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient/pull/3) · 30 Desember 2026 · **belum dirilis**
+
+1. Baca [AGENTS.md](AGENTS.md), [handoff](docs/2.0/SESSION-HANDOFF.md) dan [inventaris 41 modul](docs/2.0/feature-parity.json). Cocokkan `git status -sb`, SHA remote dan pemeriksaan PR sebelum mengedit. Jangan menimpa pekerjaan lokal.
+2. Umpan balik terbaru: pengguna melaporkan 1.6 terasa lebih lag. Prioritas saat ini ialah **Boost dan stabilitas frame** di HP dan PC/laptop. Periksa frame lambat berulang, p95/p99, alokasi, render item, chunk dan HUD. Jangan menyamarkan pembatas FPS sebagai peningkatan throughput. Modul permainan dan chat tetap opt-in.
+3. Pengguna meminta rilis hanya sesudah semua fitur dan optimasi stabil. Pertahankan PR draft sampai inventaris, uji produksi, peer/terrain dan pengukuran fisik memenuhi `python3 tools/release_readiness.py`. Jangan menerbitkan tag atau rilis selama ada syarat yang gagal. Tidak ada persetujuan endpoint layanan eksternal.
+
+## Checkpoint terverifikasi
+
+- `bdabed2` · [CI lima versi](https://github.com/VelowGaw/VelowClient/actions/runs/52785205924) · [bukti crosshair](docs/2.0/crosshair/README.md). Petunjuk gerak Vanilla sempat menutupi logo TAB di tiga engine lama. Tutorial kini dinonaktifkan di driver uji saja. Uji piksel asli tetap berlaku. Semua job produksi dan pemeriksaan JAR yang sama lulus.
+- 117 test Java per engine, 73 test Python normal dan `-O`, 162 screenshot wajib. Hasil otomatis ini belum membuktikan kestabilan GPU/HP.
+
+## Sedang diuji di GitHub Actions
+
+Semua build, tes dan benchmark berikutnya dijalankan di GitHub. `FramePressure` memantau frame lambat berulang; Monitor menampilkan p99. `STACKS` mengurangi model tumpukan jauh, diuji dengan 256 entitas di tiga engine lama dan pemeriksaan render state di dua engine baru. Periksa status CI untuk SHA terbaru sebelum menyimpulkan hasil.
+
+## Selanjutnya
+
+- Kerjakan dan ukur adaptasi frame serta pengurangan salinan model item. Simpan sampel mentah, termasuk hasil yang memburuk. Lanjutkan kekurangan pada [inventaris](docs/2.0/feature-parity.json) dan [cakupan produksi](docs/2.0/README.md).
+- Masih perlu pengukuran pada Android dan PC/laptop fisik dengan JAR, rute, pengaturan dan kondisi yang sama per perbandingan. Simpan hasil mentah off → on → on → off, minimal 60 detik per fase, termasuk stall gameplay. Belum ada hasil perangkat tersebut di repo.

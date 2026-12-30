@@ -15,7 +15,7 @@ public final class Settings {
         // Presets: balanced, boost, battery, vanilla, mobile. Then valid choices.
         DETAIL(0, 1, 2, 0, 1, 0, 1, 2),
         PARTICLES, ITEMS, WEATHER, SHADOWS,
-        DROPS, CARTS, STANDS, PROJECTILES(false), SOUNDS,
+        DROPS, STACKS(false), CARTS, STANDS, PROJECTILES(false), SOUNDS,
         CLOUDS(false), SIGNS, SPAWNERS(false), DECOR(false), BEHIND,
         CHUNKS, CROWD, BURSTS(false), DEBRIS(false), BLOCKS(false), MARKS(false),
         GEAR(0, 0, 0, 0, 0, 0, 1), BADGES(0, 0, 0, 0, 0, 0, 1),
@@ -46,7 +46,8 @@ public final class Settings {
         }
     }
 
-    private final int[] values = new int[Option.values().length];
+    private static final Option[] OPTIONS = Option.values();
+    private final int[] values = new int[OPTIONS.length];
 
     // Badges are the only default-on option. A saved off switch still wins on upgrade.
     public Settings() { values[Option.BADGES.ordinal()] = 1; }
@@ -60,13 +61,13 @@ public final class Settings {
     }
 
     public void apply(Profile profile) {
-        for (Option option : Option.values()) {
+        for (Option option : OPTIONS) {
             if (option.profiled()) values[option.ordinal()] = option.presets[profile.ordinal()];
         }
     }
 
     public boolean matches(Profile profile) {
-        for (Option option : Option.values()) {
+        for (Option option : OPTIONS) {
             if (option.profiled() && get(option) != option.presets[profile.ordinal()]) return false;
         }
         return true;
@@ -81,7 +82,7 @@ public final class Settings {
         } catch (IllegalArgumentException malformed) {
             throw new IOException("Invalid properties", malformed);
         }
-        for (Option option : Option.values()) {
+        for (Option option : OPTIONS) {
             String value = props.getProperty(option.name());
             if (value == null) continue;
             if (option == Option.BADGES) result.values[option.ordinal()] = 0; // Invalid sharing preference: stay off.
@@ -95,7 +96,7 @@ public final class Settings {
 
     public void save(Path path) throws IOException {
         Properties props = new Properties();
-        for (Option option : Option.values()) props.setProperty(option.name(), String.valueOf(get(option)));
+        for (Option option : OPTIONS) props.setProperty(option.name(), String.valueOf(get(option)));
         Path parent = path.toAbsolutePath().getParent();
         Files.createDirectories(parent);
         Path tmp = Files.createTempFile(parent, "velowclient", ".tmp");

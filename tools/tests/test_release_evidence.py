@@ -42,8 +42,13 @@ class ReleaseEvidenceTest(unittest.TestCase):
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
-            scenes = [f'{option}={enabled}; frames=120; events={enabled * 100}; p50=10.000 ms; p95=20.000 ms'
-                      for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') for enabled in (0, 1)]
+            scenes = []
+            for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS'):
+                for enabled in (0, 1):
+                    events = enabled * (92160 if option == 'STACKS' else 100)
+                    samples = [10_000_000] * 110 + [20_000_000] * 8 + [95_000_000] * 2
+                    scenes.append(f'raw_ns {option}={enabled} {json.dumps(samples)}')
+                    scenes.append(f'{option}={enabled}; frames=120; events={events}; p50=10.000 ms; p95=20.000 ms')
             scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
             (game / 'scene.txt').write_text('\n'.join(scenes))
             particles = {'schema': 1, 'release': '1.6', 'minecraft': mc, 'sha256': digest,
@@ -74,6 +79,16 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(155, sum(e['unit_tests'] for e in report['engines']))
         self.assertEqual('fixture-commit', report['commit'])
         self.assertEqual(report, json.loads(json.dumps(report)))
+        self.assertEqual(95, report['engines'][0]['scenes']['STACKS=1']['p99_ms'])
+
+    def test_raw_scene_evidence_must_match_timings_and_stack_model_counts(self):
+        path = self.game() / 'scene.txt'
+        original = path.read_text()
+        for before, after in (('92160;', '92159;'), ('10.000 ms', '12.000 ms'), ('20000000', '0'),
+                              ('10000000, ', ''), ('20000000', 'true'), ('raw_ns STACKS=1', 'raw_ns STACKS=0')):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                path.write_text(original.replace(before, after, 1))
+                collect(self.root)
 
     def test_tampered_jar_is_rejected(self):
         (self.root / 'dist/VelowClient-1.6.jar').write_bytes(b'changed-after-testing')

@@ -39,6 +39,9 @@ public final class VelowScreen extends ScreenBase {
     private int scroll, rowCount, stride, lift, slide;
     private boolean saved = true;
     private String preset;
+    private Profile activeProfile;
+    private String scaleText, pageTitle, pageSummary, fpsText;
+    private int displayedFps = -1;
     private String query = "";
     private boolean searchFocused;
     private Action searchControl;
@@ -63,6 +66,9 @@ public final class VelowScreen extends ScreenBase {
     @Override protected void init() {
         clearText(); labels.clear();
         language = Language.getInstance(); updatePreset();
+        scaleText = LOOK.uiScale() + "%";
+        pageTitle = query.isBlank() ? title(page) : tr("search.results");
+        pageSummary = tr(key(page) + ".summary");
         version = VelowClient.gameVersion();
         versionWidth = textRenderer.getWidth(numbered(version));
         viewport = MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
@@ -74,13 +80,14 @@ public final class VelowScreen extends ScreenBase {
         int l = layout.left(), t = layout.top(), w = layout.width(), h = layout.height(), rail = layout.rail();
         int nav = layout.navStride();
         for (Page p : Page.values()) {
-            addDrawableChild(new Action(l + 8, layout.navY(p.ordinal()), rail - 16, nav - 2, title(p),
+            String name = title(p);
+            addDrawableChild(new Action(l + 8, layout.navY(p.ordinal()), rail - 16, nav - 2, name,
                     (g,x,y,b,a,over) -> {
                         var c = palette();
                         if (p == page || over) box(g,x,y,b,a,p == page ? blend(c.sidebar,c.accent,.16f) : c.hover);
                         if (p == page) g.fill(x,y + 4,x + 2,y + a - 4,c.accent);
                         if (a >= 19) icon(g,p.icon,x + 8,y + (a - 11) / 2,11);
-                        fitHeading(g,title(p),x + (a >= 19 ? 25 : 8),y + (a - 8) / 2,b - (a >= 19 ? 28 : 12),p == page ? c.text : c.muted);
+                        fitHeading(g,name,x + (a >= 19 ? 25 : 8),y + (a - 8) / 2,b - (a >= 19 ? 28 : 12),p == page ? c.text : c.muted);
                     }, () -> {
                         if ((p != page || !query.isEmpty()) && !motion.closing()) {
                             motion.select(p.ordinal(),System.nanoTime()); page = p; scroll = 0;
@@ -111,7 +118,7 @@ public final class VelowScreen extends ScreenBase {
                 () -> resizeMenu(LOOK.uiScale() - 10)));
         smaller.active = LOOK.uiScale() > Appearance.MIN_UI_SCALE;
         addDrawableChild(new Action(scaleX + 22,scaleY,scaleWidth - 44,22,tr("scale.reset"),
-                (g,x,y,b,a,over) -> monoCenter(g,LOOK.uiScale() + "%",x + b / 2,y + a / 2,over ? palette().text : palette().muted),
+                (g,x,y,b,a,over) -> monoCenter(g,scaleText,x + b / 2,y + a / 2,over ? palette().text : palette().muted),
                 () -> resizeMenu(Appearance.DEFAULT_UI_SCALE)));
         var larger = addDrawableChild(new Action(scaleX + scaleWidth - 22,scaleY,22,22,tr("scale.larger"),
                 (g,x,y,b,a,over) -> center(g,"+",x + b / 2,y + a / 2,
@@ -129,7 +136,7 @@ public final class VelowScreen extends ScreenBase {
         if (!query.isBlank()) options(Option.values());
         else switch (page) {
             case RENDER -> options(Option.DETAIL,Option.PARTICLES,Option.BURSTS,Option.DEBRIS,Option.ITEMS,Option.WEATHER,Option.SHADOWS);
-            case OPTIMIZER -> options(Option.CHUNKS,Option.DROPS,Option.CARTS,Option.STANDS,Option.PROJECTILES,Option.SOUNDS);
+            case OPTIMIZER -> options(Option.CHUNKS,Option.DROPS,Option.STACKS,Option.CARTS,Option.STANDS,Option.PROJECTILES,Option.SOUNDS);
             case WORLD -> options(Option.CLOUDS,Option.SIGNS,Option.SPAWNERS,Option.BLOCKS,Option.DECOR,Option.BEHIND);
             case PLAYERS -> options(Option.CROWD,Option.GEAR,Option.MARKS,Option.BADGES,Option.NAMETAG_SIDE,Option.TAB_SIDE);
             case FRAMES -> options(Option.TARGET,Option.GAME,Option.MENU,Option.BACKGROUND);
@@ -198,10 +205,11 @@ public final class VelowScreen extends ScreenBase {
         beginRows(Profile.values().length);
         int i = 0;
         for (Profile p : Profile.values()) {
-            row(title(p),tr(key(p) + ".desc"),i++,(g,x,y,b,a,over) -> {
-                boolean selected = SETTINGS.matches(p);
+            String name = title(p), description = tr(key(p) + ".desc");
+            row(name,description,i++,(g,x,y,b,a,over) -> {
+                boolean selected = activeProfile == p;
                 surface(g,x,y,b,a,over,selected);
-                texts(g,title(p),tr(key(p) + ".desc"),x,y,b - 34,a);
+                texts(g,name,description,x,y,b - 34,a);
                 if (selected) icon(g,13,x + b - 24,y + (a - 12) / 2,12);
             },() -> { SETTINGS.apply(p); changed(); });
         }
@@ -255,8 +263,9 @@ public final class VelowScreen extends ScreenBase {
         LOOK.uiScale(size); saved = VelowClient.saveAppearance(); clearAndInit();
     }
     private void updatePreset() {
-        preset = tr("custom");
-        for (Profile p : Profile.values()) if (SETTINGS.matches(p)) preset = title(p);
+        activeProfile = null;
+        for (Profile p : Profile.values()) if (SETTINGS.matches(p)) activeProfile = p;
+        preset = activeProfile == null ? tr("custom") : title(activeProfile);
     }
 
     @Override public void render(DrawContext g,int mx,int my,float delta) {
@@ -285,12 +294,14 @@ public final class VelowScreen extends ScreenBase {
         else { heading(g,"Velow",l + 38,t + 14); mono(g,"2.0",l + 38,t + 28,c.muted); }
         label(g,tr("category.performance"),l + 12,layout.navTop() - 12,c.muted);
         label(g,tr("category.system"),l + 12,layout.navY(6) - 12,c.muted);
-        fitHeading(g,query.isBlank() ? title(page) : tr("search.results"),layout.body() + 1,t + 13,
+        fitHeading(g,pageTitle,layout.body() + 1,t + 13,
                 layout.wideHeader() ? layout.searchX() - layout.body() - 10 : layout.content() - 30,c.text);
-        if (layout.wideHeader()) fit(g,tr(key(page) + ".summary"),layout.body() + 1,t + 38,layout.content() - 8,c.muted);
+        if (layout.wideHeader()) fit(g,pageSummary,layout.body() + 1,t + 38,layout.content() - 8,c.muted);
         box(g,layout.fpsX(),layout.searchY(),62,20,c.border);
         box(g,layout.fpsX() + 1,layout.searchY() + 1,60,18,c.card);
-        monoCenter(g,client.getCurrentFps() + " FPS",layout.fpsX() + 31,layout.searchY() + 10,c.muted);
+        int fps = client.getCurrentFps();
+        if (fpsText == null || displayedFps != fps) { displayedFps = fps; fpsText = fps + " FPS"; }
+        monoCenter(g,fpsText,layout.fpsX() + 31,layout.searchY() + 10,c.muted);
         g.fill(l + rail,t + 56,l + w,t + 57,c.border);
         g.fill(l + rail,t + h - 26,l + w,t + h - 25,c.border);
         box(g,l + 7,t + h - 32,rail - 14,26,c.border);
@@ -314,7 +325,6 @@ public final class VelowScreen extends ScreenBase {
                 viewport.screenRight(layout.body() + layout.content()),viewport.screenBottom(layout.rowBottom() + lift));
         canvas(g,lift + slide);
         int rowMouseX = layout.containsRows(mx,my - lift) ? mx : Integer.MIN_VALUE;
-        placeRows();
         for (var row : rows) {
             if (row.getY() + row.getHeight() > layout.rowTop() && row.getY() < layout.rowBottom())
                 row.renderMenu(g,rowMouseX,my - lift - slide);
@@ -427,8 +437,8 @@ public final class VelowScreen extends ScreenBase {
         fit(g,tr("filtered") + ": " + BUDGET.lastDraws() + " / " + BUDGET.lastSounds(),x + 12,base + 52,w - 24,c.muted);
         fit(g,tr("paced") + ": " + BUDGET.lastPaced() + " / " + BUDGET.lastSimplified(),x + 12,base + 66,w - 24,c.muted);
         var timings = BUDGET.timings();
-        String frameTime = timings.sampledFrames() == 0 ? "-- / --"
-                : milliseconds(timings.medianNanos()) + " / " + milliseconds(timings.p95Nanos());
+        String frameTime = timings.sampledFrames() == 0 ? "-- / -- / --"
+                : milliseconds(timings.medianNanos()) + " / " + milliseconds(timings.p95Nanos()) + " / " + milliseconds(timings.p99Nanos());
         fit(g,tr("frame_time") + ": " + frameTime + " ms",x + 12,base + 80,w - 24,c.text);
     }
     private static String milliseconds(long nanos) {

@@ -24,6 +24,25 @@ class RenderBudgetTest {
         for (int i = 0; i < seconds; i++) budget.sample(fps, 144);
     }
 
+    @Test void repeatedStackModelsAreOptionalAndNeverChangeTheActualStack(@TempDir Path root) throws IOException {
+        assertEquals(5,budget.stackCopies(5,64,0,0));
+        assertEquals(0,budget.pendingCopies());
+        config.apply(BOOST); budget.reset();
+        assertEquals(5,budget.stackCopies(5,36,0,0));
+        assertEquals(5,budget.stackCopies(5,64,.001,0));
+        assertEquals(5,budget.stackCopies(5,64,0,-.13));
+        assertEquals(5,budget.stackCopies(5,Double.NaN,0,0));
+        assertEquals(5,budget.stackCopies(5,64,0,Double.NaN));
+        assertEquals(1,budget.stackCopies(1,64,0,0));
+        assertEquals(2,budget.stackCopies(2,64,0,0));
+        assertEquals(2,budget.stackCopies(5,64,0,0));
+        assertEquals(3,budget.pendingCopies()); assertEquals(3,budget.pendingDraws());
+        budget.sample(90,260); assertEquals(0,budget.pendingCopies());
+        var file=root.resolve("old.properties"); Files.writeString(file,"DROPS=1\nDETAIL=1\n");
+        assertFalse(Settings.load(file).enabled(STACKS));
+        config.step(STACKS,1); assertEquals(5,budget.stackCopies(5,64,0,0));
+    }
+
     @Test void respondsToSustainedPressureAndGraduallyRecovers() {
         play(2, 35);
         assertEquals(0, budget.tier());

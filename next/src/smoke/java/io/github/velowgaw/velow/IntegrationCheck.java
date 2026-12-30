@@ -269,6 +269,15 @@ public final class IntegrationCheck implements ClientModInitializer {
                     throw new AssertionError("Representative hidden on a repeated visibility check");
             }
             if (accepted != (profile == Settings.Profile.VANILLA ? 128 : 1)) throw new AssertionError("Items: " + profile + " " + accepted);
+            var stack = new ItemEntity(game.level,pos.x+8,pos.y,pos.z,new ItemStack(Items.STONE,64));
+            stack.setOnGround(true); stack.setDeltaMovement(0,0,0);
+            var renderer = (net.minecraft.client.renderer.entity.ItemEntityRenderer)game.getEntityRenderDispatcher().getRenderer(stack);
+            var state = renderer.createRenderState();
+            renderer.extractRenderState(stack,state,1f);
+            if(state.count!=(profile==Settings.Profile.BOOST?2:5) || stack.getItem().getCount()!=64)
+                throw new AssertionError("Stack models: "+state.count);
+            stack.setCustomName(net.minecraft.network.chat.Component.literal("Keep me")); renderer.extractRenderState(stack,state,1f);
+            if(state.count!=5)throw new AssertionError("Named stack models reduced");
             if (profile == Settings.Profile.BOOST && game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 36,pos.y,pos.z,0,0,0) != null)
                 throw new AssertionError("Distant smoke not filtered");
             if (game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 2,pos.y,pos.z,0,0,0) == null) throw new AssertionError("Nearby smoke filtered");

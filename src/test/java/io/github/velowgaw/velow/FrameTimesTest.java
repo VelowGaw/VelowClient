@@ -5,6 +5,58 @@ import static io.github.velowgaw.velow.Settings.Option.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FrameTimesTest {
+    @Test void p99SurfacesOutliersThatP95Misses() {
+        var times = new FrameTimes(); long now = 0; times.frame(now);
+        for (int i=0;i<100;i++) times.frame(now += i<98 ? 12_000_000 : 900_000_000);
+        times.pause();
+        assertEquals(12_000_000, times.p95Nanos());
+        assertEquals(900_000_000, times.p99Nanos());
+        times.reset(); assertEquals(0,times.p99Nanos());
+    }
+
+    @Test void periodicHitchesTriggerReliefEvenWhenAverageFpsIsHigh() {
+        var settings = new Settings(); settings.apply(Settings.Profile.BALANCED);
+        var budget = new RenderBudget(settings); budget.prepare(260);
+        long now = 0; budget.frame(now);
+        for(int second=0;second<3;second++) {
+            for(int i=1;i<=80;i++) budget.frame(now += i%8==0 ? 30_000_000 : 10_000_000);
+            assertEquals(1,budget.workTier());
+            assertEquals(0,budget.tier());
+            budget.sample(80,260);
+        }
+        assertEquals(1,budget.tier());
+        assertEquals(260,budget.cap(260,true,false));
+        for(int second=0;second<8;second++) {
+            for(int i=0;i<100;i++) budget.frame(now += 10_000_000);
+            budget.sample(100,260);
+        }
+        assertEquals(0,budget.tier());
+    }
+
+    @Test void durationOfReliefIsIndependentOfRefreshAndOneStallCannotTriggerIt() {
+        for (int interval : new int[]{4,8,16,20}) {
+            var pressure = new FramePressure(); pressure.target(60); pressure.frame(0);
+            pressure.frame(800_000_000); assertFalse(pressure.active());
+            pressure.frame(30_000_000); assertFalse(pressure.active());
+            pressure.frame(30_000_000); assertTrue(pressure.active());
+            for(int ms=interval;ms<320;ms+=interval) pressure.frame(interval*1_000_000L);
+            assertTrue(pressure.active()); pressure.frame(interval*1_000_000L);
+            assertFalse(pressure.active());
+        }
+    }
+
+    @Test void framePressureSamplesDoNotLeakAcrossCapsInterruptsOrSeconds() {
+        var pressure = new FramePressure(); pressure.target(90); pressure.frame(0);
+        for(int i=0;i<3;i++) pressure.frame(20_000_000);
+        assertTrue(pressure.finishSample()); assertFalse(pressure.finishSample());
+        assertTrue(pressure.target(30)); assertFalse(pressure.active());
+        for(int i=0;i<100;i++) pressure.frame(33_333_333);
+        assertFalse(pressure.finishSample()); assertFalse(pressure.active());
+        pressure.reset();
+        for(int i=0;i<200;i++) pressure.frame(200_000_000);
+        assertFalse(pressure.finishSample()); assertFalse(pressure.active());
+    }
+
     @Test void percentilesExposeStallsRatherThanAveragingThemAway() {
         var times = new FrameTimes(); long now = 1;
         times.frame(now);

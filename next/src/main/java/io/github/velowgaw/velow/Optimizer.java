@@ -27,6 +27,16 @@ public final class Optimizer {
         if (enabled) VISUALS.begin();
     }
     public static void beginTick() { AUDIO.begin(); }
+    public static int stackCopies(ItemEntity item, int original) {
+        if (original <= 2 || !SETTINGS.enabled(STACKS) || !item.onGround()) return original;
+        var client = Minecraft.getInstance();
+        var camera = client.gameRenderer.mainCamera();
+        if (!camera.isInitialized() || item.level() != client.level || item.hasCustomName() || item.isVehicle()
+                || item.isPassenger() || item.isOnFire() || item.isInvisible() || client.shouldEntityAppearGlowing(item)
+                || item.getItem().isEmpty() || !item.getItem().getComponentsPatch().isEmpty()) return original;
+        var velocity = item.getDeltaMovement();
+        return BUDGET.stackCopies(original, item.distanceToSqr(camera.position()), velocity.horizontalDistanceSqr(), velocity.y);
+    }
     public static boolean skip(Entity e,double cameraX,double cameraY,double cameraZ) {
         if (!enabled) return false;
         var type = e.getType();

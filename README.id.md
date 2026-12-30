@@ -17,7 +17,7 @@ VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimi
 
 **Optimasi awalnya mati** agar pilihan lama dan tampilan Vanilla tetap dihormati. **Boost** tidak membatasi FPS bermain; **Balanced** menargetkan adaptasi 60 FPS, bukan memaksa cap 60. **Mobile** membatasi gameplay 45 FPS dan **Battery** 30 FPS untuk hemat daya—batas ini bukan bukti FPS meningkat. Profil tidak menyalakan modul gameplay/chat.
 
-**Umpan balik pemakaian:** sebagian peningkatan sudah terasa di HP, belum terasa di PC/laptop. Besarnya peningkatan belum terukur pada perangkat fisik. Area ringan, FPS yang sudah dibatasi, atau bottleneck terrain/shader/GPU bisa menunjukkan perubahan kecil. [Rincian perubahan, metode ukur dan batasnya](docs/2.0/PERFORMANCE.md).
+**Stabilitas frame:** setelah laporan lag di 1.6, penstabil FPS kini mendeteksi frame lambat berulang meski FPS rata-rata tinggi. Monitor menampilkan p50/p95/p99. Opsi tumpukan barang ringan membatasi tampilan tumpukan biasa yang diam di luar enam blok menjadi dua model. Jumlah barang sebenarnya tetap. Opsi ini mati pada berkas lama dan aktif saat memilih Boost, Mobile atau Battery. [Progres dan pengujian tersisa](PROGRESS.md) · [Metode ukur](docs/2.0/PERFORMANCE.md). Hasil perangkat fisik masih diperlukan.
 
 ## Fitur dan kompatibilitas
 
@@ -25,7 +25,7 @@ VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimi
 - Menu utama Velow dapat dimatikan/dinyalakan; pencarian modul, HUD geser/resize, bahasa Indonesia/Inggris, delapan tema. Preferensi optimizer/tema/tag 1.6 dipertahankan.
 - HUD FPS/koordinat/ping/memori/CPS dan utilitas sprint, sneak, zoom, kamera cedera, chat serta peringatan alat bersifat opsional. Tag TAB/nametag punya posisi terpisah dan opt-out.
 - Pengaturan zoom: **1,5–10×** per 0,5×, aktivasi tahan/sakelar dan transisi **180 ms** opsional. Default tetap tahan 3× tanpa animasi; mengedit/reset pengaturan tidak menyalakan modul atau mengubah FOV Minecraft tersimpan. [Cakupan verifikasi terbaru](docs/2.0/README.md#configurable-zoom-continuation).
-- Pengaturan crosshair kini mencakup silang/titik/lingkaran/kotak, ukuran, ketebalan setengah piksel, jarak tengah serta warna RGB/hex tepat dengan pratinjau tanpa menyalakan modul. Geometri dicache agar tidak dihitung ulang setiap frame. **Verifikasi kelanjutan ini masih menunggu CI**; lihat [cakupan crosshair](docs/2.0/README.md#configurable-crosshair-continuation).
+- Pengaturan crosshair mencakup empat bentuk, ukuran, ketebalan setengah piksel, jarak tengah dan warna RGB/hex dengan pratinjau. [Uji UI, piksel dan pemulihan Vanilla lulus di lima engine](docs/2.0/crosshair/README.md).
 - **Right Shift** / tombol **VelowClient** membuka optimizer; **Modul & HUD** membuka workspace.
 
 ## Status yang sebenarnya

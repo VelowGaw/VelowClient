@@ -1,0 +1,9 @@
+Java 21
+Engine 1.21.11
+UI search, reset and tap access passed
+1.21.11 world, item coalescing, particles and relay badge opt-out passed
+2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed
+All opt-in HUD samplers and client daylight passed
+Ambient particle density and close/combat safeguards passed
+Configurable zoom UI, raw keyboard, render FOV and smooth release passed
+Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed

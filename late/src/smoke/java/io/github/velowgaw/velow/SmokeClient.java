@@ -206,6 +206,15 @@ public final class SmokeClient implements ClientModInitializer {
             VelowClient.SETTINGS.apply(profile);VelowClient.BUDGET.reset();Optimizer.beginFrame();int accepted=0;
             for(int i=0;i<128;i++){var item=new ItemEntity(c.world,pos.x+6,pos.y,pos.z,new ItemStack(Items.STONE));item.setOnGround(true);item.setVelocity(0,0,0);if(!Optimizer.skip(item,pos.x,pos.y,pos.z))accepted++;}
             if(accepted!=(profile==Settings.Profile.VANILLA?128:1))throw new AssertionError("Coalescing "+profile+": "+accepted);
+            var stack = new ItemEntity(c.world,pos.x+8,pos.y,pos.z,new ItemStack(Items.STONE,64));
+            stack.setOnGround(true); stack.setVelocity(0,0,0);
+            var renderer = (net.minecraft.client.render.entity.ItemEntityRenderer)c.getEntityRenderDispatcher().getRenderer(stack);
+            var state = renderer.createRenderState();
+            renderer.updateRenderState(stack,state,1f);
+            if(state.renderedAmount!=(profile==Settings.Profile.BOOST?2:5) || stack.getStack().getCount()!=64)
+                throw new AssertionError("Stack models: "+state.renderedAmount);
+            stack.setCustomName(Text.literal("Keep me")); renderer.updateRenderState(stack,state,1f);
+            if(state.renderedAmount!=5)throw new AssertionError("Named stack models reduced");
             if(profile==Settings.Profile.BOOST && c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+36,pos.y,pos.z,0,0,0)!=null)throw new AssertionError("Distant smoke");
             if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+2,pos.y,pos.z,0,0,0)==null)throw new AssertionError("Nearby smoke");
             VelowClient.BUDGET.sample(60,260);
