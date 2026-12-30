@@ -184,6 +184,9 @@ public final class IntegrationCheck implements ClientModInitializer {
                 client.getWindow().setWindowedSize(720, 480);
                 client.options.getViewDistance().setValue(3);
                 client.options.getSimulationDistance().setValue(5);
+                // A stationary player triggers the movement tutorial during the pixel checks.
+                // Its toast covers the right TAB badge at 720x480. Only change this test world.
+                client.options.tutorialStep = net.minecraft.client.tutorial.TutorialStep.NONE;
                 openWorldCreator(client);
             } else if (!creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
                 Screen title=client.currentScreen;
