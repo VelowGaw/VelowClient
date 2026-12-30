@@ -40,7 +40,7 @@ public final class RenderBudget {
     public int lastDraws() { return lastDraws; }
     public int lastSounds() { return lastSounds; }
     int pendingDraws() { return draws; }
-    int pendingCopies() { return copies; }
+    int frameCopies() { return copies; }
     public void skippedDraw() { draws++; }
     public void skippedSound() { sounds++; }
     public void paced() { paced++; }
@@ -82,6 +82,8 @@ public final class RenderBudget {
     }
 
     public void frame(long now) {
+        // Count copies in the current world pass; draws still aggregates all work for Monitor.
+        copies = 0;
         pressure.frame(timings.frame(now));
     }
 

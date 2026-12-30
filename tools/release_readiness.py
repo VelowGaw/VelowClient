@@ -20,8 +20,10 @@ def require_release_ready(root=Path('.')):
     if not candidate.get('sha256') or [row['minecraft'] for row in candidate['engines']] != list(RELEASE_TARGETS):
         raise ValueError('Release blocked: incomplete production matrix')
     for engine in candidate['engines']:
-        if engine.get('peer_clients') != 2 or not engine.get('scenes'):
-            raise ValueError('Release blocked: missing independent peers or performance scenes: ' + engine['minecraft'])
+        required = {f'{scene}={enabled}' for scene in ('STACKS', 'CHUNKS') for enabled in (0, 1)}
+        if engine.get('peer_clients') != 2 or engine.get('terrain_verified') is not True \
+                or not required.issubset(engine.get('scenes', {})):
+            raise ValueError('Release blocked: missing independent peers, terrain or performance scenes: ' + engine['minecraft'])
     hardware = json.loads((root / 'evidence/hardware.json').read_text())
     for platform in ('android', 'desktop'):
         rows = [row for row in hardware if row.get('platform') == platform]

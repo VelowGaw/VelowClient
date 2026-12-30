@@ -16,7 +16,9 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.write('docs/2.0/feature-parity.json', {'release_ready': True, 'modules': [{'source': 'fixture', 'status': 'implemented'}]})
         self.write('docs/2.0/fastclient-inventory.json', {'modules': [{'name': 'fixture'}]})
-        self.candidate = {'sha256': 'fixture', 'engines': [{'minecraft': mc, 'peer_clients': 2, 'scenes': {'fixture': {}}} for mc in RELEASE_TARGETS]}
+        self.candidate = {'sha256': 'fixture', 'engines': [
+            {'minecraft': mc, 'peer_clients': 2, 'terrain_verified': True,
+             'scenes': {f'{name}={n}': {} for name in ('STACKS', 'CHUNKS') for n in (0, 1)}} for mc in RELEASE_TARGETS]}
         self.write('dist/release-evidence.json', self.candidate)
         (self.root / 'evidence/raw').mkdir(parents=True)
         self.hardware = []
@@ -72,6 +74,18 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.candidate['engines'][-1]['peer_clients'] = 0
         self.write('dist/release-evidence.json', self.candidate)
         with self.assertRaisesRegex(ValueError, 'independent peers'):
+            require_release_ready(self.root)
+
+    def test_stack_scene_alone_cannot_satisfy_terrain_requirement(self):
+        engine = self.candidate['engines'][-1]
+        engine['terrain_verified'] = False
+        self.write('dist/release-evidence.json', self.candidate)
+        with self.assertRaisesRegex(ValueError, 'terrain'):
+            require_release_ready(self.root)
+        engine['terrain_verified'] = True
+        del engine['scenes']['CHUNKS=1']
+        self.write('dist/release-evidence.json', self.candidate)
+        with self.assertRaisesRegex(ValueError, 'terrain'):
             require_release_ready(self.root)
 
 

@@ -30,6 +30,7 @@ public final class SmokeClient implements ClientModInitializer {
     private boolean opened,creating,worldStarted,checkedModules,checkedZoomSettings,checkedCrosshairSettings,checkedWorld,done;
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
+    private StackRenderScene stacks;
     @Override public void onInitializeClient(){
         var loader=FabricLoader.getInstance();
         if(loader.isDevelopmentEnvironment() || !"true".equals(System.getenv("GITHUB_ACTIONS")))throw new AssertionError("Production CI only");
@@ -37,6 +38,10 @@ public final class SmokeClient implements ClientModInitializer {
         if(!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString()+"-mc.1.21.11")
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size()!=1)throw new AssertionError("Incorrect universal engine selection");
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+                net.minecraft.util.Identifier.of("velowtest","stack_scene"), (g,delta)->{
+                    if(stacks!=null) stacks.record();
+                });
     }
     private void tick(MinecraftClient c){
         if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
@@ -124,9 +129,33 @@ public final class SmokeClient implements ClientModInitializer {
             if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Modules, zoom or crosshair settings untested");
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
             if(captures<18)return;
+            if(!stackScene(c))return;
             try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
+    }
+    private boolean stackScene(MinecraftClient c) {
+        if(stacks==null) {
+            c.options.getEnableVsync().setValue(false); c.options.getMaxFps().setValue(260);
+            var pos=c.gameRenderer.getCamera().getCameraPos().add(c.player.getRotationVec(1).multiply(8));
+            for(int i=0;i<StackRenderScene.ITEMS;i++) {
+                var item=new ItemEntity(c.world,pos.x,pos.y-.3,pos.z,new ItemStack(Items.STONE,64)) {
+                    @Override public void tick() { } // Keep the same resting pose in all four phases.
+                };
+                item.setId(-2000-i); item.setVelocity(0,0,0); item.setOnGround(true);
+                c.world.addEntity(item);
+            }
+            stacks=new StackRenderScene();
+            return false;
+        }
+        if(!stacks.done())return false;
+        for(int i=0;i<StackRenderScene.ITEMS;i++) {
+            if(!(c.world.getEntityById(-2000-i) instanceof ItemEntity item) || item.getStack().getCount()!=64)
+                throw new AssertionError("Lost stack or changed item count: "+i);
+            c.world.removeEntity(-2000-i,net.minecraft.entity.Entity.RemovalReason.DISCARDED);
+        }
+        stacks.write();
+        return true;
     }
     private boolean checkCrosshair(MinecraftClient c){
         if(crosshair==null){

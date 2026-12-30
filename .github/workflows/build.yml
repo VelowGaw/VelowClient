@@ -349,6 +349,7 @@ jobs:
             late/run/*.png
             late/run/jar.sha256
             late/run/world-check.txt
+            late/run/scene.txt
             late/run/particle-benchmark.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
@@ -427,6 +428,7 @@ jobs:
             next/run/*.png
             next/run/jar.sha256
             next/run/world-check.txt
+            next/run/scene.txt
             next/run/particle-benchmark.json
             next/run/graphics.txt
             next/run/menu-*.json

@@ -43,13 +43,16 @@ class ReleaseEvidenceTest(unittest.TestCase):
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             scenes = []
-            for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS'):
+            legacy = mc not in ('1.21.11', '26.3')
+            options = ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS') if legacy else ('STACKS',)
+            for option in options:
                 for enabled in (0, 1):
                     events = enabled * (92160 if option == 'STACKS' else 100)
                     samples = [10_000_000] * 110 + [20_000_000] * 8 + [95_000_000] * 2
                     scenes.append(f'raw_ns {option}={enabled} {json.dumps(samples)}')
                     scenes.append(f'{option}={enabled}; frames=120; events={events}; p50=10.000 ms; p95=20.000 ms')
-            scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
+            if legacy:
+                scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
             (game / 'scene.txt').write_text('\n'.join(scenes))
             particles = {'schema': 1, 'release': '1.6', 'minecraft': mc, 'sha256': digest,
                          'warmup_per_phase': 16, 'samples_per_phase': 48, 'phases': ['off', 'on', 'on', 'off'],
@@ -79,7 +82,9 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(155, sum(e['unit_tests'] for e in report['engines']))
         self.assertEqual('fixture-commit', report['commit'])
         self.assertEqual(report, json.loads(json.dumps(report)))
-        self.assertEqual(95, report['engines'][0]['scenes']['STACKS=1']['p99_ms'])
+        for engine in report['engines']:
+            self.assertEqual(95, engine['scenes']['STACKS=1']['p99_ms'])
+            self.assertEqual(engine['minecraft'] not in ('1.21.11', '26.3'), engine['terrain_verified'])
 
     def test_raw_scene_evidence_must_match_timings_and_stack_model_counts(self):
         path = self.game() / 'scene.txt'
@@ -141,14 +146,26 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     collect(self.root)
 
+    def test_new_engines_require_stack_measurements_and_exact_count(self):
+        for mc in ('1.21.11', '26.3'):
+            file = self.game(mc) / 'scene.txt'
+            original = file.read_text()
+            file.unlink()
+            with self.assertRaisesRegex(ValueError, 'missing production scene'):
+                collect(self.root)
+            file.write_text(original.replace('92160;', '92159;'))
+            with self.assertRaisesRegex(ValueError, 'event count'):
+                collect(self.root)
+            file.write_text(original)
+
     def test_native_coverage_never_claims_legacy_peers_or_scenes(self):
         for path in (self.game('26.3') / 'pair').rglob('*.txt'):
             path.unlink()
-        (self.game('26.3') / 'scene.txt').unlink()
         native = collect(self.root)['engines'][-1]
         self.assertEqual(25, native['java'])
         self.assertEqual(0, native['peer_clients'])
-        self.assertEqual({}, native['scenes'])
+        self.assertEqual({'STACKS=0', 'STACKS=1'}, set(native['scenes']))
+        self.assertFalse(native['terrain_verified'])
         self.assertEqual(30, native['screenshots'])
 
     def test_both_menu_reports_are_required_for_every_engine(self):
@@ -171,7 +188,8 @@ class ReleaseEvidenceTest(unittest.TestCase):
         late = collect(self.root)['engines'][3]
         self.assertEqual(0, late['peer_clients'])
         self.assertIsNone(late['menu_benchmark'])
-        self.assertEqual({}, late['scenes'])
+        self.assertEqual({'STACKS=0', 'STACKS=1'}, set(late['scenes']))
+        self.assertFalse(late['terrain_verified'])
         file = game / 'world-check.txt'
         file.write_text(file.read_text().replace('1.21.11 world, item coalescing, particles and relay badge opt-out passed', ''))
         with self.assertRaisesRegex(ValueError, '1.21.11 world'):

@@ -77,22 +77,13 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: no unit tests ran')
         # The published 1.6 baseline has no 1.21.11 engine. Never invent a comparison.
         menu = None if late else compare(game, mc, props['mod_version'], digest)
-        if late:
-            if '1.21.11 world, item coalescing, particles and relay badge opt-out passed' not in world:
-                raise ValueError(f'{mc}: missing 1.21.11 world checks')
-            report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
-                                      'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
-                                      'coverage': 'UI and world smoke only; independent peers, terrain pacing and matched baseline pending',
-                                      'scenes': {}, 'menu_benchmark': menu, 'particle_benchmark': particles})
-            continue
-        if native:
-            if 'Native world, item coalescing and particles passed' not in world:
-                raise ValueError(f'{mc}: missing native world checks')
-            report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
-                                      'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
-                                      'coverage': 'native UI and world smoke; no terrain/debris or independent peer benchmark',
-                                      'scenes': {}, 'menu_benchmark': menu, 'particle_benchmark': particles})
-            continue
+        if late and '1.21.11 world, item coalescing, particles and relay badge opt-out passed' not in world:
+            raise ValueError(f'{mc}: missing 1.21.11 world checks')
+        if native and 'Native world, item coalescing and particles passed' not in world:
+            raise ValueError(f'{mc}: missing native world checks')
+        legacy = not (late or native)
+        if not (game / 'scene.txt').is_file():
+            raise ValueError(f'{mc}: missing production scene')
         scene_text = (game / 'scene.txt').read_text()
         scenes = {}
         raw = {}
@@ -111,9 +102,11 @@ def collect(root=Path('.')):
                 if key in scenes or int(frames) != 120 or not 0 < float(p50) <= float(p95):
                     raise ValueError(f'{mc}: invalid paired measurement: {line}')
                 scenes[key] = {'frames': int(frames), 'events': int(events), 'p50_ms': float(p50), 'p95_ms': float(p95)}
-        expected = {f'{option}={enabled}' for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS') for enabled in (0, 1)}
-        if set(scenes) != expected or set(raw) != expected or not re.search(r'^32 FIFO probes drained in \d+ frames$', scene_text, re.M) \
-                or 'Terrain ready at eight successive chunk crossings' not in scene_text.splitlines():
+        options = ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS') if legacy else ('STACKS',)
+        expected = {f'{option}={enabled}' for option in options for enabled in (0, 1)}
+        terrain = bool(re.search(r'^32 FIFO probes drained in [1-9]\d* frames$', scene_text, re.M)
+                       and 'Terrain ready at eight successive chunk crossings' in scene_text.splitlines())
+        if set(scenes) != expected or set(raw) != expected or (legacy and not terrain):
             raise ValueError(f'{mc}: incomplete frame-time or terrain checks')
         for key, row in scenes.items():
             ordered = sorted(raw[key])
@@ -123,9 +116,12 @@ def collect(root=Path('.')):
             if (row['events'] > 0) != key.endswith('=1') or key == 'STACKS=1' and row['events'] != 3 * 256 * 120:
                 raise ValueError(f'{mc}: invalid render event count for {key}')
             row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
-        report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
-                                  'screenshots': len(pictures) + len(themes), 'peer_clients': 2,
-                                  'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles})
+        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes),
+                  'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
+                  'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles}
+        if not legacy:
+            engine['coverage'] = 'STACKS via HUD callbacks only; independent peers and terrain pacing pending'
+        report['engines'].append(engine)
     return report
 
 
@@ -167,7 +163,7 @@ if __name__ == '__main__':
             values = ' | '.join(f'{off[k]:.3f} → {on[k]:.3f}' for k in ('p50_ms', 'p95_ms', 'p99_ms'))
             summary.append(f'| {engine["minecraft"]} | {on["events"] // on["frames"]} | {values} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
-                    'All five engines are included. 1.21.11 and 26.3 still have explicitly limited smoke coverage; this is not physical-device or feature-parity approval.',
+                    '1.21.11 and 26.3 measure STACKS between HUD callbacks, with independent peers and terrain tests pending. Compare each engine only with itself.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])
     text = '\n'.join(summary) + '\n'
     print(text)

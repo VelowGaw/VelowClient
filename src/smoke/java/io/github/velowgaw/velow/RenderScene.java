@@ -38,7 +38,7 @@ final class RenderScene {
 
     void register() {
         WorldRenderEvents.START.register(context -> {
-            if (client != null) before = counter();
+            if (client != null) before = scene == 5 ? 0 : counter();
         });
         WorldRenderEvents.END.register(context -> {
             if (client != null) recordFrame();
@@ -96,7 +96,7 @@ final class RenderScene {
             case 0 -> VelowClient.BUDGET.pendingDraws();
             case 1 -> VelowClient.BUDGET.pendingSimplified();
             case 2, 3 -> VelowClient.BUDGET.pendingDraws();
-            case 5 -> VelowClient.BUDGET.pendingCopies();
+            case 5 -> VelowClient.BUDGET.frameCopies();
             default -> VelowClient.BUDGET.pendingPaced();
         };
     }
@@ -124,7 +124,9 @@ final class RenderScene {
         if (++frame > WARMUP) {
             int group = enabled() ? 1 : 0;
             intervals[group][counts[group]++] = now - previous;
-            skipped[group] += counter() - before;
+            int events = counter() - before;
+            if (scene == 5 && events != group * 3 * ITEMS) throw new AssertionError("Stack copies this frame: " + events);
+            skipped[group] += events;
         }
         previous = now;
         if (frame < WARMUP + SAMPLES) {

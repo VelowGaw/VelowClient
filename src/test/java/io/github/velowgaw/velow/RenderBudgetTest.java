@@ -26,7 +26,7 @@ class RenderBudgetTest {
 
     @Test void repeatedStackModelsAreOptionalAndNeverChangeTheActualStack(@TempDir Path root) throws IOException {
         assertEquals(5,budget.stackCopies(5,64,0,0));
-        assertEquals(0,budget.pendingCopies());
+        assertEquals(0,budget.frameCopies());
         config.apply(BOOST); budget.reset();
         assertEquals(5,budget.stackCopies(5,36,0,0));
         assertEquals(5,budget.stackCopies(5,64,.001,0));
@@ -36,8 +36,10 @@ class RenderBudgetTest {
         assertEquals(1,budget.stackCopies(1,64,0,0));
         assertEquals(2,budget.stackCopies(2,64,0,0));
         assertEquals(2,budget.stackCopies(5,64,0,0));
-        assertEquals(3,budget.pendingCopies()); assertEquals(3,budget.pendingDraws());
-        budget.sample(90,260); assertEquals(0,budget.pendingCopies());
+        assertEquals(3,budget.frameCopies()); assertEquals(3,budget.pendingDraws());
+        budget.frame(1); assertEquals(0,budget.frameCopies()); assertEquals(3,budget.pendingDraws());
+        assertEquals(2,budget.stackCopies(5,64,0,0));
+        budget.sample(90,260); assertEquals(0,budget.frameCopies()); assertEquals(6,budget.lastDraws());
         var file=root.resolve("old.properties"); Files.writeString(file,"DROPS=1\nDETAIL=1\n");
         assertFalse(Settings.load(file).enabled(STACKS));
         config.step(STACKS,1); assertEquals(5,budget.stackCopies(5,64,0,0));

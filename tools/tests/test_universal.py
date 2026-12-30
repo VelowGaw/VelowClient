@@ -92,6 +92,7 @@ class UniversalTest(unittest.TestCase):
                       'io/github/velowgaw/velow/MenuBenchmark.class',
                       'io/github/velowgaw/velow/MenuMetrics.class',
                        'io/github/velowgaw/velow/ParticleBenchmark.class',
+                       'io/github/velowgaw/velow/StackRenderScene.class',
                        'io/github/velowgaw/velow/ZoomCheck.class',
                        'io/github/velowgaw/velow/ZoomCheck$Driver.class',
                        'io/github/velowgaw/velow/CrosshairCheck.class',
