@@ -36,7 +36,7 @@ class ZoomTest(unittest.TestCase):
             self.assertNotIn('InputUtil', tools)
             self.assertNotIn('GLFW', tools)
         mixin = (ROOT / 'next/src/main/java' / JAVA / 'mixin/MouseInputMixin.java').read_text()
-        self.assertIn('ClientTools.zoomMouse(input.button())', mixin)
+        self.assertIn('ClientTools.zoomMouse(input.button(),action)', mixin)
 
     def test_native_settings_ui_ports_close_pause_input_and_matrix_operations(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -54,10 +54,16 @@ class ZoomTest(unittest.TestCase):
         source = (ROOT / 'src/main/java' / JAVA / 'ClientTools.java').read_text()
         sample = source[source.index('public static double zoomFov'):source.index('public static void zoomKey')]
         self.assertIn('return original*ZOOM.sample(', sample)
+        self.assertIn('ZOOM.sample(true,zoomHeld,', sample)
+        self.assertIn('if (!zoomAllowed(c)) { clearZoom(); return original; }', sample)
+        self.assertNotIn('zoom.isPressed()', sample)
         self.assertIn('if (!OPTIONS.enabled(Feature.ZOOM))', sample)
         for forbidden in ('new ', '->', '.setValue(', 'OPTIONS.save(', 'Thread.sleep('):
             self.assertNotIn(forbidden, sample)
         self.assertIn('action!=GLFW.GLFW_PRESS', source)
+        self.assertIn('action==GLFW.GLFW_RELEASE', source)
+        self.assertIn('zoomHeld=false;ZOOM.reset()', source)
+        self.assertNotIn('zoom.setPressed(', source)
         self.assertIn('c.getOverlay()==null && c.isWindowFocused() && !c.isPaused()', source)
         state = (ROOT / 'src/shared/java' / JAVA / 'modules/ZoomState.java').read_text()
         for forbidden in ('new ', '->', 'Minecraft', 'Thread.sleep('):

@@ -22,6 +22,7 @@ replacements = {
     'GLFW.GLFW_KEY_UNKNOWN': 'InputConstants.UNKNOWN.getValue()',
     'GLFW.GLFW_KEY_C': 'InputConstants.KEY_C',
     'GLFW.GLFW_PRESS': 'InputConstants.PRESS',
+    'GLFW.GLFW_RELEASE': 'InputConstants.RELEASE',
     'public static void zoomKey(int key,int scan,int action)': 'public static void zoomKey(net.minecraft.client.input.KeyEvent key,int action)',
     'zoom.matchesKey(key,scan)': 'zoom.matches(key)',
     '"category.velowclient"': 'category',

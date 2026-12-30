@@ -35,6 +35,7 @@ public final class ClientTools {
     private static final ZoomState ZOOM = new ZoomState();
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static KeyBinding quick, zoom;
+    private static boolean zoomHeld;
     private static Object connection, world;
     private static int ticks, combo;
     private static long lastAttack;
@@ -64,27 +65,34 @@ public final class ClientTools {
     public static double zoomFov(double original) {
         if (!OPTIONS.enabled(Feature.ZOOM)) { clearZoom(); return original; }
         var c=MinecraftClient.getInstance();
+        if (!zoomAllowed(c)) { clearZoom(); return original; }
         while(zoom!=null && zoom.wasPressed()) { /* Raw presses own toggle mode; ignore repeat counts. */ }
-        return original*ZOOM.sample(zoomAllowed(c),zoom!=null && zoom.isPressed(),
+        return original*ZOOM.sample(true,zoomHeld,
                 OPTIONS.zoomHold(),OPTIONS.zoomSmooth(),OPTIONS.zoomFactor(),System.nanoTime());
     }
     public static void zoomKey(int key,int scan,int action) {
-        if(action!=GLFW.GLFW_PRESS || zoom==null || !zoom.matchesKey(key,scan)
-                || !OPTIONS.enabled(Feature.ZOOM) || !zoomAllowed(MinecraftClient.getInstance()))return;
-        ZOOM.press(OPTIONS.zoomHold());
+        if(zoom==null || !OPTIONS.enabled(Feature.ZOOM) || !zoom.matchesKey(key,scan))return;
+        zoomInput(action);
     }
-    /** A mouse-bound zoom uses the same physical-press policy, without 20 Hz edge sampling. */
-    public static void zoomMouse(int button) {
-        if(zoom==null || !OPTIONS.enabled(Feature.ZOOM) || !zoomAllowed(MinecraftClient.getInstance()))return;
+    /** Keep raw mouse codes: native SDL codes must not be normalized to legacy/CPS numbers. */
+    public static void zoomMouse(int button,int action) {
+        if(zoom==null || !OPTIONS.enabled(Feature.ZOOM))return;
         if(KeyBindingHelper.getBoundKeyOf(zoom).equals(InputUtil.Type.MOUSE.createFromCode(button)))
-            ZOOM.press(OPTIONS.zoomHold());
+            zoomInput(action);
+    }
+    private static void zoomInput(int action) {
+        if(action==GLFW.GLFW_RELEASE) { zoomHeld=false;return; }
+        if(action!=GLFW.GLFW_PRESS || !zoomAllowed(MinecraftClient.getInstance()))return;
+        // Older Minecraft maps only one binding per key; C also belongs to Vanilla's toolbar.
+        // Own this module's physical state instead of mutating or depending on that shared map.
+        zoomHeld=true;ZOOM.press(OPTIONS.zoomHold());
     }
     private static boolean zoomAllowed(MinecraftClient c) {
         return zoom!=null && c.player!=null && c.world!=null && c.currentScreen==null
                 && c.getOverlay()==null && c.isWindowFocused() && !c.isPaused();
     }
     private static void clearZoom() {
-        ZOOM.reset();
+        zoomHeld=false;ZOOM.reset();
         while(zoom!=null && zoom.wasPressed()) { /* Never replay a disabled/menu press. */ }
     }
     public static void tick(MinecraftClient c) {

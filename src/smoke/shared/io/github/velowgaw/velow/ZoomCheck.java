@@ -38,6 +38,9 @@ public final class ZoomCheck {
             driver.key(1);near(baseline/4.5,driver.fov(),"Raw hold did not reach the renderer");
             driver.key(2);near(baseline/4.5,driver.fov(),"Hold repeat changed the factor");
             driver.key(0);near(baseline,driver.fov(),"Hold release did not restore FOV");
+            driver.key(1);near(baseline/4.5,driver.fov(),"Hold did not reactivate");
+            driver.menu(true);near(baseline,driver.fov(),"Menu retained held zoom");
+            driver.menu(false);near(baseline,driver.fov(),"Menu restored stale held input");driver.key(0);
             options.toggleZoomHold();
             tap();near(baseline/4.5,driver.fov(),"Released toggle press was lost");
             driver.key(2);near(baseline/4.5,driver.fov(),"OS repeat toggled zoom");driver.key(0);

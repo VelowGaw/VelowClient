@@ -25,7 +25,7 @@
     {"source":"SprintModule","replacement":"SPRINT","status":"implemented"},
     {"source":"ToggleSneak","replacement":"TOGGLE_SNEAK","status":"implemented"},
     {"source":"BlockOverlayModule","status":"pending"},
-    {"source":"Crosshair","replacement":"CROSSHAIR","status":"partial","gap":"First-person Velow crosshair replaces vanilla; configurable shape/settings pending"},
+    {"source":"Crosshair","replacement":"CROSSHAIR","status":"partial","gap":"Fixed first-person replacement only; audited cross/dot/circle/square, size 1-30, thickness 0.5-10, gap 0-15 and RGB controls pending (reference-settings.json)"},
     {"source":"DamageIndicator","status":"pending"},
     {"source":"FastClientSkinsModule","status":"external-service","gap":"Needs an approved Velow-owned skin/cosmetic service; FastClient account service not reused"},
     {"source":"FullbrightModule","status":"pending"},
@@ -43,6 +43,6 @@
     {"source":"AutoText","replacement":"QUICK_TEXT","status":"partial","gap":"One safe message/key; multi-message/key settings pending"},
     {"source":"Notifications","status":"pending"},
     {"source":"ToolWarning","replacement":"TOOL_WARNING","status":"partial","gap":"Main-hand warning only; original equipment/settings coverage pending"},
-    {"source":"ZoomModule","replacement":"ZOOM","status":"partial","gap":"Saved 1.5-10x factor, keyboard hold/toggle and optional 180ms transitions added; original scroll/sensitivity/settings parity, rebound-mouse production checks and physical-device behavior remain unaudited"}
+    {"source":"ZoomModule","replacement":"ZOOM","status":"partial","gap":"All three audited module-local controls added; Velow intentionally keeps its existing 3x default versus reference 4x and uses time-based transitions. Rebound-mouse production checks, complete input/lifecycle parity and physical-device behavior remain unverified (reference-settings.json)"}
   ]
 }
