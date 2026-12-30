@@ -19,7 +19,7 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 
 Setelah `028faf4`: menu utama terpusat tanpa Store, daftar mod Fabric, empat jubah lokal, sidebar Right Shift **Module → HUD → Preset**, koordinat/portal, tombol grafis, ukuran tiap panel, kisi, snap dan panduan. **Preset → FPS Boost** mengatur target Adaptive FPS 240, mengikuti batas lebih rendah dan mematikan penggabungan proyektil/TNT, pengurangan kilatan ledakan, penyembunyian gear dan pacing chunk. Tidak menyalakan modul gameplay/chat. Pengguna ingin segera mencoba JAR uji.
 
-Menunggu CI GitHub pada perubahan ini. Cek run PR dan kelima artifact, termasuk `fps-boost.png`, `adaptive-fps.png`, `boost-optimizer.png`, `home.png`, `cosmetics.png`, `mods.png`, `modules.png`, `hud-editor.png`, `hud-layout.png` serta halaman pengaturan. Simpan screenshot dan hasil aktual. Jangan kaitkan checksum lama dengan build baru.
+`acf4a14` · [development lulus](https://github.com/VelowGaw/VelowClient/actions/runs/52845451603), [produksi gagal](https://github.com/VelowGaw/VelowClient/actions/runs/52845457885). 650 eksekusi Java, 78 tes Python normal dan `-O` lulus. Hanya launch 26.3 selesai. Di keempat versi 1.x, glyph X/Y/Z tampak tetapi menghasilkan `fc9191/93e2ab/8fbafc`. Driver sekarang memeriksa dua palet yang terukur, masing-masing sumbu wajib di kiri atas dan tombol di kiri bawah. Monitor menambah rekaman 60 detik dan ekspor JSON lokal tanpa Termux. Tunggu CI perbaikan, periksa checksum, screenshot dan hasil aktual sebelum membagikan artifact uji.
 
 ## Riwayat kegagalan yang diperbaiki
 

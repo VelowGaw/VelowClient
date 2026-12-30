@@ -2,6 +2,10 @@
 
 ## 2.0 — unreleased development
 
+- Replace the two-column home screen with a centered menu, loaded Fabric mod browser and four original local capes. Add Module and HUD above Preset in the Right Shift sidebar. No store or online cosmetic service.
+- Add per-panel HUD scaling, corner dragging, grid, guides, snap, color controls, portal coordinates and graphical key feedback. Keep existing module choices.
+- FPS Boost now targets 240 FPS adaptively with no added gameplay cap. It preserves gear, TNT, projectiles, explosion flashes and normal terrain timing. Reapplying the preset is required to replace an existing 90 FPS preference.
+- Add optional 60-second gameplay captures to Monitor. Keep raw frame intervals locally, pause across menus and invalidate interrupted comparisons when the world, preset, display settings or active panels change.
 - Respond to periodic slow frames at high average FPS, expire temporary work relief by elapsed time, and show p99 in Monitor. Cache menu labels and remove redundant row placement during rendering.
 - Add an independent lighter-stack option and raw frame intervals for six paired scenes on 1.20.1/1.21.1/1.21.4. [Verify all five stack scenes](docs/2.0/stacks/five/README.md) with per-frame copy counts and actual item counts. Existing files retain their saved options.
 - Add native 26.3 block-debris budgeting and production queue checks. Cache module-card labels across frames, skip disabled Auto GG message conversion and avoid processing single embedded projectiles.

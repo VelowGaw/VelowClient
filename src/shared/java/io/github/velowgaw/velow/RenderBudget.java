@@ -15,6 +15,7 @@ public final class RenderBudget {
     private final int[] history = new int[HISTORY];
     private final Settings settings;
     private final FrameTimes timings = new FrameTimes();
+    private final FrameCapture capture=new FrameCapture();
     private final AmbientDensity ambient = new AmbientDensity(256);
     private int cursor, count, slow, fast, tier, admitted;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
@@ -30,6 +31,7 @@ public final class RenderBudget {
 
     public int tier() { return tier; }
     public FrameTimes timings() { return timings; }
+    public FrameCapture capture(){return capture;}
     // Short spikes only affect newly created effects and queued work, never visibility of existing items.
     public int workTier() { return pressure.active() ? Math.min(2, tier + 1) : tier; }
     public int samples() { return count; }
@@ -57,6 +59,7 @@ public final class RenderBudget {
     public int weatherRange() { return LEVELS[tier].weatherRange; }
 
     public void reset() {
+        capture.resetSession();
         timings.reset();
         tier = settings.get(DETAIL);
         cursor = count = lastSkipped = lastDraws = lastSounds = 0;
@@ -84,7 +87,9 @@ public final class RenderBudget {
     public void frame(long now) {
         // Count copies in the current world pass; draws still aggregates all work for Monitor.
         copies = 0;
-        pressure.frame(timings.frame(now));
+        long interval=timings.frame(now);
+        pressure.frame(interval);
+        capture.frame(interval);
     }
 
     public int cap(int vanilla, boolean focused, boolean menu) {

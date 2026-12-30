@@ -55,6 +55,9 @@ public final class VelowClient implements ClientModInitializer {
         }
         long now = System.nanoTime();
         int cap = client.options.getMaxFps().getValue();
+        if(BUDGET.capture().state()==FrameCapture.State.RECORDING)
+            BUDGET.capture().check(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),cap,
+                    client.options.getEnableVsync().getValue(),client.options.hudHidden,ClientTools.OPTIONS.hud());
         if (client.options.getEnableVsync().getValue()) {
             int refresh = client.getWindow().getRefreshRate();
             if (refresh > 0) cap = Math.min(cap,refresh);

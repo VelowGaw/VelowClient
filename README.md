@@ -21,6 +21,8 @@ The menu bundles [Poppins](src/main/resources/assets/velowclient/font/poppins-of
 
 **Frame stability:** following reports of lag in 1.6, the FPS stabilizer now tracks repeated slow frames even at high average FPS. Monitor displays p50/p95/p99. Lighter item stacks limits ordinary resting drops beyond six blocks to two visible models, preserving the underlying item count. This option starts off for old files and is selected by Boost, Mobile and Battery. [Progress and outstanding checks](PROGRESS.md) · [Measurement method](docs/2.0/PERFORMANCE.md). Physical-device improvements remain unverified.
 
+In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **Save frame times**. Each local JSON in the game's `velow-frames/` folder includes raw intervals, p50/p95/p99, median FPS, resolution, VSync, FPS limit, HUD panels and optimizer settings. No background terminal or automatic upload is involved.
+
 ## Features and compatibility
 
 - Universal JAR targets: **1.20.1 · 1.21.1 · 1.21.4 · 1.21.11 · 26.3**, using Java 17 / 21 / 21 / 21 / 25 respectively.

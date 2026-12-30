@@ -23,6 +23,8 @@ Menu memakai [Poppins](src/main/resources/assets/velowclient/font/poppins-ofl.tx
 
 [Uji tumpukan di dunia game](docs/2.0/stacks/five/README.md) mencatat median dan p95 lebih rendah pada lima versi. p99 naik di 1.21.1 dan 26.3. [Hasil sebelumnya](docs/2.0/stacks/README.md) juga mencatat regresi chunk, panah dan menu 26.3.
 
+**Monitor → Rekam 60 dtk** di dalam dunia, lanjut bermain, lalu **Simpan waktu frame** untuk menulis JSON lokal ke `velow-frames/` di folder game. Termux tidak perlu aktif. Setiap file berisi interval mentah, p50/p95/p99, median FPS, resolusi, VSync, batas FPS, daftar panel HUD dan opsi optimasi. Tidak ada unggahan otomatis.
+
 ## Fitur dan kompatibilitas
 
 - Target satu JAR: **1.20.1 · 1.21.1 · 1.21.4 · 1.21.11 · 26.3**. Runtime Java 17 / 21 / 21 / 21 / 25.

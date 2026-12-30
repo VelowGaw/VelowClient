@@ -4,6 +4,7 @@
 
 ## Arah yang diminta pengguna
 
+- `acf4a14` gagal pemeriksaan warna teks di empat engine 1.x, lihat [PROGRESS.md](../../PROGRESS.md). Perbaikan driver serta Monitor → Rekam 60 dtk → Simpan waktu frame menunggu CI berikutnya. Hanya rekam gameplay aktif ke buffer maksimal 65.536 interval (512 KiB). Tulis ke `velow-frames/` atas tindakan pengguna saja. Uji unit meliputi jeda, stall, p95/p99, kondisi berubah, buffer penuh dan gagal simpan. Masih perlu verifikasi ekspor UI dan perangkat fisik.
 - Perubahan setelah `028faf4` (menunggu pengujian GitHub): referensi foto menu utama remake mobile, tanpa Store, tombol tengah dan logo Velow, Mods + Cosmetics lokal. Right Shift tetap seperti optimizer Poppins tetapi **Module** dan **HUD** kini terpisah tepat di atas **Preset**. Pengguna membatalkan tombol gabungan di footer. Pengaturan HUD: koordinat, konversi portal XZ, tombol grafis, ukuran tersendiri 50–300%, snap, grid dan panduan. Jubah lokal pada pemain sendiri, tanpa layanan akun. Pastikan `tools/capes.py` dijalankan dalam perakitan universal.
 - Pengguna ingin segera mencoba optimasi. FPS Boost memakai target adaptif 240, tanpa batas gameplay tambahan. `CARTS`, `PROJECTILES`, `BURSTS`, `GEAR`, `CHUNKS` tetap mati untuk PvP. Periksa output `HudCheck` dan screenshot kelima versi, lalu bagikan artifact kandidat yang sama jika lulus. Pekerjaan ini tidak menutup pengujian fisik atau kekurangan parity.
 

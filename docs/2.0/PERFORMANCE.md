@@ -4,6 +4,13 @@
 
 ## Perubahan yang benar-benar dikerjakan
 
+### Preset → FPS Boost
+
+- Pilih preset ini untuk memasang target **Adaptive FPS 240** di halaman Frame rate. Nilai target dan pembatas gameplay terpisah. Velow menghormati batas FPS Minecraft yang lebih rendah. Pada 26.3, refresh layar untuk VSync belum bisa dibaca dengan andal. Pilihan lama, termasuk 90 FPS, dipertahankan sampai preset dipilih.
+- Saat FPS rendah atau frame lambat berulang, penstabil mengurangi pekerjaan visual yang aktif. Tiga sampel berat berturut-turut menurunkan detail satu tingkat; delapan sampel sehat mengembalikannya. Target 240 bisa membuat perangkat kelas rendah bertahan di detail minimal. Angka itu tidak menjamin hasil 240 FPS.
+- FPS Boost mengaktifkan filter lingkungan, model barang, item/XP diam, armor stand kosong, suara berulang tertentu, cuaca, bayangan dan detail jarak jauh. Untuk PvP, opsi penggabungan proyektil, penggabungan minecart/TNT, pengurangan kilatan ledakan, penyembunyian perlengkapan dan penundaan chunk dimatikan. Opsi tersebut tetap tersedia secara manual jika didukung engine.
+- Uji dengan rute dan pengaturan Minecraft yang sama. Bandingkan median serta p95/p99 di Monitor setelah memakai Vanilla dan FPS Boost. Pantau frame lambat meskipun FPS rata-rata terlihat tinggi. Untuk pengujian rilis, simpan juga seluruh interval mentah selama minimal 60 detik per fase.
+
 ### 1. Kepadatan partikel sebelum objek dibuat
 
 - Hanya daftar partikel lingkungan bawaan yang diizinkan: antara lain asap, portal, hujan/salju dan spora. Partikel mod lain, hit/crit, potion dan petunjuk gameplay di luar daftar tidak masuk filter ini.
@@ -25,7 +32,7 @@ Perubahan ini mengurangi overhead tertentu, bukan klaim bahwa seluruh frame beba
 
 ### 3. Stabilitas tetap menjadi syarat
 
-Port 1.21.11 memperbaiki descriptor renderer pemain dan memindahkan hook debris ke `ClientWorld`, mengikuti pemilik metode yang sebenarnya. Pacing chunk belum diimplementasikan untuk 1.21.11/26.3; debris 26.3 dan pengujian peer/terrain engine baru tetap dicatat sebagai kekurangan. Fitur yang belum ada tidak dihitung sebagai optimasi aktif.
+Port 1.21.11 memperbaiki descriptor renderer pemain dan memindahkan hook debris ke `ClientWorld`. [Pengujian antrean debris 26.3](debris/world-check.txt) sudah lulus. Pacing chunk dan uji dua pemain serta terrain pada 1.21.11/26.3 masih belum lengkap.
 
 ## Mengapa efeknya bisa kecil di PC?
 

@@ -140,13 +140,19 @@ public final class HudCheck {
     }
     private static void verifyPixels(){
         try{
-            var image=ImageIO.read(Path.of("hud-layout.png").toFile());int keys=0,axis=0;
-            for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth()/2;x++){
+            var image=ImageIO.read(Path.of("hud-layout.png").toFile());int keys=0,red=0,green=0,blue=0;
+            for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth()/3;x++){
                 int rgb=image.getRGB(x,y)&0xffffff;
-                if(rgb==0x304463)keys++;
-                if(rgb==0xff9393 || rgb==0x95e5ad || rgb==0x91bcff)axis++;
+                if(y>=image.getHeight()/2 && rgb==0x304463)keys++;
+                if(y>=image.getHeight()/3)continue;
+                // The 1.x text shader darkens solid glyphs slightly. Accept only the two
+                // observed palettes (1.x and 26.3) and require all three distinct axes.
+                if(rgb==0xff9393 || rgb==0xfc9191)red++;
+                if(rgb==0x95e5ad || rgb==0x93e2ab)green++;
+                if(rgb==0x91bcff || rgb==0x8fbafc)blue++;
             }
-            if(keys<500 || axis<12)throw new AssertionError("Graphical keys/axes missing: "+keys+"/"+axis);
+            if(keys<500 || red<8 || green<8 || blue<8)
+                throw new AssertionError("Graphical keys/X/Y/Z missing: "+keys+"/"+red+"/"+green+"/"+blue);
         }catch(IOException e){throw new UncheckedIOException(e);}
     }
 }

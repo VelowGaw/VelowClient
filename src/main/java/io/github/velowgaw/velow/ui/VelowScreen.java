@@ -2,6 +2,8 @@ package io.github.velowgaw.velow.ui;
 
 import io.github.velowgaw.velow.Appearance;
 import io.github.velowgaw.velow.Badges;
+import io.github.velowgaw.velow.ClientTools;
+import io.github.velowgaw.velow.FrameCapture;
 import io.github.velowgaw.velow.RenderBudget;
 import io.github.velowgaw.velow.Settings.Option;
 import io.github.velowgaw.velow.Settings.Profile;
@@ -42,6 +44,8 @@ public final class VelowScreen extends ScreenBase {
     private Profile activeProfile;
     private String scaleText, pageTitle, pageSummary, fpsText;
     private int displayedFps = -1;
+    private String captureStatus;
+    private String[] monitorLines;
     private String query = "";
     private boolean searchFocused;
     private Action searchControl;
@@ -145,7 +149,7 @@ public final class VelowScreen extends ScreenBase {
             case FRAMES -> options(Option.TARGET,Option.GAME,Option.MENU,Option.BACKGROUND);
             case PRESET -> profiles();
             case APPEARANCE -> appearance();
-            case MONITOR -> { rowCount = 0; stride = 1; }
+            case MONITOR -> {rowCount=0;stride=1;prepareMonitor();}
         }
         scroll = layout.scroll(scroll,rowCount,stride);
         if (rowCount * stride > layout.viewport()) {
@@ -347,8 +351,10 @@ public final class VelowScreen extends ScreenBase {
             int y = layout.rowTop() + (layout.viewport() - thumb) * scroll / Math.max(1,rowCount * stride - layout.viewport());
             g.fill(l + w - 7,y,l + w - 5,y + thumb,c.border);
         }
-        String footer = page == Page.PLAYERS ? tr(Badges.status()) : tr("workspace.local");
-        fit(g,footer,layout.body() + 1,t + h - 16,layout.footerWidth(),c.muted);
+        if(page!=Page.MONITOR || !query.isBlank()){
+            String footer = page == Page.PLAYERS ? tr(Badges.status()) : tr("workspace.local");
+            fit(g,footer,layout.body() + 1,t + h - 16,layout.footerWidth(),c.muted);
+        }
         matrices.pop();
         Action pointed = null;
         int pointedIndex = -1;
@@ -425,6 +431,53 @@ public final class VelowScreen extends ScreenBase {
         return false;
     }
 
+    private void prepareMonitor(){
+        // Menu frames pause the gameplay sampler. Format once, including on returning from a child screen.
+        var timings=BUDGET.timings();
+        String frameTime=timings.sampledFrames()==0?"-- / -- / --":milliseconds(timings.medianNanos())+" / "+
+                milliseconds(timings.p95Nanos())+" / "+milliseconds(timings.p99Nanos());
+        monitorLines=new String[]{tr("last")+": "+BUDGET.fps(0)+" FPS",tr("tier")+": "+detail(BUDGET.tier()),
+                tr("skipped")+": "+BUDGET.lastSkipped(),tr("filtered")+": "+BUDGET.lastDraws()+" / "+BUDGET.lastSounds(),
+                tr("paced")+": "+BUDGET.lastPaced()+" / "+BUDGET.lastSimplified(),tr("frame_time")+": "+frameTime+" ms"};
+        var capture=BUDGET.capture();
+        boolean available=client.player!=null || capture.state()!=FrameCapture.State.IDLE;
+        String action=switch(capture.state()){
+            case IDLE -> tr(available?"capture.start":"capture.world");
+            case RECORDING -> tr("capture.cancel")+" · "+capture.seconds()+"/60 s";
+            case FULL -> tr("capture.full");
+            case CHANGED -> tr("capture.changed");
+            case COMPLETE -> tr("capture.save");
+        };
+        int w=Math.min(156,layout.content()-90);
+        var control=new Action(layout.body(),layout.top()+layout.height()-23,w,20,action,(g,x,y,b,a,over)->{
+            var c=palette();
+            box(g,x,y,b,a,available?blend(c.card,c.accent,over?.48f:.22f):c.card);
+            compactTitle(g,action,x+b/2,y+10,b-10,available?c.text:c.muted);
+            if(captureStatus!=null)fit(g,captureStatus,x+b+7,y+6,layout.content()-b-100,c.muted);
+        },this::captureAction);
+        control.active=available;addDrawableChild(control);
+    }
+    private void captureAction(){
+        var capture=BUDGET.capture();captureStatus=null;
+        switch(capture.state()){
+            case IDLE -> {
+                if(client.player==null)return;
+                try{
+                    capture.start(SETTINGS,version,client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),
+                            client.options.getMaxFps().getValue(),client.options.getEnableVsync().getValue(),client.options.hudHidden,ClientTools.OPTIONS.hud());
+                }catch(IllegalArgumentException badMetadata){captureStatus=tr("error");break;}
+                captureStatus=tr("capture.play");
+            }
+            case RECORDING,FULL,CHANGED -> capture.discard();
+            case COMPLETE -> {
+                try{
+                    capture.save(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("velow-frames"));
+                    captureStatus=tr("capture.saved");
+                }catch(java.io.IOException | SecurityException failure){captureStatus=tr("error");}
+            }
+        }
+        clearAndInit();
+    }
     private void monitor(DrawContext g) {
         var c = palette();
         int x = layout.body(),y = layout.rowTop(),w = layout.content(),h = layout.viewport();
@@ -440,15 +493,7 @@ public final class VelowScreen extends ScreenBase {
             g.fill(x1 + 1,base - bar,x2,base,i == 0 ? c.positive : alpha(c.accent,170));
         }
         if (count == 0) fit(g,tr("empty"),x + 12,y + 14,w - 24,c.muted);
-        label(g,tr("last") + ": " + BUDGET.fps(0) + " FPS",x + 12,base + 10,c.text);
-        label(g,tr("tier") + ": " + detail(BUDGET.tier()),x + 12,base + 24,c.muted);
-        label(g,tr("skipped") + ": " + BUDGET.lastSkipped(),x + 12,base + 38,c.muted);
-        fit(g,tr("filtered") + ": " + BUDGET.lastDraws() + " / " + BUDGET.lastSounds(),x + 12,base + 52,w - 24,c.muted);
-        fit(g,tr("paced") + ": " + BUDGET.lastPaced() + " / " + BUDGET.lastSimplified(),x + 12,base + 66,w - 24,c.muted);
-        var timings = BUDGET.timings();
-        String frameTime = timings.sampledFrames() == 0 ? "-- / -- / --"
-                : milliseconds(timings.medianNanos()) + " / " + milliseconds(timings.p95Nanos()) + " / " + milliseconds(timings.p99Nanos());
-        fit(g,tr("frame_time") + ": " + frameTime + " ms",x + 12,base + 80,w - 24,c.text);
+        for(int i=0;i<monitorLines.length;i++)fit(g,monitorLines[i],x+12,base+10+14*i,w-24,i==0 || i==5?c.text:c.muted);
     }
     private static String milliseconds(long nanos) {
         long tenths = nanos / 100_000;
