@@ -270,6 +270,8 @@ public final class IntegrationCheck implements ClientModInitializer {
             }
             if (accepted != (profile == Settings.Profile.VANILLA ? 128 : 1)) throw new AssertionError("Items: " + profile + " " + accepted);
             var stack = new ItemEntity(game.level,pos.x+8,pos.y,pos.z,new ItemStack(Items.STONE,64));
+            // The production renderer reads the ID; this fixture never enters the level.
+            stack.setId(-11_000);
             stack.setOnGround(true); stack.setDeltaMovement(0,0,0);
             var renderer = (net.minecraft.client.renderer.entity.ItemEntityRenderer)game.getEntityRenderDispatcher().getRenderer(stack);
             var state = renderer.createRenderState();

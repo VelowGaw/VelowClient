@@ -11,10 +11,14 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ItemEntityRenderer.class)
 abstract class ItemCopiesMixin {
-    // 1.21.1 also uses this static helper for non-entity stacks. Require the live drop's own stack.
-    @ModifyExpressionValue(method = "renderStack", at = @At(value = "INVOKE",
+    // Only the baked-model overload computes the count. The World overload delegates to it.
+    @ModifyExpressionValue(method = "renderStack(Lnet/minecraft/client/render/item/ItemRenderer;"
+            + "Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;"
+            + "ILnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/BakedModel;"
+            + "ZLnet/minecraft/util/math/random/Random;)V", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/render/entity/ItemEntityRenderer;getRenderedAmount(I)I"))
     private static int velow$copies(int amount, @Local(argsOnly = true) ItemStack stack) {
+        // Other renderers also call this static helper. Require the live drop's own stack.
         return amount > 2 && stack.getHolder() instanceof ItemEntity item && item.getStack() == stack
                 ? Optimizer.stackCopies(item, amount) : amount;
     }

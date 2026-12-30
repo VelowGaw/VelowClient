@@ -1,6 +1,6 @@
 # VelowClient 2.0 — lanjut dari sini
 
-Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient/pull/3) · 30 Desember 2026 · **belum dirilis**
+Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient/pull/3) · 31 Desember 2026 · **belum dirilis**
 
 1. Baca [AGENTS.md](AGENTS.md), [handoff](docs/2.0/SESSION-HANDOFF.md) dan [inventaris 41 modul](docs/2.0/feature-parity.json). Cocokkan `git status -sb`, SHA remote dan pemeriksaan PR sebelum mengedit. Jangan menimpa pekerjaan lokal.
 2. Umpan balik terbaru: pengguna melaporkan 1.6 terasa lebih lag. Prioritas saat ini ialah **Boost dan stabilitas frame** di HP dan PC/laptop. Periksa frame lambat berulang, p95/p99, alokasi, render item, chunk dan HUD. Jangan menyamarkan pembatas FPS sebagai peningkatan throughput. Modul permainan dan chat tetap opt-in.
@@ -14,6 +14,9 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 ## Sedang diuji di GitHub Actions
 
 Semua build, tes dan benchmark berikutnya dijalankan di GitHub. `FramePressure` memantau frame lambat berulang; Monitor menampilkan p99. `STACKS` mengurangi model tumpukan jauh, diuji dengan 256 entitas di tiga engine lama dan pemeriksaan render state di dua engine baru. Periksa status CI untuk SHA terbaru sebelum menyimpulkan hasil.
+
+- `4a5ed0c` · [run 52803964718](https://github.com/VelowGaw/VelowClient/actions/runs/52803964718): kompilasi dan 74 tes Python normal/`-O` lulus. Launch 1.20.1, 1.21.4 dan 1.21.11 lulus. 1.21.1 gagal saat memuat renderer karena `renderStack` terpetakan ke overload `method_56857`; 26.3 membutuhkan ID eksplisit untuk item uji di luar dunia. Gate kandidat dilewati. Perbaikan menargetkan `method_56858`, memeriksa refmap produksi dan memberi ID pada fixture saja. Menunggu uji ulang.
+- Pada run yang gagal, `STACKS` menghemat 92.160 salinan per 120 frame di 1.20.1 dan 1.21.4. Di 1.20.1 median turun 6,469 → 5,157 ms tetapi p95 naik 7,964 → 8,879 ms. Di 1.21.4 median turun 9,460 → 7,248 ms dan p95 turun 13,491 → 10,678 ms. Belum ada bukti kestabilan di perangkat fisik.
 
 ## Selanjutnya
 

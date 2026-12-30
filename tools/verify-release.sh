@@ -78,6 +78,10 @@ for mc in "$@"; do
   grep -Fq '"environment":"*"' <<< "$engine"
   grep -Fq '"main":["io.github.velowgaw.velow.BadgeRelay"]' <<< "$engine"
   refmap=$(unzip -p "$jar" 'VelowClient-refmap.json')
+  if [[ $mc == 1.21.1 ]]; then
+    # A name-only renderStack selector silently maps to the World overload (method_56857).
+    grep -Fq 'Lnet/minecraft/class_916;method_56858(Lnet/minecraft/class_918;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;ILnet/minecraft/class_1799;Lnet/minecraft/class_1087;ZLnet/minecraft/class_5819;)V' <<< "$refmap"
+  fi
   for file in VelowClient RenderBudget FrameTimes Settings Optimizer SpatialIndex ui/VelowScreen mixin/EntityRendererMixin \
       BadgeRelay Badges BadgeClientPackets BadgePackets BadgeSignal Presence ChunkWork Crowd Appearance \
       ui/MenuLayout ui/MenuAccess ui/SettingsSearch ui/BoundedCache \
