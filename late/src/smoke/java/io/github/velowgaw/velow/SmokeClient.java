@@ -58,7 +58,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
             if(shown==90)capture(c,"reset.png");
             if(shown==95)press(s,"Modules & HUD");
-            if(shown==100){creating=true;((VelowScreen)s).close();}
+            if(shown==100){creating=true;s.close();}
         }else if(s instanceof HubScreen hub){
             if(++hubTicks==1){
                 for(var f:Feature.values())if(ClientTools.OPTIONS.enabled(f))throw new AssertionError("Unexpected default "+f);
@@ -69,10 +69,10 @@ public final class SmokeClient implements ClientModInitializer {
             }
             if(hubTicks==5)capture(c,"modules.png");
             if(hubTicks==10)press(s,"Edit HUD layout");
-            if(hubTicks==11 && checkedModules)hub.close();
+            if(hubTicks==11 && checkedModules)s.close();
         }else if(s instanceof HudEditorScreen editor){
             if(++editorTicks==5)capture(c,"hud-editor.png");
-            if(editorTicks==10){checkedModules=true;editor.close();}
+            if(editorTicks==10){checkedModules=true;s.close();}
         }else if(creating && !worldStarted && s instanceof HomeScreen){
             worldStarted=true;CreateWorldScreen.show(c,()->c.setScreen(s));
         }else if(s instanceof CreateWorldScreen create){

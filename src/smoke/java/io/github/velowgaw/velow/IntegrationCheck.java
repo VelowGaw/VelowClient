@@ -308,9 +308,9 @@ public final class IntegrationCheck implements ClientModInitializer {
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 }
                 if(moduleTicks==5){capture(client,"modules.png");press(hub,"Edit HUD layout");}
-                if(moduleTicks==6 && checkedModules)hub.close();
+                if(moduleTicks==6 && checkedModules)client.currentScreen.close();
             } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor) {
-                if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;editor.close();}
+                if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;client.currentScreen.close();}
             } else if (!started && client.currentScreen instanceof CreateWorldScreen create) {
                 started = true;
                 createWorld(create);

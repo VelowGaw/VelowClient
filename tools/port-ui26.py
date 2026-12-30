@@ -43,6 +43,7 @@ for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'H
         'addDrawableChild(': 'addRenderableWidget(',
         '.getCurrentFps()': '.getFps()', 'client.setScreen(': 'client.gui.setScreen(',
         'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', 'c.options.hudHidden': 'c.gui.hud.isHidden()',
+        'c.options.getPerspective()==net.minecraft.client.option.Perspective.FIRST_PERSON': 'c.options.getCameraType()==net.minecraft.client.CameraType.FIRST_PERSON',
         'c.textRenderer': 'c.font', 'PressableWidget': 'AbstractButton',
         '.getScaledWidth()': '.getGuiScaledWidth()', '.getScaledHeight()': '.getGuiScaledHeight()',
         'b.onPress()': 'b.onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN,0,0))',
