@@ -35,7 +35,7 @@ public final class VelowClient implements ClientModInitializer {
     }
     public static boolean menuKey(KeyEvent key) { return open != null && open.matches(key); }
     public static boolean supports(Settings.Option option) {
-        return option != Settings.Option.CHUNKS && option != Settings.Option.DEBRIS;
+        return option != Settings.Option.CHUNKS;
     }
     public static String gameVersion() {
         return FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString();

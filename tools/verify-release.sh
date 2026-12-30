@@ -69,7 +69,7 @@ for mc in "$@"; do
         SpatialIndex ChunkWork ui/Panel ui/VelowScreen ui/MenuAccess ui/MenuLayout ui/SettingsSearch ui/BoundedCache \
         mixin/KeyboardMixin mixin/FrameMixin mixin/PlayerPartsAccess mixin/BadgeOptionsMixin \
         mixin/TabBadgeMixin mixin/PlayerLabelMixin mixin/PlayerDetailMixin mixin/ShadowMixin \
-        mixin/ParticleManagerMixin mixin/WeatherMixin mixin/CloudMixin mixin/SoundMixin \
+        mixin/ParticleManagerMixin mixin/DebrisMixin mixin/WeatherMixin mixin/CloudMixin mixin/SoundMixin \
         mixin/FpsLimiterMixin mixin/BlockDetailMixin mixin/SignMixin; do
       grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
     done

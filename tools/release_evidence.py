@@ -81,6 +81,8 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing 1.21.11 world checks')
         if native and 'Native world, item coalescing and particles passed' not in world:
             raise ValueError(f'{mc}: missing native world checks')
+        if native and 'Native debris UI, queue counts, close range and tick reset passed' not in world:
+            raise ValueError(f'{mc}: missing native debris checks')
         legacy = not (late or native)
         if not (game / 'scene.txt').is_file():
             raise ValueError(f'{mc}: missing production scene')

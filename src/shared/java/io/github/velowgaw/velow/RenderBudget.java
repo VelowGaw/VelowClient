@@ -146,7 +146,7 @@ public final class RenderBudget {
     }
 
     public int hitMarks(int original) {
-        if (!settings.enabled(MARKS)) return original;
+        if (original <= 1 || !settings.enabled(MARKS)) return original;
         int kept = Math.min(original, tier == 0 ? 2 : 1);
         draws += original - kept;
         return kept;

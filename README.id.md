@@ -19,7 +19,7 @@ VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimi
 
 **Stabilitas frame:** setelah laporan lag di 1.6, penstabil FPS kini mendeteksi frame lambat berulang meski FPS rata-rata tinggi. Monitor menampilkan p50/p95/p99. Opsi tumpukan barang ringan membatasi tampilan tumpukan biasa yang diam di luar enam blok menjadi dua model. Jumlah barang sebenarnya tetap. Opsi ini mati pada berkas lama dan aktif saat memilih Boost, Mobile atau Battery. [Progres dan pengujian tersisa](PROGRESS.md) · [Metode ukur](docs/2.0/PERFORMANCE.md). Hasil perangkat fisik masih diperlukan.
 
-[Uji produksi tumpukan dan penstabil](docs/2.0/stacks/README.md) lulus pada lima versi. Median dan p95 turun di tiga skenario tumpukan yang diukur, sedangkan p99 naik di 1.21.4. Regresi chunk, panah dan menu 26.3 juga tercatat.
+[Uji tumpukan di dunia game](docs/2.0/stacks/five/README.md) mencatat median dan p95 lebih rendah pada lima versi. p99 naik di 1.21.1 dan 26.3. [Hasil sebelumnya](docs/2.0/stacks/README.md) juga mencatat regresi chunk, panah dan menu 26.3.
 
 ## Fitur dan kompatibilitas
 

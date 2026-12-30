@@ -30,7 +30,7 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 
 ## Actual status
 
-- [Stack rendering and stabilizer checks](docs/2.0/stacks/README.md) passed five production launches. In three paired stack scenes the median and p95 fell, while 1.21.4 p99 rose. The archive includes slower chunk, projectile and native menu results.
+- [Five in-world stack comparisons](docs/2.0/stacks/five/README.md) recorded lower median and p95 intervals in each version. The p99 increased on 1.21.1 and 26.3. [Earlier results](docs/2.0/stacks/README.md) include slower chunk, projectile and native menu measurements.
 - **Unreleased and incomplete:** the [41-module inventory](docs/2.0/feature-parity.json) records unfinished features/settings. This is not full feature parity.
 - Configurable zoom and its older-engine input fix passed [all five production launches and the candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Separate zoom evidence](docs/2.0/zoom/README.md); not an FPS or full-parity claim.
 - GitHub Actions builds and runs the production JAR. New particle checks retain raw duration/allocation samples, require **64 identical requests → one particle**, and separately check nearby/combat effects. That is a specific fixture, **not 64× FPS**.

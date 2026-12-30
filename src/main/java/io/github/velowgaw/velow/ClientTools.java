@@ -57,7 +57,8 @@ public final class ClientTools {
         zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.velowclient"));
         HudRenderCallback.EVENT.register((g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g));
         ClientReceiveMessageEvents.GAME.register((message,overlay) -> {
-            if (!overlay) CHAT.systemMessage(message.getString(),System.nanoTime(),MinecraftClient.getInstance().getNetworkHandler(),OPTIONS.enabled(Feature.AUTO_GG));
+            if (!overlay && OPTIONS.enabled(Feature.AUTO_GG))
+                CHAT.systemMessage(message.getString(),System.nanoTime(),MinecraftClient.getInstance().getNetworkHandler(),true);
         });
     }
     public static String[] lines(Feature f) { return LINES.getOrDefault(f,EMPTY); }

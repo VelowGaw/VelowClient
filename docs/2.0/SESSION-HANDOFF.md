@@ -47,7 +47,8 @@
 - Pengguna melaporkan lag di 1.6. Hanya rilis saat seluruh fitur dan optimasi siap. Semua build, tes dan benchmark selanjutnya lewat GitHub Actions. Perbarui [PROGRESS.md](../../PROGRESS.md) di GitHub setiap tahap penting.
 - `FramePressure` memakai 32 interval terakhir untuk merespons tiga frame lambat, durasi 320 ms, dan sampel per detik terpisah agar lonjakan berkala tidak hilang di balik rata-rata FPS. Monitor menambah p99. `STACKS` membatasi model salinan per tumpukan biasa yang diam di luar enam blok. Kurangi komputasi dan alokasi label per frame menu.
 - `4a5ed0c` gagal di overload 1.21.1 dan ID item uji 26.3. `49bca91` memperbaiki keduanya. [Run 52808340306 dan bukti asli](stacks/README.md) memuat 4.320 interval mentah di tiga engine, 610 eksekusi Java, 74 tes Python normal/`-O`, 162 screenshot wajib. Kelima launch dan gate lulus. Median dan p95 tumpukan turun pada ketiga engine, tetapi p99 naik di 1.21.4. `CHUNKS` 1.21.1, `MARKS` 1.21.4 dan menu 26.3 masih mengalami regresi.
-- Tahap selanjutnya menambah pengukuran ABBA di dunia 1.21.11 dan 26.3. Waktu diambil antar callback HUD setelah ekstraksi entitas. Periksa 768 salinan yang dihemat **setiap frame** dan jumlah asli di semua 256 entitas. Cakupan peer dan terrain tetap terpisah. Lihat `PROGRESS.md` untuk status CI.
+- `54e18f2` menambah ABBA di dunia 1.21.11 dan 26.3. [Lima versi lulus](stacks/five/README.md). Waktu di dua versi baru diambil antar callback HUD setelah ekstraksi entitas. Driver memastikan 768 salinan dihemat **setiap frame terukur** saat aktif dan jumlah asli di semua 256 entitas. p99 memburuk di 1.21.1 dan 26.3. Cakupan peer dan terrain tetap terpisah.
+- Tahap berikutnya: `ClientLevel.addDestroyBlockEffect` pada 26.3, pemeriksaan antrean partikel riil, pengurangan overhead menu dan kerja fitur nonaktif. Lihat `PROGRESS.md` untuk status CI.
 
 ## Yang sudah dikerjakan dan dibuktikan
 

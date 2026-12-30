@@ -37,6 +37,8 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:
                 file.write('Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed\n')
+                if mc == '26.3':
+                    file.write('Native debris UI, queue counts, close range and tick reset passed\n')
             (game / 'pair/host.txt').write_text('host saw VelowGuest in TAB and nametag without relay\n')
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
@@ -140,7 +142,8 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def test_native_runtime_world_and_ui_evidence_are_required(self):
         file = self.game('26.3') / 'world-check.txt'
         original = file.read_text()
-        for marker in ('UI search, reset and tap access passed', 'Native world, item coalescing and particles passed'):
+        for marker in ('UI search, reset and tap access passed', 'Native world, item coalescing and particles passed',
+                       'Native debris UI, queue counts, close range and tick reset passed'):
             with self.subTest(marker=marker):
                 file.write_text(original.replace(marker, ''))
                 with self.assertRaises(ValueError):

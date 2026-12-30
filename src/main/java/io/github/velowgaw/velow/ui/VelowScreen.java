@@ -38,7 +38,7 @@ public final class VelowScreen extends ScreenBase {
     private MenuLayout layout;
     private int scroll, rowCount, stride, lift, slide;
     private boolean saved = true;
-    private String preset;
+    private String preset, widePreset, wideError;
     private Profile activeProfile;
     private String scaleText, pageTitle, pageSummary, fpsText;
     private int displayedFps = -1;
@@ -103,12 +103,13 @@ public final class VelowScreen extends ScreenBase {
         addDrawableChild(new Action(l + w - 193,t + h - 23,52,20,tr("modules"),
                 (g,x,y,b,a,over) -> fitHeading(g,tr("modules"),x+2,y+6,b-4,palette().accent),
                 () -> client.setScreen(new HubScreen(this))));
-        searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,tr("search"),
+        String searchHint = tr("search"), focusedQuery = query + "|";
+        searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,searchHint,
                 (g,x,y,b,a,over) -> {
                     var c = palette();
                     box(g,x,y,b,a,searchFocused ? c.accent : c.border);
                     box(g,x + 1,y + 1,b - 2,a - 2,c.card);
-                    fit(g,query.isEmpty() && !searchFocused ? tr("search") : query + (searchFocused ? "|" : ""),x + 7,y + 6,b - 14,query.isEmpty() ? c.muted : c.text);
+                    fit(g,searchFocused ? focusedQuery : query.isEmpty() ? searchHint : query,x + 7,y + 6,b - 14,query.isEmpty() ? c.muted : c.text);
                 },() -> { searchFocused = true; setFocused(searchControl); }));
         if (searchFocused) { setFocused(searchControl); searchControl.setFocused(true); }
         int scaleX = l + 8, scaleWidth = rail - 16, scaleY = layout.scaleY();
@@ -172,10 +173,11 @@ public final class VelowScreen extends ScreenBase {
         beginRows(options.length);
         for (int i = 0; i < options.length; i++) {
             Option option = options[i];
-            String name = title(option), desc = tr(key(option) + ".desc");
-            row(name,VelowClient.supports(option) ? desc : tr("unavailable"),i,(g,x,y,b,a,over) -> {
+            boolean available = VelowClient.supports(option);
+            String name = title(option), desc = available ? tr(key(option) + ".desc") : tr("unavailable");
+            String enabled = tr("on"), disabled = available ? tr("off") : "N/A";
+            row(name,desc,i,(g,x,y,b,a,over) -> {
                 var c = palette();
-                boolean available = VelowClient.supports(option);
                 boolean on = available && option.toggle() && SETTINGS.enabled(option);
                 surface(g,x,y,b,a,over,on);
                 int end = x + b - 10;
@@ -184,7 +186,7 @@ public final class VelowScreen extends ScreenBase {
                     box(g,end - 27,cy - 7,27,14,on ? c.accent : c.border);
                     box(g,end - (on ? 11 : 24),cy - 4,8,8,on ? c.sidebar : c.muted);
                     end -= 36;
-                    center(g,available ? tr(on ? "on" : "off") : "N/A",end - 12,cy,on ? c.accent : c.muted);
+                    center(g,on ? enabled : disabled,end - 12,cy,on ? c.accent : c.muted);
                     end -= 31;
                 } else {
                     box(g,end - 59,y + (a - 18) / 2,59,18,c.hover);
@@ -196,8 +198,8 @@ public final class VelowScreen extends ScreenBase {
                     else monoCenter(g,value(option),end - 29,y + a / 2,c.text);
                     end -= 66;
                 }
-                texts(g,name,available ? desc : tr("unavailable"),x,y,end - x,a);
-            },() -> { if (VelowClient.supports(option)) { SETTINGS.step(option,hasShiftDown() ? -1 : 1); changed(); } });
+                texts(g,name,desc,x,y,end - x,a);
+            },() -> { if (available) { SETTINGS.step(option,hasShiftDown() ? -1 : 1); changed(); } });
         }
     }
 
@@ -219,12 +221,13 @@ public final class VelowScreen extends ScreenBase {
         beginRows(Appearance.Theme.values().length + 1);
         int i = 0;
         for (var theme : Appearance.Theme.values()) {
-            row(tr("theme." + key(theme)),tr("appearance.preview"),i++,(g,x,y,b,a,over) -> {
+            String name = tr("theme." + key(theme));
+            row(name,tr("appearance.preview"),i++,(g,x,y,b,a,over) -> {
                 boolean selected = LOOK.theme() == theme;
                 surface(g,x,y,b,a,over,selected);
                 box(g,x + 10,y + (a - 15) / 2,24,15,theme.sidebar);
                 box(g,x + 14,y + (a - 7) / 2,7,7,theme.accent);
-                fitHeading(g,tr("theme." + key(theme)),x + 42,y + (a - 8) / 2,b - 68,palette().text);
+                fitHeading(g,name,x + 42,y + (a - 8) / 2,b - 68,palette().text);
                 if (selected) icon(g,13,x + b - 24,y + (a - 12) / 2,12);
             },() -> { LOOK.theme(theme); saved = VelowClient.saveAppearance(); });
         }
@@ -266,6 +269,8 @@ public final class VelowScreen extends ScreenBase {
         activeProfile = null;
         for (Profile p : Profile.values()) if (SETTINGS.matches(p)) activeProfile = p;
         preset = activeProfile == null ? tr("custom") : title(activeProfile);
+        widePreset = " • " + preset;
+        wideError = " • " + tr("error");
     }
 
     @Override public void render(DrawContext g,int mx,int my,float delta) {
@@ -311,7 +316,7 @@ public final class VelowScreen extends ScreenBase {
         g.fill(l + 13,t + h - 22,l + 16,t + h - 19,saved ? c.positive : 0xffedb4a9);
         if (rail > 100) {
             mono(g,version,l + 21,t + h - 22,c.text);
-            fit(g," • " + (saved ? preset : tr("error")),l + 21 + versionWidth,t + h - 22,rail - 27 - versionWidth,c.muted);
+            fit(g,saved ? widePreset : wideError,l + 21 + versionWidth,t + h - 22,rail - 27 - versionWidth,c.muted);
         } else {
             mono(g,version,l + 21,t + h - 26,c.text);
             fit(g,saved ? preset : tr("error"),l + 21,t + h - 15,rail - 27,c.muted);

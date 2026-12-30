@@ -7,6 +7,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
+import net.minecraft.util.Language;
 import java.util.ArrayList;
 import java.util.List;
 import static io.github.velowgaw.velow.ui.Panel.*;
@@ -17,6 +18,8 @@ public final class HubScreen extends ScreenBase {
     private final Screen parent;
     private final List<Action> header=new ArrayList<>(),cards=new ArrayList<>(),options=new ArrayList<>();
     private MenuViewport view;
+    private Language language;
+    private String savedLabel,errorLabel;
     private Group group;
     private String query="";
     private int focus,scroll,top,bottom,left,content,columns,maxScroll;
@@ -25,6 +28,9 @@ public final class HubScreen extends ScreenBase {
     private String tr(String k) { return I18n.translate("velow."+k); }
     @Override protected void init() {
         clearText();header.clear();cards.clear();options.clear();
+        language=Language.getInstance();
+        savedLabel=tr("modules.local"); errorLabel=tr("error");
+        String onText=tr("on"),offText=tr("off"),settingsText=tr("module.settings");
         view=MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
         int w=view.width(),h=view.height();content=Math.min(800,w-24);left=(w-content)/2;
         top=128;bottom=h-40;columns=Math.max(2,content/165);
@@ -48,24 +54,25 @@ public final class HubScreen extends ScreenBase {
         maxScroll=Math.max(0,((features.size()+columns-1)/columns)*66-(bottom-top));scroll=Math.min(scroll,maxScroll);
         for(i=0;i<features.size();i++) {
             var f=features.get(i);int col=i%columns,row=i/columns;
-            var card=new Action(left+col*(cardW+6),top+row*66-scroll,cardW,60,ClientTools.displayName(f),
+            String title=ClientTools.displayName(f),description=tr("module."+f.key()+".desc");
+            var card=new Action(left+col*(cardW+6),top+row*66-scroll,cardW,60,title,
                     (g,x,y,b,a,over)-> {
                         boolean on=ClientTools.OPTIONS.enabled(f);var c=palette();
                         box(g,x,y,b,a,c.border);box(g,x+1,y+1,b-2,a-2,on?blend(c.card,c.accent,.10f):over?c.hover:c.card);
                         icon(g,f.hud()?3:f.group==Group.MOVEMENT?1:f.group==Group.UTILITY?2:4,x+10,y+9,12);
-                        fitHeading(g,ClientTools.displayName(f),x+28,y+11,b-66,c.text);
+                        fitHeading(g,title,x+28,y+11,b-66,c.text);
                         box(g,x+b-25,y+10,15,10,on?c.accent:c.border);
-                        fit(g,tr("module."+f.key()+".desc"),x+10,y+29,b-20,c.muted);
-                        label(g,tr(on?"on":"off"),x+10,y+45,on?c.accent:c.muted);
+                        fit(g,description,x+10,y+29,b-20,c.muted);
+                        label(g,on?onText:offText,x+10,y+45,on?c.accent:c.muted);
                     },()->{focus=0;ClientTools.OPTIONS.toggle(f);saved=ClientTools.save();});
             card.visible=card.getY()+card.getHeight()>top && card.getY()<bottom;
             card.active=card.visible;
             cards.add(card);addDrawableChild(card);
             if(ModuleSettingsScreen.supports(f)) {
-                var settings=new Action(card.getX()+cardW-66,card.getY()+40,56,16,tr("module.settings")+" · "+ClientTools.displayName(f),
+                var settings=new Action(card.getX()+cardW-66,card.getY()+40,56,16,settingsText+" · "+title,
                         (g,x,y,b,a,over)->{
                             box(g,x,y,b,a,over?palette().hover:palette().sidebar);
-                            fit(g,tr("module.settings"),x+5,y+4,b-10,palette().text);
+                            fit(g,settingsText,x+5,y+4,b-10,palette().text);
                         },()->{focus=0;client.setScreen(new ModuleSettingsScreen(this,f));});
                 settings.visible=settings.getY()>=top && settings.getY()+settings.getHeight()<=bottom;
                 settings.active=settings.visible;options.add(settings);addDrawableChild(settings);
@@ -85,6 +92,7 @@ public final class HubScreen extends ScreenBase {
     private void select(Group g) {group=g;scroll=0;focus=0;clearAndInit();}
     private void scroll(int amount) {scroll=Math.max(0,Math.min(maxScroll,scroll+amount));clearAndInit();}
     @Override public void render(DrawContext g,int mx,int my,float delta) {
+        if(language!=Language.getInstance())clearAndInit();
         Textures.batch(g,()->paint(g,mx,my));
     }
     private void paint(DrawContext g,int mx,int my) {
@@ -92,7 +100,7 @@ public final class HubScreen extends ScreenBase {
         mx=(int)view.localX(mx);my=(int)view.localY(my);
         var matrices=g.getMatrices();matrices.push();matrices.scale((float)view.scaleX(),(float)view.scaleY(),1);
         for(var b:header)b.renderMenu(g,mx,my);
-        fit(g,tr(saved?"modules.local":"error"),left,bottom+15,content-100,palette().muted);
+        fit(g,saved?savedLabel:errorLabel,left,bottom+15,content-100,palette().muted);
         matrices.pop();
         g.enableScissor(view.screenLeft(left),view.screenTop(top),view.screenRight(left+content),view.screenBottom(bottom));
         matrices.push();matrices.scale((float)view.scaleX(),(float)view.scaleY(),1);

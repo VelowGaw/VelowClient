@@ -15,6 +15,8 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +34,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
     private StackRenderScene stacks;
+    private static final String DEBRIS_CHECK = "Native debris UI, queue counts, close range and tick reset passed";
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || FabricLoader.getInstance().isDevelopmentEnvironment()) throw new AssertionError("Production CI only");
@@ -170,7 +173,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(!checkedWorld){checkWorld(game);capture(game,"hud.png");checkedWorld=true;return;}
             if (captures < 18) return;
             if(!stackScene(game))return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+DEBRIS_CHECK+"\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
@@ -313,7 +316,40 @@ public final class IntegrationCheck implements ClientModInitializer {
                 throw new AssertionError("Distant smoke not filtered");
             if (game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 2,pos.y,pos.z,0,0,0) == null) throw new AssertionError("Nearby smoke filtered");
         }
+        checkDebris(game);
         checkAmbientDensity(game);
+    }
+    private static void checkDebris(Minecraft game) {
+        // Observe the real queue immediately after each burst, before vanilla drains it on tick.
+        java.util.Queue<?> queue;
+        try {
+            var field=net.minecraft.client.particle.ParticleEngine.class.getDeclaredField("particlesToAdd");
+            field.setAccessible(true);
+            queue=(java.util.Queue<?>)field.get(game.particleEngine);
+        } catch(ReflectiveOperationException e) { throw new AssertionError(e); }
+        var eye=BlockPos.containing(game.gameRenderer.mainCamera().position());
+        var medium=eye.offset(9,0,0);
+        var far=eye.offset(30,0,0);
+        VelowClient.SETTINGS.apply(Settings.Profile.VANILLA); VelowClient.BUDGET.reset();
+        debris(game,queue,far,64);
+        VelowClient.SETTINGS.apply(Settings.Profile.BOOST); VelowClient.BUDGET.reset();
+        game.level.addDestroyBlockEffect(medium,Blocks.AIR.defaultBlockState());
+        debris(game,queue,far,0);
+        debris(game,queue,medium,64); debris(game,queue,medium,64);
+        debris(game,queue,medium,0);
+        debris(game,queue,eye.offset(2,0,0),64);
+        VelowClient.BUDGET.beginTick();
+        debris(game,queue,medium,64);
+        VelowClient.BUDGET.sample(90,260);
+        if(VelowClient.BUDGET.lastSkipped()!=2)throw new AssertionError("Incorrect debris accounting");
+        VelowClient.SETTINGS.step(Settings.Option.DEBRIS,1);
+        debris(game,queue,far,64);
+    }
+    private static void debris(Minecraft game,java.util.Queue<?> queue,BlockPos pos,int expected) {
+        int before=queue.size();
+        game.level.addDestroyBlockEffect(pos,Blocks.STONE.defaultBlockState());
+        int actual=queue.size()-before;
+        if(actual!=expected)throw new AssertionError("Stone burst at "+pos+": "+actual+" != "+expected);
     }
     private static void checkAmbientDensity(Minecraft game) {
         var pos=game.gameRenderer.mainCamera().position();
@@ -387,6 +423,10 @@ public final class IntegrationCheck implements ClientModInitializer {
         if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click missed");
         clickUi(game,"Ambient particles");
         if (VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click did not restore");
+        clickUi(game,"Block debris");
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.DEBRIS)) throw new AssertionError("Native debris unavailable");
+        clickUi(game,"Block debris");
+        if (VelowClient.SETTINGS.enabled(Settings.Option.DEBRIS)) throw new AssertionError("Debris toggle did not restore");
     }
     private static AbstractButton button(Screen screen,String name) {
         return screen.children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(name))

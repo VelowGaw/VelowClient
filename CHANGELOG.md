@@ -3,7 +3,8 @@
 ## 2.0 — unreleased development
 
 - Respond to periodic slow frames at high average FPS, expire temporary work relief by elapsed time, and show p99 in Monitor. Cache menu labels and remove redundant row placement during rendering.
-- Add an independent lighter-stack option and raw frame intervals for six paired scenes on 1.20.1/1.21.1/1.21.4. Check rendered stack counts on 1.21.11/26.3. Existing files retain their saved options.
+- Add an independent lighter-stack option and raw frame intervals for six paired scenes on 1.20.1/1.21.1/1.21.4. [Verify all five stack scenes](docs/2.0/stacks/five/README.md) with per-frame copy counts and actual item counts. Existing files retain their saved options.
+- Add native 26.3 block-debris budgeting and production queue checks. Cache module-card labels across frames, skip disabled Auto GG message conversion and avoid processing single embedded projectiles.
 
 - Add saved cross/dot/circle/square crosshair settings, bounded size/thickness/gap and exact RGB/hex color. Provide bilingual shape/color tabs, live preview and consent-preserving reset. Cache half-GUI-pixel rectangle geometry, sharing the same painter between menu and gameplay without shaders/post-processing. Skip the HUD batching path when only the crosshair is enabled.
 - Share custom-crosshair eligibility between Vanilla cancellation and replacement drawing. [Five production jobs passed](docs/2.0/crosshair/README.md) after isolating the movement tutorial from the TAB fixture. Preserve all pixel tests.

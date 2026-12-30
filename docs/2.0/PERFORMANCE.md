@@ -77,6 +77,10 @@ CPU p95 menu memburuk pada tiga engine; interval frame hampir sama. Pada skenari
 
 Semua angka di atas berasal dari Linux software rendering. Hasil satu run ini mendukung pengurangan pekerjaan pada fixture partikel, **belum membuktikan optimasi sudah maksimal atau peningkatan pada GPU PC/HP fisik**.
 
+## Pengukuran tumpukan di lima versi
+
+[Laporan lengkap dan interval mentah](stacks/five/README.md) · [percobaan awal dan dua kegagalan integrasi](stacks/README.md). Dalam run `52820148775`, p95 saat `STACKS` aktif membaik di kelima versi. p99 naik di 1.21.1 (15,308 → 16,063 ms) dan 26.3 (44,672 → 48,096 ms). Setiap frame terukur menghemat 768 salinan dari 256 tumpukan. Saat profil Boost juga menggabungkan item serupa, penghematan kedua fitur tidak bisa dijumlahkan. Tidak ada perbandingan langsung Boost melawan 1.6 dalam skenario ini.
+
 ## Tolok ukur HP dan PC yang masih diperlukan
 
 Gunakan JAR, dunia/rute, resolusi, renderer, Java, mod, jarak render/simulasi dan HUD yang sama. Lakukan pemanasan, lalu **off → on → on → off**, minimal 60 detik per fase. Untuk throughput gunakan cap/VSync yang sama dan tidak membatasi hasil; ukur mode hemat daya secara terpisah.

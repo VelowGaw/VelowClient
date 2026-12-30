@@ -8,18 +8,21 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 
 ## Checkpoint terverifikasi
 
+- `54e18f2` · [run 52820148775](https://github.com/VelowGaw/VelowClient/actions/runs/52820148775) · [data lima versi](docs/2.0/stacks/five/README.md): 610 eksekusi Java, 76 tes Python normal/`-O`, 162 screenshot wajib. Semua frame terukur sesuai: 768 salinan yang dihemat saat aktif, nol saat mati. p50/p95 tumpukan turun di lima versi, p99 naik di 1.21.1 dan 26.3. Pemeriksaan peer/terrain tetap terpisah dan belum lengkap.
 - `49bca91` · [CI produksi](https://github.com/VelowGaw/VelowClient/actions/runs/52808340306) dan [development](https://github.com/VelowGaw/VelowClient/actions/runs/52808331728) lulus. [Bukti Boost dan penstabil](docs/2.0/stacks/README.md): 610 eksekusi Java, 74 tes Python normal/`-O`, 162 capture wajib. `STACKS` menurunkan median dan p95 pada tiga versi lama. p99 naik pada 1.21.4. Ada regresi `CHUNKS` 1.21.1, `MARKS` 1.21.4 dan menu 26.3. Jangan gunakan checksum ini untuk build berikutnya.
 - `bdabed2` · [CI lima versi](https://github.com/VelowGaw/VelowClient/actions/runs/52785205924) · [bukti crosshair](docs/2.0/crosshair/README.md). Petunjuk gerak Vanilla sempat menutupi logo TAB di tiga engine lama. Tutorial kini dinonaktifkan di driver uji saja. Uji piksel asli tetap berlaku. Semua job produksi dan pemeriksaan JAR yang sama lulus.
 - 117 test Java per engine, 73 test Python normal dan `-O`, 162 screenshot wajib. Hasil otomatis ini belum membuktikan kestabilan GPU/HP.
 
 ## Sedang diuji di GitHub Actions
 
-Semua build, tes dan benchmark berikutnya dijalankan di GitHub. Driver baru mengukur 256 tumpukan di dunia game 1.21.11/26.3 melalui callback HUD. Periksa hasil terbaru sebelum menyimpulkan. Pemeriksaan per frame sekarang mewajibkan 768 salinan yang dihemat saat aktif, nol saat mati. Gate rilis memerlukan bukti terrain terpisah.
+Semua build, tes dan benchmark berikutnya dijalankan di GitHub. Tahap saat ini: filter pecahan blok 26.3 sebelum pembuatan partikel, hitung antrean aktual pada driver uji, hemat pemanggilan terjemahan menu dan hindari konversi pesan saat Auto GG mati. Periksa SHA terbaru untuk hasilnya.
+
+## Riwayat kegagalan yang diperbaiki
 
 - `4a5ed0c` · [run 52803964718](https://github.com/VelowGaw/VelowClient/actions/runs/52803964718): kompilasi dan 74 tes Python normal/`-O` lulus. Launch 1.20.1, 1.21.4 dan 1.21.11 lulus. 1.21.1 gagal saat memuat renderer karena `renderStack` terpetakan ke overload `method_56857`; 26.3 membutuhkan ID eksplisit untuk item uji di luar dunia. Gate kandidat dilewati. Perbaikan `49bca91` menargetkan `method_56858`, memeriksa refmap produksi dan memberi ID pada fixture saja.
 - Pada run yang gagal, `STACKS` menghemat 92.160 salinan per 120 frame di 1.20.1 dan 1.21.4. Di 1.20.1 median turun 6,469 → 5,157 ms tetapi p95 naik 7,964 → 8,879 ms. Di 1.21.4 median turun 9,460 → 7,248 ms dan p95 turun 13,491 → 10,678 ms. Belum ada bukti kestabilan di perangkat fisik.
 
 ## Selanjutnya
 
-- Kerjakan dan ukur adaptasi frame serta pengurangan salinan model item. Simpan sampel mentah, termasuk hasil yang memburuk. Lanjutkan kekurangan pada [inventaris](docs/2.0/feature-parity.json) dan [cakupan produksi](docs/2.0/README.md).
+- Selidiki regresi p99, `MARKS` dan `CHUNKS`. Tambah pengaturan koordinat, konversi dimensi dan perbaikan HUD sesuai [inventaris](docs/2.0/feature-parity.json). Saat ini 13 modul memiliki implementasi, 19 parsial, 8 belum ada dan satu memerlukan persetujuan layanan. Tetap uji peer/terrain 1.21.11 dan 26.3 secara terpisah.
 - Masih perlu pengukuran pada Android dan PC/laptop fisik dengan JAR, rute, pengaturan dan kondisi yang sama per perbandingan. Simpan hasil mentah off → on → on → off, minimal 60 detik per fase, termasuk stall gameplay. Belum ada hasil perangkat tersebut di repo.
