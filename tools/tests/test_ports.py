@@ -47,6 +47,11 @@ class PortsTest(unittest.TestCase):
         self.assertIn('@Accessor("PLAYER_MODE_CUSTOMIZATION_ID")', source)
         self.assertNotIn('PLAYER_MODEL_PARTS', source)
 
+    def test_default_top_row_hud_panels_are_not_blocked_by_the_toolbar(self):
+        source = (ROOT / 'src/main/java/io/github/velowgaw/velow/ui/HudEditorScreen.java').read_text()
+        self.assertNotIn('if(y<36)', source)
+        self.assertIn('if(super.mouseClicked(x,y,button)) return true;', source)
+
 
 if __name__ == '__main__':
     unittest.main()

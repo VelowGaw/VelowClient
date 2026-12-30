@@ -30,7 +30,9 @@ public final class HudEditorScreen extends ScreenBase {
     }
     @Override public boolean mouseClicked(double x,double y,int button) {
         if(button!=0) return super.mouseClicked(x,y,button);
-        if(y<36) return super.mouseClicked(x,y,button);
+        // Only the toolbar's actual hitboxes take priority. A blanket top-row
+        // exclusion makes default top-left HUD panels impossible to drag.
+        if(super.mouseClicked(x,y,button)) return true;
         float s=ClientTools.OPTIONS.scale()/100f; x/=s;y/=s;
         int sw=(int)(width/s),sh=(int)(height/s);
         for(var f:ClientTools.OPTIONS.hud()) {
