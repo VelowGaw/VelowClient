@@ -49,11 +49,13 @@ tasks.register('remapSmokeJar',net.fabricmc.loom.task.RemapJarTask) {
 def api=configurations.detachedConfiguration(dependencies.create('net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'))
 api.transitive=false
 tasks.register('testPort',net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    def testedJar=file('../dist/VelowClient-'+props.mod_version+'.jar').absolutePath
     javaLauncher.set(javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(21) })
-    mods.setFrom(files('../dist/VelowClient-'+props.mod_version+'.jar'),tasks.named('remapSmokeJar'),api)
+    mods.setFrom(files(testedJar),tasks.named('remapSmokeJar'),api)
     useXVFB.set(false)
     programArgs.addAll('--username','Player123','--accessToken','0','--version','1.21.11')
     jvmArgs.addAll('-Xmx2G')
+    jvmArgs.add('-Dvelow.testJar='+testedJar)
 }
 processResources {
     inputs.property('version',props.mod_version)

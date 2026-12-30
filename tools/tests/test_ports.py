@@ -102,6 +102,23 @@ class PortsTest(unittest.TestCase):
         self.assertIn('@ModifyReturnValue(method = "isEntityVisible"', source)
         self.assertNotIn('CallbackInfoReturnable', source)
 
+    def test_late_weather_limits_the_option_value_not_a_removed_constant(self):
+        source = (ROOT / 'late/src/main/java/io/github/velowgaw/velow/mixin/WeatherMixin.java').read_text()
+        self.assertIn('@ModifyExpressionValue(method="buildPrecipitationPieces"', source)
+        self.assertIn('Ljava/lang/Integer;intValue()I', source)
+        self.assertNotIn('@ModifyConstant', source)
+
+    def test_production_tasks_identify_the_exact_jar_outside_the_run_directory(self):
+        for build in ('build.gradle', 'late/build.gradle', 'next/build.gradle'):
+            with self.subTest(build=build):
+                source = (ROOT / build).read_text()
+                self.assertIn("jvmArgs.add('-Dvelow.testJar='+testedJar)", source)
+                self.assertIn('files(testedJar)', source)
+                self.assertIn('.absolutePath', source)
+        source = (ROOT / 'src/smoke/shared/io/github/velowgaw/velow/ParticleBenchmark.java').read_text()
+        self.assertIn('System.getProperty("velow.testJar")', source)
+        self.assertNotIn('Path.of("dist/', source)
+
 
 if __name__ == '__main__':
     unittest.main()

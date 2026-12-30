@@ -65,11 +65,13 @@ if (smoke) {
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
     tasks.register('testUniversal', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        def testedJar = file(findProperty('testJar') ?: "dist/VelowClient-${mod_version}.jar").absolutePath
         javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaLevel) })
-        mods.setFrom(tasks.named('remapJar'), api, files(findProperty('testJar') ?: "dist/VelowClient-${mod_version}.jar"))
+        mods.setFrom(tasks.named('remapJar'), api, files(testedJar))
         useXVFB.set(false)
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
+        jvmArgs.add('-Dvelow.testJar='+testedJar)
         if (project.hasProperty('menuBenchmark')) {
             def label = findProperty('benchLabel') ?: 'current'
             runDir.set(project.layout.projectDirectory.dir("run/menu-${label}"))

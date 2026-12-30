@@ -155,7 +155,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(ambient!=(profile==Settings.Profile.VANILLA?64:1) || nearby!=64 || combat!=64)
                 throw new AssertionError("Ambient density "+profile+": "+ambient+"/"+nearby+"/"+combat);
         }
-        ParticleBenchmark.run("1.21.11",Path.of("../dist/VelowClient-2.0.jar"),()->{
+        ParticleBenchmark.run("1.21.11",()->{
             int accepted=0;
             for(int i=0;i<64;i++)if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)accepted++;
             return accepted;

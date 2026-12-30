@@ -553,7 +553,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(ambient!=(profile==Settings.Profile.VANILLA?64:1) || nearby!=64 || combat!=64)
                 throw new AssertionError("Ambient density "+profile+": "+ambient+"/"+nearby+"/"+combat);
         }
-        ParticleBenchmark.run(VelowClient.gameVersion(),Path.of("dist/VelowClient-2.0.jar"),()->{
+        ParticleBenchmark.run(VelowClient.gameVersion(),()->{
             int accepted=0;
             for(int i=0;i<64;i++)if(client.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)accepted++;
             return accepted;

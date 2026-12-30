@@ -17,7 +17,10 @@ import java.util.function.IntSupplier;
 final class ParticleBenchmark {
     private static final int WARMUP=16,SAMPLES=48;
 
-    static void run(String engine,Path jar,IntSupplier burst) {
+    static void run(String engine,IntSupplier burst) {
+        String input=System.getProperty("velow.testJar");
+        if(input==null)throw new AssertionError("Production task must identify the exact tested JAR");
+        Path jar=Path.of(input);
         var bean=ManagementFactory.getThreadMXBean();
         var allocations=bean instanceof com.sun.management.ThreadMXBean b && b.isThreadAllocatedMemorySupported()?b:null;
         if(allocations!=null)allocations.setThreadAllocatedMemoryEnabled(true);
