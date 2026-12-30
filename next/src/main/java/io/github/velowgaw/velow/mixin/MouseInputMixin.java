@@ -15,6 +15,7 @@ abstract class MouseInputMixin {
     @Inject(method="onButton",at=@At("HEAD"))
     private void velow$press(long window,MouseButtonInfo input,int action,CallbackInfo ci) {
         if(action==InputConstants.PRESS && window==Minecraft.getInstance().getWindow().handle()) {
+            ClientTools.zoomMouse(input.button());
             int button=input.button()==InputConstants.MOUSE_BUTTON_LEFT?0:input.button()==InputConstants.MOUSE_BUTTON_RIGHT?1:-1;
             ClientTools.mousePress(button);
         }

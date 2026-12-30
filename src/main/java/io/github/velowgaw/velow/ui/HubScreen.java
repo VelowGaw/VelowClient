@@ -15,7 +15,7 @@ import static io.github.velowgaw.velow.VelowClient.*;
 /** One searchable workspace for HUD, movement, comfort and utilities, alongside the optimizer. */
 public final class HubScreen extends ScreenBase {
     private final Screen parent;
-    private final List<Action> header=new ArrayList<>(),cards=new ArrayList<>();
+    private final List<Action> header=new ArrayList<>(),cards=new ArrayList<>(),options=new ArrayList<>();
     private MenuViewport view;
     private Group group;
     private String query="";
@@ -24,7 +24,7 @@ public final class HubScreen extends ScreenBase {
     public HubScreen(Screen parent) { super(Text.literal("VelowClient Modules"));this.parent=parent; }
     private String tr(String k) { return I18n.translate("velow."+k); }
     @Override protected void init() {
-        clearText();header.clear();cards.clear();
+        clearText();header.clear();cards.clear();options.clear();
         view=MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
         int w=view.width(),h=view.height();content=Math.min(800,w-24);left=(w-content)/2;
         top=128;bottom=h-40;columns=Math.max(2,content/165);
@@ -61,6 +61,15 @@ public final class HubScreen extends ScreenBase {
             card.visible=card.getY()+card.getHeight()>top && card.getY()<bottom;
             card.active=card.visible;
             cards.add(card);addDrawableChild(card);
+            if(ModuleSettingsScreen.supports(f)) {
+                var settings=new Action(card.getX()+cardW-66,card.getY()+40,56,16,tr("module.settings")+" · "+ClientTools.displayName(f),
+                        (g,x,y,b,a,over)->{
+                            box(g,x,y,b,a,over?palette().hover:palette().sidebar);
+                            fit(g,tr("module.settings"),x+5,y+4,b-10,palette().text);
+                        },()->{focus=0;client.setScreen(new ModuleSettingsScreen(this,f));});
+                settings.visible=settings.getY()>=top && settings.getY()+settings.getHeight()<=bottom;
+                settings.active=settings.visible;options.add(settings);addDrawableChild(settings);
+            }
         }
         if(maxScroll>0) {
             control(left+content-94,bottom+8,44,22,"↑",()->scroll(-132));
@@ -88,12 +97,16 @@ public final class HubScreen extends ScreenBase {
         g.enableScissor(view.screenLeft(left),view.screenTop(top),view.screenRight(left+content),view.screenBottom(bottom));
         matrices.push();matrices.scale((float)view.scaleX(),(float)view.scaleY(),1);
         for(var b:cards) if(b.getY()+b.getHeight()>top && b.getY()<bottom)b.renderMenu(g,mx,my);
+        for(var b:options)b.renderMenu(g,mx,my);
         matrices.pop();g.disableScissor();
     }
     @Override public boolean mouseClicked(double x,double y,int button) {
         x=view.localX(x);y=view.localY(y);
         for(var b:header)if(b.mouseClicked(x,y,button))return true;
-        if(y>=top && y<bottom)for(var b:cards)if(b.mouseClicked(x,y,button))return true;
+        if(y>=top && y<bottom) {
+            for(var b:options)if(b.mouseClicked(x,y,button))return true;
+            for(var b:cards)if(b.mouseClicked(x,y,button))return true;
+        }
         focus=0;return false;
     }
     @Override protected boolean wheel(double x,double y,double amount) {scroll(-(int)(amount*36));return true;}

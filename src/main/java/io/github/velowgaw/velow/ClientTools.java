@@ -4,6 +4,7 @@ import io.github.velowgaw.velow.modules.ChatActions;
 import io.github.velowgaw.velow.modules.ClickWindow;
 import io.github.velowgaw.velow.modules.Modules;
 import io.github.velowgaw.velow.modules.Modules.Feature;
+import io.github.velowgaw.velow.modules.ZoomState;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -31,6 +32,7 @@ public final class ClientTools {
     private static final EquipmentSlot[] ARMOR_SLOTS={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
     private static final ChatActions CHAT = new ChatActions();
     private static final ClickWindow LEFT = new ClickWindow(), RIGHT = new ClickWindow();
+    private static final ZoomState ZOOM = new ZoomState();
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static KeyBinding quick, zoom;
     private static Object connection, world;
@@ -59,16 +61,41 @@ public final class ClientTools {
     }
     public static String[] lines(Feature f) { return LINES.getOrDefault(f,EMPTY); }
     public static String displayName(Feature f) { return net.minecraft.client.resource.language.I18n.translate("velow.module."+f.key()); }
-    public static boolean zooming() {
+    public static double zoomFov(double original) {
+        if (!OPTIONS.enabled(Feature.ZOOM)) { clearZoom(); return original; }
         var c=MinecraftClient.getInstance();
-        return OPTIONS.enabled(Feature.ZOOM) && zoom!=null && zoom.isPressed() && c.world!=null && c.currentScreen==null && c.isWindowFocused();
+        while(zoom!=null && zoom.wasPressed()) { /* Raw presses own toggle mode; ignore repeat counts. */ }
+        return original*ZOOM.sample(zoomAllowed(c),zoom!=null && zoom.isPressed(),
+                OPTIONS.zoomHold(),OPTIONS.zoomSmooth(),OPTIONS.zoomFactor(),System.nanoTime());
+    }
+    public static void zoomKey(int key,int scan,int action) {
+        if(action!=GLFW.GLFW_PRESS || zoom==null || !zoom.matchesKey(key,scan)
+                || !OPTIONS.enabled(Feature.ZOOM) || !zoomAllowed(MinecraftClient.getInstance()))return;
+        ZOOM.press(OPTIONS.zoomHold());
+    }
+    /** A mouse-bound zoom uses the same physical-press policy, without 20 Hz edge sampling. */
+    public static void zoomMouse(int button) {
+        if(zoom==null || !OPTIONS.enabled(Feature.ZOOM) || !zoomAllowed(MinecraftClient.getInstance()))return;
+        if(KeyBindingHelper.getBoundKeyOf(zoom).equals(InputUtil.Type.MOUSE.createFromCode(button)))
+            ZOOM.press(OPTIONS.zoomHold());
+    }
+    private static boolean zoomAllowed(MinecraftClient c) {
+        return zoom!=null && c.player!=null && c.world!=null && c.currentScreen==null
+                && c.getOverlay()==null && c.isWindowFocused() && !c.isPaused();
+    }
+    private static void clearZoom() {
+        ZOOM.reset();
+        while(zoom!=null && zoom.wasPressed()) { /* Never replay a disabled/menu press. */ }
     }
     public static void tick(MinecraftClient c) {
         Object handler=c.getNetworkHandler();
         if (handler!=connection || world!=c.world) {
             connection=handler; world=c.world; CHAT.reset(handler); LEFT.clear(); RIGHT.clear(); LINES.clear();
             combo=ticks=0; attackDown=sneakDown=sneaking=sprintOwned=false; warning="";
+            clearZoom();
         }
+        if(!OPTIONS.enabled(Feature.ZOOM) || c.player==null || c.world==null || c.currentScreen!=null
+                || c.getOverlay()!=null || !c.isWindowFocused() || c.isPaused())clearZoom();
         if(c.player==null || c.world==null) return;
         if(!OPTIONS.anyEnabled()) {
             if(sprintOwned && !c.options.sprintKey.isPressed()) c.player.setSprinting(false);

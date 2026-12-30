@@ -48,6 +48,8 @@ public final class Modules {
     private int scale = 100;
     private String quickText = "gg";
     private boolean home = true;
+    private int zoomHalfSteps = 6;
+    private boolean zoomHold = true, zoomSmooth;
 
     public Modules() { resetPositions(); }
     public boolean enabled(Feature feature) { return enabled.contains(feature); }
@@ -72,6 +74,16 @@ public final class Modules {
     public void quickText(String text) { quickText = editableMessage(text); }
     public boolean home() { return home; }
     public void toggleHome() { home = !home; }
+    public double zoomFactor() { return zoomHalfSteps / 2.0; }
+    public void zoomFactor(double factor) {
+        zoomHalfSteps = Double.isFinite(factor) ? (int)Math.round(Math.max(1.5,Math.min(10,factor))*2) : 6;
+    }
+    public boolean zoomHold() { return zoomHold; }
+    public void toggleZoomHold() { zoomHold = !zoomHold; }
+    public boolean zoomSmooth() { return zoomSmooth; }
+    public void toggleZoomSmooth() { zoomSmooth = !zoomSmooth; }
+    /** Reset only this module's preferences, never opt the user into the module. */
+    public void resetZoom() { zoomHalfSteps = 6; zoomHold = true; zoomSmooth = false; }
     public void resetPositions() {
         int count=0;for(var f:Feature.values()) if(f.hud()) count++;
         int columns=Math.max(1,(count+8)/9),i=0;
@@ -112,6 +124,10 @@ public final class Modules {
         result.scale(integer(p,"HUD_SCALE",100));
         result.quickText(p.getProperty("QUICK_MESSAGE","gg"));
         result.home = !"false".equals(p.getProperty("HOME"));
+        try { result.zoomFactor(Double.parseDouble(p.getProperty("ZOOM_FACTOR","3"))); }
+        catch (NumberFormatException ignored) { /* Preserve the previous 3x behavior. */ }
+        result.zoomHold = !"false".equals(p.getProperty("ZOOM_HOLD"));
+        result.zoomSmooth = "true".equals(p.getProperty("ZOOM_SMOOTH"));
         return result;
     }
     public void save(Path path) throws IOException {
@@ -121,6 +137,7 @@ public final class Modules {
             if (f.hud()) { p.setProperty(f.name()+".x",""+position(f).x); p.setProperty(f.name()+".y",""+position(f).y); }
         }
         p.setProperty("HUD_SCALE",""+scale); p.setProperty("QUICK_MESSAGE",quickText); p.setProperty("HOME",""+home);
+        p.setProperty("ZOOM_FACTOR",""+zoomFactor()); p.setProperty("ZOOM_HOLD",""+zoomHold); p.setProperty("ZOOM_SMOOTH",""+zoomSmooth);
         Path parent = path.toAbsolutePath().getParent(); Files.createDirectories(parent);
         Path tmp = Files.createTempFile(parent,"velow-modules-",".tmp");
         try {

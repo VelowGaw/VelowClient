@@ -27,8 +27,9 @@ import java.nio.file.Path;
 
 /** CI-only, separate production test mod. Never packaged with the engine. */
 public final class IntegrationCheck implements ClientModInitializer {
-    private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks;
-    private boolean checkedModules;
+    private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks,zoomSettingsTicks;
+    private boolean checkedModules,checkedZoomSettings,checkedWorld;
+    private ZoomCheck zoom;
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || FabricLoader.getInstance().isDevelopmentEnvironment()) throw new AssertionError("Production CI only");
@@ -107,8 +108,24 @@ public final class IntegrationCheck implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(hub);
             }
-            if(moduleTicks==5){capture(game,"modules.png");press(hub,"Edit HUD layout");}
-            if(moduleTicks==6 && checkedModules)hub.onClose();
+            if(moduleTicks==5){capture(game,"modules.png");clickModuleControl(game,"Comfort");clickModuleControl(game,"Settings · Zoom");}
+            if(moduleTicks==6)press(hub,"Edit HUD layout");
+            if(moduleTicks==7 && checkedModules)hub.onClose();
+        } else if(screen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen){
+            if(++zoomSettingsTicks==1){
+                ZoomCheck.editSettings(name->clickModuleControl(game,name));
+                int scale=game.options.guiScale().get();
+                for(int size:new int[]{1,3}){
+                    game.options.guiScale().set(size);game.resizeGui();
+                    clickModuleControl(game,"Increase zoom factor");clickModuleControl(game,"Decrease zoom factor");
+                    ZoomCheck.settings(3.5,false,true);
+                }
+                game.options.guiScale().set(scale);game.resizeGui();
+                clickModuleControl(game,"Close");clickModuleControl(game,"Settings · Zoom");
+                ZoomCheck.settings(3.5,false,true);
+            }
+            if(zoomSettingsTicks==5)capture(game,"zoom-settings.png");
+            if(zoomSettingsTicks==6){ZoomCheck.resetSettings(name->clickModuleControl(game,name));checkedZoomSettings=true;clickModuleControl(game,"Close");}
         } else if(screen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor){
             if(editorTicks==0)checkHudDrag(game);
             if(++editorTicks==5){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
@@ -122,15 +139,38 @@ public final class IntegrationCheck implements ClientModInitializer {
             press(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString());
         } else if (game.level != null && game.player != null && screen == null) {
             if(++worldTicks==5)for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
+            if(worldTicks>=20 && !checkZoom(game))return;
             if (worldTicks < 40) return;
-            if(worldTicks==40)checkWorld(game);
-            if(!checkedModules)throw new AssertionError("Module workspace not tested");
-            if(worldTicks==40)capture(game,"hud.png");
-            if (worldTicks<45 || captures < 17) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"); }
+            if(!checkedModules || !checkedZoomSettings)throw new AssertionError("Module workspace or zoom settings not tested");
+            if(!checkedWorld){checkWorld(game);capture(game,"hud.png");checkedWorld=true;return;}
+            if (captures < 18) return;
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
+    }
+    private boolean checkZoom(Minecraft game){
+        if(zoom==null){
+            var camera=game.gameRenderer.mainCamera();
+            var fov=ZoomCheck.fovMethod(camera,"calculateFov",float.class);
+            zoom=new ZoomCheck(new ZoomCheck.Driver(){
+                public double fov(){return ZoomCheck.readFov(fov,camera,1f);}
+                public int savedFov(){return game.options.fov().get();}
+                public void key(int action){
+                    int nativeAction=action==0?InputConstants.RELEASE:action==1?InputConstants.PRESS:InputConstants.REPEAT;
+                    game.keyboardHandler.keyPress(game.getWindow().handle(),nativeAction,new KeyEvent(InputConstants.KEY_C,0,0));
+                }
+                public void menu(boolean open){game.gui.setScreen(open?new io.github.velowgaw.velow.ui.HubScreen(null):null);}
+            });
+        }
+        return zoom.tick();
+    }
+    private static void clickModuleControl(Minecraft game,String name){
+        var control=button(game.gui.screen(),name);var view=viewport(game);
+        double x=control.getX()+control.getWidth()/2.0,y=control.getY()+control.getHeight()/2.0;
+        var event=new net.minecraft.client.input.MouseButtonEvent(x*view.scaleX(),y*view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
+        if(x<0 || x>=view.width() || y<0 || y>=view.height() || !game.gui.screen().mouseClicked(event,false))
+            throw new AssertionError("Missed module control: "+name);
     }
     private static void checkHomePreference(Screen screen) {
         for(int i=0;i<2;i++) {

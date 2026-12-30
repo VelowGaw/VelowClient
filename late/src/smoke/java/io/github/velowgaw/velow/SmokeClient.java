@@ -26,8 +26,9 @@ import java.io.UncheckedIOException;
 
 /** Production-only 1.21.11 smoke driver. Not included in the release engine. */
 public final class SmokeClient implements ClientModInitializer {
-    private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures;
-    private boolean opened,creating,worldStarted,checkedModules,done;
+    private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures,zoomSettingsTicks;
+    private boolean opened,creating,worldStarted,checkedModules,checkedZoomSettings,checkedWorld,done;
+    private ZoomCheck zoom;
     @Override public void onInitializeClient(){
         var loader=FabricLoader.getInstance();
         if(loader.isDevelopmentEnvironment() || !"true".equals(System.getenv("GITHUB_ACTIONS")))throw new AssertionError("Production CI only");
@@ -69,8 +70,24 @@ public final class SmokeClient implements ClientModInitializer {
                 checkHomePreference(s);
             }
             if(hubTicks==5)capture(c,"modules.png");
-            if(hubTicks==10)press(s,"Edit HUD layout");
-            if(hubTicks==11 && checkedModules)s.close();
+            if(hubTicks==10){clickModuleControl(c,"Comfort");clickModuleControl(c,"Settings · Zoom");}
+            if(hubTicks==11)press(s,"Edit HUD layout");
+            if(hubTicks==12 && checkedModules)s.close();
+        }else if(s instanceof ModuleSettingsScreen){
+            if(++zoomSettingsTicks==1){
+                ZoomCheck.editSettings(name->clickModuleControl(c,name));
+                int scale=c.options.getGuiScale().getValue();
+                for(int size:new int[]{1,3}){
+                    c.options.getGuiScale().setValue(size);c.onResolutionChanged();
+                    clickModuleControl(c,"Increase zoom factor");clickModuleControl(c,"Decrease zoom factor");
+                    ZoomCheck.settings(3.5,false,true);
+                }
+                c.options.getGuiScale().setValue(scale);c.onResolutionChanged();
+                clickModuleControl(c,"Close");clickModuleControl(c,"Settings · Zoom");
+                ZoomCheck.settings(3.5,false,true);
+            }
+            if(zoomSettingsTicks==5)capture(c,"zoom-settings.png");
+            if(zoomSettingsTicks==6){ZoomCheck.resetSettings(name->clickModuleControl(c,name));checkedZoomSettings=true;clickModuleControl(c,"Close");}
         }else if(s instanceof HudEditorScreen editor){
             if(editorTicks==0)checkHudDrag(c);
             if(++editorTicks==5)capture(c,"hud-editor.png");
@@ -83,12 +100,35 @@ public final class SmokeClient implements ClientModInitializer {
             press(s,Text.translatable("selectWorld.create").getString());
         }else if(c.world!=null && c.player!=null && s==null){
             if(++worldTicks==5)for(var feature:Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
-            if(worldTicks==40){checkWorld(c);capture(c,"hud.png");}
-            if(worldTicks<45 || captures<17)return;
-            if(!checkedModules)throw new AssertionError("Modules untested");
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n");}
+            if(worldTicks>=20 && !checkZoom(c))return;
+            if(worldTicks<40)return;
+            if(!checkedModules || !checkedZoomSettings)throw new AssertionError("Modules or zoom settings untested");
+            if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
+            if(captures<18)return;
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
+    }
+    private boolean checkZoom(MinecraftClient c){
+        if(zoom==null){
+            var renderer=c.gameRenderer;
+            var fov=ZoomCheck.fovMethod(renderer,"method_3196",net.minecraft.client.render.Camera.class,float.class,boolean.class);
+            zoom=new ZoomCheck(new ZoomCheck.Driver(){
+                public double fov(){return ZoomCheck.readFov(fov,renderer,renderer.getCamera(),1f,true);}
+                public int savedFov(){return c.options.getFov().getValue();}
+                public void key(int action){c.keyboard.onKey(c.getWindow().getHandle(),action,new KeyInput(67,0,0));}
+                public void menu(boolean open){c.setScreen(open?new HubScreen(null):null);}
+            });
+        }
+        return zoom.tick();
+    }
+    private static void clickModuleControl(MinecraftClient c,String name){
+        var control=button(c.currentScreen,name);var w=c.getWindow();
+        var view=MenuViewport.of(w.getFramebufferWidth(),w.getFramebufferHeight(),w.getScaledWidth(),w.getScaledHeight(),VelowClient.LOOK.uiScale());
+        double x=control.getX()+control.getWidth()/2.0,y=control.getY()+control.getHeight()/2.0;
+        var event=new net.minecraft.client.gui.Click(x*view.scaleX(),y*view.scaleY(),new net.minecraft.client.input.MouseInput(0,0));
+        if(x<0 || x>=view.width() || y<0 || y>=view.height() || !c.currentScreen.mouseClicked(event,false))
+            throw new AssertionError("Missed module control: "+name);
     }
     private static void checkHomePreference(Screen screen){
         for(int i=0;i<2;i++){

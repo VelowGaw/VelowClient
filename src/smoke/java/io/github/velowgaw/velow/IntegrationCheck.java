@@ -45,8 +45,9 @@ import java.nio.file.Files;
 
 /** Separate test mod: run against the public artifact in a production Fabric launch. */
 public final class IntegrationCheck implements ClientModInitializer {
-    private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks;
-    private boolean checkedModules;
+    private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks, zoomSettingsTicks;
+    private boolean checkedModules, checkedZoomSettings;
+    private ZoomCheck zoom;
     private boolean creating, started, done, closingTitle;
     private int stage;
     private Screen pause;
@@ -89,6 +90,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 switch (stage) {
                     case 0 -> {
                         if (worldTicks < 30) return;
+                        if (!checkZoom(client)) return;
                         checkWorld(client);
                         if (!Badges.status().equals("badges.active")) throw new AssertionError("Missing automatic relay join: " + Badges.status());
                         checkBadge(client, true);
@@ -311,8 +313,27 @@ public final class IntegrationCheck implements ClientModInitializer {
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                     checkHomePreference(hub);
                 }
-                if(moduleTicks==5){capture(client,"modules.png");press(hub,"Edit HUD layout");}
-                if(moduleTicks==6 && checkedModules)client.currentScreen.close();
+                if(moduleTicks==5){capture(client,"modules.png");clickModuleControl(client,"Comfort");clickModuleControl(client,"Settings · Zoom");}
+                if(moduleTicks==6)press(hub,"Edit HUD layout");
+                if(moduleTicks==7 && checkedModules)client.currentScreen.close();
+            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen) {
+                if(++zoomSettingsTicks==1) {
+                    ZoomCheck.editSettings(name->clickModuleControl(client,name));
+                    int scale=client.options.getGuiScale().getValue();
+                    for(int size:new int[]{1,3}) {
+                        client.options.getGuiScale().setValue(size);client.onResolutionChanged();
+                        clickModuleControl(client,"Increase zoom factor");clickModuleControl(client,"Decrease zoom factor");
+                        ZoomCheck.settings(3.5,false,true);
+                    }
+                    client.options.getGuiScale().setValue(scale);client.onResolutionChanged();
+                    clickModuleControl(client,"Close");clickModuleControl(client,"Settings · Zoom");
+                    ZoomCheck.settings(3.5,false,true);
+                }
+                if(zoomSettingsTicks==5)capture(client,"zoom-settings.png");
+                if(zoomSettingsTicks==6) {
+                    ZoomCheck.resetSettings(name->clickModuleControl(client,name));checkedZoomSettings=true;
+                    clickModuleControl(client,"Close");
+                }
             } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor) {
                 if(editorTicks==0)checkHudDrag(client);
                 if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;client.currentScreen.close();}
@@ -321,6 +342,29 @@ public final class IntegrationCheck implements ClientModInitializer {
                 createWorld(create);
             }
         });
+    }
+
+    private boolean checkZoom(MinecraftClient client) {
+        if(zoom==null) {
+            var renderer=client.gameRenderer;
+            // Production intermediary name; the return is double on older engines and float on newer ones.
+            var fov=ZoomCheck.fovMethod(renderer,"method_3196",net.minecraft.client.render.Camera.class,float.class,boolean.class);
+            zoom=new ZoomCheck(new ZoomCheck.Driver() {
+                public double fov(){return ZoomCheck.readFov(fov,renderer,renderer.getCamera(),1f,true);}
+                public int savedFov(){return client.options.getFov().getValue();}
+                public void key(int action){client.keyboard.onKey(client.getWindow().getHandle(),GLFW.GLFW_KEY_C,0,action,0);}
+                public void menu(boolean open){client.setScreen(open?new io.github.velowgaw.velow.ui.HubScreen(null):null);}
+            });
+        }
+        return zoom.tick();
+    }
+
+    private static void clickModuleControl(MinecraftClient client,String name) {
+        var control=button(client.currentScreen,name);var view=viewport(client);
+        double x=control.getX()+control.getWidth()/2.0,y=control.getY()+control.getHeight()/2.0;
+        if(x<0 || x>=view.width() || y<0 || y>=view.height()
+                || !client.currentScreen.mouseClicked(x*view.scaleX(),y*view.scaleY(),0))
+            throw new AssertionError("Missed module control: "+name);
     }
 
     private static void checkHomePreference(Screen screen) {
@@ -451,7 +495,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         StringBuilder report = new StringBuilder("Java ").append(Runtime.version().feature()).append('\n');
         report.append("Engine ").append(System.getProperty("velow.expected")).append('\n');
         report.append("UI search, reset and tap access passed\n");
-        if(!checkedModules)throw new AssertionError("Module workspace not tested");
+        if(!checkedModules || !checkedZoomSettings)throw new AssertionError("Module workspace or zoom settings not tested");
         for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values()) if(feature.hud() && ClientTools.lines(feature).length==0)
             throw new AssertionError("HUD sampler produced no lines: "+feature);
         capture(client,"hud.png");
@@ -463,6 +507,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         ClientTools.OPTIONS.disableAll();
         report.append("2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");
         report.append("All opt-in HUD samplers and client daylight passed\n");
+        report.append(ZoomCheck.EVIDENCE).append('\n');
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;

@@ -1,5 +1,6 @@
 package io.github.velowgaw.velow.mixin;
 import io.github.velowgaw.velow.VelowClient;
+import io.github.velowgaw.velow.ClientTools;
 import io.github.velowgaw.velow.ui.*;
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
@@ -15,6 +16,8 @@ abstract class KeyboardMixin {
     @Inject(method="onKey",at=@At("HEAD"),cancellable=true)
     private void velow$menu(long window,int action,KeyInput input,CallbackInfo ci){
         var c=MinecraftClient.getInstance();
+        if(window!=c.getWindow().getHandle())return;
+        ClientTools.zoomKey(input,action);
         if(action==0 || !VelowClient.isMenuKey(input) || c.getOverlay()!=null)return;
         var s=c.currentScreen;
         if(!(s==null || s instanceof VelowScreen || s instanceof HomeScreen || s instanceof TitleScreen || s instanceof GameMenuScreen))return;

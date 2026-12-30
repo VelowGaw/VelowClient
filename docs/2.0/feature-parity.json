@@ -43,6 +43,6 @@
     {"source":"AutoText","replacement":"QUICK_TEXT","status":"partial","gap":"One safe message/key; multi-message/key settings pending"},
     {"source":"Notifications","status":"pending"},
     {"source":"ToolWarning","replacement":"TOOL_WARNING","status":"partial","gap":"Main-hand warning only; original equipment/settings coverage pending"},
-    {"source":"ZoomModule","replacement":"ZOOM","status":"partial","gap":"Hold-to-zoom; configurable factor/smoothing pending"}
+    {"source":"ZoomModule","replacement":"ZOOM","status":"partial","gap":"Saved 1.5-10x factor, keyboard hold/toggle and optional 180ms transitions added; original scroll/sensitivity/settings parity, rebound-mouse production checks and physical-device behavior remain unaudited"}
   ]
 }

@@ -15,6 +15,15 @@
 - Branch aktif: **`feat/velowclient-2.0`**, [PR #3](https://github.com/VelowGaw/VelowClient/pull/3), belum merge. Stable terakhir **1.6**; 2.0 masih unreleased.
 - Checkpoint sebelum handoff dibuat: `3d5cb6f382b9ed3f15c3e808c24c70b3f8d37a4e` (dokumentasi/bukti). Selalu baca remote head terbaru; jangan menganggap SHA ini tetap menjadi head.
 - [Run 52655150983](https://github.com/VelowGaw/VelowClient/actions/runs/52655150983) pada checkpoint dokumentasi tersebut sudah lulus seluruh production job dan candidate gate. Itu tidak menutup blocker final di bawah.
+- Head remote saat sesi lanjutan dimulai: `fde89a3d0a8771cf5caa9f6e7b3d990b68273011`; [production run 52656984573](https://github.com/VelowGaw/VelowClient/actions/runs/52656984573) dan development run `52656977193` lulus sebelum perubahan zoom. Salinan lokal memiliki pekerjaan zoom belum dipush; pekerjaan itu dipertahankan, ditinjau dan dilanjutkan, bukan ditimpa.
+
+### Kelanjutan zoom pada sesi ini
+
+- Tambahkan/selesaikan preferensi zoom 1,5–10× per 0,5×, mode tahan/sakelar dan transisi ease-out 180 ms opsional; default berkas lama tetap tahan 3× tanpa animasi. Halaman pengaturan bilingual punya reset khusus zoom yang tidak menyalakan modul atau mengubah preferensi modul lain.
+- State interpolasi bersama memakai waktu monotonic dan field primitif; hook FOV memodifikasi nilai balik, tidak menulis opsi FOV dan tidak membuat callback cancellable per query. Toggle/transisi dibersihkan saat menu, overlay, hilang fokus, pause, pergantian dunia/koneksi atau opt-out. Press mouse-bound diteruskan terpisah dari CPS; native memakai nomor SDL mentah.
+- Perbaiki sintaks test lokal zoom yang belum valid. Tambahkan test round-trip/bounds/default/consent, kurva waktu/reversal/reset/wrap nanoTime, kontrak adapter, serta driver produksi bersama `ZoomCheck` yang tetap dilarang masuk engine/JAR publik.
+- Driver produksi baru mengklik pengaturan pada GUI scale 1/3, membuka ulang/reset dan mengecek file tersimpan; mengirim event keyboard asli dan membaca metode FOV renderer yang benar, termasuk tahan, sakelar, repeat, menu/opt-out serta transisi masuk/keluar. Candidate gate mewajibkan marker zoom dan `zoom-settings.png` di lima engine; belum merupakan bukti mouse rebinding atau perangkat fisik.
+- **Verifikasi perubahan zoom: menunggu CI commit lanjutan.** Belum menjalankan Python/Java/game lokal karena runtime tidak tersedia. Hasil arsip di bawah tidak boleh dilekatkan ke perubahan ini; perbarui bagian ini setelah run dengan SHA yang sesuai selesai.
 
 ## Yang sudah dikerjakan dan dibuktikan
 
@@ -37,7 +46,7 @@
 ## Blocker final yang masih nyata
 
 1. [`feature-parity.json`](feature-parity.json) menginventaris **41 modul** dari JAR acuan. Banyak masih `partial`/`pending`; `release_ready` harus tetap `false` sampai syarat sungguh terpenuhi. Jangan menghapus entri untuk meloloskan gate.
-2. Pengaturan/modul belum tuntas: zoom factor/smoothing, crosshair, koordinat/dimension conversion, armor/potion icons, keystrokes grafis, pack names/icons, scoreboard/time/weather settings, tool coverage, multi-message quick text, server-confirmed combo; modul waypoint/block overlay/hitbox/fullbright/damage/ping overlay/notifications/motion blur juga belum lengkap/ada. Periksa inventaris terbaru, jangan hanya daftar ringkas ini.
+2. Pengaturan/modul belum tuntas: parity zoom asli (scroll/sensitivity/settings dan uji produksi mouse rebinding), crosshair, koordinat/dimension conversion, armor/potion icons, keystrokes grafis, pack names/icons, scoreboard/time/weather settings, tool coverage, multi-message quick text, server-confirmed combo; modul waypoint/block overlay/hitbox/fullbright/damage/ping overlay/notifications/motion blur juga belum lengkap/ada. Periksa inventaris terbaru, jangan hanya daftar ringkas ini.
 3. Pacing chunk belum ada pada **1.21.11/26.3**; debris 26.3 dan relay/peer/scene engine baru masih memiliki gap. Jangan mengaktifkan opsi yang tidak benar-benar didukung.
 4. Endpoint cosmetic/account milik Velow belum disetujui. Jangan memakai layanan FastClient atau membuat endpoint sendiri diam-diam.
 5. Belum ada ABBA fisik Android dan PC/laptop dengan raw intervals serta JAR/settings sama. Agen tidak dapat menggantinya dengan CI software rendering.
@@ -45,7 +54,7 @@
 
 ## Pekerjaan berikutnya
 
-**Sedang dimulai pada checkpoint ini:** selesaikan pengaturan utilitas yang masih hardcoded, dimulai dari **zoom factor dan transisi/smoothing**, tanpa mengubah FOV tersimpan atau menambah alokasi per frame. Tambahkan pengaturan tersimpan, UI bilingual, unit test dan pemeriksaan produksi lintas engine. Setelah itu crosshair/settings HUD dan fitur yang belum diimplementasikan sesuai inventaris.
+**Sedang diverifikasi pada checkpoint ini:** pengaturan **zoom factor dan transisi/smoothing** sudah ditulis; selesaikan CI lima engine dan exact-JAR candidate gate, perbaiki penyebab kegagalan jika ada, lalu catat hasil yang sungguh dijalankan. Setelah itu lanjutkan **crosshair/settings HUD** tersimpan dengan UI bilingual dan pengujian renderer; audit gap zoom mouse/scroll/sensitivity tanpa menebak parity asli. Jangan menyebut 2.0 selesai karena langkah zoom ini lulus.
 
 Tetap jalankan seluruh matriks; jangan mengubah status menjadi `implemented` hanya karena ada enum/tombol. Jika tidak dapat menyamai perilaku/pengaturan yang diaudit, catat gap yang tepat.
 

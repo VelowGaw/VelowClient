@@ -1,6 +1,7 @@
 package io.github.velowgaw.velow.mixin;
 
 import io.github.velowgaw.velow.VelowClient;
+import io.github.velowgaw.velow.ClientTools;
 import io.github.velowgaw.velow.ui.VelowScreen;
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
@@ -17,9 +18,10 @@ abstract class KeyboardMixin {
     // Consume the press before Minecraft queues it for gameplay or forwards it to a new screen.
     @Inject(method = "onKey", at = @At("HEAD"), cancellable = true)
     private void velow$toggle(long window, int key, int scan, int action, int mods, CallbackInfo ci) {
-        if (action == GLFW.GLFW_RELEASE || !VelowClient.isMenuKey(key, scan)) return;
         var client = MinecraftClient.getInstance();
-        if (window != client.getWindow().getHandle() || client.getOverlay() != null) return;
+        if (window != client.getWindow().getHandle()) return;
+        ClientTools.zoomKey(key,scan,action);
+        if (action == GLFW.GLFW_RELEASE || !VelowClient.isMenuKey(key, scan) || client.getOverlay() != null) return;
         var screen = client.currentScreen;
         if (!(screen instanceof VelowScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof TitleScreen || screen instanceof GameMenuScreen
                 || (screen == null && client.world != null && client.player != null))) return;

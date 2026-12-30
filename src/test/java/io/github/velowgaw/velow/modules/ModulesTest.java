@@ -48,6 +48,35 @@ class ModulesTest {
         assertEquals("",Modules.safeMessage(" /kill")); assertEquals("gg hello",Modules.safeMessage("gg\n hello\u0000"));
         assertTrue(Modules.safeMessage("x".repeat(300)).length()<=120);
     }
+    @Test void zoomSettingsRoundTripWithoutEnablingZoom() throws Exception {
+        var m=new Modules();m.zoomFactor(4.5);m.toggleZoomHold();m.toggleZoomSmooth();
+        Path file=temp.resolve("zoom");m.save(file);var loaded=Modules.load(file);
+        assertEquals(4.5,loaded.zoomFactor());assertFalse(loaded.zoomHold());assertTrue(loaded.zoomSmooth());
+        assertFalse(loaded.enabled(Modules.Feature.ZOOM));
+    }
+    @Test void oldPreferencesKeepThreeTimesHoldZoomWithoutAnimation() throws Exception {
+        Path file=temp.resolve("old");Files.writeString(file,"FPS=true\nHOME=false\n");
+        var m=Modules.load(file);assertEquals(3,m.zoomFactor());assertTrue(m.zoomHold());assertFalse(m.zoomSmooth());
+        assertTrue(m.enabled(Modules.Feature.FPS));assertFalse(m.enabled(Modules.Feature.ZOOM));assertFalse(m.home());
+    }
+    @Test void zoomFactorIsFiniteBoundedAndUsesHalfSteps() {
+        var m=new Modules();m.zoomFactor(0);assertEquals(1.5,m.zoomFactor());
+        m.zoomFactor(10000);assertEquals(10,m.zoomFactor());m.zoomFactor(4.26);assertEquals(4.5,m.zoomFactor());
+        m.zoomFactor(Double.NaN);assertEquals(3,m.zoomFactor());m.zoomFactor(Double.POSITIVE_INFINITY);assertEquals(3,m.zoomFactor());
+    }
+    @Test void malformedZoomPreferencesUseSafeDefaults() throws Exception {
+        Path file=temp.resolve("invalid-zoom");
+        for(String factor:new String[]{"bad","NaN","Infinity"}) {
+            Files.writeString(file,"ZOOM_FACTOR="+factor+"\nZOOM_HOLD=bad\nZOOM_SMOOTH=bad\n");
+            var m=Modules.load(file);assertEquals(3,m.zoomFactor());assertTrue(m.zoomHold());assertFalse(m.zoomSmooth());
+        }
+    }
+    @Test void resettingZoomNeverChangesModuleConsentOrOtherPreferences() {
+        var m=new Modules();m.zoomFactor(8);m.toggleZoomHold();m.toggleZoomSmooth();m.quickText("wp");
+        m.resetZoom();assertEquals(3,m.zoomFactor());assertTrue(m.zoomHold());assertFalse(m.zoomSmooth());
+        assertFalse(m.enabled(Modules.Feature.ZOOM));assertEquals("wp",m.quickText());
+        m.set(Modules.Feature.ZOOM,true);m.resetZoom();assertTrue(m.enabled(Modules.Feature.ZOOM));
+    }
     @Test void editingQuickTextPreservesSpacesBetweenTypedWords() throws Exception {
         var m=new Modules(); m.quickText("well "); assertEquals("well ",m.quickText());
         m.quickText(m.quickText()+"played "); assertEquals("well played ",m.quickText());

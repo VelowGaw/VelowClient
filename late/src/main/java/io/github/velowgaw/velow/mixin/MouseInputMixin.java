@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class MouseInputMixin {
     @Inject(method="onMouseButton",at=@At("HEAD"))
     private void velow$press(long window,MouseInput input,int action,CallbackInfo ci) {
-        if(action==1 && window==MinecraftClient.getInstance().getWindow().getHandle()) ClientTools.mousePress(input.button());
+        if(action==1 && window==MinecraftClient.getInstance().getWindow().getHandle()) {
+            ClientTools.zoomMouse(input.button());ClientTools.mousePress(input.button());
+        }
     }
 }

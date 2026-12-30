@@ -9,6 +9,14 @@
 - Release blockers: unfinished FastClient modules/settings; terrain/debris/relay gaps on newer engines; independent badge discovery coverage on newer engines; physical Android and desktop/laptop measurements.
 - Optimization details, measured results and honest regressions: [PERFORMANCE.md](PERFORMANCE.md) (Indonesian).
 
+## Configurable zoom continuation
+
+- Module-local settings now store a **1.5–10×** factor (0.5× steps), hold/toggle activation and optional **180 ms** ease-out transitions. Existing files keep instant 3× hold zoom. Editing or resetting this page does not opt users in or alter saved Minecraft FOV.
+- Interpolation uses elapsed monotonic time and primitive state, not frame counts or per-frame objects. The FOV hook modifies the returned value only; no decorative render pass is added. Mouse-bound physical presses are wired separately from CPS, using raw SDL button numbers on 26.3.
+- Added checks cover preference round trips/bounds, quick presses, interpolation/reversal/reset, generated adapters and production UI/raw-keyboard/renderer behavior. The candidate gate now requires a zoom-settings capture and successful zoom checks on **all five engines**; missing evidence fails the gate.
+- **Verification pending for this continuation.** Follow [PR #3 checks](https://github.com/VelowGaw/VelowClient/pull/3/checks) and the [session handoff](SESSION-HANDOFF.md). Local Termux has no Java/Python toolchain; no local game/unit-test pass is claimed.
+- Zoom remains `partial` in the 41-module inventory: original scroll/sensitivity/settings parity, production rebound-mouse checks and physical Android/PC behavior have not been established. This is a utility/settings change, **not an FPS improvement claim**. The archived JAR/checksum and performance regressions below remain unchanged.
+
 ## Captures and verified scope so far
 
 **All five production jobs and the automated candidate gate passed in [run 52653540232](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232).** PR head: `fb475ba6421b6ee30c32fe64a3dc715a48928b6b`; Actions tested its merge with main, commit `92dbb42ac55382fe31e0246db20f7be3aa99bd45`. This is automated development evidence, not release approval.

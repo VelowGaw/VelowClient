@@ -57,6 +57,8 @@ for path,source in sources.items():
             'AbstractClientPlayerEntity':'PlayerLikeEntity'})
     if name=='ClientTools':
         replacements.update({
+            'public static void zoomKey(int key,int scan,int action)':'public static void zoomKey(net.minecraft.client.input.KeyInput key,int action)',
+            'zoom.matchesKey(key,scan)':'zoom.matchesKey(key)',
             'import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;':'import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;',
             'HudRenderCallback.EVENT.register((g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g))':
                 'HudElementRegistry.addLast(net.minecraft.util.Identifier.of("velowclient","hud"),(g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g))',
