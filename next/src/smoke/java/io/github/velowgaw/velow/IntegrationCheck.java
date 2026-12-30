@@ -1,0 +1,217 @@
+package io.github.velowgaw.velow;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.velowgaw.velow.ui.VelowScreen;
+import io.github.velowgaw.velow.ui.MenuLayout;
+import io.github.velowgaw.velow.ui.MenuViewport;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** CI-only, separate production test mod. Never packaged with the engine. */
+public final class IntegrationCheck implements ClientModInitializer {
+    private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks;
+    private boolean checkedModules;
+    private boolean opened,creating,started,done;
+    @Override public void onInitializeClient() {
+        if (!"true".equals(System.getenv("GITHUB_ACTIONS")) || FabricLoader.getInstance().isDevelopmentEnvironment()) throw new AssertionError("Production CI only");
+        var loader = FabricLoader.getInstance();
+        var root = loader.getModContainer("velowclient").orElseThrow();
+        var engine = loader.getModContainer("velowclient_engine").orElseThrow();
+        if (!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString() + "-mc.26.3")
+                || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
+            throw new AssertionError("Expected only the matching 26.3 engine from the universal JAR");
+        if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+    private void tick(Minecraft game) {
+        if (done) return;
+        if (++tick > 3600) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (game.gui.overlay() != null) return;
+        var screen = game.gui.screen();
+        if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
+            if(++homeTicks<6)return;
+            capture(game,"home.png");
+            for (var option : Settings.Option.values()) if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES))
+                throw new AssertionError("Fresh setting: " + option);
+            game.getWindow().setWindowed(1280,720);
+            press(screen,"VelowClient");
+            if (!(game.gui.screen() instanceof VelowScreen)) throw new AssertionError("Menu shortcut did not open panel");
+            opened = true;
+        } else if (!creating && screen instanceof VelowScreen) {
+            shown++;
+            if (shown == 5) {
+                checkUiSize(game); checkGuiScale(game,1); checkGuiScale(game,3); checkGuiScale(game,2);
+            }
+            if (shown == 10) {
+                press(screen,"Search settings...");
+                for (char letter : "ambient".toCharArray()) screen.charTyped(new net.minecraft.client.input.CharacterEvent(letter));
+                button(screen,"Ambient particles");
+                if (screen.children().stream().anyMatch(c -> c instanceof AbstractButton b && b.getMessage().getString().equals("TAB logo")))
+                    throw new AssertionError("Search did not filter unrelated settings");
+            }
+            if (shown == 15) capture(game,"search.png");
+            if (shown == 20) {
+                screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE,0,0)); press(screen,"Optimizer");
+                press(screen,"Chunk pacing");
+                if (VelowClient.SETTINGS.enabled(Settings.Option.CHUNKS)) throw new AssertionError("Unavailable option changed");
+            }
+            if (shown == 25) capture(game,"optimizer.png");
+            if (shown == 30) press(screen,"Players");
+            if (shown == 35) capture(game,"players.png");
+            if (shown == 40) press(screen,"Appearance");
+            if (shown >= 45 && shown < 85 && shown % 5 == 0) {
+                var theme = Appearance.Theme.values()[(shown - 45) / 5];
+                press(screen,theme.name().substring(0,1) + theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));
+            }
+            if (shown >= 47 && shown < 87 && (shown - 47) % 5 == 0) capture(game,"theme-" + VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT) + ".png");
+            if (shown == 85) {
+                press(screen,"Slate"); press(screen,"Profiles"); press(screen,"Mobile");
+                if (VelowClient.BUDGET.cap(120,true,false) != 45) throw new AssertionError("Mobile cap");
+                press(screen,"Reset Defaults");
+                if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA) || VelowClient.LOOK.theme() != Appearance.Theme.SLATE
+                        || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) throw new AssertionError("Reset defaults");
+                press(screen,"Players"); game.getWindow().setWindowed(720,480);
+            }
+            if (shown == 90) capture(game,"players-compact.png");
+            if (shown == 91 && !checkedModules) press(screen,"Modules & HUD");
+            if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
+            if (shown == 100) {
+                capture(game,"reset.png");
+                creating = true; shift(game);
+            }
+        } else if (screen instanceof io.github.velowgaw.velow.ui.HubScreen hub) {
+            if(++moduleTicks==1){
+                for(var f:io.github.velowgaw.velow.modules.Modules.Feature.values())if(ClientTools.OPTIONS.enabled(f))throw new AssertionError("Unexpected module default: "+f);
+                press(hub,"FPS");press(hub,"Coordinates");press(hub,"Auto sprint");
+                VelowClient.SETTINGS.apply(Settings.Profile.MOBILE);
+                if(!ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.FPS)
+                        || ClientTools.OPTIONS.enabled(io.github.velowgaw.velow.modules.Modules.Feature.AUTO_GG))throw new AssertionError("Profile changed module consent");
+                VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
+            }
+            if(moduleTicks==5){capture(game,"modules.png");press(hub,"Edit HUD layout");}
+            if(moduleTicks==6 && checkedModules)hub.onClose();
+        } else if(screen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor){
+            if(++editorTicks==5){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
+        } else if (creating && !started && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
+            started = true;
+            CreateWorldScreen.openFresh(game,() -> game.gui.setScreen(screen));
+        } else if (screen instanceof CreateWorldScreen create) {
+            var ui = create.getUiState();
+            ui.setName("Velow CI"); ui.setSeed("147"); ui.setGenerateStructures(false); ui.setDifficulty(Difficulty.PEACEFUL);
+            ui.setWorldType(ui.getNormalPresetList().stream().filter(t -> t.preset() != null && t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
+            press(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString());
+        } else if (game.level != null && game.player != null && screen == null) {
+            if (++worldTicks < 40) return;
+            if(worldTicks==40)checkWorld(game);
+            if(!checkedModules)throw new AssertionError("Module workspace not tested");
+            if(worldTicks==40)capture(game,"hud.png");
+            if (worldTicks<45 || captures < 17) return;
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n"); }
+            catch (IOException e) { throw new UncheckedIOException(e); }
+            done = true; game.stop();
+        }
+    }
+    private void capture(Minecraft game,String name) {
+        Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(),image -> {
+            try (image) { image.writeToFile(Path.of(name)); captures++; }
+            catch (IOException e) { throw new UncheckedIOException(e); }
+        });
+    }
+    private static void checkWorld(Minecraft game) {
+        var camera = game.gameRenderer.mainCamera();
+        var pos = camera.position();
+        for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}) {
+            VelowClient.SETTINGS.apply(profile); VelowClient.BUDGET.reset(); Optimizer.beginFrame();
+            int accepted = 0;
+            for (int i = 0; i < 128; i++) {
+                var item = new ItemEntity(game.level,pos.x + 6,pos.y,pos.z,new ItemStack(Items.STONE));
+                // 26.3 assigns IDs when entities enter a level, not in their constructor.
+                // These isolated render fixtures are deliberately never added to the world.
+                item.setId(-10_000 - i);
+                item.setOnGround(true); item.setDeltaMovement(0,0,0);
+                if (!Optimizer.skip(item,pos.x,pos.y,pos.z)) accepted++;
+                if (i == 0 && Optimizer.skip(item,pos.x,pos.y,pos.z))
+                    throw new AssertionError("Representative hidden on a repeated visibility check");
+            }
+            if (accepted != (profile == Settings.Profile.VANILLA ? 128 : 1)) throw new AssertionError("Items: " + profile + " " + accepted);
+            if (profile == Settings.Profile.BOOST && game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 36,pos.y,pos.z,0,0,0) != null)
+                throw new AssertionError("Distant smoke not filtered");
+            if (game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 2,pos.y,pos.z,0,0,0) == null) throw new AssertionError("Nearby smoke filtered");
+        }
+    }
+    private static void shift(Minecraft game) {
+        var event = new KeyEvent(InputConstants.KEY_RSHIFT,0,0);
+        game.keyboardHandler.keyPress(game.getWindow().handle(),InputConstants.PRESS,event);
+        game.keyboardHandler.keyPress(game.getWindow().handle(),InputConstants.RELEASE,event);
+    }
+    private static void press(Screen screen,String name) {
+        button(screen,name).onPress(new KeyEvent(InputConstants.KEY_RETURN,0,0));
+    }
+    private static MenuViewport viewport(Minecraft game) {
+        var window = game.getWindow();
+        return MenuViewport.of(window.getWidth(),window.getHeight(),window.getGuiScaledWidth(),window.getGuiScaledHeight(),VelowClient.LOOK.uiScale());
+    }
+    private static void clickUi(Minecraft game,String name) {
+        var control = button(game.gui.screen(),name);
+        var view = viewport(game);
+        double x = control.getX() + control.getWidth() / 2.0, y = control.getY() + control.getHeight() / 2.0;
+        int offset = menuShift(game.gui.screen(),"lift");
+        if (MenuLayout.of(view.width(),view.height()).containsRows(x,y)) offset += menuShift(game.gui.screen(),"slide");
+        var event = new net.minecraft.client.input.MouseButtonEvent(x * view.scaleX(),
+                 (y + offset) * view.scaleY(),new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
+        if (!game.gui.screen().mouseClicked(event,false)) throw new AssertionError("Missed scaled control: " + name);
+    }
+    private static int menuShift(Screen screen,String name) {
+        // Test-only reflection: tap the last painted position, not a pre-animation widget rectangle.
+        try {
+            var field = VelowScreen.class.getDeclaredField(name); field.setAccessible(true);
+            return field.getInt(screen);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+    private static void checkUiSize(Minecraft game) {
+        clickUi(game,"Smaller UI");
+        if (VelowClient.LOOK.uiScale() != 90) throw new AssertionError("UI did not shrink");
+        clickUi(game,"Larger UI"); clickUi(game,"Larger UI");
+        if (VelowClient.LOOK.uiScale() != 110) throw new AssertionError("UI did not grow");
+        try {
+            if (Appearance.load(Path.of("config/velowclient-ui.properties")).uiScale() != 110)
+                throw new AssertionError("UI size did not persist");
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+        clickUi(game,"Reset UI size to 100% (independent of Minecraft GUI scale)");
+        if (VelowClient.LOOK.uiScale() != 100) throw new AssertionError("UI size reset failed");
+    }
+    private static void checkGuiScale(Minecraft game,int scale) {
+        var before = viewport(game);
+        var layout = MenuLayout.of(before.width(),before.height());
+        game.options.guiScale().set(scale); game.resizeGui();
+        var after = viewport(game);
+        if (!layout.equals(MenuLayout.of(after.width(),after.height())) || VelowClient.LOOK.uiScale() != 100)
+            throw new AssertionError("Minecraft GUI scale changed menu size");
+        clickUi(game,"Ambient particles");
+        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click missed");
+        clickUi(game,"Ambient particles");
+        if (VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)) throw new AssertionError("Scaled row click did not restore");
+    }
+    private static AbstractButton button(Screen screen,String name) {
+        return screen.children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(name))
+                .map(c -> (AbstractButton)c).findFirst().orElseThrow(() -> new AssertionError("Missing control: " + name));
+    }
+}

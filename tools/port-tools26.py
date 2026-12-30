@@ -16,7 +16,10 @@ replacements = {
     'MinecraftClient': 'Minecraft', 'KeyBindingHelper': 'KeyMappingHelper', 'KeyBinding': 'KeyMapping',
     'registerKeyBinding': 'registerKeyMapping',
     'InputUtil.Type.KEYSYM': 'InputConstants.Type.KEYBOARD',
-    'GLFW.GLFW_KEY_UNKNOWN': '-1', 'GLFW.GLFW_KEY_C': '67',
+    # SDL keyboard keys are scancodes, not GLFW keycodes. In particular -1 would
+    # index outside SDL's key-state buffer when Minecraft grabs the mouse.
+    'GLFW.GLFW_KEY_UNKNOWN': 'InputConstants.UNKNOWN.getValue()',
+    'GLFW.GLFW_KEY_C': 'InputConstants.KEY_C',
     '"category.velowclient"': 'category',
     'public static void init() {': 'public static void init() {\n        var category=KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("velowclient","utilities"));',
     'HudRenderCallback.EVENT.register((g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g))':

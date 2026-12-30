@@ -25,8 +25,10 @@ def collect(root=Path('.')):
     themes = ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite')
     for mc in RELEASE_TARGETS:
         native = mc == '26.3'
-        pictures = (('optimizer', 'players', 'players-compact', 'search', 'reset') if native else
-                    ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
+        late = mc == '1.21.11'
+        pictures = (('optimizer', 'players', 'players-compact', 'search', 'reset') if native or late else
+                     ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
+        pictures += ('home', 'modules', 'hud-editor', 'hud')
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_text() != checksum:
             raise ValueError(f'{mc}: game job tested a different JAR')
@@ -36,7 +38,9 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: wrong engine or Java runtime')
         if 'UI search, reset and tap access passed' not in world:
             raise ValueError(f'{mc}: missing UI interaction checks')
-        peers = () if native else (
+        if '2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed' not in world:
+            raise ValueError(f'{mc}: missing 2.0 module interaction checks')
+        peers = () if native or late else (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
                 ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay'))
         for file, expected in peers:
@@ -56,7 +60,16 @@ def collect(root=Path('.')):
                 raise ValueError(f'{mc}: failed, errored or skipped tests in {file.name}')
         if count == 0:
             raise ValueError(f'{mc}: no unit tests ran')
-        menu = compare(game, mc, props['mod_version'], digest)
+        # The published 1.5 baseline has no 1.21.11 engine. Never invent a comparison.
+        menu = None if late else compare(game, mc, props['mod_version'], digest)
+        if late:
+            if '1.21.11 world, item coalescing, particles and relay badge opt-out passed' not in world:
+                raise ValueError(f'{mc}: missing 1.21.11 world checks')
+            report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
+                                      'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
+                                      'coverage': 'UI and world smoke only; independent peers, terrain pacing and matched baseline pending',
+                                      'scenes': {}, 'menu_benchmark': menu})
+            continue
         if native:
             if 'Native world, item coalescing and particles passed' not in world:
                 raise ValueError(f'{mc}: missing native world checks')
@@ -99,11 +112,14 @@ if __name__ == '__main__':
                     '| --- | ---: | ---: |'])
     for engine in report['engines']:
         menu = engine['menu_benchmark']
+        if menu is None:
+            summary.append(f'| {engine["minecraft"]} | N/A: no published baseline | Not measured |')
+            continue
         old, new = menu['baseline']['menu'], menu['current']['menu']
         summary.append(f'| {engine["minecraft"]} | {old["cpu_ms"]["p95"]:.3f} → {new["cpu_ms"]["p95"]:.3f}'
                        f' | {old["frame_ms"]["p95"]:.3f} → {new["frame_ms"]["p95"]:.3f} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
-                    'All four engines are included. 26.3 uses native UI/world smoke coverage; terrain pacing, block debris and relay are unavailable there.',
+                    'All five engines are included. 1.21.11 and 26.3 still have explicitly limited smoke coverage; this is not physical-device or feature-parity approval.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])
     text = '\n'.join(summary) + '\n'
     print(text)

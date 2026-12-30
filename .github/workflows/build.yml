@@ -14,6 +14,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  port12111:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: 25}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile and test the 1.21.11 engine and isolated driver
+        working-directory: late
+        run: sh gradlew build remapSmokeJar --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine-1.21.11
+          path: late/build/libs/VelowClient-*+mc1.21.11.jar
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: tests-1.21.11
+          path: late/build/test-results/test/
+          if-no-files-found: error
+
   port26:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -46,7 +71,7 @@ jobs:
 
   candidate:
     name: Verified release candidate
-    needs: [targets, universal, game, game26]
+    needs: [targets, universal, game, game12111, game26]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -129,7 +154,7 @@ jobs:
           unzip -p dist/*.jar fabric.mod.json | jq -e '.depends.minecraft == "${{ matrix.mc }}" and (.entrypoints.client | length == 1)'
           hooks=$(unzip -p dist/*.jar velowclient.mixins.json | jq '.client | length')
           unzip -p dist/*.jar VelowClient-refmap.json | jq -e --argjson hooks "$hooks" '(.mappings | length == $hooks) and (.mappings["io/github/velowgaw/velow/mixin/EntityRendererMixin"].shouldRender | startswith("Lnet/minecraft/class_"))'
-          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics'; then exit 1; fi
+          if unzip -Z1 dist/*.jar | grep -E 'SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics'; then exit 1; fi
       - uses: actions/upload-artifact@v7
         with:
           name: engine-${{ matrix.mc }}
@@ -148,7 +173,7 @@ jobs:
 
   universal:
     runs-on: ubuntu-24.04
-    needs: [targets, fabric, port26]
+    needs: [targets, fabric, port12111, port26]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -199,7 +224,7 @@ jobs:
         run: |
           (cd dist && sha256sum -c jar.sha256)
           ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke || ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke
-          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics)(\$.*)?\.class$'; then exit 1; fi
+          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics)(\$.*)?\.class$'; then exit 1; fi
       - name: Compare real menu frame times with the published 1.5 baseline (same runner)
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -254,6 +279,10 @@ jobs:
           path: |
             run/jar.sha256
             run/velow-ui.png
+            run/home.png
+            run/modules.png
+            run/hud-editor.png
+            run/hud.png
             run/search.png
             run/reset.png
             run/ui-gui-*.png
@@ -283,6 +312,50 @@ jobs:
             run/menu-*/crash-reports/
           if-no-files-found: warn
 
+  game12111:
+    name: Production universal JAR on 1.21.11
+    needs: universal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21\n25"}
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with: {name: universal, path: dist}
+      - name: Launch exact five-engine JAR on Java 21
+        working-directory: late
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          (cd ../dist && sha256sum -c jar.sha256)
+          mkdir -p run
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
+          timeout --kill-after=20s 8m xvfb-run -a -s '-screen 0 1600x900x24' sh gradlew testPort --stacktrace
+          grep -Fx 'Java 21' run/world-check.txt
+          grep -Fx 'Engine 1.21.11' run/world-check.txt
+          cp ../dist/jar.sha256 run/
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: game-1.21.11
+          path: |
+            late/run/*.png
+            late/run/jar.sha256
+            late/run/world-check.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: diagnostics-1.21.11
+          path: |
+            late/run/logs/
+            late/run/crash-reports/
+          if-no-files-found: warn
+
   game26:
     name: Production universal JAR on 26.3
     needs: universal
@@ -305,7 +378,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
-      - name: Launch the same four-engine release JAR on Java 25
+      - name: Launch the same five-engine release JAR on Java 25
         working-directory: next
         timeout-minutes: 10
         env:

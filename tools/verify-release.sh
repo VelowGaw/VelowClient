@@ -7,7 +7,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "${1:?Provide the release directory}"
 shift
-if (( !$# )); then set -- 1.20.1 1.21.1 1.21.4 26.3; fi
+if (( !$# )); then set -- 1.20.1 1.21.1 1.21.4 1.21.11 26.3; fi
 outer="VelowClient-${version}.jar"
 unzip -tq "$outer"
 manifest=$(unzip -p "$outer" fabric.mod.json)
@@ -44,9 +44,23 @@ for mc in "$@"; do
     grep -Fq "$field" <<< "$engine" || { echo "$mc: missing $field" >&2; exit 1; }
   done
   contents=$(unzip -Z1 "$jar")
-  if grep -Eiq 'SmokeClient|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|Test.class|astralite|oneclient|\.jar$|^assets/' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|Test.class|astralite|oneclient|fastclient|\.jar$|^assets/' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
+  fi
+  for file in ClientTools modules/Modules modules/ChatActions modules/ClickWindow DecoratedNames \
+      ui/HomeScreen ui/HubScreen ui/HudOverlay ui/HudEditorScreen; do
+    grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
+  done
+  if [[ $mc == 1.21.11 ]]; then
+    grep -Fq '"environment":"*"' <<< "$engine"
+    grep -Fq '"main":["io.github.velowgaw.velow.BadgeRelay"]' <<< "$engine"
+    grep -Fxq 'velowclient12111.mixins.json' <<< "$contents"
+    for file in VelowClient RenderBudget FrameTimes Settings Optimizer Badges BadgeRelay BadgePackets BadgeClientPackets \
+        mixin/PlayerLabelMixin mixin/TabBadgeMixin mixin/FrameMixin mixin/ParticleManagerMixin; do
+      grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
+    done
+    continue
   fi
   if [[ $mc == 26.3 ]]; then
     grep -Fq '"environment":"client"' <<< "$engine"

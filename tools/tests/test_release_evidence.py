@@ -34,10 +34,10 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'pair/guest').mkdir(parents=True)
             (game / 'jar.sha256').write_text(checksum)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
-            (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n')
+            (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n')
             (game / 'pair/host.txt').write_text('host saw VelowGuest in TAB and nametag without relay\n')
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
-            for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset',
+            for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             scenes = [f'{option}={enabled}; frames=120; events={enabled * 100}; p50=10.000 ms; p95=20.000 ms'
@@ -61,7 +61,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def test_collects_only_complete_verified_evidence(self):
         report = collect(self.root)
         self.assertEqual(list(RELEASE_TARGETS), [e['minecraft'] for e in report['engines']])
-        self.assertEqual(124, sum(e['unit_tests'] for e in report['engines']))
+        self.assertEqual(155, sum(e['unit_tests'] for e in report['engines']))
         self.assertEqual('fixture-commit', report['commit'])
         self.assertEqual(report, json.loads(json.dumps(report)))
 
@@ -124,10 +124,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(25, native['java'])
         self.assertEqual(0, native['peer_clients'])
         self.assertEqual({}, native['scenes'])
-        self.assertEqual(13, native['screenshots'])
+        self.assertEqual(17, native['screenshots'])
 
     def test_both_menu_reports_are_required_for_every_engine(self):
         for mc in RELEASE_TARGETS:
+            if mc == '1.21.11':
+                continue
             for label in ('baseline', 'current'):
                 with self.subTest(mc=mc, label=label):
                     file = self.game(mc) / f'menu-{label}.json'
@@ -136,6 +138,35 @@ class ReleaseEvidenceTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'menu benchmark'):
                         collect(self.root)
                     file.write_text(original)
+
+    def test_late_engine_has_no_invented_comparison_or_peer_coverage(self):
+        game = self.game('1.21.11')
+        for label in ('baseline', 'current'):
+            (game / f'menu-{label}.json').unlink()
+        late = collect(self.root)['engines'][3]
+        self.assertEqual(0, late['peer_clients'])
+        self.assertIsNone(late['menu_benchmark'])
+        self.assertEqual({}, late['scenes'])
+        file = game / 'world-check.txt'
+        file.write_text(file.read_text().replace('1.21.11 world, item coalescing, particles and relay badge opt-out passed', ''))
+        with self.assertRaisesRegex(ValueError, '1.21.11 world'):
+            collect(self.root)
+
+    def test_new_ui_and_module_evidence_are_required_on_every_engine(self):
+        for mc in RELEASE_TARGETS:
+            for picture in ('home', 'modules', 'hud-editor', 'hud'):
+                file = self.game(mc) / f'{picture}.png'
+                original = file.read_bytes()
+                file.write_bytes(b'not captured')
+                with self.assertRaisesRegex(ValueError, 'screenshot'):
+                    collect(self.root)
+                file.write_bytes(original)
+            file = self.game(mc) / 'world-check.txt'
+            original = file.read_text()
+            file.write_text(original.replace('2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed', ''))
+            with self.assertRaisesRegex(ValueError, '2.0 module'):
+                collect(self.root)
+            file.write_text(original)
 
     def test_menu_benchmarks_pin_both_jars_engine_and_settings(self):
         for label in ('baseline', 'current'):

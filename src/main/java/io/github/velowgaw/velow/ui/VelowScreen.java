@@ -395,7 +395,7 @@ public final class VelowScreen extends ScreenBase {
     }
     @Override protected boolean searchKey(int key) {
         if (!searchFocused || !searchControl.isFocused() || motion.closing()) return false;
-        if (key == 259) { // Backspace, shared GLFW/SDL key mapping.
+        if (key == 259) { // Logical Backspace; ScreenBase adapts native SDL input.
             if (!query.isEmpty()) query = query.substring(0,query.offsetByCodePoints(query.length(),-1));
             scroll = 0; clearAndInit(); return true;
         }

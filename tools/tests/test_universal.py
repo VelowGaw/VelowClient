@@ -55,7 +55,7 @@ class UniversalTest(unittest.TestCase):
             self.assertNotIn('entrypoints', manifest)
             self.assertNotIn('mixins', manifest)
             self.assertNotIn('custom', manifest)
-            self.assertEqual(4, len(manifest['jars']))
+            self.assertEqual(5, len(manifest['jars']))
             self.assertFalse(any(path.endswith('.class') for path in jar.namelist()))
             for mc in self.targets:
                 path = f'META-INF/jars/VelowClient-1.5+mc{mc}.jar'
@@ -87,7 +87,8 @@ class UniversalTest(unittest.TestCase):
 
     def test_shared_resources_nested_jars_and_test_drivers_cannot_leak(self):
         for extra in ('assets/velowclient/icon.png', 'META-INF/jars/unexpected.jar',
-                      'io/github/velowgaw/velow/SmokeClient.class',
+                       'io/github/velowgaw/velow/SmokeClient.class',
+                       'io/github/velowgaw/velow/IntegrationCheck.class',
                       'io/github/velowgaw/velow/MenuBenchmark.class',
                       'io/github/velowgaw/velow/MenuMetrics.class',
                       'io/github/velowgaw/velow/PeerCheck$Guest.class'):
@@ -125,8 +126,8 @@ class UniversalTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             universal.assemble(self.targets, self.root)
 
-    def test_all_four_targets_are_required_including_the_native_engine(self):
-        self.assertEqual(['1.20.1', '1.21.1', '1.21.4', '26.3'], self.targets)
+    def test_all_five_targets_are_required_including_the_new_engines(self):
+        self.assertEqual(['1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3'], self.targets)
         with self.assertRaises(ValueError):
             universal.assemble(list(universal.LEGACY_TARGETS), self.root)
 

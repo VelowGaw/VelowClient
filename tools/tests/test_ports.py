@@ -1,0 +1,37 @@
+"""Regression contracts for the new engine adapters and baseline isolation."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class PortsTest(unittest.TestCase):
+    def test_native_utilities_use_native_key_constants_not_glfw_numbers(self):
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([sys.executable, str(ROOT / 'tools/port-tools26.py'), output], check=True)
+            source = (Path(output) / 'io/github/velowgaw/velow/ClientTools.java').read_text()
+            self.assertIn('InputConstants.UNKNOWN.getValue()', source)
+            self.assertIn('InputConstants.KEY_C', source)
+            self.assertNotIn('GLFW', source)
+            self.assertNotIn('InputConstants.Type.KEYBOARD,-1', source)
+            self.assertNotIn('InputConstants.Type.KEYBOARD,67', source)
+
+    def test_benchmark_entrypoints_do_not_link_new_ui_types(self):
+        for base in ('src', 'next/src'):
+            source = (ROOT / base / 'smoke/java/io/github/velowgaw/velow/SmokeClient.java').read_text()
+            for name in ('HomeScreen', 'HubScreen', 'HudEditorScreen', 'ClientTools'):
+                self.assertNotIn(name, source)
+            self.assertIn('Class.forName(', source)
+            self.assertLess(source.index('velow.menuBenchmark'), source.index('Class.forName('))
+
+    def test_native_text_editors_translate_their_logical_keys(self):
+        source = (ROOT / 'next/src/main/java/io/github/velowgaw/velow/ui/ScreenBase.java').read_text()
+        for name, logical in (('ESCAPE', 256), ('RETURN', 257), ('BACKSPACE', 259), ('NUMPADENTER', 335)):
+            self.assertIn(f'InputConstants.KEY_{name} -> {logical}', source)
+
+
+if __name__ == '__main__':
+    unittest.main()

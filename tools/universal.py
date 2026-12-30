@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 LEGACY_TARGETS = ('1.20.1', '1.21.1', '1.21.4')
-RELEASE_TARGETS = (*LEGACY_TARGETS, '26.3')
+RELEASE_TARGETS = (*LEGACY_TARGETS, '1.21.11', '26.3')
 
 
 def java_level(mc):
@@ -19,8 +19,8 @@ def engine_contract(mc):
     entrypoints = {'client': ['io.github.velowgaw.velow.VelowClient']}
     if not native:
         entrypoints['main'] = ['io.github.velowgaw.velow.BadgeRelay']
-    return ('client' if native else '*', entrypoints,
-            ['velowclient26.mixins.json' if native else 'velowclient.mixins.json'])
+    mixin = 'velowclient26.mixins.json' if native else 'velowclient12111.mixins.json' if mc == '1.21.11' else 'velowclient.mixins.json'
+    return ('client' if native else '*', entrypoints, [mixin])
 
 
 def assemble(targets, root=Path('.')):
@@ -35,7 +35,7 @@ def assemble(targets, root=Path('.')):
         manifest.pop(key, None)
     manifest.update(id='velowclient', name='VelowClient', version=version, jars=[],
                     icon='assets/velowclient/icon.png',
-                    description='Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.')
+                    description='Velow performance controls, customizable HUD and opt-in gameplay utilities for Minecraft Java.')
     manifest['depends'] = {'minecraft': targets, 'java': '>=17', 'fabric-api': '*',
                            'fabricloader': '>=' + props['loader_version'], 'velowclient_engine': '*'}
     engines = []
@@ -55,7 +55,7 @@ def assemble(targets, root=Path('.')):
                     or data.get('entrypoints') != entrypoints or data.get('mixins') != mixins):
                 raise ValueError(f'{mc}: engine metadata does not match the release')
             if any(path.startswith('assets/') or path.endswith('.jar')
-                   or any(name in path for name in ('SmokeClient', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics'))
+                    or any(name in path for name in ('SmokeClient', 'IntegrationCheck', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics'))
                    for path in names):
                 raise ValueError(f'{mc}: engine contains shared resources, nested mods or test drivers')
         path = 'META-INF/jars/' + engine.name
