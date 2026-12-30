@@ -15,6 +15,7 @@ public final class RenderBudget {
     private final int[] history = new int[HISTORY];
     private final Settings settings;
     private final FrameTimes timings = new FrameTimes();
+    private final AmbientDensity ambient = new AmbientDensity(256);
     private int cursor, count, slow, fast, tier, admitted;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
     private int paced, lastPaced, simplified, lastSimplified, bursts;
@@ -61,12 +62,13 @@ public final class RenderBudget {
         interrupt();
     }
 
-    public void beginTick() { admitted = bursts = debris = 0; }
+    public void beginTick() { admitted = bursts = debris = 0; ambient.begin(); }
 
     // Ignore pauses, menus, loading spikes and intentionally slow background frames.
     public void interrupt() {
         admitted = bursts = debris = skipped = draws = sounds = paced = simplified = slow = fast = 0;
         lastFrame = slowThreshold = slowFrames = relief = 0;
+        ambient.begin();
         timings.pause();
     }
 
@@ -174,6 +176,18 @@ public final class RenderBudget {
         }
         admitted++;
         return false;
+    }
+
+    /** Called only for the built-in ambient allow-list, before particle construction. */
+    public boolean skipAmbient(Object kind, double distanceSquared, double forward,
+                               double x, double y, double z, double vx, double vy, double vz) {
+        if (skipAmbient(distanceSquared, forward)) return true;
+        if (distanceSquared <= 16 || !settings.enabled(PARTICLES)
+                || !ambient.duplicate(kind, x, y, z, vx, vy, vz, workTier())) return false;
+        // A duplicate must not consume the quota of a different nearby ambient cell.
+        admitted--;
+        skipped++;
+        return true;
     }
 
     public boolean skipItem(double distanceSquared) {

@@ -27,6 +27,7 @@ public final class Crowd {
         return camera.isInitialized() && p.distanceToSqr(camera.position()) > range * range;
     }
     public static boolean reduce(int id,Settings.Option option) {
+        if (!busy || !SETTINGS.enabled(option)) return false;
         var level = Minecraft.getInstance().level;
         return level != null && reduce(level.getEntity(id),option);
     }

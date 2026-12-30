@@ -533,9 +533,31 @@ public final class IntegrationCheck implements ClientModInitializer {
                 throw new AssertionError("Debris / book: " + profile);
             report.append("Distant debris and book filtered: ").append(filtered).append(" each\n");
         }
+        checkAmbientDensity(client);
+        report.append("Ambient particle density and close/combat safeguards passed\n");
         System.out.print(report);
         try { Files.writeString(Path.of("world-check.txt"), report); }
         catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    private static void checkAmbientDensity(MinecraftClient client) {
+        var pos=client.gameRenderer.getCamera().getPos();
+        for(var profile:new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}) {
+            VelowClient.SETTINGS.apply(profile); VelowClient.BUDGET.reset(); VelowClient.BUDGET.beginTick();
+            int ambient=0,nearby=0,combat=0;
+            for(int i=0;i<64;i++) {
+                if(client.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)ambient++;
+                if(client.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+2,pos.y,pos.z,0,0,0)!=null)nearby++;
+                if(client.particleManager.addParticle(ParticleTypes.CRIT,pos.x+6,pos.y,pos.z,0,0,0)!=null)combat++;
+            }
+            if(ambient!=(profile==Settings.Profile.VANILLA?64:1) || nearby!=64 || combat!=64)
+                throw new AssertionError("Ambient density "+profile+": "+ambient+"/"+nearby+"/"+combat);
+        }
+        ParticleBenchmark.run(VelowClient.gameVersion(),Path.of("dist/VelowClient-2.0.jar"),()->{
+            int accepted=0;
+            for(int i=0;i<64;i++)if(client.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)accepted++;
+            return accepted;
+        });
     }
 
     private static void checkLauncher(Screen screen) {

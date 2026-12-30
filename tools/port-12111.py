@@ -62,6 +62,11 @@ for path,source in sources.items():
                 'HudElementRegistry.addLast(net.minecraft.util.Identifier.of("velowclient","hud"),(g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g))',
         })
         replacements['public static void init() {']='public static void init() {\n        var category=KeyBinding.Category.create(net.minecraft.util.Identifier.of("velowclient","utilities"));'
+    if name=='ParticleManagerMixin':
+        # Block-break debris moved to ClientWorld; keep ambient creation shared.
+        start=source.index('    @Inject(method = "addBlockBreakParticles"')
+        end=source.index('    @Inject(method = "addParticle(',start)
+        source=source[:start]+source[end:]
     if name=='VelowClient':
         replacements['@Override public void onInitializeClient() {']='@Override public void onInitializeClient() {\n        var category=KeyBinding.Category.create(net.minecraft.util.Identifier.of("velowclient","menu"));'
     if name=='Panel':

@@ -87,6 +87,21 @@ class PortsTest(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual('// user-owned file', custom.read_text())
 
+    def test_late_debris_hook_follows_its_new_world_owner(self):
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], check=True)
+            source = (Path(output) / 'io/github/velowgaw/velow/mixin/ParticleManagerMixin.java').read_text()
+            self.assertNotIn('addBlockBreakParticles', source)
+            self.assertIn('skipAmbient(type,', source)
+        source = (ROOT / 'late/src/main/java/io/github/velowgaw/velow/mixin/DebrisMixin.java').read_text()
+        self.assertIn('@Mixin(ClientWorld.class)', source)
+        self.assertIn('method="addBlockBreakParticles"', source)
+
+    def test_native_entity_filter_uses_a_primitive_return_modifier(self):
+        source = (ROOT / 'next/src/main/java/io/github/velowgaw/velow/mixin/FrameMixin.java').read_text()
+        self.assertIn('@ModifyReturnValue(method = "isEntityVisible"', source)
+        self.assertNotIn('CallbackInfoReturnable', source)
+
 
 if __name__ == '__main__':
     unittest.main()

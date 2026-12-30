@@ -37,7 +37,7 @@ public final class ClientTools {
     private static int ticks, combo;
     private static long lastAttack;
     private static double reach;
-    private static boolean attackDown, useDown, sneakDown, sneaking, sprintOwned;
+    private static boolean attackDown, sneakDown, sneaking, sprintOwned;
     public static String warning = "";
 
     private ClientTools() {}
@@ -67,12 +67,12 @@ public final class ClientTools {
         Object handler=c.getNetworkHandler();
         if (handler!=connection || world!=c.world) {
             connection=handler; world=c.world; CHAT.reset(handler); LEFT.clear(); RIGHT.clear(); LINES.clear();
-            combo=ticks=0; attackDown=useDown=sneakDown=sneaking=sprintOwned=false; warning="";
+            combo=ticks=0; attackDown=sneakDown=sneaking=sprintOwned=false; warning="";
         }
         if(c.player==null || c.world==null) return;
         if(!OPTIONS.anyEnabled()) {
             if(sprintOwned && !c.options.sprintKey.isPressed()) c.player.setSprinting(false);
-            sprintOwned=false;warning="";attackDown=useDown=false;
+            sprintOwned=false;warning="";attackDown=false;
             LEFT.clear();RIGHT.clear();combo=0;reach=0;
             while(quick!=null && quick.wasPressed()) { /* Drop stale opt-out presses. */ }
             return;
@@ -80,16 +80,16 @@ public final class ClientTools {
         boolean active=c.currentScreen==null && c.isWindowFocused() && !c.isPaused();
         long now=System.nanoTime();
         var p=c.player;
-        boolean attack=c.options.attackKey.isPressed(), use=c.options.useKey.isPressed();
-        if(active) {
-            if(attack && !attackDown) {
+        if(OPTIONS.enabled(Feature.REACH) || OPTIONS.enabled(Feature.COMBO)) {
+            boolean attack=c.options.attackKey.isPressed();
+            if(active && attack && !attackDown) {
                 if(c.crosshairTarget instanceof EntityHitResult hit) {
                     reach=p.getEyePos().distanceTo(hit.getPos()); combo=now-lastAttack<3_000_000_000L?combo+1:1; lastAttack=now;
                 }
             }
-        }
-        attackDown=attack; useDown=use;
-        if(now-lastAttack>3_000_000_000L) combo=0;
+            attackDown=attack;
+            if(now-lastAttack>3_000_000_000L) combo=0;
+        } else { attackDown=false; combo=0; reach=0; }
         if(OPTIONS.enabled(Feature.SPRINT) && active && c.options.forwardKey.isPressed()
                 && !p.isSneaking() && !p.isUsingItem() && !p.horizontalCollision && !p.isTouchingWater()
                 && (p.getHungerManager().getFoodLevel()>6 || p.getAbilities().allowFlying)) {
@@ -106,9 +106,11 @@ public final class ClientTools {
         if(++ticks%4!=0) return;
         for(var f:OPTIONS.hud()) if(f!=Feature.KEYSTROKES) sample(c,f,now);
         warning="";
-        var held=p.getMainHandStack();
-        if(OPTIONS.enabled(Feature.TOOL_WARNING) && held.isDamageable() && held.getMaxDamage()-held.getDamage()<=Math.max(10,held.getMaxDamage()/10))
-            warning=held.getName().getString()+" · "+(held.getMaxDamage()-held.getDamage())+" durability";
+        if(OPTIONS.enabled(Feature.TOOL_WARNING)) {
+            var held=p.getMainHandStack();
+            if(held.isDamageable() && held.getMaxDamage()-held.getDamage()<=Math.max(10,held.getMaxDamage()/10))
+                warning=held.getName().getString()+" · "+(held.getMaxDamage()-held.getDamage())+" durability";
+        }
     }
     /** Called for every physical mouse press, not the 20 Hz tick sample (which loses fast clicks). */
     public static void mousePress(int button) {

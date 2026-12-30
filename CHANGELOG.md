@@ -2,6 +2,8 @@
 
 ## 2.0 — unreleased development
 
+- Coalesce matching built-in ambient particle requests per tick before construction, with fixed storage, independent motion/cell keys, close/combat safeguards and no quota charge for duplicates. Add exact-JAR ABBA factory-call/allocation reports on all five engines; these are not FPS/GPU measurements.
+- Reduce disabled-feature camera/combat/gear work and native temporary vectors/cancellable visibility callbacks. Follow 1.21.11 block-debris ownership on `ClientWorld` rather than silently disabling a missing hook.
 - Add a Velow-branded home screen, searchable modules workspace and draggable/resizable HUD editor; preserve 1.6 settings and all eight Velow palettes.
 - Add opt-in HUD and gameplay utilities, with cached 5 Hz sampling, immutable active-module snapshots and no painting for disabled HUDs. Count physical CPS from input callbacks rather than losing fast clicks between ticks.
 - Add the 1.21.11 engine to universal packaging and production tests; fix its moved skin-layer accessor. Adapt SDL keyboard/mouse constants on 26.3 instead of reusing GLFW numbers.

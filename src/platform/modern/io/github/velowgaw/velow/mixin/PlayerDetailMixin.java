@@ -1,5 +1,6 @@
 package io.github.velowgaw.velow.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.velowgaw.velow.Crowd;
 import io.github.velowgaw.velow.Settings;
 import io.github.velowgaw.velow.VelowClient;
@@ -10,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntityRenderer.class)
 abstract class PlayerDetailMixin {
@@ -22,11 +22,10 @@ abstract class PlayerDetailMixin {
         VelowClient.BUDGET.simplified();
     }
 
-    @Inject(method = "shouldRenderFeatures(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;)Z", at = @At("HEAD"), cancellable = true)
-    private void velow$gear(PlayerEntityRenderState state, CallbackInfoReturnable<Boolean> cir) {
-        if (Crowd.hideGear(state.id)) {
-            VelowClient.BUDGET.skippedDraw();
-            cir.setReturnValue(false);
-        }
+    @ModifyReturnValue(method = "shouldRenderFeatures(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;)Z", at = @At("RETURN"))
+    private boolean velow$gear(boolean visible, PlayerEntityRenderState state) {
+        if (!visible || !Crowd.hideGear(state.id)) return visible;
+        VelowClient.BUDGET.skippedDraw();
+        return false;
     }
 }

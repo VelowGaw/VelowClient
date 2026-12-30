@@ -34,7 +34,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'pair/guest').mkdir(parents=True)
             (game / 'jar.sha256').write_text(checksum)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
-            (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\n')
+            (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n')
             (game / 'pair/host.txt').write_text('host saw VelowGuest in TAB and nametag without relay\n')
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud',
@@ -44,6 +44,14 @@ class ReleaseEvidenceTest(unittest.TestCase):
                       for option in ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') for enabled in (0, 1)]
             scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
             (game / 'scene.txt').write_text('\n'.join(scenes))
+            particles = {'schema': 1, 'release': '1.6', 'minecraft': mc, 'sha256': digest,
+                         'warmup_per_phase': 16, 'samples_per_phase': 48, 'phases': ['off', 'on', 'on', 'off'],
+                         'settings': {'particles_per_burst': 64, 'distance': 6, 'velocity': 0, 'detail': 1},
+                         'allocated_bytes_supported': True}
+            for group, accepted in (('off', 64), ('on', 1)):
+                particles[group] = {'bursts': 96, 'accepted_per_burst': accepted,
+                                    'elapsed_ns': [100_000] * 96, 'allocated_bytes': [1024] * 96}
+            (game / 'particle-benchmark.json').write_text(json.dumps(particles))
             for label, version, sha256 in (('baseline', BASELINE_VERSION, BASELINE_SHA256), ('current', '1.6', digest)):
                 stats = {'frames': 480, 'cpu_ms': {'p50': 1.0, 'p95': 2.0},
                          'frame_ms': {'p50': 10.0, 'p95': 20.0}, 'allocated_bytes': {'p50': 1024, 'p95': 2048}}
@@ -179,6 +187,57 @@ class ReleaseEvidenceTest(unittest.TestCase):
                         collect(self.root)
                 finally:
                     file.write_text(original)
+
+    def test_particle_evidence_and_safeguards_are_required_on_every_engine(self):
+        for mc in RELEASE_TARGETS:
+            with self.subTest(mc=mc):
+                file = self.game(mc) / 'particle-benchmark.json'
+                original = file.read_text()
+                file.unlink()
+                with self.assertRaisesRegex(ValueError, 'particle benchmark'):
+                    collect(self.root)
+                file.write_text(original)
+                world = self.game(mc) / 'world-check.txt'
+                original = world.read_text()
+                world.write_text(original.replace('Ambient particle density and close/combat safeguards passed', ''))
+                with self.assertRaisesRegex(ValueError, 'particle safeguards'):
+                    collect(self.root)
+                world.write_text(original)
+
+    def test_particle_reports_pin_jar_settings_counts_and_all_raw_samples(self):
+        file = self.game() / 'particle-benchmark.json'
+        original = json.loads(file.read_text())
+        for key, value in (('sha256', 'wrong'), ('minecraft', '26.3'), ('release', 'wrong'),
+                           ('phases', ['on', 'off']), ('samples_per_phase', 1),
+                           ('settings', {**original['settings'], 'distance': 2})):
+            with self.subTest(key=key):
+                file.write_text(json.dumps({**original, key: value}))
+                with self.assertRaisesRegex(ValueError, 'particle benchmark'):
+                    collect(self.root)
+        for metric, value in (('bursts', 95), ('accepted_per_burst', 0), ('elapsed_ns', [1] * 95),
+                              ('elapsed_ns', [0] * 96), ('allocated_bytes', [-1] * 96),
+                              ('allocated_bytes', [float('nan')] * 96)):
+            with self.subTest(metric=metric, value=str(value)[:30]):
+                data = json.loads(json.dumps(original))
+                data['on'][metric] = value
+                file.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, 'particle'):
+                    collect(self.root)
+
+    def test_particle_allocation_support_and_regressions_remain_explicit(self):
+        file = self.game() / 'particle-benchmark.json'
+        data = json.loads(file.read_text())
+        data['allocated_bytes_supported'] = False
+        file.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'unsupported particle allocations'):
+            collect(self.root)
+        data['off']['allocated_bytes'] = data['on']['allocated_bytes'] = None
+        data['on']['elapsed_ns'] = [200_000] * 96
+        file.write_text(json.dumps(data))
+        report = collect(self.root)['engines'][2]['particle_benchmark']
+        self.assertIsNone(report['summary']['on']['allocated_bytes'])
+        self.assertEqual(.2, report['summary']['on']['elapsed_ms']['p95'])
+        self.assertEqual(data['on']['elapsed_ns'], report['raw']['on']['elapsed_ns'])
 
     def test_menu_benchmarks_pin_both_jars_engine_and_settings(self):
         for label in ('baseline', 'current'):

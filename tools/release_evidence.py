@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 
 from universal import RELEASE_TARGETS, java_level
 from menu_evidence import compare
+from particle_evidence import measurement as particle_measurement
 
 
 def collect(root=Path('.')):
@@ -42,6 +43,9 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing 2.0 module interaction checks')
         if 'All opt-in HUD samplers and client daylight passed' not in world:
             raise ValueError(f'{mc}: missing HUD sampler/daylight checks')
+        if 'Ambient particle density and close/combat safeguards passed' not in world:
+            raise ValueError(f'{mc}: missing ambient particle safeguards')
+        particles = particle_measurement(game, mc, props['mod_version'], digest)
         peers = () if native or late else (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
                 ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay'))
@@ -70,7 +74,7 @@ def collect(root=Path('.')):
             report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
                                       'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
                                       'coverage': 'UI and world smoke only; independent peers, terrain pacing and matched baseline pending',
-                                      'scenes': {}, 'menu_benchmark': menu})
+                                      'scenes': {}, 'menu_benchmark': menu, 'particle_benchmark': particles})
             continue
         if native:
             if 'Native world, item coalescing and particles passed' not in world:
@@ -78,7 +82,7 @@ def collect(root=Path('.')):
             report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
                                       'screenshots': len(pictures) + len(themes), 'peer_clients': 0,
                                       'coverage': 'native UI and world smoke; no terrain/debris or independent peer benchmark',
-                                      'scenes': {}, 'menu_benchmark': menu})
+                                      'scenes': {}, 'menu_benchmark': menu, 'particle_benchmark': particles})
             continue
         scene_text = (game / 'scene.txt').read_text()
         scenes = {}
@@ -96,7 +100,7 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: incomplete frame-time or terrain checks')
         report['engines'].append({'minecraft': mc, 'java': java, 'unit_tests': count,
                                   'screenshots': len(pictures) + len(themes), 'peer_clients': 2,
-                                  'scenes': scenes, 'menu_benchmark': menu})
+                                  'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles})
     return report
 
 
@@ -120,6 +124,15 @@ if __name__ == '__main__':
         old, new = menu['baseline']['menu'], menu['current']['menu']
         summary.append(f'| {engine["minecraft"]} | {old["cpu_ms"]["p95"]:.3f} → {new["cpu_ms"]["p95"]:.3f}'
                        f' | {old["frame_ms"]["p95"]:.3f} → {new["frame_ms"]["p95"]:.3f} |')
+    summary.extend(['', '### Ambient factory calls: option off → on (not FPS)', '',
+                    '64 colocated smoke requests per burst at six blocks; nearby smoke and combat particles are checked separately.', '',
+                    '| Minecraft | Elapsed p95 / burst (ms) | Allocated p95 / burst (bytes) |',
+                    '| --- | ---: | ---: |'])
+    for engine in report['engines']:
+        particles = engine['particle_benchmark']['summary']
+        old, new = particles['off'], particles['on']
+        allocations = 'Unsupported' if old['allocated_bytes'] is None else f'{old["allocated_bytes"]["p95"]:.0f} → {new["allocated_bytes"]["p95"]:.0f}'
+        summary.append(f'| {engine["minecraft"]} | {old["elapsed_ms"]["p95"]:.3f} → {new["elapsed_ms"]["p95"]:.3f} | {allocations} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
                     'All five engines are included. 1.21.11 and 26.3 still have explicitly limited smoke coverage; this is not physical-device or feature-parity approval.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])

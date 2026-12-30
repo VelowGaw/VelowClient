@@ -46,7 +46,7 @@ abstract class ParticleManagerMixin {
         var pos = camera.getPos();
         var view = camera.getHorizontalPlane();
         double forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
-        if (VelowClient.BUDGET.skipAmbient(pos.squaredDistanceTo(x, y, z), forward)) {
+        if (VelowClient.BUDGET.skipAmbient(type, pos.squaredDistanceTo(x, y, z), forward, x, y, z, vx, vy, vz)) {
             cir.setReturnValue(null);
         }
     }

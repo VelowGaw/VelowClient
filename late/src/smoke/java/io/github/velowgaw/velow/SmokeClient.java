@@ -86,7 +86,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(worldTicks==40){checkWorld(c);capture(c,"hud.png");}
             if(worldTicks<45 || captures<17)return;
             if(!checkedModules)throw new AssertionError("Modules untested");
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\n");}
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
     }
@@ -130,12 +130,36 @@ public final class SmokeClient implements ClientModInitializer {
             if(accepted!=(profile==Settings.Profile.VANILLA?128:1))throw new AssertionError("Coalescing "+profile+": "+accepted);
             if(profile==Settings.Profile.BOOST && c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+36,pos.y,pos.z,0,0,0)!=null)throw new AssertionError("Distant smoke");
             if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+2,pos.y,pos.z,0,0,0)==null)throw new AssertionError("Nearby smoke");
+            VelowClient.BUDGET.sample(60,260);
+            c.world.addBlockBreakParticles(c.player.getBlockPos().add(30,0,0),net.minecraft.block.Blocks.STONE.getDefaultState());
+            VelowClient.BUDGET.sample(60,260);
+            if(VelowClient.BUDGET.lastSkipped()!=(profile==Settings.Profile.BOOST?1:0))throw new AssertionError("Moved block-debris hook did not run");
         }
         Text original=Text.literal("Player");
         if(!Badges.tab(original,c.player.getUuid()).getString().contains("\ue001"))throw new AssertionError("Local badge missing");
         VelowClient.SETTINGS.step(Settings.Option.BADGES,1);
         if(Badges.tab(original,c.player.getUuid())!=original)throw new AssertionError("Badge opt-out ignored");
         VelowClient.SETTINGS.step(Settings.Option.BADGES,1);
+        checkAmbientDensity(c);
+    }
+    private static void checkAmbientDensity(MinecraftClient c){
+        var pos=c.gameRenderer.getCamera().getCameraPos();
+        for(var profile:new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}){
+            VelowClient.SETTINGS.apply(profile);VelowClient.BUDGET.reset();VelowClient.BUDGET.beginTick();
+            int ambient=0,nearby=0,combat=0;
+            for(int i=0;i<64;i++){
+                if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)ambient++;
+                if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+2,pos.y,pos.z,0,0,0)!=null)nearby++;
+                if(c.particleManager.addParticle(ParticleTypes.CRIT,pos.x+6,pos.y,pos.z,0,0,0)!=null)combat++;
+            }
+            if(ambient!=(profile==Settings.Profile.VANILLA?64:1) || nearby!=64 || combat!=64)
+                throw new AssertionError("Ambient density "+profile+": "+ambient+"/"+nearby+"/"+combat);
+        }
+        ParticleBenchmark.run("1.21.11",Path.of("../dist/VelowClient-2.0.jar"),()->{
+            int accepted=0;
+            for(int i=0;i<64;i++)if(c.particleManager.addParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)accepted++;
+            return accepted;
+        });
     }
     private void capture(MinecraftClient c,String name){
         ScreenshotRecorder.takeScreenshot(c.getFramebuffer(),image->{try(image){image.writeTo(Path.of(name));captures++;}catch(IOException e){throw new UncheckedIOException(e);}});

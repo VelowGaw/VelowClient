@@ -2,36 +2,34 @@
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Performance controls · Customizable HUD · Opt-in gameplay utilities<br><strong>In development — not released</strong><br><a href="README.id.md">Bahasa Indonesia</a> · <a href="docs/2.0/README.md">Testing & remaining work</a></p>
 
-VelowClient is a **client-side Fabric mod for Minecraft Java**, not a launcher, APK or Bedrock add-on. Version 2.0 combines Velow's optimizer with an independently implemented FastClient-inspired workspace, keeping Velow's ribbon logo, fonts, colors and themes.
+VelowClient is a **client-side Fabric mod for Minecraft Java** with performance controls, a customizable HUD and opt-in utilities. Version 2.0 is independently implemented and keeps Velow's visual identity; it does not use FastClient's account/telemetry services.
 
 ![VelowClient 2.0 title screen, captured from the production 26.3 test JAR](docs/2.0/home.png)
 
-## Included so far
+## Optimization focus
 
-- Velow rendering budgets, entity/sound coalescing, adaptive detail, frame-time Monitor and separate gameplay/menu/background FPS controls.
-- Velow home menu, searchable module cards and draggable/resizable HUD panels. English and Indonesian labels; mouse/touch access from title and pause screens.
-- FPS, coordinates, ping, memory, clock, direction, speed, biome, armor/effects and other text HUDs; active-module list and real mouse-click CPS.
-- Opt-in auto sprint, toggle sneak, hold-to-zoom, steady hurt camera, boss-bar hiding, chat timestamps, quick text, Auto GG and tool warning.
-- Session-local Velow badges in TAB and overhead names, with independent logo sides and an opt-out. No FastClient account/telemetry service is contacted.
+| Workload | Change | Important limit |
+| --- | --- | --- |
+| Repeated ambient particles | Coalesce matching cell/type/motion requests per tick **before construction**; bound range/count | Built-in ambient allow-list only; effects within four blocks and combat particles are preserved |
+| Items, crowds, sounds | Coalesce redundant visuals/sounds; reduce distant player detail | World entities, simulation and server rules are not merged or changed |
+| Render CPU overhead | Earlier disabled-feature exits, fewer temporary callbacks and unnecessary calculations | Some changes are 26.3-specific; this does not replace Minecraft's renderer |
+| Chunk spikes and HUD | Budget chunk work where supported; cache HUD data; no decorative blur/post-processing | Chunk pacing remains unavailable on 1.21.11/26.3; keystrokes update per tick, other HUD data at most 5 Hz |
 
-**Not complete:** the supplied FastClient JAR contains **41 modules**. [The parity checklist](docs/2.0/feature-parity.json) lists every one, including missing modules and settings. Do not describe this build as a full merge yet. Newer engines still have [optimization/testing gaps](docs/2.0/README.md).
+**Optimizations start off** to preserve existing choices and Vanilla rendering. **Boost** leaves gameplay uncapped; **Balanced** uses a 60 FPS adaptive target, not a forced 60 FPS cap. **Mobile** caps gameplay at 45 FPS and **Battery** at 30 FPS to save power—caps are not proof of higher throughput. Profiles never enable gameplay/chat modules.
 
-## Target versions
+**User feedback:** some improvement is noticeable on a phone, but not yet on a laptop/PC. Physical-device gains have not been measured. Light scenes, existing FPS caps or terrain/shader/GPU bottlenecks may show little change. [Detailed scope and measurement method (Indonesian)](docs/2.0/PERFORMANCE.md).
 
-| Minecraft Java | Runtime |
-| --- | --- |
-| 1.20.1 | Java 17 |
-| 1.21.1 · 1.21.4 · 1.21.11 | Java 21 |
-| 26.3 | Java 25 |
+## Features and compatibility
 
-One universal JAR is built through **GitHub Actions**, using Fabric Loader **0.20.1+** and the Fabric API matching your game. Compilation is not crash-free certification. Development artifacts are **not a 2.0 release**.
+- Universal JAR targets: **1.20.1 · 1.21.1 · 1.21.4 · 1.21.11 · 26.3**, using Java 17 / 21 / 21 / 21 / 25 respectively.
+- Switchable Velow home menu, module search, draggable/resizable HUD, English/Indonesian labels and eight themes. Existing 1.6 optimizer/theme/badge preferences are preserved.
+- Opt-in FPS/coordinates/ping/memory/CPS HUDs and sprint, sneak, zoom, camera, chat and tool-warning utilities. TAB/overhead badges have separate sides and an opt-out.
+- **Right Shift** / the **VelowClient** button opens the optimizer; **Modules & HUD** opens the workspace.
 
-**Right Shift** or the **VelowClient** button opens the optimizer. **Modules & HUD** opens utilities and the HUD editor. Gameplay modules start off; performance profiles never enable chat automation. Saved 1.6 optimizer, theme and badge choices are preserved.
+## Actual status
 
-## Performance & release gate
+- **Unreleased and incomplete:** the [41-module inventory](docs/2.0/feature-parity.json) records unfinished features/settings. This is not full feature parity.
+- GitHub Actions builds and runs the production JAR. New particle checks retain raw duration/allocation samples, require **64 identical requests → one particle**, and separately check nearby/combat effects. That is a specific fixture, **not 64× FPS**.
+- Linux software rendering cannot establish Android or desktop-GPU gains. Release remains blocked on feature parity, gameplay/badge checks and matched physical-device measurements. [Evidence and remaining work](docs/2.0/README.md).
 
-HUD values are cached and sampled at most 5 Hz; disabled HUDs skip painting. No menu blur or decorative post-processing is added. Optimization gains still depend on workload, renderer and hardware.
-
-**Physical Android and PC/laptop FPS improvements are not verified.** CI uses Linux software rendering; it cannot stand in for a phone or physical GPU. Release remains blocked until feature parity, five-version gameplay checks, badge checks and [matched hardware measurements](docs/2.0/README.md#hardware-check-needed-before-release) pass.
-
-Need the last stable version? [VelowClient 1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6) remains available. [Archived 1.6 documentation](docs/1.6/README.md) · [Changelog](CHANGELOG.md).
+[Changelog](CHANGELOG.md) · [2.0 development PR](https://github.com/VelowGaw/VelowClient/pull/3) · Last stable: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).

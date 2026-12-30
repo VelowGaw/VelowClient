@@ -127,7 +127,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(!checkedModules)throw new AssertionError("Module workspace not tested");
             if(worldTicks==40)capture(game,"hud.png");
             if (worldTicks<45 || captures < 17) return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
@@ -194,7 +194,28 @@ public final class IntegrationCheck implements ClientModInitializer {
                 throw new AssertionError("Distant smoke not filtered");
             if (game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x + 2,pos.y,pos.z,0,0,0) == null) throw new AssertionError("Nearby smoke filtered");
         }
+        checkAmbientDensity(game);
     }
+    private static void checkAmbientDensity(Minecraft game) {
+        var pos=game.gameRenderer.mainCamera().position();
+        for(var profile:new Settings.Profile[]{Settings.Profile.VANILLA,Settings.Profile.BOOST}) {
+            VelowClient.SETTINGS.apply(profile);VelowClient.BUDGET.reset();VelowClient.BUDGET.beginTick();
+            int ambient=0,nearby=0,combat=0;
+            for(int i=0;i<64;i++) {
+                if(game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)ambient++;
+                if(game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x+2,pos.y,pos.z,0,0,0)!=null)nearby++;
+                if(game.particleEngine.createParticle(ParticleTypes.CRIT,pos.x+6,pos.y,pos.z,0,0,0)!=null)combat++;
+            }
+            if(ambient!=(profile==Settings.Profile.VANILLA?64:1) || nearby!=64 || combat!=64)
+                throw new AssertionError("Native ambient density "+profile+": "+ambient+"/"+nearby+"/"+combat);
+        }
+        ParticleBenchmark.run("26.3",Path.of("../dist/VelowClient-2.0.jar"),()->{
+            int accepted=0;
+            for(int i=0;i<64;i++)if(game.particleEngine.createParticle(ParticleTypes.SMOKE,pos.x+6,pos.y,pos.z,0,0,0)!=null)accepted++;
+            return accepted;
+        });
+    }
+
     private static void shift(Minecraft game) {
         var event = new KeyEvent(InputConstants.KEY_RSHIFT,0,0);
         game.keyboardHandler.keyPress(game.getWindow().handle(),InputConstants.PRESS,event);

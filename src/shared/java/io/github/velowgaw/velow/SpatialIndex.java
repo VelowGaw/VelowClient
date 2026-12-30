@@ -26,7 +26,11 @@ public final class SpatialIndex {
     }
 
     public boolean repeatedSound(Object kind, int category, int x, int y, int z) {
-        return duplicate(kind, category, x, y, z, 0, true);
+        return repeatedEffect(kind, category, x, y, z);
+    }
+
+    public boolean repeatedEffect(Object kind, int variant, int x, int y, int z) {
+        return duplicate(kind, variant, x, y, z, 0, true);
     }
 
     private boolean duplicate(Object kind, int variant, int x, int y, int z, int owner, boolean sound) {

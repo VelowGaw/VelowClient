@@ -28,7 +28,7 @@ tasks.register('generatePort', Exec) {
 compileJava.dependsOn tasks.named('generatePort')
 sourceSets {
     smoke {
-        java.setSrcDirs(['src/smoke/java'])
+        java.setSrcDirs(['src/smoke/java','../src/smoke/shared'])
         resources.setSrcDirs(['src/smoke/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + compileClasspath
