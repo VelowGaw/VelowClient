@@ -68,13 +68,18 @@ class ZoomTest(unittest.TestCase):
                              ('next/src/smoke/java', 'calculateFov')):
             name = 'SmokeClient' if path.startswith('late/') else 'IntegrationCheck'
             source = (ROOT / path / JAVA / f'{name}.java').read_text()
-            self.assertIn(f'ZoomCheck.fovMethod(', source)
+            self.assertIn('ZoomCheck.method(', source)
             self.assertIn(f'"{method}"', source)
             self.assertIn('ZoomCheck.readFov(', source)
             self.assertIn('ZoomCheck.EVIDENCE', source)
             self.assertIn('ZoomCheck.editSettings(', source)
             self.assertIn('zoom-settings.png', source)
             self.assertNotIn('ClientTools.zoomFov(', source)
+
+    def test_settings_capture_is_uploaded_from_old_and_new_engines(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        for path in ('run/zoom-settings.png', 'late/run/*.png', 'next/run/*.png'):
+            self.assertIn(path, workflow)
 
 
 if __name__ == '__main__':

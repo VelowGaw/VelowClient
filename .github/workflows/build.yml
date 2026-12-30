@@ -283,6 +283,7 @@ jobs:
             run/modules.png
             run/hud-editor.png
             run/hud.png
+            run/zoom-settings.png
             run/search.png
             run/reset.png
             run/ui-gui-*.png

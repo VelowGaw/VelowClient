@@ -112,11 +112,12 @@ public final class SmokeClient implements ClientModInitializer {
     private boolean checkZoom(MinecraftClient c){
         if(zoom==null){
             var renderer=c.gameRenderer;
-            var fov=ZoomCheck.fovMethod(renderer,"method_3196",net.minecraft.client.render.Camera.class,float.class,boolean.class);
+            var fov=ZoomCheck.method(renderer,"method_3196",net.minecraft.client.render.Camera.class,float.class,boolean.class);
+            var key=ZoomCheck.method(c.keyboard,"method_1466",long.class,int.class,KeyInput.class);
             zoom=new ZoomCheck(new ZoomCheck.Driver(){
                 public double fov(){return ZoomCheck.readFov(fov,renderer,renderer.getCamera(),1f,true);}
                 public int savedFov(){return c.options.getFov().getValue();}
-                public void key(int action){c.keyboard.onKey(c.getWindow().getHandle(),action,new KeyInput(67,0,0));}
+                public void key(int action){ZoomCheck.invoke(key,c.keyboard,c.getWindow().getHandle(),action,new KeyInput(67,0,0));}
                 public void menu(boolean open){c.setScreen(open?new HubScreen(null):null);}
             });
         }

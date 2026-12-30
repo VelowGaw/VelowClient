@@ -78,14 +78,17 @@ public final class ZoomCheck {
             throw new AssertionError(message+": "+actual+" != "+expected);
     }
 
-    /** Test-only access to the actual private Minecraft FOV method after mixin application. */
-    public static Method fovMethod(Object owner,String name,Class<?>... parameters) {
+    /** Test-only access to actual private Minecraft methods after mixin application. */
+    public static Method method(Object owner,String name,Class<?>... parameters) {
         try { var method=owner.getClass().getDeclaredMethod(name,parameters);method.setAccessible(true);return method; }
-        catch(ReflectiveOperationException e) { throw new AssertionError("Missing renderer FOV method",e); }
+        catch(ReflectiveOperationException e) { throw new AssertionError("Missing game method: "+name,e); }
+    }
+    public static Object invoke(Method method,Object owner,Object... parameters) {
+        try { return method.invoke(owner,parameters); }
+        catch(ReflectiveOperationException e) { throw new AssertionError("Game method invocation failed: "+method.getName(),e); }
     }
     public static double readFov(Method method,Object owner,Object... parameters) {
-        try { return ((Number)method.invoke(owner,parameters)).doubleValue(); }
-        catch(ReflectiveOperationException e) { throw new AssertionError("Renderer FOV invocation failed",e); }
+        return ((Number)invoke(method,owner,parameters)).doubleValue();
     }
 
     /** The caller clicks real scaled widgets, not direct preference setters. */

@@ -152,7 +152,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     private boolean checkZoom(Minecraft game){
         if(zoom==null){
             var camera=game.gameRenderer.mainCamera();
-            var fov=ZoomCheck.fovMethod(camera,"calculateFov",float.class);
+            var fov=ZoomCheck.method(camera,"calculateFov",float.class);
             zoom=new ZoomCheck(new ZoomCheck.Driver(){
                 public double fov(){return ZoomCheck.readFov(fov,camera,1f);}
                 public int savedFov(){return game.options.fov().get();}

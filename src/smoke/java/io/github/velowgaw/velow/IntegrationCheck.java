@@ -348,7 +348,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         if(zoom==null) {
             var renderer=client.gameRenderer;
             // Production intermediary name; the return is double on older engines and float on newer ones.
-            var fov=ZoomCheck.fovMethod(renderer,"method_3196",net.minecraft.client.render.Camera.class,float.class,boolean.class);
+            var fov=ZoomCheck.method(renderer,"method_3196",net.minecraft.client.render.Camera.class,float.class,boolean.class);
             zoom=new ZoomCheck(new ZoomCheck.Driver() {
                 public double fov(){return ZoomCheck.readFov(fov,renderer,renderer.getCamera(),1f,true);}
                 public int savedFov(){return client.options.getFov().getValue();}

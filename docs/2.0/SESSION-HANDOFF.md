@@ -24,6 +24,7 @@
 - Perbaiki sintaks test lokal zoom yang belum valid. Tambahkan test round-trip/bounds/default/consent, kurva waktu/reversal/reset/wrap nanoTime, kontrak adapter, serta driver produksi bersama `ZoomCheck` yang tetap dilarang masuk engine/JAR publik.
 - Driver produksi baru mengklik pengaturan pada GUI scale 1/3, membuka ulang/reset dan mengecek file tersimpan; mengirim event keyboard asli dan membaca metode FOV renderer yang benar, termasuk tahan, sakelar, repeat, menu/opt-out serta transisi masuk/keluar. Candidate gate mewajibkan marker zoom dan `zoom-settings.png` di lima engine; belum merupakan bukti mouse rebinding atau perangkat fisik.
 - **Verifikasi perubahan zoom: menunggu CI commit lanjutan.** Belum menjalankan Python/Java/game lokal karena runtime tidak tersedia. Hasil arsip di bawah tidak boleh dilekatkan ke perubahan ini; perbarui bagian ini setelah run dengan SHA yang sesuai selesai.
+- Koreksi integrasi saat CI awal: adapter 26.3 perlu memetakan overlay ke `c.gui.overlay()` (commit `60daf86a869e0464c8e3169159605740161d582d`). [Run 52662007611](https://github.com/VelowGaw/VelowClient/actions/runs/52662007611) kemudian berhenti karena callback keyboard 1.21.11 privat; driver diperbaiki dengan refleksi test-only ke `method_1466`, bukan melewati input asli atau mengubah visibilitas produksi. Capture zoom juga ditambahkan eksplisit ke upload artifact engine lama. Kedua run awal belum membuktikan launch produksi baru.
 
 ## Yang sudah dikerjakan dan dibuktikan
 
