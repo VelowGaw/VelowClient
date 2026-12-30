@@ -27,3 +27,5 @@ On both an Android Java launcher and a physical PC/laptop:
 5. Exercise title/pause/touch menu, HUD drag/resize/save, sprint/sneak, reconnect, TAB/nametag sides and badge opt-out in each of the five versions. Report crashes and renderer/mod combinations.
 
 Linux software-rendering CI cannot supply these physical-device observations. No FPS multiplier or zero-crash guarantee is claimed.
+
+Before any public tag/release, run `python3 tools/release_readiness.py`. It rejects an incomplete parity inventory, missing independent peers/scenes, missing physical-device versions, different JAR checksums, missing raw intervals and reported regressions. It cannot certify the accuracy of submitted measurements; manual review remains required. A `release-candidate` build artifact is automated test output, **not release permission**.

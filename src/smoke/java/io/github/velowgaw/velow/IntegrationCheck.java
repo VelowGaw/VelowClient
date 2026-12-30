@@ -310,12 +310,29 @@ public final class IntegrationCheck implements ClientModInitializer {
                 if(moduleTicks==5){capture(client,"modules.png");press(hub,"Edit HUD layout");}
                 if(moduleTicks==6 && checkedModules)client.currentScreen.close();
             } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor) {
+                if(editorTicks==0)checkHudDrag(client);
                 if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;client.currentScreen.close();}
             } else if (!started && client.currentScreen instanceof CreateWorldScreen create) {
                 started = true;
                 createWorld(create);
             }
         });
+    }
+
+    private static void checkHudDrag(MinecraftClient c) {
+        var feature=io.github.velowgaw.velow.modules.Modules.Feature.FPS;
+        var before=ClientTools.OPTIONS.position(feature);
+        int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight();
+        double x=before.pixelX(w,80)+6,y=before.pixelY(h,22)+6;
+        if(!c.currentScreen.mouseClicked(x,y,0))throw new AssertionError("Default top-row HUD cannot be selected");
+        if(!c.currentScreen.mouseDragged(w/3.0,h/2.0,0,20,20))throw new AssertionError("HUD drag not handled");
+        c.currentScreen.mouseReleased(w/3.0,h/2.0,0);
+        var after=ClientTools.OPTIONS.position(feature);
+        if(before.equals(after))throw new AssertionError("HUD position did not change");
+        try {
+            if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(feature).equals(after))
+                throw new AssertionError("HUD drag did not persist");
+        } catch(IOException e){throw new UncheckedIOException(e);}
     }
 
     static void createWorld(CreateWorldScreen create) {

@@ -15,6 +15,7 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.write('docs/2.0/feature-parity.json', {'release_ready': True, 'modules': [{'source': 'fixture', 'status': 'implemented'}]})
+        self.write('docs/2.0/fastclient-inventory.json', {'modules': [{'name': 'fixture'}]})
         self.candidate = {'sha256': 'fixture', 'engines': [{'minecraft': mc, 'peer_clients': 2, 'scenes': {'fixture': {}}} for mc in RELEASE_TARGETS]}
         self.write('dist/release-evidence.json', self.candidate)
         (self.root / 'evidence/raw').mkdir(parents=True)
@@ -38,8 +39,13 @@ class ReleaseReadinessTest(unittest.TestCase):
         self.assertEqual(self.candidate, require_release_ready(self.root))
 
     def test_parity_cannot_be_bypassed_with_a_ready_flag(self):
-        self.write('docs/2.0/feature-parity.json', {'release_ready': True, 'modules': [{'source': 'missing', 'status': 'pending'}]})
+        self.write('docs/2.0/feature-parity.json', {'release_ready': True, 'modules': [{'source': 'fixture', 'status': 'pending'}]})
         with self.assertRaisesRegex(ValueError, 'parity'):
+            require_release_ready(self.root)
+
+    def test_deleting_the_unfinished_modules_cannot_bypass_parity(self):
+        self.write('docs/2.0/feature-parity.json', {'release_ready': True, 'modules': []})
+        with self.assertRaisesRegex(ValueError, 'inventory'):
             require_release_ready(self.root)
 
     def test_ci_cannot_replace_physical_device_results(self):

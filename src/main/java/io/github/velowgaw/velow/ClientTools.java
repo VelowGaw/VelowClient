@@ -101,8 +101,10 @@ public final class ClientTools {
         String message=CHAT.poll(now,handler,OPTIONS.enabled(Feature.AUTO_GG),active);
         if(message!=null) c.getNetworkHandler().sendChatMessage(message);
         while(quick!=null && quick.wasPressed()) sendQuick(active,now);
-        if(++ticks%4!=0) return; // At most 5 Hz, independent of FPS.
-        for(var f:OPTIONS.hud()) sample(c,f,now);
+        // Key feedback follows game ticks; the remaining values sample at 5 Hz, never per FPS.
+        if(OPTIONS.enabled(Feature.KEYSTROKES)) sample(c,Feature.KEYSTROKES,now);
+        if(++ticks%4!=0) return;
+        for(var f:OPTIONS.hud()) if(f!=Feature.KEYSTROKES) sample(c,f,now);
         warning="";
         var held=p.getMainHandStack();
         if(OPTIONS.enabled(Feature.TOOL_WARNING) && held.isDamageable() && held.getMaxDamage()-held.getDamage()<=Math.max(10,held.getMaxDamage()/10))

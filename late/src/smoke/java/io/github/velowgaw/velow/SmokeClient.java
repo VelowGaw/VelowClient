@@ -71,6 +71,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(hubTicks==10)press(s,"Edit HUD layout");
             if(hubTicks==11 && checkedModules)s.close();
         }else if(s instanceof HudEditorScreen editor){
+            if(editorTicks==0)checkHudDrag(c);
             if(++editorTicks==5)capture(c,"hud-editor.png");
             if(editorTicks==10){checkedModules=true;s.close();}
         }else if(creating && !worldStarted && s instanceof HomeScreen){
@@ -86,6 +87,21 @@ public final class SmokeClient implements ClientModInitializer {
             try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
+    }
+    private static void checkHudDrag(MinecraftClient c){
+        var before=ClientTools.OPTIONS.position(Feature.FPS);
+        int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight();
+        var info=new net.minecraft.client.input.MouseInput(0,0);
+        var press=new net.minecraft.client.gui.Click(before.pixelX(w,80)+6,before.pixelY(h,22)+6,info);
+        if(!c.currentScreen.mouseClicked(press,false))throw new AssertionError("Default top-row HUD cannot be selected");
+        var move=new net.minecraft.client.gui.Click(w/3.0,h/2.0,info);
+        if(!c.currentScreen.mouseDragged(move,20,20))throw new AssertionError("1.21.11 HUD drag not handled");
+        c.currentScreen.mouseReleased(move);
+        var after=ClientTools.OPTIONS.position(Feature.FPS);
+        if(before.equals(after))throw new AssertionError("HUD position did not change");
+        try{
+            if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(Feature.FPS).equals(after))throw new AssertionError("HUD drag not persisted");
+        }catch(IOException e){throw new UncheckedIOException(e);}
     }
     private static void checkWorld(MinecraftClient c){
         var pos=c.gameRenderer.getCamera().getCameraPos();

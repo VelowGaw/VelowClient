@@ -109,6 +109,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(moduleTicks==5){capture(game,"modules.png");press(hub,"Edit HUD layout");}
             if(moduleTicks==6 && checkedModules)hub.onClose();
         } else if(screen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor){
+            if(editorTicks==0)checkHudDrag(game);
             if(++editorTicks==5){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
         } else if (creating && !started && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
             started = true;
@@ -128,6 +129,23 @@ public final class IntegrationCheck implements ClientModInitializer {
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
+    }
+    private static void checkHudDrag(Minecraft game) {
+        var feature=io.github.velowgaw.velow.modules.Modules.Feature.FPS;
+        var before=ClientTools.OPTIONS.position(feature);
+        int w=game.getWindow().getGuiScaledWidth(),h=game.getWindow().getGuiScaledHeight();
+        var info=new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0);
+        var press=new net.minecraft.client.input.MouseButtonEvent(before.pixelX(w,80)+6,before.pixelY(h,22)+6,info);
+        if(!game.gui.screen().mouseClicked(press,false))throw new AssertionError("Default top-row HUD cannot be selected");
+        var move=new net.minecraft.client.input.MouseButtonEvent(w/3.0,h/2.0,info);
+        if(!game.gui.screen().mouseDragged(move,20,20))throw new AssertionError("Native HUD drag not handled");
+        game.gui.screen().mouseReleased(move);
+        var after=ClientTools.OPTIONS.position(feature);
+        if(before.equals(after))throw new AssertionError("Native HUD position did not change");
+        try {
+            if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(feature).equals(after))
+                throw new AssertionError("Native HUD drag did not persist");
+        } catch(IOException e){throw new UncheckedIOException(e);}
     }
     private void capture(Minecraft game,String name) {
         Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(),image -> {

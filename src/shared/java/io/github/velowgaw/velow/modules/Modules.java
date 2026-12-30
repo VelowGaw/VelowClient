@@ -32,11 +32,12 @@ public final class Modules {
 
     public record Position(int x, int y) {
         public Position { x = clamp(x, 0, 1000); y = clamp(y, 0, 1000); }
-        public int pixelX(int screen, int size) { return Math.max(0, screen - size) * x / 1000; }
-        public int pixelY(int screen, int size) { return Math.max(0, screen - size) * y / 1000; }
+        public int pixelX(int screen, int size) { return (int)(Math.max(0L,(long)screen - size) * x / 1000); }
+        public int pixelY(int screen, int size) { return (int)(Math.max(0L,(long)screen - size) * y / 1000); }
         public static Position fromPixels(int x, int y, int w, int h, int sw, int sh) {
-            return new Position(sw <= w ? 0 : (int)((long)x * 1000 / (sw - w)),
-                    sh <= h ? 0 : (int)((long)y * 1000 / (sh - h)));
+            long dx=Math.max(0L,(long)sw-w),dy=Math.max(0L,(long)sh-h);
+            return new Position(dx==0?0:(int)(Math.max(0L,Math.min(dx,x))*1000/dx),
+                    dy==0?0:(int)(Math.max(0L,Math.min(dy,y))*1000/dy));
         }
     }
 
@@ -72,8 +73,11 @@ public final class Modules {
     public boolean home() { return home; }
     public void toggleHome() { home = !home; }
     public void resetPositions() {
-        int i = 0;
-        for (var f : Feature.values()) if (f.hud()) { positions.put(f,new Position(i / 9 * 820,15 + i % 9 * 96)); i++; }
+        int count=0;for(var f:Feature.values()) if(f.hud()) count++;
+        int columns=Math.max(1,(count+8)/9),i=0;
+        for (var f : Feature.values()) if (f.hud()) {
+            positions.put(f,new Position(columns==1?0:i/9*1000/(columns-1),15+i%9*96)); i++;
+        }
     }
     public void disableAll() { if (!enabled.isEmpty()) { enabled.clear(); refresh(); } }
 

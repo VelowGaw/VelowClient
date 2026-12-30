@@ -8,11 +8,16 @@ from universal import RELEASE_TARGETS
 
 def require_release_ready(root=Path('.')):
     parity = json.loads((root / 'docs/2.0/feature-parity.json').read_text())
+    inventory = json.loads((root / 'docs/2.0/fastclient-inventory.json').read_text())
+    sources = [row['source'] for row in parity['modules']]
+    expected = [row['name'] for row in inventory['modules']]
+    if not expected or len(sources) != len(set(sources)) or set(sources) != set(expected):
+        raise ValueError('Release blocked: parity inventory is incomplete or duplicated')
     pending = [row['source'] for row in parity['modules'] if row['status'] != 'implemented']
     if pending or parity.get('release_ready') is not True:
         raise ValueError('Release blocked: incomplete FastClient parity: ' + ', '.join(pending))
     candidate = json.loads((root / 'dist/release-evidence.json').read_text())
-    if [row['minecraft'] for row in candidate['engines']] != list(RELEASE_TARGETS):
+    if not candidate.get('sha256') or [row['minecraft'] for row in candidate['engines']] != list(RELEASE_TARGETS):
         raise ValueError('Release blocked: incomplete production matrix')
     for engine in candidate['engines']:
         if engine.get('peer_clients') != 2 or not engine.get('scenes'):
@@ -27,7 +32,8 @@ def require_release_ready(root=Path('.')):
                 raise ValueError('Release blocked: hardware results must use the exact candidate on physical devices')
             if any(not row.get(key) for key in ('device', 'os', 'runtime', 'renderer', 'settings', 'raw_intervals_file')):
                 raise ValueError('Release blocked: missing hardware metadata/raw intervals')
-            if not (root / 'evidence' / row['raw_intervals_file']).is_file():
+            raw = (root / 'evidence' / row['raw_intervals_file']).resolve()
+            if not raw.is_relative_to((root / 'evidence').resolve()) or not raw.is_file():
                 raise ValueError('Release blocked: missing raw hardware frame intervals')
             if row.get('manual_checks_passed') is not True:
                 raise ValueError('Release blocked: manual gameplay/UI/badge checks incomplete')

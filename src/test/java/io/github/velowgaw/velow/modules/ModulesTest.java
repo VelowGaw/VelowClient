@@ -37,6 +37,12 @@ class ModulesTest {
         var p=new Modules.Position(1000,1000); assertEquals(180,p.pixelX(200,20)); assertEquals(0,p.pixelY(10,20));
         assertEquals(p,Modules.Position.fromPixels(180,80,20,20,200,100));
         assertEquals(new Modules.Position(0,0),Modules.Position.fromPixels(-9,-9,20,20,10,10));
+        assertEquals(new Modules.Position(1000,1000),Modules.Position.fromPixels(Integer.MAX_VALUE,Integer.MAX_VALUE,0,0,1,1));
+        assertEquals(Integer.MAX_VALUE,new Modules.Position(1000,1000).pixelX(Integer.MAX_VALUE,0));
+    }
+    @Test void defaultHudPositionsUseDistinctColumnsAndRows() {
+        var m=new Modules();var positions=new java.util.HashSet<Modules.Position>();
+        for(var f:Modules.Feature.values()) if(f.hud()) assertTrue(positions.add(m.position(f)),f.name());
     }
     @Test void quickTextCannotSendCommandsOrControlCharacters() {
         assertEquals("",Modules.safeMessage(" /kill")); assertEquals("gg hello",Modules.safeMessage("gg\n hello\u0000"));
