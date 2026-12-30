@@ -91,8 +91,11 @@ public final class ModuleSettingsScreen extends ScreenBase {
     }
     private void control(int x,int y,int w,int h,String label,String accessible,boolean active,Runnable action) {
         var b=new Action(x,y,w,h,accessible,(g,px,py,pw,ph,over)->{
-            box(g,px,py,pw,ph,active && over?palette().hover:palette().sidebar);
-            fitHeading(g,label,px+8,py+(ph-8)/2,pw-16,active?palette().text:palette().muted);
+            var c=palette();boolean selected=feature==Feature.CROSSHAIR && py==top+36 && (px==left+12)!=colors;
+            box(g,px,py,pw,ph,selected?blend(c.sidebar,c.accent,.22f):active && over?c.hover:c.background);
+            if(selected)box(g,px,py+ph-2,pw,2,c.accent);
+            if(pw==28)titleCenter(g,label,px+pw/2,py+ph/2,active?c.text:c.muted);
+            else fitHeading(g,label,px+8,py+(ph-8)/2,pw-16,active?c.text:c.muted);
         },action);
         b.active=active;controls.add(b);addDrawableChild(b);
     }
@@ -103,7 +106,8 @@ public final class ModuleSettingsScreen extends ScreenBase {
     private void paint(DrawContext g,int mx,int my) {
         var matrices=g.getMatrices();matrices.push();matrices.scale((float)view.scaleX(),(float)view.scaleY(),1);
         box(g,left,top,content,panelHeight,palette().border);box(g,left+1,top+1,content-2,panelHeight-2,palette().card);
-        fitHeading(g,title,left+12,top+18,content-104,palette().text);
+        logo(g,left+12,top+11,20);
+        fitHeading(g,title,left+40,top+18,content-132,palette().text);
         if(feature==Feature.ZOOM)fit(g,factor,left+16,top+54,content-112,palette().text);
         else {
             box(g,left+content-120,top+62,108,92,palette().background);

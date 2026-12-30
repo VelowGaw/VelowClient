@@ -69,6 +69,16 @@ class UniversalTest(unittest.TestCase):
             self.assertEqual(jar.read('assets/velowclient/icon.png'),
                              jar.read('assets/velowclient/textures/font/icon.png'))
 
+    def test_only_active_font_binaries_are_shipped(self):
+        fonts = self.assets / 'font'
+        fonts.mkdir()
+        for file in ('plex-medium.ttf', 'plex-regular.ttf', 'geist-mono-medium.ttf', 'outfit.ttf',
+                     'jakarta-regular.ttf', 'jakarta-semibold.ttf', 'poppins-medium.ttf', 'poppins-ofl.txt'):
+            (fonts / file).write_bytes(b'fixture')
+        with ZipFile(universal.assemble(self.targets, self.root)) as jar:
+            self.assertEqual({'poppins-medium.ttf', 'poppins-ofl.txt'},
+                             {Path(p).name for p in jar.namelist() if '/font/' in p and not p.endswith('.png')})
+
     def test_invalid_matrices_are_rejected_before_output(self):
         for targets in ([], self.targets[:2], self.targets + ['26.3'], self.targets + self.targets,
                         list(reversed(self.targets)), '1.21.4', None):

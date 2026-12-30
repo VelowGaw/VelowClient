@@ -65,6 +65,17 @@ final class Panel {
                 TITLES.get(s).text, x, y, palette().text, false);
     }
 
+    static void titleCenter(DrawContext g,String s,int x,int y,int color) {
+        var title=TITLES.get(s);
+        g.drawText(MinecraftClient.getInstance().textRenderer,title.text,x-title.width/2,y-4,color,false);
+    }
+
+    static void brand(DrawContext g,int x,int y,float scale) {
+        var matrices=g.getMatrices();matrices.push();matrices.scale(scale,scale,1);
+        titleCenter(g,"VelowClient",Math.round(x/scale),Math.round(y/scale),palette().text);
+        matrices.pop();
+    }
+
     static void label(DrawContext g, String s, int x, int y, int color) {
         g.drawText(MinecraftClient.getInstance().textRenderer, BODY_TEXT.get(s).text, x, y, color, false);
     }
@@ -95,7 +106,7 @@ final class Panel {
         if (label.width <= w) g.drawText(font, label.text, x, y, color, false);
         else {
             if (label.clippedAt != w) {
-                var shortened = font.trimToWidth(label.text, w - 10);
+                var shortened = font.trimToWidth(label.text, Math.max(0,w - BODY_TEXT.get("...").width));
                 label.clipped = Language.getInstance().reorder(shortened);
                 label.shortenedWidth = font.getWidth(shortened); label.clippedAt = w;
             }

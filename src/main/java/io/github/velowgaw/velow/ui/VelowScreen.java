@@ -100,8 +100,8 @@ public final class VelowScreen extends ScreenBase {
                     if (over) box(g,x,y,b,a,palette().hover);
                     icon(g,12,x + 5,y + 5,10);
                 },this::close));
-        addDrawableChild(new Action(l + w - 193,t + h - 23,52,20,tr("modules"),
-                (g,x,y,b,a,over) -> fitHeading(g,tr("modules"),x+2,y+6,b-4,palette().accent),
+        addDrawableChild(new Action(layout.modulesX(),t + h - 23,layout.modulesWidth(),20,tr("modules"),
+                (g,x,y,b,a,over) -> fitHeading(g,tr("modules"),x+2,y+6,b-4,over?palette().text:blend(palette().accent,palette().text,.42f)),
                 () -> client.setScreen(new HubScreen(this))));
         String searchHint = tr("search"), focusedQuery = query + "|";
         searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,searchHint,
@@ -344,7 +344,7 @@ public final class VelowScreen extends ScreenBase {
             g.fill(l + w - 7,y,l + w - 5,y + thumb,c.border);
         }
         String footer = page == Page.PLAYERS ? tr(Badges.status()) : tr("workspace.local");
-        fit(g,footer,layout.body() + 1,t + h - 16,layout.content() - (rowCount * stride > layout.viewport() ? 140 : 98),c.muted);
+        fit(g,footer,layout.body() + 1,t + h - 16,layout.footerWidth(),c.muted);
         matrices.pop();
         Action pointed = null;
         int pointedIndex = -1;

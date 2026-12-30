@@ -71,7 +71,12 @@ def assemble(targets, root=Path('.')):
             for path, content in engines:
                 jar.writestr(ZipInfo(path), content, ZIP_STORED)
             badge_icon = 'assets/velowclient/textures/font/icon.png'
+            # Keep historical assets in Git for older releases, outside the 2.0 download.
+            retired = {'plex-regular.ttf', 'plex-medium.ttf', 'geist-mono-medium.ttf',
+                       'jakarta-regular.ttf', 'jakarta-semibold.ttf', 'outfit.ttf'}
             for file in sorted((source / 'assets').rglob('*')):
+                if file.parent == source / 'assets/velowclient/font' and file.name in retired:
+                    continue
                 if file.is_file() and file.relative_to(source).as_posix() != badge_icon:
                     jar.writestr(ZipInfo(file.relative_to(source).as_posix()), file.read_bytes(), ZIP_DEFLATED)
             jar.writestr(ZipInfo(badge_icon), icon, ZIP_DEFLATED)

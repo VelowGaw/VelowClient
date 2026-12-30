@@ -4,6 +4,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MenuLayoutTest {
+    @Test void modulesShortcutHasSpaceBetweenStatusAndTouchScrollAtAllMenuWidths() {
+        for(int width=360;width<=960;width++) {
+            var layout=MenuLayout.of(width,240);
+            assertTrue(layout.modulesWidth()>=90);
+            assertTrue(layout.modulesX()>=layout.body());
+            if(layout.footerWidth()>0)assertTrue(layout.body()+layout.footerWidth()+6<=layout.modulesX());
+            assertTrue(layout.modulesX()+layout.modulesWidth()<=layout.left()+layout.width()-138);
+        }
+    }
     @Test void panelAndAllSixPlayerControlsFitAtSupportedGuiSizes() {
         for (var size : new int[][]{{360,240},{640,360},{427,240},{960,540}}) {
             var l = MenuLayout.of(size[0],size[1]);

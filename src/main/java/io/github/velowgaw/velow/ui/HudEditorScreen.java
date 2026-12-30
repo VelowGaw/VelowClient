@@ -13,20 +13,34 @@ import static io.github.velowgaw.velow.ui.Panel.*;
 public final class HudEditorScreen extends ScreenBase {
     private final Screen parent;
     private Feature selected;
+    private String hint,scaleText;
     private double dx,dy;
     public HudEditorScreen(Screen parent) { super(Text.literal("VelowClient HUD")); this.parent=parent; }
     private String tr(String key) { return I18n.translate("velow.hud."+key); }
     @Override protected void init() {
-        int gap=3,bw=Math.min(68,Math.max(1,(width-12)/3)),start=(width-3*bw-2*gap)/2;
-        addDrawableChild(new Action(start,8,bw,22,tr("done"),(g,x,y,w,h,o)->fitHeading(g,tr("done"),x+4,y+7,w-8,palette().text),this::close));
-        addDrawableChild(new Action(start+bw+gap,8,bw,22,tr("reset"),(g,x,y,w,h,o)->fitHeading(g,tr("reset"),x+4,y+7,w-8,palette().text),()->{ClientTools.OPTIONS.resetPositions();ClientTools.save();}));
-        addDrawableChild(new Action(start+2*(bw+gap),8,bw,22,tr("size"),(g,x,y,w,h,o)->center(g,ClientTools.OPTIONS.scale()+"%",x+w/2,y+h/2,palette().text),()->{int n=ClientTools.OPTIONS.scale()+25;ClientTools.OPTIONS.scale(n>150?75:n);ClientTools.save();}));
+        clearText();hint=tr("hint");scaleText=ClientTools.OPTIONS.scale()+"%";
+        int bw=Math.min(60,Math.max(1,(width-12)/4)),start=(width-4*bw-6)/2;
+        toolbar(start,bw,tr("done"),false,this::close);
+        toolbar(start+bw+3,2*bw,tr("reset"),false,()->{ClientTools.OPTIONS.resetPositions();ClientTools.save();});
+        toolbar(start+3*bw+6,bw,tr("size"),true,()->{
+            int n=ClientTools.OPTIONS.scale()+25;ClientTools.OPTIONS.scale(n>150?75:n);
+            scaleText=ClientTools.OPTIONS.scale()+"%";ClientTools.save();
+        });
+    }
+    private void toolbar(int left,int width,String name,boolean scale,Runnable action) {
+        addDrawableChild(new Action(left,4,width,19,name,(g,x,y,w,h,over)->{
+            box(g,x,y,w,h,over?palette().accent:palette().border);
+            box(g,x+1,y+1,w-2,h-2,over?palette().hover:palette().sidebar);
+            if(scale)monoCenter(g,scaleText,x+w/2,y+h/2,palette().text);
+            else titleCenter(g,name,x+w/2,y+h/2,palette().text);
+        },action));
     }
     @Override public void render(DrawContext g,int mx,int my,float delta) {
         g.fill(0,0,width,height,0x880d1018);
         HudOverlay.paint(g,width,height,true);
         super.render(g,mx,my,delta);
-        fit(g,tr("hint"),8,height-16,width-16,palette().muted);
+        box(g,0,height-21,width,21,alpha(palette().background,220));
+        fit(g,hint,8,height-15,width-16,palette().text);
     }
     @Override public boolean mouseClicked(double x,double y,int button) {
         if(button!=0) return super.mouseClicked(x,y,button);

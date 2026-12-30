@@ -16,27 +16,39 @@ public final class HomeScreen extends ScreenBase {
     private final Screen vanilla;
     private final List<Action> buttons=new ArrayList<>();
     private MenuViewport view;
+    private boolean split;
+    private int first,step,centerX;
+    private String version,caption;
     public HomeScreen(Screen vanilla){super(Text.literal("VelowClient 2.0"));this.vanilla=vanilla;}
     private String tr(String key){return I18n.translate("velow."+key);}
     @Override protected void init(){
         clearText();buttons.clear();
         view=MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
-        int w=view.width(),h=view.height(),bw=Math.min(252,w-32),x=(w-bw)/2;
-        int y=Math.max(88,h/2-32),step=Math.min(40,Math.max(22,(h-y-44)/5));
-        link(x,y,bw,step-5,I18n.translate("menu.singleplayer"),()->activate("menu.singleplayer"));
-        link(x,y+step,bw,step-5,I18n.translate("menu.multiplayer"),()->activate("menu.multiplayer"));
-        link(x,y+step*2,bw,step-5,tr("modules"),()->client.setScreen(new HubScreen(this)));
+        int w=view.width(),h=view.height(),bw=Math.min(252,w-32);
+        split=w>=600 && h>=320;
+        centerX=split?w/2-144:w/2;
+        step=split?Math.min(46,(h-96)/5):Math.min(40,(h-Math.max(84,h/2-32)-42)/5);
+        first=split?(h-5*step+6)/2:Math.max(84,h/2-32);
+        int y=first,x=split?w/2+18:(w-bw)/2;
+        version="2.0   /   Minecraft "+gameVersion();caption=tr("home.caption");
+        link(x,y,bw,step-5,5,I18n.translate("menu.singleplayer"),()->activate("menu.singleplayer"));
+        link(x,y+step,bw,step-5,2,I18n.translate("menu.multiplayer"),()->activate("menu.multiplayer"));
+        link(x,y+step*2,bw,step-5,3,tr("modules"),()->client.setScreen(new HubScreen(this)));
         // Keep the familiar menu shortcut name for keyboard navigation and existing integrations.
-        link(x,y+step*3,bw,step-5,"VelowClient",()->client.setScreen(new VelowScreen(this)));
-        link(x,y+step*4,bw,step-5,I18n.translate("menu.options"),()->activate("menu.options"));
-        link(Math.max(8,w-132),12,120,24,tr("vanilla.menu"),()->{ClientTools.OPTIONS.toggleHome();ClientTools.save();client.setScreen(vanilla);});
-        link(12,h-32,100,24,I18n.translate("menu.quit"),()->activate("menu.quit"));
+        link(x,y+step*3,bw,step-5,14,"VelowClient",()->client.setScreen(new VelowScreen(this)));
+        link(x,y+step*4,bw,step-5,0,I18n.translate("menu.options"),()->activate("menu.options"));
+        link(w-140,12,128,24,-1,tr("vanilla.menu"),()->{ClientTools.OPTIONS.toggleHome();ClientTools.save();client.setScreen(vanilla);});
+        link(12,h-34,108,24,-1,I18n.translate("menu.quit"),()->activate("menu.quit"));
     }
-    private void link(int x,int y,int w,int h,String text,Runnable action){
+    private void link(int x,int y,int w,int h,int glyph,String text,Runnable action){
+        String caption=glyph==14?text+"  ·  "+tr("optimizer"):text;
         var b=new Action(x,y,w,h,text,(g,px,py,pw,ph,over)->{
-            box(g,px,py,pw,ph,palette().border);box(g,px+1,py+1,pw-2,ph-2,over?palette().hover:palette().sidebar);
-            if(over)box(g,px,py,2,ph,palette().accent);
-            fitHeading(g,text,px+14,py+(ph-8)/2,pw-28,palette().text);
+            var c=palette();boolean primary=glyph==5;
+            box(g,px,py,pw,ph,over?c.accent:primary?blend(c.border,c.accent,.7f):c.border);
+            box(g,px+1,py+1,pw-2,ph-2,primary?blend(c.sidebar,c.accent,over?.68f:.45f):over?c.hover:c.sidebar);
+            if(glyph>=0)icon(g,glyph,px+13,py+(ph-13)/2,13);
+            int inset=glyph>=0?36:12;
+            fitHeading(g,caption,px+inset,py+(ph-8)/2,pw-inset-10,c.text);
         },action);buttons.add(b);addDrawableChild(b);
     }
     private void activate(String key){
@@ -50,20 +62,24 @@ public final class HomeScreen extends ScreenBase {
     private void paint(DrawContext g,int mx,int my){
         int w=view.width(),h=view.height();
         var matrices=g.getMatrices();matrices.push();matrices.scale((float)view.scaleX(),(float)view.scaleY(),1);
-        // A static architectural background rather than an expensive panorama/post-process.
-        box(g,0,0,Math.max(4,w/80),h,palette().accent);
-        box(g,w*3/4,0,w/4,h,blend(palette().background,palette().sidebar,.45f));
-        int first=Math.max(88,h/2-32);
-        if(h<340){
-            logo(g,w/2-72,first-36,22);heading(g,"VelowClient 2.0",w/2-42,first-29);
+        var c=palette();
+        if(split){
+            box(g,0,0,w/2-6,h,blend(c.background,c.accent,.08f));
+            box(g,w/2-7,first,2,step*5-5,c.border);
+            box(g,w/2-7,first,2,step-5,c.accent);
+            logo(g,centerX-52,h/2-87,104);
+            brand(g,centerX,h/2+40,2f);
+            monoCenter(g,version,centerX,h/2+68,c.muted);
+        }else if(h<340){
+            logo(g,w/2-66,first-36,24);heading(g,"VelowClient 2.0",w/2-34,first-28);
         }else{
             int titleY=first-112;
             logo(g,w/2-30,titleY,60);
-            center(g,"VelowClient",w/2,titleY+74,palette().text);
-            monoCenter(g,"2.0 / "+gameVersion(),w/2,titleY+91,palette().muted);
+            brand(g,w/2,titleY+73,1.5f);
+            monoCenter(g,version,w/2,titleY+94,c.muted);
         }
         for(var b:buttons)b.renderMenu(g,(int)view.localX(mx),(int)view.localY(my));
-        fit(g,tr("home.caption"),130,h-21,w-275,palette().muted);
+        fit(g,caption,134,h-26,w-148,c.muted);
         matrices.pop();
     }
     @Override public boolean mouseClicked(double x,double y,int button){

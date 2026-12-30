@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -25,17 +26,21 @@ class ResourcesTest(unittest.TestCase):
                 self.assertNotIn('%', value.replace('%%', ''), f'{language}: {key}')
 
     def test_ui_fonts_and_their_licenses_are_present(self):
-        for name, filename, weight in (('ui', 'plex-regular.ttf', 400),
-                                       ('heading', 'plex-medium.ttf', 500),
-                                       ('mono', 'geist-mono-medium.ttf', 500)):
+        # Unmodified Poppins binaries in google/fonts, ofl/poppins at fed5da597e27.
+        for name, filename, weight, digest in (
+                ('ui', 'poppins-regular.ttf', 400, '7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba'),
+                ('heading', 'poppins-semibold.ttf', 600, 'd3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286'),
+                ('mono', 'poppins-medium.ttf', 500, '90373e7d838d32468438fc3e152dca0bdb12edcab99ea639f158790b1ba1fd05')):
             data = json.loads((ASSETS / f'velowclient/font/{name}.json').read_text())
             provider = data['providers'][0]
             self.assertEqual('ttf', provider['type'])
             namespace, path = provider['file'].split(':')
+            self.assertEqual('velowclient', namespace)
             # Minecraft's TTF loader prepends font/, unlike bitmap texture providers.
             font = ASSETS / namespace / 'font' / path
             self.assertEqual(filename, path)
             data_bytes = font.read_bytes()
+            self.assertEqual(digest, hashlib.sha256(data_bytes).hexdigest(), filename)
             self.assertTrue(data_bytes.startswith(b'\x00\x01\x00\x00'), str(font))
             tables = struct.unpack_from('>H', data_bytes, 4)[0]
             for index in range(tables):
@@ -46,8 +51,9 @@ class ResourcesTest(unittest.TestCase):
             else:
                 self.fail(f'{font}: missing OS/2 weight metadata')
             self.assertIn({'type': 'reference', 'id': 'minecraft:default'}, data['providers'])
-        for license in ('ofl.txt', 'plex-ofl.txt', 'jakarta-ofl.txt', 'geist-ofl.txt'):
+        for license in ('ofl.txt', 'plex-ofl.txt', 'jakarta-ofl.txt', 'geist-ofl.txt', 'poppins-ofl.txt'):
             self.assertIn('SIL OPEN FONT LICENSE', (ASSETS / 'velowclient/font' / license).read_text())
+        self.assertIn('The Poppins Project Authors', (ASSETS / 'velowclient/font/poppins-ofl.txt').read_text())
 
     def test_badge_bitmap_uses_the_packaged_logo_alias(self):
         data = json.loads((ASSETS / 'velowclient/font/badge.json').read_text())

@@ -18,12 +18,10 @@ done
 contents=$(unzip -Z1 "$outer")
 [[ $(grep -c '\.jar$' <<< "$contents") == "$#" ]]
 if grep -Eq '\.class$' <<< "$contents"; then exit 1; fi
-grep -Fxq 'assets/velowclient/font/ofl.txt' <<< "$contents"
-grep -Fxq 'assets/velowclient/font/plex-ofl.txt' <<< "$contents"
-grep -Fxq 'assets/velowclient/font/heading.json' <<< "$contents"
-for resource in jakarta-ofl.txt geist-ofl.txt jakarta-regular.ttf jakarta-semibold.ttf geist-mono-medium.ttf mono.json; do
+for resource in ui.json heading.json mono.json poppins-ofl.txt poppins-regular.ttf poppins-medium.ttf poppins-semibold.ttf; do
   grep -Fxq "assets/velowclient/font/$resource" <<< "$contents"
 done
+if grep -E '^assets/velowclient/font/(plex-|geist-|jakarta-|outfit).*\.ttf$' <<< "$contents"; then exit 1; fi
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
 cmp <(unzip -p "$outer" assets/velowclient/icon.png) <(unzip -p "$outer" assets/velowclient/textures/font/icon.png)
 for mc in "$@"; do

@@ -8,6 +8,7 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 
 ## Checkpoint terverifikasi
 
+- `0019ad7` · [produksi](https://github.com/VelowGaw/VelowClient/actions/runs/52828252495) dan [development](https://github.com/VelowGaw/VelowClient/actions/runs/52828241929) lulus. 615 eksekusi Java, 76 tes Python normal/`-O`, 162 screenshot wajib. [Antrean pecahan blok 26.3](docs/2.0/debris/world-check.txt) lulus termasuk jarak dekat dan reset tick. [Data mentah](docs/2.0/debris/release-evidence.json): p95 `STACKS` naik di 1.21.4, `MARKS` di 1.20.1/1.21.4, `CHUNKS` di 1.21.1. CPU menu p95 memburuk di 1.20.1/26.3, alokasi p95 di 1.20.1/1.21.1. SHA-256 kandidat cocok: `1843f592f16869bbe2e305fe9476e4e38e486f0f58a217d3da3cc70992de3cad`.
 - `54e18f2` · [run 52820148775](https://github.com/VelowGaw/VelowClient/actions/runs/52820148775) · [data lima versi](docs/2.0/stacks/five/README.md): 610 eksekusi Java, 76 tes Python normal/`-O`, 162 screenshot wajib. Semua frame terukur sesuai: 768 salinan yang dihemat saat aktif, nol saat mati. p50/p95 tumpukan turun di lima versi, p99 naik di 1.21.1 dan 26.3. Pemeriksaan peer/terrain tetap terpisah dan belum lengkap.
 - `49bca91` · [CI produksi](https://github.com/VelowGaw/VelowClient/actions/runs/52808340306) dan [development](https://github.com/VelowGaw/VelowClient/actions/runs/52808331728) lulus. [Bukti Boost dan penstabil](docs/2.0/stacks/README.md): 610 eksekusi Java, 74 tes Python normal/`-O`, 162 capture wajib. `STACKS` menurunkan median dan p95 pada tiga versi lama. p99 naik pada 1.21.4. Ada regresi `CHUNKS` 1.21.1, `MARKS` 1.21.4 dan menu 26.3. Jangan gunakan checksum ini untuk build berikutnya.
 - `bdabed2` · [CI lima versi](https://github.com/VelowGaw/VelowClient/actions/runs/52785205924) · [bukti crosshair](docs/2.0/crosshair/README.md). Petunjuk gerak Vanilla sempat menutupi logo TAB di tiga engine lama. Tutorial kini dinonaktifkan di driver uji saja. Uji piksel asli tetap berlaku. Semua job produksi dan pemeriksaan JAR yang sama lulus.
@@ -15,7 +16,7 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 
 ## Sedang diuji di GitHub Actions
 
-Semua build, tes dan benchmark berikutnya dijalankan di GitHub. Tahap saat ini: filter pecahan blok 26.3 sebelum pembuatan partikel, hitung antrean aktual pada driver uji, hemat pemanggilan terjemahan menu dan hindari konversi pesan saat Auto GG mati. Periksa SHA terbaru untuk hasilnya.
+Semua build, tes dan benchmark dijalankan di GitHub. Tahap saat ini: Poppins 400/500/600 offline, halaman utama berpita V, kartu modul dengan deskripsi dua baris dan sakelar, pengaturan modul, toolbar HUD dan ruang tombol di footer. Scroll modul memindahkan widget yang sudah dibuat. Cek CI terbaru, bandingkan render lima versi dan simpan galeri screenshot asli untuk pengguna.
 
 ## Riwayat kegagalan yang diperbaiki
 
