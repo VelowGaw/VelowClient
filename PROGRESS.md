@@ -15,11 +15,15 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 - `bdabed2` · [CI lima versi](https://github.com/VelowGaw/VelowClient/actions/runs/52785205924) · [bukti crosshair](docs/2.0/crosshair/README.md). Petunjuk gerak Vanilla sempat menutupi logo TAB di tiga engine lama. Tutorial kini dinonaktifkan di driver uji saja. Uji piksel asli tetap berlaku. Semua job produksi dan pemeriksaan JAR yang sama lulus.
 - 117 test Java per engine, 73 test Python normal dan `-O`, 162 screenshot wajib. Hasil otomatis ini belum membuktikan kestabilan GPU/HP.
 
-## Sedang diuji di GitHub Actions
+## Titik simpan · dijeda atas permintaan pengguna
+
+**Kode terakhir: [`d1e9b45`](https://github.com/VelowGaw/VelowClient/commit/d1e9b4503d2701690ea4aa0c4d7141f07fc1cfc5).** [Development 52848075674](https://github.com/VelowGaw/VelowClient/actions/runs/52848075674) lulus. [Produksi 52848082253](https://github.com/VelowGaw/VelowClient/actions/runs/52848082253): 78 tes Python normal dan `-O` lulus, lima build dan JAR universal berhasil. Launch 1.21.11 dan 26.3 lulus. 1.20.1, 1.21.1 dan 1.21.4 melewati pemeriksaan warna HUD lalu berhenti di `AssertionError: Debris / book: BOOST`. Pemeriksaan kandidat dilewati. **Belum ada kandidat baru yang lulus.**
+
+Saat pengguna meminta lanjut, mulai di [`IntegrationCheck.java:645`](https://github.com/VelowGaw/VelowClient/blob/d1e9b4503d2701690ea4aa0c4d7141f07fc1cfc5/src/smoke/java/io/github/velowgaw/velow/IntegrationCheck.java#L645). Cocokkan ekspektasi BOOST dengan `Settings` dan hasil render aktual. Jangan lewati pengujian. Setelah perbaikan, cek ulang lima launch, checksum, screenshot dan benchmark. Perekam 60 detik sudah masuk kode; pengujian ekspor dari UI serta pengaturan rata-rata/minimum HUD FPS masih tersisa.
 
 Setelah `028faf4`: menu utama terpusat tanpa Store, daftar mod Fabric, empat jubah lokal, sidebar Right Shift **Module → HUD → Preset**, koordinat/portal, tombol grafis, ukuran tiap panel, kisi, snap dan panduan. **Preset → FPS Boost** mengatur target Adaptive FPS 240, mengikuti batas lebih rendah dan mematikan penggabungan proyektil/TNT, pengurangan kilatan ledakan, penyembunyian gear dan pacing chunk. Tidak menyalakan modul gameplay/chat. Pengguna ingin segera mencoba JAR uji.
 
-`acf4a14` · [development lulus](https://github.com/VelowGaw/VelowClient/actions/runs/52845451603), [produksi gagal](https://github.com/VelowGaw/VelowClient/actions/runs/52845457885). 650 eksekusi Java, 78 tes Python normal dan `-O` lulus. Hanya launch 26.3 selesai. Di keempat versi 1.x, glyph X/Y/Z tampak tetapi menghasilkan `fc9191/93e2ab/8fbafc`. Driver sekarang memeriksa dua palet yang terukur, masing-masing sumbu wajib di kiri atas dan tombol di kiri bawah. Monitor menambah rekaman 60 detik dan ekspor JSON lokal tanpa Termux. Tunggu CI perbaikan, periksa checksum, screenshot dan hasil aktual sebelum membagikan artifact uji.
+`acf4a14` · [development lulus](https://github.com/VelowGaw/VelowClient/actions/runs/52845451603), [produksi gagal](https://github.com/VelowGaw/VelowClient/actions/runs/52845457885). 650 eksekusi Java, 78 tes Python normal dan `-O` lulus. Hanya launch 26.3 selesai. Di keempat versi 1.x, glyph X/Y/Z tampak tetapi menghasilkan `fc9191/93e2ab/8fbafc`. Driver pada `d1e9b45` memeriksa dua palet yang terukur, masing-masing sumbu wajib di kiri atas dan tombol di kiri bawah.
 
 ## Riwayat kegagalan yang diperbaiki
 
