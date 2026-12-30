@@ -32,6 +32,15 @@ class PortsTest(unittest.TestCase):
         for name, logical in (('ESCAPE', 256), ('RETURN', 257), ('BACKSPACE', 259), ('NUMPADENTER', 335)):
             self.assertIn(f'InputConstants.KEY_{name} -> {logical}', source)
 
+    def test_native_drag_and_cps_normalize_sdl_mouse_button_numbers(self):
+        source = (ROOT / 'next/src/main/java/io/github/velowgaw/velow/ui/ScreenBase.java').read_text()
+        self.assertIn('logicalButton(e.button())', source)
+        self.assertIn('InputConstants.MOUSE_BUTTON_LEFT?0:', source)
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([sys.executable, str(ROOT / 'tools/port-ui26.py'), output], check=True)
+            editor = (Path(output) / 'io/github/velowgaw/velow/ui/HudEditorScreen.java').read_text()
+            self.assertIn('logicalButton(event.button())', editor)
+
 
 if __name__ == '__main__':
     unittest.main()

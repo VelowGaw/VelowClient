@@ -28,7 +28,7 @@ public final class ClientTools {
     public static final Modules OPTIONS = load();
     private static final EnumMap<Feature,String[]> LINES = new EnumMap<>(Feature.class);
     private static final String[] EMPTY = new String[0];
-    private static final Feature[] FEATURES=Feature.values();
+    private static final EquipmentSlot[] ARMOR_SLOTS={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
     private static final ChatActions CHAT = new ChatActions();
     private static final ClickWindow LEFT = new ClickWindow(), RIGHT = new ClickWindow();
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -70,18 +70,23 @@ public final class ClientTools {
             combo=ticks=0; attackDown=useDown=sneakDown=sneaking=sprintOwned=false; warning="";
         }
         if(c.player==null || c.world==null) return;
+        if(!OPTIONS.anyEnabled()) {
+            if(sprintOwned && !c.options.sprintKey.isPressed()) c.player.setSprinting(false);
+            sprintOwned=false;warning="";attackDown=useDown=false;
+            LEFT.clear();RIGHT.clear();combo=0;reach=0;
+            while(quick!=null && quick.wasPressed()) { /* Drop stale opt-out presses. */ }
+            return;
+        }
         boolean active=c.currentScreen==null && c.isWindowFocused() && !c.isPaused();
         long now=System.nanoTime();
         var p=c.player;
         boolean attack=c.options.attackKey.isPressed(), use=c.options.useKey.isPressed();
         if(active) {
             if(attack && !attackDown) {
-                LEFT.click(now);
                 if(c.crosshairTarget instanceof EntityHitResult hit) {
                     reach=p.getEyePos().distanceTo(hit.getPos()); combo=now-lastAttack<3_000_000_000L?combo+1:1; lastAttack=now;
                 }
             }
-            if(use && !useDown) RIGHT.click(now);
         }
         attackDown=attack; useDown=use;
         if(now-lastAttack>3_000_000_000L) combo=0;
@@ -97,11 +102,18 @@ public final class ClientTools {
         if(message!=null) c.getNetworkHandler().sendChatMessage(message);
         while(quick!=null && quick.wasPressed()) sendQuick(active,now);
         if(++ticks%4!=0) return; // At most 5 Hz, independent of FPS.
-        for(var f:FEATURES) if(f.hud() && OPTIONS.enabled(f)) sample(c,f,now);
+        for(var f:OPTIONS.hud()) sample(c,f,now);
         warning="";
         var held=p.getMainHandStack();
         if(OPTIONS.enabled(Feature.TOOL_WARNING) && held.isDamageable() && held.getMaxDamage()-held.getDamage()<=Math.max(10,held.getMaxDamage()/10))
             warning=held.getName().getString()+" · "+(held.getMaxDamage()-held.getDamage())+" durability";
+    }
+    /** Called for every physical mouse press, not the 20 Hz tick sample (which loses fast clicks). */
+    public static void mousePress(int button) {
+        if(!OPTIONS.enabled(Feature.CPS) || (button!=0 && button!=1)) return;
+        var c=MinecraftClient.getInstance();
+        if(c.player==null || c.world==null || c.currentScreen!=null || !c.isWindowFocused() || c.isPaused()) return;
+        (button==0?LEFT:RIGHT).click(System.nanoTime());
     }
     public static void sendQuick(boolean active,long now) {
         var c=MinecraftClient.getInstance();
@@ -141,11 +153,15 @@ public final class ClientTools {
             case REACH -> line(f,displayName(f)+" "+decimal(reach)+" m");
             case COMBO -> line(f,displayName(f)+" "+combo);
             case PACKS -> line(f,displayName(f)+" "+c.getResourcePackManager().getEnabledProfiles().size());
+            case ACTIVE_MODULES -> {
+                var names=new java.util.ArrayList<String>();
+                for(var module:OPTIONS.active()) if(module!=Feature.ACTIVE_MODULES) names.add(displayName(module));
+                lines(f,names.isEmpty()?new String[]{displayName(f)+" --"}:names.toArray(String[]::new));
+            }
             case ARMOR -> {
-                var slots=new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
                 var result=new java.util.ArrayList<String>(4);
-                for(var slot:slots) { var s=p.getEquippedStack(slot); if(!s.isEmpty()) result.add(s.getName().getString()+(s.isDamageable()?" "+(s.getMaxDamage()-s.getDamage()):"")); }
-                LINES.put(f,result.isEmpty()?new String[]{displayName(f)+" --"}:result.toArray(String[]::new));
+                for(var slot:ARMOR_SLOTS) { var s=p.getEquippedStack(slot); if(!s.isEmpty()) result.add(s.getName().getString()+(s.isDamageable()?" "+(s.getMaxDamage()-s.getDamage()):"")); }
+                lines(f,result.isEmpty()?new String[]{displayName(f)+" --"}:result.toArray(String[]::new));
             }
             case EFFECTS -> {
                 var result=new java.util.ArrayList<String>(8);
@@ -153,9 +169,12 @@ public final class ClientTools {
                     if(result.size()==8) break;
                     result.add(net.minecraft.text.Text.translatable(effect.getTranslationKey()).getString()+" "+(effect.getAmplifier()+1)+" · "+Math.max(0,effect.getDuration()/20)+"s");
                 }
-                LINES.put(f,result.isEmpty()?new String[]{displayName(f)+" --"}:result.toArray(String[]::new));
+                lines(f,result.isEmpty()?new String[]{displayName(f)+" --"}:result.toArray(String[]::new));
             }
             default -> { }
         }
+    }
+    private static void lines(Feature f,String[] lines) {
+        if(!java.util.Arrays.equals(LINES.get(f),lines)) LINES.put(f,lines);
     }
 }

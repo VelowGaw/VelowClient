@@ -16,8 +16,11 @@ abstract class ScreenBase extends Screen {
     protected boolean searchKey(int key) { return false; }
     protected boolean drag(double x,double y,int button) { return false; }
     protected boolean release(double x,double y,int button) { return false; }
-    @Override public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent e,double dx,double dy) { return drag(e.x(),e.y(),e.button()) || super.mouseDragged(e,dx,dy); }
-    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent e) { return release(e.x(),e.y(),e.button()) || super.mouseReleased(e); }
+    protected static int logicalButton(int button) {
+        return button==InputConstants.MOUSE_BUTTON_LEFT?0:button==InputConstants.MOUSE_BUTTON_RIGHT?1:-1;
+    }
+    @Override public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent e,double dx,double dy) { return drag(e.x(),e.y(),logicalButton(e.button())) || super.mouseDragged(e,dx,dy); }
+    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent e) { return release(e.x(),e.y(),logicalButton(e.button())) || super.mouseReleased(e); }
     @Override public boolean charTyped(net.minecraft.client.input.CharacterEvent event) { return type(event.codepoint()) || super.charTyped(event); }
     @Override public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         // Shared editors use a tiny logical key set; never pass SDL scancodes as GLFW codes.

@@ -77,9 +77,9 @@ for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'H
 ''' + source[end:]
     else:
         source = source.replace('public boolean mouseClicked(double x,double y,int button) {',
-            'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y(); int button = event.button();')
+            'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y(); int button = logicalButton(event.button());')
         source = source.replace('public boolean mouseClicked(double x,double y,int button){',
-            'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y(); int button = event.button();')
+            'public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event,boolean doubleClick) {\n        double x = event.x(), y = event.y(); int button = logicalButton(event.button());')
         source = source.replace('.mouseClicked(x,localY,button)',
             '.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(x,localY,event.buttonInfo()),doubleClick)')
         source = source.replace('.mouseClicked(x,y,button)',

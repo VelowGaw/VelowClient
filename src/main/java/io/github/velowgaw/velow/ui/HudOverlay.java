@@ -15,6 +15,7 @@ public final class HudOverlay {
     public static void render(DrawContext g) {
         var c=MinecraftClient.getInstance();
         if(c.world==null || c.player==null || c.options.hudHidden || c.currentScreen instanceof HudEditorScreen) return;
+        if(ClientTools.OPTIONS.hud().isEmpty() && ClientTools.warning.isEmpty() && !ClientTools.OPTIONS.enabled(Feature.CROSSHAIR)) return;
         paint(g,c.getWindow().getScaledWidth(),c.getWindow().getScaledHeight(),false);
         if(ClientTools.OPTIONS.enabled(Feature.CROSSHAIR) && c.currentScreen==null) {
             int x=c.getWindow().getScaledWidth()/2,y=c.getWindow().getScaledHeight()/2;
@@ -38,14 +39,15 @@ public final class HudOverlay {
             float scale=options.scale()/100f;
             int w=Math.max(1,(int)(sw/scale)),h=Math.max(1,(int)(sh/scale));
             var matrices=g.getMatrices(); matrices.push(); matrices.scale(scale,scale,1);
-            for(var f:FEATURES) if(f.hud() && options.enabled(f)) {
-                int bw=Math.min(w,itemWidth(f)),bh=itemHeight(f);
+            for(var f:options.hud()) {
+                int bw=Math.min(w,itemWidth(f)),bh=Math.min(h,itemHeight(f));
                 var p=options.position(f); int x=p.pixelX(w,bw),y=p.pixelY(h,bh);
                 box(g,x,y,bw,bh,alpha(palette().sidebar,210));
                 box(g,x,y,2,bh,palette().accent);
                 String[] lines=ClientTools.lines(f);
-                if(lines.length==0) fit(g,ClientTools.displayName(f),x+8,y+6,bw-14,palette().text);
-                else for(int i=0;i<lines.length;i++) fit(g,lines[i],x+8,y+6+i*12,bw-14,palette().text);
+                int rows=Math.max(0,(bh-10)/12);
+                if(lines.length==0 && rows>0) fit(g,ClientTools.displayName(f),x+8,y+6,bw-14,palette().text);
+                else for(int i=0;i<Math.min(lines.length,rows);i++) fit(g,lines[i],x+8,y+6+i*12,bw-14,palette().text);
                 if(editing) g.drawBorder(x,y,bw,bh,palette().accent);
             }
             if(!ClientTools.warning.isEmpty()) center(g,ClientTools.warning,w/2,h-56,0xffffc080);

@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_25",
   "client": ["KeyboardMixin", "PlayerPartsAccess", "BadgeOptionsMixin", "TabBadgeMixin", "PlayerLabelMixin",
     "FrameMixin", "PlayerDetailMixin", "ShadowMixin", "ParticleManagerMixin", "WeatherMixin", "CloudMixin",
-    "SoundMixin", "FpsLimiterMixin", "BlockDetailMixin", "SignMixin", "ComfortMixin", "ZoomMixin", "ToggleSneakMixin", "BossHudMixin", "ChatTimeMixin"],
+    "SoundMixin", "FpsLimiterMixin", "BlockDetailMixin", "SignMixin", "ComfortMixin", "ZoomMixin", "ToggleSneakMixin", "BossHudMixin", "ChatTimeMixin", "MouseInputMixin"],
   "injectors": {"defaultRequire": 1}
 }

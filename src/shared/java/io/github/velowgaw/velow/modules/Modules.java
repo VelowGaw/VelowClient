@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Locale;
+import java.util.List;
 import java.util.Properties;
 
 /** Independent, opt-in client utilities. Performance profiles never change these preferences. */
@@ -15,7 +16,7 @@ public final class Modules {
     public enum Group { HUD, MOVEMENT, COMFORT, UTILITY }
     public enum Feature {
         FPS, COORDINATES, DIRECTION, SPEED, PING, MEMORY, CLOCK, DAY, BIOME, SERVER,
-        ARMOR, EFFECTS, SATURATION, KEYSTROKES, CPS, REACH, COMBO, PACKS,
+        ARMOR, EFFECTS, SATURATION, KEYSTROKES, CPS, REACH, COMBO, PACKS, ACTIVE_MODULES,
         SPRINT(Group.MOVEMENT), TOGGLE_SNEAK(Group.MOVEMENT),
         ZOOM(Group.COMFORT), NO_HURT_CAM(Group.COMFORT), NO_BOSS_BAR(Group.COMFORT),
         CROSSHAIR(Group.COMFORT),
@@ -40,6 +41,7 @@ public final class Modules {
     }
 
     private final EnumSet<Feature> enabled = EnumSet.noneOf(Feature.class);
+    private List<Feature> active = List.of(), hud = List.of();
     private static final Position ZERO = new Position(0,0);
     private final EnumMap<Feature,Position> positions = new EnumMap<>(Feature.class);
     private int scale = 100;
@@ -48,27 +50,40 @@ public final class Modules {
 
     public Modules() { resetPositions(); }
     public boolean enabled(Feature feature) { return enabled.contains(feature); }
-    public void toggle(Feature feature) { if (!enabled.remove(feature)) enabled.add(feature); }
-    public void set(Feature feature, boolean value) { if (value) enabled.add(feature); else enabled.remove(feature); }
+    public boolean anyEnabled() { return !active.isEmpty(); }
+    /** Immutable snapshots rebuilt only on a toggle, never on the render/tick hot path. */
+    public List<Feature> active() { return active; }
+    public List<Feature> hud() { return hud; }
+    public void toggle(Feature feature) { set(feature,!enabled(feature)); }
+    public void set(Feature feature, boolean value) {
+        boolean changed = value ? enabled.add(feature) : enabled.remove(feature);
+        if (changed) refresh();
+    }
+    private void refresh() {
+        active = List.copyOf(enabled);
+        hud = active.stream().filter(Feature::hud).toList();
+    }
     public Position position(Feature feature) { return positions.getOrDefault(feature,ZERO); }
     public void position(Feature feature, Position position) { if (feature.hud()) positions.put(feature,position); }
     public int scale() { return scale; }
     public void scale(int percent) { scale = clamp(percent,75,150); }
     public String quickText() { return quickText; }
-    public void quickText(String text) { quickText = safeMessage(text); }
+    public void quickText(String text) { quickText = editableMessage(text); }
     public boolean home() { return home; }
     public void toggleHome() { home = !home; }
     public void resetPositions() {
         int i = 0;
         for (var f : Feature.values()) if (f.hud()) { positions.put(f,new Position(i / 9 * 820,15 + i % 9 * 96)); i++; }
     }
-    public void disableAll() { enabled.clear(); }
+    public void disableAll() { if (!enabled.isEmpty()) { enabled.clear(); refresh(); } }
 
     public static String safeMessage(String text) {
+        return editableMessage(text).strip();
+    }
+    private static String editableMessage(String text) {
         if (text == null) return "";
         // A quick-chat action cannot silently become a server command or contain packet separators.
-        text = text.strip();
-        if (text.startsWith("/")) return "";
+        if (text.stripLeading().startsWith("/")) return "";
         StringBuilder clean = new StringBuilder();
         text.codePoints().filter(c -> !Character.isISOControl(c) && c != 0x00a7).limit(120).forEach(clean::appendCodePoint);
         return clean.toString();

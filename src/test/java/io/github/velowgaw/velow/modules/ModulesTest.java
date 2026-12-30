@@ -9,6 +9,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class ModulesTest {
     @TempDir Path temp;
     @Test void everythingIsOptIn() { var m = new Modules(); for(var f:Modules.Feature.values()) assertFalse(m.enabled(f),f.name()); }
+    @Test void activeSnapshotsAreImmutableStableAndOnlyRebuiltOnChange() {
+        var m=new Modules(); assertFalse(m.anyEnabled()); assertTrue(m.hud().isEmpty());
+        m.set(Modules.Feature.FPS,true); var active=m.active(); var hud=m.hud();
+        assertTrue(m.anyEnabled()); assertEquals(java.util.List.of(Modules.Feature.FPS),hud);
+        assertThrows(UnsupportedOperationException.class,()->active.clear());
+        m.set(Modules.Feature.FPS,true); assertSame(active,m.active()); assertSame(hud,m.hud());
+        m.set(Modules.Feature.SPRINT,true); assertEquals(2,m.active().size()); assertEquals(hud,m.hud());
+        m.disableAll(); assertFalse(m.anyEnabled()); assertTrue(m.hud().isEmpty());
+        assertEquals(java.util.List.of(Modules.Feature.FPS),active); // Old snapshots cannot mutate.
+    }
     @Test void roundTripPreservesOptOutAndLayout() throws Exception {
         var m = new Modules(); m.toggle(Modules.Feature.SPRINT); m.quickText("well played"); m.scale(125);
         m.position(Modules.Feature.FPS,new Modules.Position(900,600)); m.toggleHome();
@@ -31,6 +41,12 @@ class ModulesTest {
     @Test void quickTextCannotSendCommandsOrControlCharacters() {
         assertEquals("",Modules.safeMessage(" /kill")); assertEquals("gg hello",Modules.safeMessage("gg\n hello\u0000"));
         assertTrue(Modules.safeMessage("x".repeat(300)).length()<=120);
+    }
+    @Test void editingQuickTextPreservesSpacesBetweenTypedWords() throws Exception {
+        var m=new Modules(); m.quickText("well "); assertEquals("well ",m.quickText());
+        m.quickText(m.quickText()+"played "); assertEquals("well played ",m.quickText());
+        assertEquals("well played",Modules.safeMessage(m.quickText()));
+        Path file=temp.resolve("editing"); m.save(file); assertEquals(m.quickText(),Modules.load(file).quickText());
     }
     @Test void autoGgIsDelayedDeduplicatedAndSessionScoped() {
         var c=new ChatActions(); Object s=new Object(); c.reset(s);
