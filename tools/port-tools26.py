@@ -32,7 +32,7 @@ replacements = {
     'net.minecraft.client.resource.language.I18n.translate': 'net.minecraft.client.resources.language.I18n.get',
     'net.minecraft.text.Text.translatable': 'net.minecraft.network.chat.Component.translatable',
     '.isPressed()': '.isDown()', '.wasPressed()': '.consumeClick()',
-    'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', '.isWindowFocused()': '.isWindowActive()',
+    'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', 'c.getOverlay()': 'c.gui.overlay()', '.isWindowFocused()': '.isWindowActive()',
     '.sendChatMessage(': '.sendChat(',
     '.options.attackKey': '.options.keyAttack', '.options.useKey': '.options.keyUse',
     '.options.forwardKey': '.options.keyUp', '.options.leftKey': '.options.keyLeft',

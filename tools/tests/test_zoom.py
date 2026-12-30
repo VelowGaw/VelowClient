@@ -31,6 +31,8 @@ class ZoomTest(unittest.TestCase):
             self.assertIn('zoom.matches(key)', tools)
             self.assertIn('KeyMappingHelper.getBoundKeyOf(zoom)', tools)
             self.assertIn('InputConstants.Type.MOUSE.getOrCreate(button)', tools)
+            self.assertIn('c.gui.overlay()==null', tools)
+            self.assertNotIn('c.getOverlay()', tools)
             self.assertNotIn('InputUtil', tools)
             self.assertNotIn('GLFW', tools)
         mixin = (ROOT / 'next/src/main/java' / JAVA / 'mixin/MouseInputMixin.java').read_text()
