@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "scope": "Automated development evidence, not release approval or a physical-device/FPS measurement",
+  "pr_head": "bda768867b4756cfe43c945d0f87ff2e56265931",
+  "ci_merge": "d9b05d63d6dfa895902d50b9f53494166db39384",
+  "run": "https://github.com/VelowGaw/VelowClient/actions/runs/52663976584",
+  "jar": {
+    "file": "VelowClient-2.0.jar",
+    "sha256": "f503c8455b5c9d6bebdb3e07c402a117259d10f927156e0c67be040d38098f09"
+  },
+  "python": {
+    "normal": 66,
+    "optimized": 66
+  },
+  "engines": [
+    {
+      "minecraft": "1.20.1",
+      "java": 17,
+      "unit_tests": 103,
+      "required_captures": 22,
+      "zoom_marker": "Configurable zoom UI, raw keyboard, render FOV and smooth release passed"
+    },
+    {
+      "minecraft": "1.21.1",
+      "java": 21,
+      "unit_tests": 103,
+      "required_captures": 22,
+      "zoom_marker": "Configurable zoom UI, raw keyboard, render FOV and smooth release passed"
+    },
+    {
+      "minecraft": "1.21.4",
+      "java": 21,
+      "unit_tests": 103,
+      "required_captures": 22,
+      "zoom_marker": "Configurable zoom UI, raw keyboard, render FOV and smooth release passed"
+    },
+    {
+      "minecraft": "1.21.11",
+      "java": 21,
+      "unit_tests": 103,
+      "required_captures": 18,
+      "zoom_marker": "Configurable zoom UI, raw keyboard, render FOV and smooth release passed"
+    },
+    {
+      "minecraft": "26.3",
+      "java": 25,
+      "unit_tests": 103,
+      "required_captures": 18,
+      "zoom_marker": "Configurable zoom UI, raw keyboard, render FOV and smooth release passed"
+    }
+  ],
+  "java_executions": 515,
+  "required_captures": 102,
+  "zoom_checks": [
+    "Saved factor/hold/smoothing and consent-preserving reset",
+    "Scaled widget clicks at GUI scales 1 and 3, close/reopen persistence",
+    "Raw keyboard press/release/repeat and actual renderer FOV",
+    "Hold/toggle, menu and opt-out reset, timed smooth hold/release",
+    "Saved Minecraft FOV remains unchanged"
+  ],
+  "not_verified": [
+    "Rebound mouse production input",
+    "Complete focus/overlay/pause/reconnect lifecycle parity",
+    "Physical Android and desktop/laptop behavior/performance"
+  ],
+  "release_ready": false
+}
