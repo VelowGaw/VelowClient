@@ -18,6 +18,7 @@ final class Panel {
     private static final Identifier MONO = Identifier.of("velowclient", "mono");
     private static final Identifier ICONS = Identifier.of("velowclient", "icons.png");
     private static final Identifier LOGO = Identifier.of("velowclient", "icon.png");
+    private static final Identifier LANDSCAPE = Identifier.of("minecraft","textures/gui/title/background/panorama_0.png");
     private static final BoundedCache<String,Label> BODY_TEXT = new BoundedCache<>(192,s -> new Label(styled(s)));
     private static final BoundedCache<String,Label> TITLES = new BoundedCache<>(128,s -> new Label(titled(s)));
     private static final BoundedCache<String,Label> NUMBERS = new BoundedCache<>(64,s -> new Label(numbered(s)));
@@ -31,6 +32,8 @@ final class Panel {
     }
 
     static void clearText() { BODY_TEXT.clear(); TITLES.clear(); NUMBERS.clear(); }
+    static int labelWidth(String s) { return BODY_TEXT.get(s).width; }
+    static int titleWidth(String s) { return TITLES.get(s).width; }
 
     private Panel() {}
     static Appearance.Theme palette() { return VelowClient.LOOK.theme(); }
@@ -46,6 +49,19 @@ final class Panel {
     static void box(DrawContext g, int x, int y, int w, int h, int color) {
         if (w < 1 || h < 1) return;
         g.fill(x, y, x + w, y + h, color);
+    }
+
+    static void rounded(DrawContext g,int x,int y,int w,int h,int color){
+        if(w<8 || h<8){box(g,x,y,w,h,color);return;}
+        box(g,x+3,y,w-6,1,color);box(g,x+1,y+1,w-2,2,color);
+        box(g,x,y+3,w,h-6,color);
+        box(g,x+1,y+h-3,w-2,2,color);box(g,x+3,y+h-1,w-6,1,color);
+    }
+    static void landscape(DrawContext g,int w,int h){
+        // One face of the game's skybox, without a blur pass or animated cube.
+        int side=Math.max(w,h);
+        Textures.draw(g,LANDSCAPE,(w-side)/2,(h-side)/2,side,0,1,1);
+        box(g,0,0,w,h,0xd0090e17);
     }
 
     static void icon(DrawContext g, int index, int x, int y, int size) {
@@ -70,9 +86,20 @@ final class Panel {
         g.drawText(MinecraftClient.getInstance().textRenderer,title.text,x-title.width/2,y-4,color,false);
     }
 
-    static void brand(DrawContext g,int x,int y,float scale) {
+    static void compactTitle(DrawContext g,String text,int x,int y,int available,int color){
+        int width=titleWidth(text);
+        if(width<=available){titleCenter(g,text,x,y,color);return;}
+        float scale=(float)available/width;
         var matrices=g.getMatrices();matrices.push();matrices.scale(scale,scale,1);
-        titleCenter(g,"VelowClient",Math.round(x/scale),Math.round(y/scale),palette().text);
+        titleCenter(g,text,Math.round(x/scale),Math.round(y/scale),color);
+        matrices.pop();
+    }
+    static void brand(DrawContext g,int x,int y,float scale) {
+        int size=Math.round(28*scale),gap=Math.round(5*scale);
+        int left=x-(size+gap+Math.round(titleWidth("VelowClient")*scale))/2;
+        logo(g,left,y-size/2,size);
+        var matrices=g.getMatrices();matrices.push();matrices.scale(scale,scale,1);
+        heading(g,"VelowClient",Math.round((left+size+gap)/scale),Math.round(y/scale)-4);
         matrices.pop();
     }
 

@@ -5,7 +5,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 output = Path(sys.argv[1]) / 'io/github/velowgaw/velow/ui'
 output.mkdir(parents=True, exist_ok=True)
-for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'HudEditorScreen', 'ModuleSettingsScreen', 'CrosshairPainter'):
+for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'HudEditorScreen', 'ModuleSettingsScreen', 'CrosshairPainter', 'LibraryScreen'):
     source = (root / f'src/main/java/io/github/velowgaw/velow/ui/{name}.java').read_text()
     replacements = {
         'net.minecraft.client.MinecraftClient': 'net.minecraft.client.Minecraft',
@@ -42,6 +42,7 @@ for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'H
         'I18n.translate(': 'I18n.get(', 'clearAndInit()': 'rebuildWidgets()',
         'addDrawableChild(': 'addRenderableWidget(',
         '.getCurrentFps()': '.getFps()', 'client.setScreen(': 'client.gui.setScreen(',
+        'client.getSession().getUsername()': 'client.getUser().getName()',
         'c.world': 'c.level', 'c.currentScreen': 'c.gui.screen()', 'c.options.hudHidden': 'c.gui.hud.isHidden()',
         'c.options.getPerspective()==net.minecraft.client.option.Perspective.FIRST_PERSON': 'c.options.getCameraType()==net.minecraft.client.CameraType.FIRST_PERSON',
         'c.textRenderer': 'c.font', 'PressableWidget': 'AbstractButton',

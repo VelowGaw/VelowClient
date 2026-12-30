@@ -17,12 +17,11 @@ public record MenuLayout(int left, int top, int width, int height, int rail) {
     public int searchX() { return wideHeader() ? body() + content() - 240 : body(); }
     public int searchY() { return top + (wideHeader() ? 10 : 32); }
     public int fpsX() { return wideHeader() ? body() + content() - 92 : body() + content() - 62; }
-    public int modulesWidth() { return Math.min(104,Math.max(1,content()-130)); }
-    public int modulesX() { return left+width-140-modulesWidth(); }
-    public int footerWidth() { return Math.max(0,modulesX()-body()-6); }
-    public int navTop() { return top + (height >= 280 ? 66 : 51); }
-    public int navStride() { return Math.max(12, Math.min(27, (scaleY() - 6 - navTop() - 14) / 8)); }
-    public int navY(int page) { return navTop() + page * navStride() + (page >= 6 ? 14 : 0); }
+    public int footerWidth() { return Math.max(0, content()-132); }
+    public boolean categories() { return height>=300; }
+    public int navTop() { return top + (categories()?60:34); }
+    public int navStride() { return Math.max(12,(scaleY()-4-navTop()-(categories()?16:0))/10); }
+    public int navY(int page) { return navTop() + page * navStride() + (categories() && page>=8?16:0); }
     public int scaleY() { return top + height - 60; }
     public boolean containsRows(double x, double y) {
         return x >= body() && x < body() + content() && y >= rowTop() && y < rowBottom();

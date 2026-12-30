@@ -13,6 +13,10 @@ import java.util.Properties;
 
 /** Independent, opt-in client utilities. Performance profiles never change these preferences. */
 public final class Modules {
+    public enum Cape {
+        VANILLA, VELOCITY, AURORA, EMBER, LUNAR;
+        public final String path="textures/capes/"+name().toLowerCase(Locale.ROOT)+".png";
+    }
     public enum Group { HUD, MOVEMENT, COMFORT, UTILITY }
     public enum Feature {
         FPS, COORDINATES, DIRECTION, SPEED, PING, MEMORY, CLOCK, DAY, BIOME, SERVER,
@@ -45,12 +49,17 @@ public final class Modules {
     private List<Feature> active = List.of(), hud = List.of();
     private static final Position ZERO = new Position(0,0);
     private final EnumMap<Feature,Position> positions = new EnumMap<>(Feature.class);
+    private final int[] panelScale = new int[Feature.values().length];
+    private boolean grid,snap,guides=true;
     private int scale = 100;
     private String quickText = "gg";
     private boolean home = true;
+    private Cape cape=Cape.VANILLA;
     private int zoomHalfSteps = 6;
     private boolean zoomHold = true, zoomSmooth;
     private final CrosshairSettings crosshair = new CrosshairSettings();
+    private final CoordinateSettings coordinates = new CoordinateSettings();
+    private final KeySettings keys = new KeySettings();
 
     public Modules() { resetPositions(); }
     public boolean enabled(Feature feature) { return enabled.contains(feature); }
@@ -71,9 +80,33 @@ public final class Modules {
     public void position(Feature feature, Position position) { if (feature.hud()) positions.put(feature,position); }
     public int scale() { return scale; }
     public void scale(int percent) { scale = clamp(percent,75,150); }
+    public int panelScale(Feature f){return panelScale[f.ordinal()];}
+    public void panelScale(Feature f,int percent){if(f.hud())panelScale[f.ordinal()]=(clamp(percent,50,300)+5)/10*10;}
+    /** Fit the screen without overwriting the user's requested scale on a smaller window. */
+    public float renderScale(Feature f,int width,int height,int itemWidth,int itemHeight){
+        return Math.min(scale*panelScale(f)/10000f,Math.min(Math.max(1,width)/(float)Math.max(1,itemWidth),Math.max(1,height)/(float)Math.max(1,itemHeight)));
+    }
+    public boolean grid(){return grid;}
+    public boolean snap(){return snap;}
+    public boolean guides(){return guides;}
+    public void toggleGrid(){grid=!grid;}
+    public void toggleSnap(){snap=!snap;}
+    public void toggleGuides(){guides=!guides;}
+    public static final int GRID=10;
+    public int align(double coordinate,double size,int extent){
+        double available=Math.max(0,extent-size);
+        if(snap){
+            if(guides && Math.abs(coordinate-available/2)<=GRID/2.0)coordinate=available/2;
+            else if(coordinate>=available-GRID/2.0)coordinate=available;
+            else coordinate=Math.round(coordinate/GRID)*GRID;
+        }
+        return (int)Math.round(Math.max(0,Math.min(available,coordinate)));
+    }
     public String quickText() { return quickText; }
     public void quickText(String text) { quickText = editableMessage(text); }
     public boolean home() { return home; }
+    public Cape cape(){return cape;}
+    public void cape(Cape value){cape=java.util.Objects.requireNonNull(value);}
     public void toggleHome() { home = !home; }
     public double zoomFactor() { return zoomHalfSteps / 2.0; }
     public void zoomFactor(double factor) {
@@ -86,7 +119,10 @@ public final class Modules {
     /** Reset only this module's preferences, never opt the user into the module. */
     public void resetZoom() { zoomHalfSteps = 6; zoomHold = true; zoomSmooth = false; }
     public CrosshairSettings crosshair() { return crosshair; }
+    public CoordinateSettings coordinates() { return coordinates; }
+    public KeySettings keys() { return keys; }
     public void resetPositions() {
+        java.util.Arrays.fill(panelScale,100);
         int count=0;for(var f:Feature.values()) if(f.hud()) count++;
         int columns=Math.max(1,(count+8)/9),i=0;
         for (var f : Feature.values()) if (f.hud()) {
@@ -107,7 +143,7 @@ public final class Modules {
         return clean.toString();
     }
     private static int clamp(int n,int min,int max) { return Math.max(min,Math.min(max,n)); }
-    private static int integer(Properties p,String key,int fallback) {
+    static int integer(Properties p,String key,int fallback) {
         try { return Integer.parseInt(p.getProperty(key,"")); } catch (NumberFormatException ignored) { return fallback; }
     }
     public static Modules load(Path path) throws IOException {
@@ -121,27 +157,39 @@ public final class Modules {
             if (f.hud()) {
                 Position pos = result.position(f);
                 result.position(f,new Position(integer(p,f.name()+".x",pos.x),integer(p,f.name()+".y",pos.y)));
+                result.panelScale(f,integer(p,f.name()+".scale",100));
             }
         }
         result.scale(integer(p,"HUD_SCALE",100));
+        result.grid=Boolean.parseBoolean(p.getProperty("HUD_GRID"));result.snap=Boolean.parseBoolean(p.getProperty("HUD_SNAP"));
+        result.guides=!"false".equals(p.getProperty("HUD_GUIDES"));
         result.quickText(p.getProperty("QUICK_MESSAGE","gg"));
         result.home = !"false".equals(p.getProperty("HOME"));
+        try { result.cape=Cape.valueOf(p.getProperty("LOCAL_CAPE","VANILLA")); }
+        catch(IllegalArgumentException unknown){result.cape=Cape.VANILLA;}
         try { result.zoomFactor(Double.parseDouble(p.getProperty("ZOOM_FACTOR","3"))); }
         catch (NumberFormatException ignored) { /* Preserve the previous 3x behavior. */ }
         result.zoomHold = !"false".equals(p.getProperty("ZOOM_HOLD"));
         result.zoomSmooth = "true".equals(p.getProperty("ZOOM_SMOOTH"));
         result.crosshair.load(p);
+        result.coordinates.load(p);result.keys.load(p);
         return result;
     }
     public void save(Path path) throws IOException {
         Properties p = new Properties();
         for (var f : Feature.values()) {
             p.setProperty(f.name(),Boolean.toString(enabled(f)));
-            if (f.hud()) { p.setProperty(f.name()+".x",""+position(f).x); p.setProperty(f.name()+".y",""+position(f).y); }
+            if (f.hud()) {
+                p.setProperty(f.name()+".x",""+position(f).x);p.setProperty(f.name()+".y",""+position(f).y);
+                p.setProperty(f.name()+".scale",""+panelScale(f));
+            }
         }
         p.setProperty("HUD_SCALE",""+scale); p.setProperty("QUICK_MESSAGE",quickText); p.setProperty("HOME",""+home);
+        p.setProperty("LOCAL_CAPE",cape.name());
+        p.setProperty("HUD_GRID",""+grid);p.setProperty("HUD_SNAP",""+snap);p.setProperty("HUD_GUIDES",""+guides);
         p.setProperty("ZOOM_FACTOR",""+zoomFactor()); p.setProperty("ZOOM_HOLD",""+zoomHold); p.setProperty("ZOOM_SMOOTH",""+zoomSmooth);
         crosshair.store(p);
+        coordinates.store(p);keys.store(p);
         Path parent = path.toAbsolutePath().getParent(); Files.createDirectories(parent);
         Path tmp = Files.createTempFile(parent,"velow-modules-",".tmp");
         try {

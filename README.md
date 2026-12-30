@@ -6,7 +6,7 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 
 The menu bundles [Poppins](src/main/resources/assets/velowclient/font/poppins-ofl.txt) offline: Regular for descriptions, Medium for counters and SemiBold for headings. [In-game gallery: home, modules, HUD, zoom, crosshair and optimizer](docs/2.0/poppins/README.md).
 
-![VelowClient 2.0 title screen, captured from the production 26.3 test JAR](docs/2.0/poppins/home.png)
+**Right Shift** → **Module** opens the utility list. **HUD** opens the layout editor with a grid, alignment guides, snapping and individual panel sizes. The home screen also offers a Fabric mod browser and four local-only capes. The gallery above shows the previous build.
 
 ## Optimization focus
 
@@ -17,7 +17,7 @@ The menu bundles [Poppins](src/main/resources/assets/velowclient/font/poppins-of
 | Render CPU overhead | Earlier disabled-feature exits, fewer temporary callbacks and unnecessary calculations | Some changes are 26.3-specific; this does not replace Minecraft's renderer |
 | Chunk spikes and HUD | Budget chunk work where supported; cache HUD data; no decorative blur/post-processing | Chunk pacing remains unavailable on 1.21.11/26.3; keystrokes update per tick, other HUD data at most 5 Hz |
 
-**Optimizations start off** to preserve existing choices and Vanilla rendering. **Boost** leaves gameplay uncapped; **Balanced** uses a 60 FPS adaptive target, not a forced 60 FPS cap. **Mobile** caps gameplay at 45 FPS and **Battery** at 30 FPS to save power—caps are not proof of higher throughput. Profiles never enable gameplay/chat modules.
+**Preset → FPS Boost** sets Adaptive FPS to 240 and respects lower Minecraft limits. It leaves gameplay uncapped by Velow. To keep PvP cues, it leaves equipment, projectiles, TNT, explosion flashes and terrain timing alone. Balanced targets 60 FPS. Mobile and Battery cap gameplay at 45 and 30 FPS. Optimizations start off; old files keep their choices until a preset is selected. Gameplay and chat modules remain opt-in.
 
 **Frame stability:** following reports of lag in 1.6, the FPS stabilizer now tracks repeated slow frames even at high average FPS. Monitor displays p50/p95/p99. Lighter item stacks limits ordinary resting drops beyond six blocks to two visible models, preserving the underlying item count. This option starts off for old files and is selected by Boost, Mobile and Battery. [Progress and outstanding checks](PROGRESS.md) · [Measurement method](docs/2.0/PERFORMANCE.md). Physical-device improvements remain unverified.
 

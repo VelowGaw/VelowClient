@@ -4,13 +4,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MenuLayoutTest {
-    @Test void modulesShortcutHasSpaceBetweenStatusAndTouchScrollAtAllMenuWidths() {
-        for(int width=360;width<=960;width++) {
-            var layout=MenuLayout.of(width,240);
-            assertTrue(layout.modulesWidth()>=90);
-            assertTrue(layout.modulesX()>=layout.body());
-            if(layout.footerWidth()>0)assertTrue(layout.body()+layout.footerWidth()+6<=layout.modulesX());
-            assertTrue(layout.modulesX()+layout.modulesWidth()<=layout.left()+layout.width()-138);
+    @Test void tenSidebarButtonsFitAboveScaleWithoutCoveringFooterControls() {
+        for(int height=240;height<=540;height++) {
+            var layout=MenuLayout.of(360,height);
+            assertTrue(layout.navStride()>=13);
+            for(int i=0;i<9;i++)assertTrue(layout.navY(i)+layout.navStride()<=layout.navY(i+1));
+            assertEquals(layout.navY(5)+2*layout.navStride(),layout.navY(7));
+            assertTrue(layout.navY(9)+layout.navStride()<=layout.scaleY()-4);
+            assertTrue(layout.body()+layout.footerWidth()+6<=layout.left()+layout.width()-138);
         }
     }
     @Test void panelAndAllSixPlayerControlsFitAtSupportedGuiSizes() {
@@ -47,7 +48,7 @@ class MenuLayoutTest {
             assertTrue(l.searchX() + l.searchWidth() <= l.fpsX() - 8);
             assertTrue(l.fpsX() + 62 <= l.body() + l.content());
             assertTrue(l.searchY() + 20 < l.rowTop());
-            assertTrue(l.navY(7) + l.navStride() < l.top() + l.height() - 32);
+            assertTrue(l.navY(9) + l.navStride() <= l.scaleY() - 4);
             int scroll = l.scroll(Integer.MAX_VALUE,10,l.stride(10));
             assertEquals(Math.max(0,10 * l.stride(10) - l.viewport()),scroll);
             assertTrue(l.rowTop() + 10 * l.stride(10) - scroll <= l.rowBottom());

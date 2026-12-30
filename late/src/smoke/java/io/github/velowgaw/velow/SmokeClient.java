@@ -27,6 +27,7 @@ import java.io.UncheckedIOException;
 /** Production-only 1.21.11 smoke driver. Not included in the release engine. */
 public final class SmokeClient implements ClientModInitializer {
     private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures,zoomSettingsTicks,crosshairSettingsTicks;
+    private final HudCheck hud=new HudCheck();
     private boolean opened,creating,worldStarted,checkedModules,checkedZoomSettings,checkedCrosshairSettings,checkedWorld,done;
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
@@ -47,8 +48,9 @@ public final class SmokeClient implements ClientModInitializer {
         if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
-        if(!opened && s instanceof HomeScreen){
-            if(++home<6)return;capture(c,"home.png");c.getWindow().setWindowedSize(1280,720);
+        if(!opened && (s instanceof HomeScreen || s instanceof io.github.velowgaw.velow.ui.LibraryScreen)){
+            if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name)))return;
+            c.getWindow().setWindowedSize(1280,720);
             press(s,"VelowClient");opened=true;
         }else if(s instanceof VelowScreen && !creating){
             shown++;
@@ -65,7 +67,8 @@ public final class SmokeClient implements ClientModInitializer {
             if(shown>=47 && shown<87 && (shown-47)%5==0)capture(c,"theme-"+VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT)+".png");
             if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
             if(shown==90)capture(c,"reset.png");
-            if(shown==95)press(s,"Modules & HUD");
+            if(shown==95 && !hud.sidebar(name->clickModuleControl(c,name),name->press(c.currentScreen,name),
+                    name->capture(c,name),name->button(c.currentScreen,name).getY())){shown--;return;}
             if(shown==100){creating=true;s.close();}
         }else if(s instanceof HubScreen hub){
             if(++hubTicks==1){
@@ -77,10 +80,15 @@ public final class SmokeClient implements ClientModInitializer {
                 checkHomePreference(s);
             }
             if(hubTicks==5)capture(c,"modules.png");
+            if(hubTicks==6)clickModuleControl(c,"Settings · Coordinates");
+            if(hubTicks==7)clickModuleControl(c,"Settings · Keystrokes");
             if(hubTicks==10){clickModuleControl(c,"Comfort");clickModuleControl(c,"Settings · Zoom");}
             if(hubTicks==11)clickModuleControl(c,"Settings · Crosshair");
             if(hubTicks==12)press(s,"Edit HUD layout");
             if(hubTicks==13 && checkedModules)s.close();
+        }else if(s instanceof ModuleSettingsScreen page && page.feature().hud()){
+            hud.settings(page.feature(),name->clickModuleControl(c,name),
+                    text->{for(char letter:text.toCharArray())c.currentScreen.charTyped(new CharInput(letter,0));},name->capture(c,name));
         }else if(s instanceof ModuleSettingsScreen settings && settings.feature()==Feature.ZOOM){
             if(++zoomSettingsTicks==1){
                 ZoomCheck.editSettings(name->clickModuleControl(c,name));
@@ -126,11 +134,12 @@ public final class SmokeClient implements ClientModInitializer {
             if(worldTicks>=20 && !checkZoom(c))return;
             if(worldTicks>=20 && !checkCrosshair(c))return;
             if(worldTicks<40)return;
+            if(!checkedWorld && !hud.gameplay(name->capture(c,name)))return;
             if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Modules, zoom or crosshair settings untested");
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
             if(captures<18)return;
             if(!stackScene(c))return;
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n");}
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
     }
@@ -222,8 +231,14 @@ public final class SmokeClient implements ClientModInitializer {
         try{
             if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(Feature.FPS).equals(after))throw new AssertionError("HUD drag not persisted");
         }catch(IOException e){throw new UncheckedIOException(e);}
+        press(c.currentScreen,"Grid");press(c.currentScreen,"Snap");
+        double rx=after.pixelX(w,80)+77,ry=after.pixelY(h,22)+19;
+        var grip=new net.minecraft.client.gui.Click(rx,ry,info);var end=new net.minecraft.client.gui.Click(rx+16,ry+4,info);
+        if(!c.currentScreen.mouseClicked(grip,false) || !c.currentScreen.mouseDragged(end,16,4))throw new AssertionError("FPS resize handle not reachable");
+        c.currentScreen.mouseReleased(end);HudCheck.resized();
     }
     private static void checkWorld(MinecraftClient c){
+        HudCheck.cape(()->{var cape=c.player.getSkin().cape();return cape==null?null:cape.texturePath();});
         for(var feature:Feature.values())if(feature.hud() && ClientTools.lines(feature).length==0)throw new AssertionError("HUD sampler produced no lines: "+feature);
         long originalTime=c.world.getTimeOfDay();
         ClientTools.OPTIONS.set(Feature.DAYLIGHT,true);

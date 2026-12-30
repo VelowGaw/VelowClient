@@ -30,6 +30,7 @@ import java.nio.file.Path;
 /** CI-only, separate production test mod. Never packaged with the engine. */
 public final class IntegrationCheck implements ClientModInitializer {
     private int tick,shown,worldTicks,captures,homeTicks,moduleTicks,editorTicks,zoomSettingsTicks,crosshairSettingsTicks;
+    private final HudCheck hud=new HudCheck();
     private boolean checkedModules,checkedZoomSettings,checkedCrosshairSettings,checkedWorld;
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
@@ -57,9 +58,8 @@ public final class IntegrationCheck implements ClientModInitializer {
         if (game.gui.overlay() != null) return;
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         var screen = game.gui.screen();
-        if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
-            if(++homeTicks<6)return;
-            capture(game,"home.png");
+        if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof io.github.velowgaw.velow.ui.LibraryScreen)) {
+            if(!hud.home(++homeTicks,name->clickModuleControl(game,name),name->capture(game,name)))return;
             for (var option : Settings.Option.values()) if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES))
                 throw new AssertionError("Fresh setting: " + option);
             game.getWindow().setWindowed(1280,720);
@@ -94,7 +94,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             }
             if (shown >= 47 && shown < 87 && (shown - 47) % 5 == 0) capture(game,"theme-" + VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT) + ".png");
             if (shown == 85) {
-                press(screen,"Slate"); press(screen,"Profiles"); press(screen,"Mobile");
+                press(screen,"Slate"); press(screen,"Preset"); press(screen,"Mobile");
                 if (VelowClient.BUDGET.cap(120,true,false) != 45) throw new AssertionError("Mobile cap");
                 press(screen,"Reset Defaults");
                 if (!VelowClient.SETTINGS.matches(Settings.Profile.VANILLA) || VelowClient.LOOK.theme() != Appearance.Theme.SLATE
@@ -102,7 +102,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                 press(screen,"Players"); game.getWindow().setWindowed(720,480);
             }
             if (shown == 90) capture(game,"players-compact.png");
-            if (shown == 91 && !checkedModules) press(screen,"Modules & HUD");
+            if (shown == 91 && !checkedModules && !hud.sidebar(name->clickModuleControl(game,name),name->press(game.gui.screen(),name),
+                    name->capture(game,name),name->button(game.gui.screen(),name).getY())){shown--;return;}
             if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
             if (shown == 100) {
                 capture(game,"reset.png");
@@ -118,10 +119,15 @@ public final class IntegrationCheck implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(hub);
             }
-            if(moduleTicks==5){capture(game,"modules.png");clickModuleControl(game,"Comfort");clickModuleControl(game,"Settings · Zoom");}
-            if(moduleTicks==6)clickModuleControl(game,"Settings · Crosshair");
-            if(moduleTicks==7)press(hub,"Edit HUD layout");
-            if(moduleTicks==8 && checkedModules)hub.onClose();
+            if(moduleTicks==5){capture(game,"modules.png");clickModuleControl(game,"Settings · Coordinates");}
+            if(moduleTicks==6)clickModuleControl(game,"Settings · Keystrokes");
+            if(moduleTicks==7){clickModuleControl(game,"Comfort");clickModuleControl(game,"Settings · Zoom");}
+            if(moduleTicks==8)clickModuleControl(game,"Settings · Crosshair");
+            if(moduleTicks==9)press(hub,"Edit HUD layout");
+            if(moduleTicks==10 && checkedModules)hub.onClose();
+        } else if(screen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen page && page.feature().hud()){
+            hud.settings(page.feature(),name->clickModuleControl(game,name),
+                    text->{for(char letter:text.toCharArray())game.gui.screen().charTyped(new net.minecraft.client.input.CharacterEvent(letter));},name->capture(game,name));
         } else if(screen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen settings
                 && settings.feature()==io.github.velowgaw.velow.modules.Modules.Feature.ZOOM){
             if(++zoomSettingsTicks==1){
@@ -169,11 +175,12 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(worldTicks>=20 && !checkZoom(game))return;
             if(worldTicks>=20 && !checkCrosshair(game))return;
             if (worldTicks < 40) return;
+            if(!checkedWorld && !hud.gameplay(name->capture(game,name)))return;
             if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Module workspace, zoom or crosshair settings not tested");
             if(!checkedWorld){checkWorld(game);capture(game,"hud.png");checkedWorld=true;return;}
             if (captures < 18) return;
             if(!stackScene(game))return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+DEBRIS_CHECK+"\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+DEBRIS_CHECK+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }
@@ -270,6 +277,12 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(feature).equals(after))
                 throw new AssertionError("Native HUD drag did not persist");
         } catch(IOException e){throw new UncheckedIOException(e);}
+        press(game.gui.screen(),"Grid");press(game.gui.screen(),"Snap");
+        double rx=after.pixelX(w,80)+77,ry=after.pixelY(h,22)+19;
+        var grip=new net.minecraft.client.input.MouseButtonEvent(rx,ry,info);
+        var end=new net.minecraft.client.input.MouseButtonEvent(rx+16,ry+4,info);
+        if(!game.gui.screen().mouseClicked(grip,false) || !game.gui.screen().mouseDragged(end,16,4))throw new AssertionError("FPS resize handle not reachable");
+        game.gui.screen().mouseReleased(end);HudCheck.resized();
     }
     private void capture(Minecraft game,String name) {
         Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(),image -> {
@@ -278,6 +291,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         });
     }
     private static void checkWorld(Minecraft game) {
+        HudCheck.cape(()->{var cape=game.player.getSkin().cape();return cape==null?null:cape.texturePath();});
         for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values())if(feature.hud() && ClientTools.lines(feature).length==0)
             throw new AssertionError("HUD sampler produced no lines: "+feature);
         long originalTime=game.level.getOverworldClockTime();

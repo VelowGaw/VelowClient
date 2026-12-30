@@ -17,7 +17,9 @@ Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient
 
 ## Sedang diuji di GitHub Actions
 
-Semua build, tes dan benchmark dijalankan di GitHub. Pengguna menjelaskan bahwa JAR acuan adalah remake mobile. Tahap selanjutnya: perbaiki blur di editor dan label terpotong, tambah kontrol koordinat, tombol gerak grafis, ukuran per panel, kisi dan garis bantu. Verifikasi ulang dengan screenshot lima versi. Periksa pekerjaan lokal sebelum melanjutkan.
+Setelah `028faf4`: menu utama terpusat tanpa Store, daftar mod Fabric, empat jubah lokal, sidebar Right Shift **Module → HUD → Preset**, koordinat/portal, tombol grafis, ukuran tiap panel, kisi, snap dan panduan. **Preset → FPS Boost** mengatur target Adaptive FPS 240, mengikuti batas lebih rendah dan mematikan penggabungan proyektil/TNT, pengurangan kilatan ledakan, penyembunyian gear dan pacing chunk. Tidak menyalakan modul gameplay/chat. Pengguna ingin segera mencoba JAR uji.
+
+Menunggu CI GitHub pada perubahan ini. Cek run PR dan kelima artifact, termasuk `fps-boost.png`, `adaptive-fps.png`, `boost-optimizer.png`, `home.png`, `cosmetics.png`, `mods.png`, `modules.png`, `hud-editor.png`, `hud-layout.png` serta halaman pengaturan. Simpan screenshot dan hasil aktual. Jangan kaitkan checksum lama dengan build baru.
 
 ## Riwayat kegagalan yang diperbaiki
 

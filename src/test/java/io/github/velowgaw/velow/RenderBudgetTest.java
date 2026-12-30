@@ -120,9 +120,29 @@ class RenderBudgetTest {
         assertEquals(120, budget.fps(0));
         assertEquals(91, budget.fps(29));
         assertEquals(0, budget.fps(30));
+        assertEquals(2, budget.tier()); // 120 is still below the effective 144 FPS target.
+        play(8,144);
         assertEquals(1, budget.tier());
         budget.reset();
         assertEquals(0, budget.samples());
+    }
+
+    @Test void boostPreservesCombatCuesAndAdaptsWithoutAddingACap(@TempDir Path root) throws IOException {
+        config.apply(MOBILE);config.step(GEAR,1);config.step(BADGES,1);config.step(TAB_SIDE,1);
+        config.apply(BOOST);budget.reset();
+        for(var o:java.util.List.of(GEAR,CHUNKS,PROJECTILES,BURSTS,CARTS,BADGES))assertFalse(config.enabled(o),o.name());
+        for(var o:java.util.List.of(PARTICLES,ITEMS,WEATHER,SHADOWS,DROPS,STACKS,STANDS,SOUNDS,CLOUDS,SIGNS,
+                SPAWNERS,DECOR,BEHIND,CROWD,DEBRIS,BLOCKS,MARKS,TAB_SIDE))assertTrue(config.enabled(o),o.name());
+        assertEquals(240,config.get(TARGET));assertEquals(0,config.get(GAME));
+        assertEquals(260,budget.cap(260,true,false));assertEquals(60,budget.cap(60,true,false));
+        for(int i=0;i<10;i++)budget.sample(60,60);
+        assertEquals(1,budget.tier());
+        for(int i=0;i<3;i++)budget.sample(150,260);
+        assertEquals(2,budget.tier());
+        for(int i=0;i<8;i++)budget.sample(240,260);
+        assertEquals(1,budget.tier());
+        var path=root.resolve("old.properties");Files.writeString(path,"TARGET=90\nPROJECTILES=1\n");
+        var saved=Settings.load(path);assertEquals(90,saved.get(TARGET));assertTrue(saved.enabled(PROJECTILES));
     }
 
     @Test void presetsRoundTripAndCorruptValuesFallBack(@TempDir Path root) throws IOException {

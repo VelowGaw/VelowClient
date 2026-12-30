@@ -36,12 +36,16 @@ class ReleaseEvidenceTest(unittest.TestCase):
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:
+                file.write('HUD settings, independent resize, Overworld conversion and graphical keys passed\n')
+                file.write('Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed\n')
                 file.write('Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed\n')
                 if mc == '26.3':
                     file.write('Native debris UI, queue counts, close range and tick reset passed\n')
             (game / 'pair/host.txt').write_text('host saw VelowGuest in TAB and nametag without relay\n')
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
+                            'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             scenes = []
@@ -169,7 +173,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(0, native['peer_clients'])
         self.assertEqual({'STACKS=0', 'STACKS=1'}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(30, native['screenshots'])
+        self.assertEqual(38, native['screenshots'])
 
     def test_both_menu_reports_are_required_for_every_engine(self):
         for mc in RELEASE_TARGETS:
@@ -200,7 +204,8 @@ class ReleaseEvidenceTest(unittest.TestCase):
 
     def test_new_ui_and_module_evidence_are_required_on_every_engine(self):
         for mc in RELEASE_TARGETS:
-            for picture in ('home', 'modules', 'hud-editor', 'hud'):
+            for picture in ('home', 'modules', 'hud-editor', 'hud', 'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer'):
                 file = self.game(mc) / f'{picture}.png'
                 original = file.read_bytes()
                 file.write_bytes(b'not captured')
@@ -213,6 +218,16 @@ class ReleaseEvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '2.0 module'):
                 collect(self.root)
             file.write_text(original)
+
+    def test_sidebar_and_hud_production_markers_are_required(self):
+        for mc in RELEASE_TARGETS:
+            path = self.game(mc) / 'world-check.txt'
+            original = path.read_text()
+            for marker, error in [('independent resize', 'HUD settings'), ('adaptive 240 FPS Boost', 'Boost, sidebar')]:
+                path.write_text(original.replace(marker, ''))
+                with self.assertRaisesRegex(ValueError, error):
+                    collect(self.root)
+                path.write_text(original)
 
     def test_hud_sampler_and_daylight_evidence_are_required_on_every_engine(self):
         for mc in RELEASE_TARGETS:

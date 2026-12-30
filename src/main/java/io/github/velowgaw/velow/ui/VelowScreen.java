@@ -23,7 +23,7 @@ import static io.github.velowgaw.velow.ui.Panel.*;
 /** Shared lightweight workspace. No decorative VFX, background blur or menu shaders. */
 public final class VelowScreen extends ScreenBase {
     private enum Page {
-        RENDER(0), OPTIMIZER(14), WORLD(5), PLAYERS(2), FRAMES(1), PROFILES(9), APPEARANCE(4), MONITOR(3);
+        RENDER(0), OPTIMIZER(14), WORLD(5), PLAYERS(2), FRAMES(1), MODULE(10), HUD(3), PRESET(9), APPEARANCE(4), MONITOR(8);
         final int icon;
         Page(int icon) { this.icon = icon; }
     }
@@ -81,15 +81,19 @@ public final class VelowScreen extends ScreenBase {
         int nav = layout.navStride();
         for (Page p : Page.values()) {
             String name = title(p);
+            String caption=p==Page.APPEARANCE && titleWidth(name)>rail-(nav>=21?44:28)?tr("appearance.short"):name;
             addDrawableChild(new Action(l + 8, layout.navY(p.ordinal()), rail - 16, nav - 2, name,
                     (g,x,y,b,a,over) -> {
                         var c = palette();
                         if (p == page || over) box(g,x,y,b,a,p == page ? blend(c.sidebar,c.accent,.16f) : c.hover);
                         if (p == page) g.fill(x,y + 4,x + 2,y + a - 4,c.accent);
                         if (a >= 19) icon(g,p.icon,x + 8,y + (a - 11) / 2,11);
-                        fitHeading(g,name,x + (a >= 19 ? 25 : 8),y + (a - 8) / 2,b - (a >= 19 ? 28 : 12),p == page ? c.text : c.muted);
+                        fitHeading(g,caption,x + (a >= 19 ? 25 : 8),y + (a - 8) / 2,b - (a >= 19 ? 28 : 12),p == page ? c.text : c.muted);
                     }, () -> {
-                        if ((p != page || !query.isEmpty()) && !motion.closing()) {
+                        if(motion.closing())return;
+                        if(p==Page.MODULE){client.setScreen(new HubScreen(this));return;}
+                        if(p==Page.HUD){client.setScreen(new HudEditorScreen(this));return;}
+                        if (p != page || !query.isEmpty()) {
                             motion.select(p.ordinal(),System.nanoTime()); page = p; scroll = 0;
                             query = ""; searchFocused = false; clearAndInit();
                         }
@@ -100,9 +104,6 @@ public final class VelowScreen extends ScreenBase {
                     if (over) box(g,x,y,b,a,palette().hover);
                     icon(g,12,x + 5,y + 5,10);
                 },this::close));
-        addDrawableChild(new Action(layout.modulesX(),t + h - 23,layout.modulesWidth(),20,tr("modules"),
-                (g,x,y,b,a,over) -> fitHeading(g,tr("modules"),x+2,y+6,b-4,over?palette().text:blend(palette().accent,palette().text,.42f)),
-                () -> client.setScreen(new HubScreen(this))));
         String searchHint = tr("search"), focusedQuery = query + "|";
         searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,searchHint,
                 (g,x,y,b,a,over) -> {
@@ -126,8 +127,9 @@ public final class VelowScreen extends ScreenBase {
                         LOOK.uiScale() == Appearance.MAX_UI_SCALE ? palette().border : over ? palette().text : palette().muted),
                 () -> resizeMenu(LOOK.uiScale() + 10)));
         larger.active = LOOK.uiScale() < Appearance.MAX_UI_SCALE;
+        String reset=labelWidth(tr("reset"))>78?tr("reset.short"):tr("reset");
         addDrawableChild(new Action(l + w - 96,t + h - 23,84,20,tr("reset"),
-                (g,x,y,b,a,over) -> fit(g,tr("reset"),x + 3,y + 6,b - 6,over ? palette().text : palette().muted),
+                (g,x,y,b,a,over) -> center(g,reset,x+b/2,y+a/2,over ? palette().text : palette().muted),
                 () -> {
                     // Reset never silently opts a player back into badge sharing.
                     SETTINGS.apply(Profile.VANILLA); LOOK.reset();
@@ -141,7 +143,7 @@ public final class VelowScreen extends ScreenBase {
             case WORLD -> options(Option.CLOUDS,Option.SIGNS,Option.SPAWNERS,Option.BLOCKS,Option.DECOR,Option.BEHIND);
             case PLAYERS -> options(Option.CROWD,Option.GEAR,Option.MARKS,Option.BADGES,Option.NAMETAG_SIDE,Option.TAB_SIDE);
             case FRAMES -> options(Option.TARGET,Option.GAME,Option.MENU,Option.BACKGROUND);
-            case PROFILES -> profiles();
+            case PRESET -> profiles();
             case APPEARANCE -> appearance();
             case MONITOR -> { rowCount = 0; stride = 1; }
         }
@@ -294,11 +296,13 @@ public final class VelowScreen extends ScreenBase {
         box(g,l,t,w,h,c.background);
         box(g,l,t,rail,h,c.sidebar);
         g.fill(l + rail,t,l + rail + 1,t + h,c.border);
-        logo(g,l + 12,t + 13,22);
-        if (rail > 100) { heading(g,"VelowClient",l + 40,t + 15); mono(g,"2.0",l + 40,t + 30,c.muted); }
-        else { heading(g,"Velow",l + 38,t + 14); mono(g,"2.0",l + 38,t + 28,c.muted); }
-        label(g,tr("category.performance"),l + 12,layout.navTop() - 12,c.muted);
-        label(g,tr("category.system"),l + 12,layout.navY(6) - 12,c.muted);
+        logo(g,l+12,t+(layout.categories()?13:6),22);
+        heading(g,rail>100?"VelowClient":"Velow",l+40,t+(layout.categories()?15:13));
+        if(layout.categories()){
+            mono(g,"2.0",l+40,t+30,c.muted);
+            label(g,tr("category.performance"),l+12,layout.navTop()-13,c.muted);
+            label(g,tr("category.system"),l+12,layout.navY(Page.APPEARANCE.ordinal())-13,c.muted);
+        }
         fitHeading(g,pageTitle,layout.body() + 1,t + 13,
                 layout.wideHeader() ? layout.searchX() - layout.body() - 10 : layout.content() - 30,c.text);
         if (layout.wideHeader()) fit(g,pageSummary,layout.body() + 1,t + 38,layout.content() - 8,c.muted);

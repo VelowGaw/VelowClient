@@ -41,6 +41,7 @@ replacements = {
     '.options.forwardKey': '.options.keyUp', '.options.leftKey': '.options.keyLeft',
     '.options.backKey': '.options.keyDown', '.options.rightKey': '.options.keyRight',
     '.options.sprintKey': '.options.keySprint', '.options.sneakKey': '.options.keyShift',
+    '.options.jumpKey': '.options.keyJump', '.getRegistryKey().getValue()': '.dimension().identifier()',
     '.crosshairTarget': '.hitResult', '.getEyePos()': '.getEyePosition()', '.getPos()': '.getLocation()',
     '.isSneaking()': '.isShiftKeyDown()', '.isTouchingWater()': '.isInWater()',
     '.getHungerManager()': '.getFoodData()', '.getAbilities().allowFlying': '.getAbilities().mayfly',

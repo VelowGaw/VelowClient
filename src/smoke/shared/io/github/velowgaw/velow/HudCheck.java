@@ -1,0 +1,152 @@
+package io.github.velowgaw.velow;
+
+import io.github.velowgaw.velow.modules.CoordinateSettings;
+import io.github.velowgaw.velow.modules.Modules;
+import io.github.velowgaw.velow.modules.Modules.Feature;
+import io.github.velowgaw.velow.modules.Modules.Cape;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.function.Consumer;
+import javax.imageio.ImageIO;
+
+/** Drives production controls, checks the saved file, then inspects the real game framebuffer. */
+public final class HudCheck {
+    public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
+    public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
+    private int ui,world,navigation;
+    private boolean coordinates,keys;
+    private static Modules saved(){
+        try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
+        catch(IOException e){throw new UncheckedIOException(e);}
+    }
+    public boolean home(int ticks,Consumer<String> click,Consumer<String> capture){
+        switch(ticks){
+            case 6 -> capture.accept("home.png");
+            case 7 -> click.accept("Cosmetics");
+            case 8 -> {
+                click.accept("Aurora");
+                if(ClientTools.OPTIONS.cape()!=Cape.VANILLA)throw new AssertionError("Preview equipped a cape");
+            }
+            case 9 -> {
+                click.accept("Equip");
+                if(saved().cape()!=Cape.AURORA)throw new AssertionError("Cape preference missing");
+            }
+            case 14 -> capture.accept("cosmetics.png");
+            case 15 -> {
+                click.accept("Restore Minecraft cape");
+                if(saved().cape()!=Cape.VANILLA)throw new AssertionError("Cape not restored");
+                click.accept("Close");
+            }
+            case 16 -> click.accept("Mods");
+            case 21 -> capture.accept("mods.png");
+            case 22 -> click.accept("Close");
+        }
+        return ticks>=24;
+    }
+    public boolean sidebar(Consumer<String> click,Consumer<String> press,Consumer<String> capture,java.util.function.ToIntFunction<String> y){
+        switch(++navigation){
+            case 1 -> {
+                if(!(y.applyAsInt("Frame rate")<y.applyAsInt("Module") && y.applyAsInt("Module")<y.applyAsInt("HUD")
+                        && y.applyAsInt("HUD")<y.applyAsInt("Preset") && y.applyAsInt("Preset")<y.applyAsInt("Appearance")))
+                    throw new AssertionError("Sidebar order");
+                click.accept("HUD");press.accept("Done");click.accept("Preset");
+            }
+            case 7 -> {
+                click.accept("FPS Boost");
+                try{
+                    var s=Settings.load(Path.of("config/velowclient.properties"));
+                    if(!s.matches(Settings.Profile.BOOST) || s.get(Settings.Option.TARGET)!=240 || s.get(Settings.Option.GAME)!=0
+                            || VelowClient.BUDGET.cap(260,true,false)!=260 || VelowClient.BUDGET.cap(60,true,false)!=60)
+                        throw new AssertionError("Adaptive Boost or gameplay cap");
+                    for(var o:new Settings.Option[]{Settings.Option.CARTS,Settings.Option.GEAR,Settings.Option.CHUNKS,Settings.Option.PROJECTILES,Settings.Option.BURSTS})
+                        if(s.enabled(o))throw new AssertionError("PvP cue changed: "+o);
+                }catch(IOException e){throw new UncheckedIOException(e);}
+            }
+            case 12 -> capture.accept("fps-boost.png");
+            case 13 -> click.accept("Frame rate");
+            case 20 -> capture.accept("adaptive-fps.png");
+            case 21 -> click.accept("Optimizer");
+            case 28 -> capture.accept("boost-optimizer.png");
+            case 29 -> {click.accept("Reset Defaults");click.accept("Module");}
+        }
+        return navigation>=29;
+    }
+    public static void cape(java.util.function.Supplier<Object> texture){
+        Object original=texture.get();
+        for(var cape:Cape.values())if(cape!=Cape.VANILLA){
+            ClientTools.OPTIONS.cape(cape);
+            if(!("velowclient:"+cape.path).equals(String.valueOf(texture.get())))throw new AssertionError("Missing local cape "+cape);
+        }
+        ClientTools.OPTIONS.cape(Cape.VANILLA);
+        if(!java.util.Objects.equals(original,texture.get()))throw new AssertionError("Original cape lost");
+    }
+    public void settings(Feature feature,Consumer<String> click,Consumer<String> type,Consumer<String> capture){
+        boolean xyz=feature==Feature.COORDINATES;
+        if(!xyz && feature!=Feature.KEYSTROKES)throw new AssertionError("Wrong HUD settings page");
+        if(++ui==1){
+            if(xyz){
+                click.accept("Format · Compact");click.accept("Dimension");click.accept("Portal XZ");
+                click.accept("Axis colors");click.accept("Decrease background opacity");
+                var c=saved().coordinates();
+                if(c.mode()!=CoordinateSettings.Mode.DETAILED || !c.dimension() || !c.portal() || !c.axes() || c.opacity()!=205)
+                    throw new AssertionError("Coordinate settings did not persist");
+                coordinates=true;
+            }else{
+                click.accept("Larger keys");click.accept("More key spacing");click.accept("Spacebar");
+                click.accept("Reset this module");
+                var defaults=saved().keys();
+                if(defaults.size()!=22 || defaults.gap()!=2 || !defaults.space())throw new AssertionError("Key reset");
+                click.accept("Larger keys");click.accept("Released");type.accept("304463");click.accept("Apply color · Released");
+                var m=saved();var k=m.keys();
+                if(k.size()!=24 || k.normal()!=0x304463 || !k.mouse() || !k.space() || m.enabled(feature) || !m.coordinates().portal())
+                    throw new AssertionError("Key appearance, consent or coordinate preference changed");
+                keys=true;
+            }
+        }
+        if(ui==5)capture.accept(xyz?"coordinates-settings.png":"keys-settings.png");
+        if(ui==6){
+            ui=0;click.accept("Close");
+            if(!xyz){
+                click.accept("Keystrokes");
+                ClientTools.OPTIONS.position(feature,new Modules.Position(0,750));
+            }
+        }
+    }
+    public static void resized(){
+        var m=saved();
+        if(m.panelScale(Feature.FPS)!=120 || m.panelScale(Feature.COORDINATES)!=100 || m.scale()!=100 || !m.grid() || !m.snap())
+            throw new AssertionError("Editor resize, grid or snap did not persist independently");
+    }
+    public boolean gameplay(Consumer<String> capture){
+        var options=ClientTools.OPTIONS;
+        if(!coordinates || !keys)throw new AssertionError("HUD settings not tested");
+        if(++world==1){
+            options.disableAll();
+            options.set(Feature.FPS,true);options.set(Feature.COORDINATES,true);options.set(Feature.KEYSTROKES,true);
+            options.position(Feature.COORDINATES,new Modules.Position(25,45));
+            options.position(Feature.KEYSTROKES,new Modules.Position(25,825));
+            options.position(Feature.FPS,new Modules.Position(970,850));
+        }
+        if(world==12){
+            var data=ClientTools.lines(Feature.COORDINATES);
+            if(data.length!=5 || !data[3].equals("Overworld") || !data[4].startsWith("Nether  X "))
+                throw new AssertionError("No Overworld coordinates or Nether target: "+java.util.Arrays.toString(data));
+            capture.accept("hud-layout.png");
+        }
+        if(world==16)for(var f:Feature.values())if(f.hud())options.set(f,true);
+        if(world==24)verifyPixels();
+        return world>=24;
+    }
+    private static void verifyPixels(){
+        try{
+            var image=ImageIO.read(Path.of("hud-layout.png").toFile());int keys=0,axis=0;
+            for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth()/2;x++){
+                int rgb=image.getRGB(x,y)&0xffffff;
+                if(rgb==0x304463)keys++;
+                if(rgb==0xff9393 || rgb==0x95e5ad || rgb==0x91bcff)axis++;
+            }
+            if(keys<500 || axis<12)throw new AssertionError("Graphical keys/axes missing: "+keys+"/"+axis);
+        }catch(IOException e){throw new UncheckedIOException(e);}
+    }
+}

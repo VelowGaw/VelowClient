@@ -6,7 +6,7 @@ VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimi
 
 Menu memakai [Poppins](src/main/resources/assets/velowclient/font/poppins-ofl.txt) bawaan: Regular untuk deskripsi, Medium untuk angka dan SemiBold untuk judul. [Galeri dalam game: menu, modul, HUD, zoom, crosshair dan optimizer](docs/2.0/poppins/README.md).
 
-![Menu utama VelowClient 2.0 dari uji JAR produksi 26.3](docs/2.0/poppins/home.png)
+**Right Shift** → **Modul** membuka daftar fitur. **HUD** membuka editor dengan kisi, garis bantu, snap dan ukuran tiap panel. Menu utama juga menyediakan daftar mod Fabric dan empat jubah yang hanya terlihat di perangkat sendiri. Galeri di atas berasal dari build sebelumnya.
 
 ## Fokus optimasi 2.0
 
@@ -17,7 +17,7 @@ Menu memakai [Poppins](src/main/resources/assets/velowclient/font/poppins-ofl.tx
 | CPU render | Jalur cepat fitur mati, lebih sedikit callback sementara dan perhitungan yang tidak diperlukan | Sebagian perubahan khusus engine 26.3; bukan pengganti seluruh renderer Minecraft |
 | Lonjakan chunk dan HUD | Budget kerja chunk pada engine yang mendukung; cache HUD, tanpa blur/post-processing dekoratif | Pacing chunk belum tersedia pada 1.21.11/26.3; keystrokes mengikuti tick, HUD lain maksimal 5 Hz |
 
-**Optimasi awalnya mati** agar pilihan lama dan tampilan Vanilla tetap dihormati. **Boost** tidak membatasi FPS bermain; **Balanced** menargetkan adaptasi 60 FPS, bukan memaksa cap 60. **Mobile** membatasi gameplay 45 FPS dan **Battery** 30 FPS untuk hemat daya—batas ini bukan bukti FPS meningkat. Profil tidak menyalakan modul gameplay/chat.
+**Preset → FPS Boost** memasang target Adaptive FPS 240 dan mengikuti batas Minecraft yang lebih rendah. Velow tidak menambah batas FPS bermain. Perlengkapan, proyektil, TNT, kilatan ledakan dan waktu pemuatan terrain tetap seperti semula untuk PvP. Balanced menargetkan 60 FPS. Mobile dan Battery membatasi gameplay pada 45 dan 30 FPS. Optimasi awalnya mati dan pilihan lama tetap tersimpan sampai preset dipilih. Modul gameplay dan chat tetap opsional.
 
 **Stabilitas frame:** setelah laporan lag di 1.6, penstabil FPS kini mendeteksi frame lambat berulang meski FPS rata-rata tinggi. Monitor menampilkan p50/p95/p99. Opsi tumpukan barang ringan membatasi tampilan tumpukan biasa yang diam di luar enam blok menjadi dua model. Jumlah barang sebenarnya tetap. Opsi ini mati pada berkas lama dan aktif saat memilih Boost, Mobile atau Battery. [Progres dan pengujian tersisa](PROGRESS.md) · [Metode ukur](docs/2.0/PERFORMANCE.md). Hasil perangkat fisik masih diperlukan.
 

@@ -23,6 +23,9 @@ for resource in ui.json heading.json mono.json poppins-ofl.txt poppins-regular.t
 done
 if grep -E '^assets/velowclient/font/(plex-|geist-|jakarta-|outfit).*\.ttf$' <<< "$contents"; then exit 1; fi
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
+for cape in velocity aurora ember lunar preview; do
+  grep -Fxq "assets/velowclient/textures/capes/$cape.png" <<< "$contents"
+done
 cmp <(unzip -p "$outer" assets/velowclient/icon.png) <(unzip -p "$outer" assets/velowclient/textures/font/icon.png)
 for mc in "$@"; do
   path="META-INF/jars/VelowClient-${version}+mc${mc}.jar"
@@ -42,12 +45,12 @@ for mc in "$@"; do
     grep -Fq "$field" <<< "$engine" || { echo "$mc: missing $field" >&2; exit 1; }
   done
   contents=$(unzip -Z1 "$jar")
-  if grep -Eiq 'SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|Test.class|astralite|oneclient|fastclient|\.jar$|^assets/' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|HudCheck|Test.class|astralite|oneclient|fastclient|\.jar$|^assets/' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
   fi
   for file in ClientTools FramePressure mixin/ItemCopiesMixin modules/Modules modules/ChatActions modules/ClickWindow DecoratedNames \
-      ui/HomeScreen ui/HubScreen ui/HudOverlay ui/HudEditorScreen; do
+      modules/KeySettings modules/CoordinateSettings mixin/CapeMixin ui/LibraryScreen ui/HomeScreen ui/HubScreen ui/HudOverlay ui/HudEditorScreen; do
     grep -Fxq "io/github/velowgaw/velow/$file.class" <<< "$contents"
   done
   if [[ $mc == 1.21.11 ]]; then

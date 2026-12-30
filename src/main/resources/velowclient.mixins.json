@@ -5,7 +5,7 @@
   "client": [
     "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "ItemCopiesMixin", "WeatherMixin", "ShadowMixin",
     "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin", "KeyboardMixin",
-    "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "HitMarkMixin", "BlockDetailMixin",
+    "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "CapeMixin", "HitMarkMixin", "BlockDetailMixin",
     "PlayerPartsAccess", "BadgeOptionsMixin", "ComfortMixin", "ToggleSneakMixin", "BossHudMixin", "ChatTimeMixin", "MouseInputMixin", "CrosshairMixin", "ScoreboardMixin", "TimeMixin"
   ],
   "injectors": {"defaultRequire": 1}

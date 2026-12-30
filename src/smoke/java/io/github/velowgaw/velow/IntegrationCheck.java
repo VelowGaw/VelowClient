@@ -46,6 +46,7 @@ import java.nio.file.Files;
 /** Separate test mod: run against the public artifact in a production Fabric launch. */
 public final class IntegrationCheck implements ClientModInitializer {
     private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks, zoomSettingsTicks, crosshairSettingsTicks;
+    private final HudCheck hud=new HudCheck();
     private boolean checkedModules, checkedZoomSettings, checkedCrosshairSettings;
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
@@ -94,6 +95,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                         if (worldTicks < 30) return;
                         if (!checkZoom(client)) return;
                         if (!checkCrosshair(client)) return;
+                        if (!hud.gameplay(name->capture(client,name))) return;
                         checkWorld(client);
                         if (!Badges.status().equals("badges.active")) throw new AssertionError("Missing automatic relay join: " + Badges.status());
                         checkBadge(client, true);
@@ -152,7 +154,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                         client.setScreen(pause);
                         checkLauncher(pause);
                         shift(client);
-                        press(client.currentScreen, "Profiles");
+                        press(client.currentScreen, "Preset");
                         press(client.currentScreen, "Mobile");
                     }
                     case 5 -> {
@@ -188,10 +190,9 @@ public final class IntegrationCheck implements ClientModInitializer {
                 // Its toast covers the right TAB badge at 720x480. Only change this test world.
                 client.options.tutorialStep = net.minecraft.client.tutorial.TutorialStep.NONE;
                 openWorldCreator(client);
-            } else if (!creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
+            } else if (!creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.LibraryScreen)) {
                 Screen title=client.currentScreen;
-                if(++homeTicks<6)return;
-                capture(client,"home.png");
+                if(!hud.home(++homeTicks,name->clickModuleControl(client,name),name->capture(client,name)))return;
                 for (var option : Settings.Option.values()) {
                     if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES)) throw new AssertionError("Default: " + option);
                 }
@@ -258,7 +259,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 }
                 if (shown == 65) {
                     press(screen, "Gameplay limit");
-                    press(screen, "Profiles");
+                    press(screen, "Preset");
                 }
                 if (shown == 75) {
                     press(screen, "Battery saver");
@@ -303,7 +304,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                     press(screen, "Monitor");
                 }
                 if (shown == 135) capture(client,"reset.png");
-                if (shown == 136 && !checkedModules) press(screen,"Modules & HUD");
+                if (shown == 136 && !checkedModules && !hud.sidebar(name->clickModuleControl(client,name),name->press(client.currentScreen,name),
+                        name->capture(client,name),name->button(client.currentScreen,name).getY())){shown--;return;}
                 if (shown != 140) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
                 if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
@@ -319,10 +321,15 @@ public final class IntegrationCheck implements ClientModInitializer {
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                     checkHomePreference(hub);
                 }
-                if(moduleTicks==5){capture(client,"modules.png");clickModuleControl(client,"Comfort");clickModuleControl(client,"Settings · Zoom");}
-                if(moduleTicks==6)clickModuleControl(client,"Settings · Crosshair");
-                if(moduleTicks==7)press(hub,"Edit HUD layout");
-                if(moduleTicks==8 && checkedModules)client.currentScreen.close();
+                if(moduleTicks==5){capture(client,"modules.png");clickModuleControl(client,"Settings · Coordinates");}
+                if(moduleTicks==6)clickModuleControl(client,"Settings · Keystrokes");
+                if(moduleTicks==7){clickModuleControl(client,"Comfort");clickModuleControl(client,"Settings · Zoom");}
+                if(moduleTicks==8)clickModuleControl(client,"Settings · Crosshair");
+                if(moduleTicks==9)press(hub,"Edit HUD layout");
+                if(moduleTicks==10 && checkedModules)client.currentScreen.close();
+            } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen page && page.feature().hud()) {
+                hud.settings(page.feature(),name->clickModuleControl(client,name),
+                        text->{for(char letter:text.toCharArray())client.currentScreen.charTyped(letter,0);},name->capture(client,name));
             } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.ModuleSettingsScreen settings
                     && settings.feature()==io.github.velowgaw.velow.modules.Modules.Feature.ZOOM) {
                 if(++zoomSettingsTicks==1) {
@@ -434,6 +441,11 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(feature).equals(after))
                 throw new AssertionError("HUD drag did not persist");
         } catch(IOException e){throw new UncheckedIOException(e);}
+        press(c.currentScreen,"Grid");press(c.currentScreen,"Snap");
+        double rx=after.pixelX(w,80)+77,ry=after.pixelY(h,22)+19;
+        if(!c.currentScreen.mouseClicked(rx,ry,0) || !c.currentScreen.mouseDragged(rx+16,ry+4,0,16,4))
+            throw new AssertionError("FPS resize handle not reachable");
+        c.currentScreen.mouseReleased(rx+16,ry+4,0);HudCheck.resized();
     }
 
     static void createWorld(CreateWorldScreen create) {
@@ -550,6 +562,9 @@ public final class IntegrationCheck implements ClientModInitializer {
         report.append("All opt-in HUD samplers and client daylight passed\n");
         report.append(ZoomCheck.EVIDENCE).append('\n');
         report.append(CrosshairCheck.EVIDENCE).append('\n');
+        report.append(HudCheck.EVIDENCE).append('\n');
+        HudCheck.cape(()->ScenePlayer.cape(client));
+        report.append(HudCheck.MENU).append('\n');
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;
@@ -606,8 +621,18 @@ public final class IntegrationCheck implements ClientModInitializer {
                     .append(tnt).append(", ").append(stands).append(" of 8 each; sounds skipped: ").append(sounds)
                     .append("/8; named drop, nearby smoke, larger XP orb, turned and equipped stands preserved\n");
             int expected = boost ? 1 : 8;
-            if (draws != (boost ? 1 : 128) || spawned != (boost ? 0 : 128) || orbs != expected || tnt != expected
+            if (draws != (boost ? 1 : 128) || spawned != (boost ? 0 : 128) || orbs != expected || tnt != 8
                     || stands != expected || sounds != 8 - expected) throw new AssertionError(report.toString());
+            if(boost){
+                VelowClient.SETTINGS.step(Settings.Option.CARTS,1);Optimizer.beginFrame();int grouped=0;
+                for(int i=0;i<8;i++){
+                    var block=new TntEntity(client.world,eye.x+6,eye.y,eye.z,null);block.setVelocity(0,0,0);
+                    if(dispatcher.shouldRender(block,frustum,eye.x,eye.y,eye.z))grouped++;
+                }
+                if(grouped!=1)throw new AssertionError("Manual cart/TNT optimization failed: "+grouped);
+                VelowClient.SETTINGS.step(Settings.Option.CARTS,1);Optimizer.beginFrame();
+                report.append("Boost kept 8 TNT, manual TNT grouping rendered 1 of 8\n");
+            }
             var distant = client.player.getBlockPos().add(30, 0, 0);
             client.particleManager.addBlockBreakParticles(distant, Blocks.STONE.getDefaultState());
             var table = new EnchantingTableBlockEntity(distant, Blocks.ENCHANTING_TABLE.getDefaultState());

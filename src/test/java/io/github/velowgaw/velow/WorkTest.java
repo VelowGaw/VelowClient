@@ -169,7 +169,7 @@ class WorkTest {
         assertFalse(budget.skipDebris(144));
         assertTrue(budget.skipDebris(37));
         assertFalse(budget.skipDebris(36));
-        for (int n=1; n<=32; n++) budget.frame(75_000_001L + n * 10_000_000L);
+        for (int n=1; n<=80; n++) budget.frame(75_000_001L + n * 4_000_000L);
         budget.beginTick();
         assertEquals(1,budget.workTier());
         assertFalse(budget.skipDebris(324));

@@ -15,12 +15,13 @@ public final class Settings {
         // Presets: balanced, boost, battery, vanilla, mobile. Then valid choices.
         DETAIL(0, 1, 2, 0, 1, 0, 1, 2),
         PARTICLES, ITEMS, WEATHER, SHADOWS,
-        DROPS, STACKS(false), CARTS, STANDS, PROJECTILES(false), SOUNDS,
+        // FPS Boost keeps TNT, every trajectory, explosion flashes, gear and terrain timing intact.
+        DROPS, STACKS(false), CARTS(1,0,1,0,1,0,1), STANDS, PROJECTILES(0,0,1,0,1,0,1), SOUNDS,
         CLOUDS(false), SIGNS, SPAWNERS(false), DECOR(false), BEHIND,
-        CHUNKS, CROWD, BURSTS(false), DEBRIS(false), BLOCKS(false), MARKS(false),
+        CHUNKS(1,0,1,0,1,0,1), CROWD, BURSTS(0,0,1,0,1,0,1), DEBRIS(false), BLOCKS(false), MARKS(false),
         GEAR(0, 0, 0, 0, 0, 0, 1), BADGES(0, 0, 0, 0, 0, 0, 1),
         NAMETAG_SIDE(0, 0, 0, 0, 0, 0, 1), TAB_SIDE(0, 0, 0, 0, 0, 0, 1),
-        TARGET(60, 90, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
+        TARGET(60, 240, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         GAME(0, 0, 30, 0, 45, 0, 30, 45, 60, 75, 90, 120, 144, 165, 240),
         MENU(45, 60, 30, 0, 30, 0, 30, 45, 60),
         BACKGROUND(15, 15, 10, 0, 10, 0, 10, 15, 20, 30);

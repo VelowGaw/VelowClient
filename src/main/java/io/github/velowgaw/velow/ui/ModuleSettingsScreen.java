@@ -16,15 +16,21 @@ public final class ModuleSettingsScreen extends ScreenBase {
     private final Screen parent;
     private final Feature feature;
     private final List<Action> controls=new ArrayList<>();
-    private record Line(String text,int y,int width) {}
+    private record Line(String text,int x,int y,int width) {}
+    private record Swatch(int y,int color) {}
     private final List<Line> lines=new ArrayList<>();
+    private final List<Swatch> swatches=new ArrayList<>();
     private MenuViewport view;
     private int left,top,content,panelHeight;
     private String title,factor,hint,status;
     private String hex="";
+    private String colorKey="";
+    private java.util.function.IntConsumer writeColor;
     private boolean saved=true,colors,editingHex;
 
-    public static boolean supports(Feature feature) { return feature==Feature.ZOOM || feature==Feature.CROSSHAIR; }
+    public static boolean supports(Feature feature) {
+        return feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES;
+    }
     public Feature feature() { return feature; }
     public ModuleSettingsScreen(Screen parent,Feature feature) {
         super(Text.literal("VelowClient Module Settings"));
@@ -33,14 +39,16 @@ public final class ModuleSettingsScreen extends ScreenBase {
     }
     private String tr(String key) { return I18n.translate("velow."+key); }
     @Override protected void init() {
-        clearText();controls.clear();lines.clear();
+        clearText();controls.clear();lines.clear();swatches.clear();
         view=MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
         panelHeight=feature==Feature.ZOOM?214:236;
         content=Math.min(440,view.width()-24);left=(view.width()-content)/2;top=(view.height()-panelHeight)/2;
         title=ClientTools.displayName(feature)+" · "+tr("module.settings");
-        hint=tr(feature==Feature.ZOOM?"zoom.hint":"crosshair.hint");status=tr(saved?"modules.local":"error");
+        hint=tr(feature.key()+".hint");status=tr(saved?"modules.local":"error");
         control(left+content-82,top+10,70,24,tr("close"),true,this::close);
         if(feature==Feature.CROSSHAIR){crosshair();return;}
+        if(feature==Feature.COORDINATES){coordinates();return;}
+        if(feature==Feature.KEYSTROKES){keys();return;}
         factor=tr("zoom.factor")+" · "+ClientTools.OPTIONS.zoomFactor()+"×";
         control(left+content-78,top+44,28,28,"−",tr("zoom.less"),ClientTools.OPTIONS.zoomFactor()>1.5,
                 ()->change(()->ClientTools.OPTIONS.zoomFactor(ClientTools.OPTIONS.zoomFactor()-.5)));
@@ -51,6 +59,53 @@ public final class ModuleSettingsScreen extends ScreenBase {
         control(left+12,top+116,content-24,28,tr("zoom.smooth")+" · "+tr(ClientTools.OPTIONS.zoomSmooth()?"on":"off"),true,
                 ()->change(ClientTools.OPTIONS::toggleZoomSmooth));
         control(left+12,top+150,content-24,26,tr("zoom.reset"),true,()->change(ClientTools.OPTIONS::resetZoom));
+    }
+    private void coordinates(){
+        var c=ClientTools.OPTIONS.coordinates();int cell=(content-28)/2;
+        control(left+12,top+38,cell,23,tr("coordinates.format")+" · "+tr("coordinates."+c.mode().name().toLowerCase(java.util.Locale.ROOT)),true,()->change(c::nextMode));
+        flag("coordinates.axes",1,38,c.axes(),c::toggleAxes);
+        flag("coordinates.dimension",0,66,c.dimension(),c::toggleDimension);
+        flag("coordinates.portal",1,66,c.portal(),c::togglePortal);
+        flag("coordinates.direction",0,94,c.direction(),c::toggleDirection);
+        flag("coordinates.biome",1,94,c.biome(),c::toggleBiome);
+        flag("coordinates.background",0,122,c.background(),c::toggleBackground);
+        number("coordinates.opacity",""+c.opacity(),cell+4,122,cell,c.background() && c.opacity()>0,c.background() && c.opacity()<255,
+                ()->c.opacity(c.opacity()-5),()->c.opacity(c.opacity()+5));
+        tint("coordinates.text",150,c.rgb(),c::rgb);
+        resetHud(c::reset);
+    }
+    private void keys(){
+        var k=ClientTools.OPTIONS.keys();int cell=(content-28)/2;
+        number("keystrokes.size",""+k.size(),38,cell,k.size()>16,k.size()<40,()->k.size(k.size()-2),()->k.size(k.size()+2));
+        number("keystrokes.gap",""+k.gap(),cell+4,38,cell,k.gap()>0,k.gap()<10,()->k.gap(k.gap()-1),()->k.gap(k.gap()+1));
+        flag("keystrokes.mouse",0,66,k.mouse(),k::toggleMouse);
+        flag("keystrokes.space",1,66,k.space(),k::toggleSpace);
+        tint("keystrokes.pressed",94,k.pressed(),k::pressed);
+        tint("keystrokes.normal",122,k.normal(),k::normal);
+        resetHud(k::reset);
+    }
+    private void flag(String key,int column,int y,boolean enabled,Runnable action){
+        int cell=(content-28)/2;
+        control(left+12+column*(cell+4),top+y,cell,23,tr(key)+" · "+tr(enabled?"on":"off"),tr(key),true,()->change(action));
+    }
+    private void resetHud(Runnable action){
+        control(left+12,top+178,content-24,22,tr("hud.reset.module"),true,()->{editingHex=false;change(action);});
+    }
+    private void tint(String key,int y,int rgb,java.util.function.IntConsumer write){
+        boolean focused=editingHex && key.equals(colorKey);
+        String value=focused?hex:String.format(java.util.Locale.ROOT,"%06X",rgb);
+        swatches.add(new Swatch(y,0xff000000|rgb));
+        control(left+40,top+y,content-160,23,tr(key)+" · #"+value,tr(key),true,()->{
+            writeColor=write;colorKey=key;editingHex=true;hex="";clearAndInit();
+        });
+        control(left+content-116,top+y,104,23,tr("crosshair.apply"),tr("crosshair.apply")+" · "+tr(key),focused && hex.length()==6,this::applyHex);
+    }
+    private void applyHex(){
+        if(!editingHex || hex.length()!=6)return;
+        int value=Integer.parseInt(hex,16);
+        if(feature==Feature.CROSSHAIR)ClientTools.OPTIONS.crosshair().rgb(value);
+        else writeColor.accept(value);
+        editingHex=false;change(()->{});
     }
     private void crosshair() {
         var options=ClientTools.OPTIONS.crosshair();int row=content-132;
@@ -76,14 +131,17 @@ public final class ModuleSettingsScreen extends ScreenBase {
             }
             control(left+12,top+146,row,24,tr("crosshair.hex")+" · #"+hex,true,()->{editingHex=true;hex="";clearAndInit();});
             control(left+content-116,top+156,104,18,tr("crosshair.apply"),editingHex && hex.length()==6,
-                    ()->{options.rgb(Integer.parseInt(hex,16));editingHex=false;change(()->{});});
+                    this::applyHex);
         }
         control(left+12,top+178,content-24,22,tr("crosshair.reset"),true,()->{editingHex=false;change(options::reset);});
     }
     private void number(String key,String value,int y,int w,boolean less,boolean more,Runnable lower,Runnable raise) {
-        lines.add(new Line(tr(key)+" · "+value,y+8,w-72));
-        control(left+12+w-64,top+y,28,24,"−",tr(key+".less"),less,()->change(lower));
-        control(left+12+w-28,top+y,28,24,"+",tr(key+".more"),more,()->change(raise));
+        number(key,value,0,y,w,less,more,lower,raise);
+    }
+    private void number(String key,String value,int offset,int y,int w,boolean less,boolean more,Runnable lower,Runnable raise) {
+        lines.add(new Line(tr(key)+" · "+value,16+offset,y+8,w-72));
+        control(left+12+offset+w-64,top+y,28,24,"−",tr(key+".less"),less,()->change(lower));
+        control(left+12+offset+w-28,top+y,28,24,"+",tr(key+".more"),more,()->change(raise));
     }
     private void change(Runnable action) { action.run();saved=ClientTools.save();clearAndInit(); }
     private void control(int x,int y,int w,int h,String label,boolean active,Runnable action) {
@@ -109,11 +167,19 @@ public final class ModuleSettingsScreen extends ScreenBase {
         logo(g,left+12,top+11,20);
         fitHeading(g,title,left+40,top+18,content-132,palette().text);
         if(feature==Feature.ZOOM)fit(g,factor,left+16,top+54,content-112,palette().text);
-        else {
+        else if(feature==Feature.CROSSHAIR){
             box(g,left+content-120,top+62,108,92,palette().background);
             CrosshairPainter.draw(g,ClientTools.OPTIONS.crosshair(),left+content-66,top+108);
-            for(var line:lines)fit(g,line.text(),left+16,top+line.y(),line.width(),palette().text);
+        }else if(feature==Feature.KEYSTROKES){
+            var k=ClientTools.OPTIONS.keys();
+            for(int i=0;i<4;i++){
+                int x=left+content/2-51+i*26;
+                box(g,x,top+150,23,22,k.fill(i==0));
+                titleCenter(g,switch(i){case 0->"W";case 1->"A";case 2->"S";default->"D";},x+11,top+161,k.ink(i==0));
+            }
         }
+        for(var line:lines)fit(g,line.text(),left+line.x(),top+line.y(),line.width(),palette().text);
+        for(var swatch:swatches)box(g,left+12,top+swatch.y(),23,23,swatch.color());
         fit(g,hint,left+12,top+panelHeight-29,content-24,palette().muted);
         fit(g,status,left+12,top+panelHeight-14,content-24,palette().muted);
         for(var b:controls)b.renderMenu(g,(int)view.localX(mx),(int)view.localY(my));
@@ -130,7 +196,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
         if(!editingHex)return false;
         if(key==259 && !hex.isEmpty()){hex=hex.substring(0,hex.length()-1);clearAndInit();}
         if(key==256){editingHex=false;clearAndInit();}
-        if(key==257 && hex.length()==6){ClientTools.OPTIONS.crosshair().rgb(Integer.parseInt(hex,16));editingHex=false;change(()->{});}
+        if(key==257 || key==335)applyHex();
         return true;
     }
     @Override public boolean mouseClicked(double x,double y,int button) {

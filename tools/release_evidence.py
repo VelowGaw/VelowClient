@@ -34,6 +34,8 @@ def collect(root=Path('.')):
         pictures = (('optimizer', 'players', 'players-compact', 'search', 'reset') if native or late else
                      ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
         pictures += ('home', 'modules', 'hud-editor', 'hud', 'zoom-settings')
+        pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods')
+        pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer')
         pictures += CROSSHAIR_PICTURES
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_text() != checksum:
@@ -48,6 +50,10 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing 2.0 module interaction checks')
         if 'All opt-in HUD samplers and client daylight passed' not in world:
             raise ValueError(f'{mc}: missing HUD sampler/daylight checks')
+        if 'HUD settings, independent resize, Overworld conversion and graphical keys passed' not in world:
+            raise ValueError(f'{mc}: missing HUD settings and pixel checks')
+        if 'Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed' not in world:
+            raise ValueError(f'{mc}: missing Boost, sidebar or local cape checks')
         if 'Configurable zoom UI, raw keyboard, render FOV and smooth release passed' not in world:
             raise ValueError(f'{mc}: missing zoom UI/input/renderer checks')
         if 'Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed' not in world:

@@ -4,6 +4,7 @@ import io.github.velowgaw.velow.modules.ChatActions;
 import io.github.velowgaw.velow.modules.ClickWindow;
 import io.github.velowgaw.velow.modules.Modules;
 import io.github.velowgaw.velow.modules.Modules.Feature;
+import io.github.velowgaw.velow.modules.KeySettings;
 import io.github.velowgaw.velow.modules.ZoomState;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -38,6 +39,8 @@ public final class ClientTools {
     private static boolean zoomHeld;
     private static Object connection, world;
     private static int ticks, combo;
+    private static int keyMask;
+    private static String dimensionId;
     private static long lastAttack;
     private static double reach;
     private static boolean attackDown, sneakDown, sneaking, sprintOwned;
@@ -62,6 +65,7 @@ public final class ClientTools {
         });
     }
     public static String[] lines(Feature f) { return LINES.getOrDefault(f,EMPTY); }
+    public static int keyMask() { return keyMask; }
     public static String displayName(Feature f) { return net.minecraft.client.resource.language.I18n.translate("velow.module."+f.key()); }
     /** One eligibility policy for replacing Vanilla and painting the replacement. */
     public static boolean customCrosshair() {
@@ -109,11 +113,13 @@ public final class ClientTools {
         if (handler!=connection || world!=c.world) {
             connection=handler; world=c.world; CHAT.reset(handler); LEFT.clear(); RIGHT.clear(); LINES.clear();
             combo=ticks=0; attackDown=sneakDown=sneaking=sprintOwned=false; warning="";
+            keyMask=0;dimensionId=null;
             clearZoom();
         }
         if(!OPTIONS.enabled(Feature.ZOOM) || c.player==null || c.world==null || c.currentScreen!=null
                 || c.getOverlay()!=null || !c.isWindowFocused() || c.isPaused())clearZoom();
-        if(c.player==null || c.world==null) return;
+        if(c.player==null || c.world==null) {keyMask=0;return;}
+        if(!OPTIONS.enabled(Feature.KEYSTROKES))keyMask=0;
         if(!OPTIONS.anyEnabled()) {
             if(sprintOwned && !c.options.sprintKey.isPressed()) c.player.setSprinting(false);
             sprintOwned=false;warning="";attackDown=false;
@@ -186,7 +192,14 @@ public final class ClientTools {
         var p=c.player;
         switch(f) {
             case FPS -> line(f,c.getCurrentFps()+" FPS");
-            case COORDINATES -> line(f,"XYZ "+p.getBlockX()+" / "+p.getBlockY()+" / "+p.getBlockZ());
+            case COORDINATES -> {
+                var display=OPTIONS.coordinates();
+                if(dimensionId==null)dimensionId=c.world.getRegistryKey().getValue().toString();
+                var data=display.sample(p.getX(),p.getBlockY(),p.getZ(),dimensionId,
+                        display.direction()?p.getHorizontalFacing().asString():"",
+                        display.biome()?c.world.getBiome(p.getBlockPos()).getKey().map(k->k.getValue().getPath()).orElse("--"):"");
+                if(LINES.get(f)!=data)LINES.put(f,data);
+            }
             case DIRECTION -> line(f,p.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT));
             case SPEED -> line(f,decimal(p.getVelocity().horizontalLength()*20)+" m/s");
             case PING -> { var e=c.getNetworkHandler().getPlayerListEntry(p.getUuid()); line(f,e==null?"-- ms":e.getLatency()+" ms"); }
@@ -196,7 +209,14 @@ public final class ClientTools {
             case BIOME -> line(f,c.world.getBiome(p.getBlockPos()).getKey().map(k->k.getValue().getPath().replace('_',' ')).orElse("--"));
             case SERVER -> line(f,c.isInSingleplayer()?"Singleplayer":c.getCurrentServerEntry()==null?"Multiplayer":c.getCurrentServerEntry().name);
             case SATURATION -> line(f,displayName(f)+" "+decimal(p.getHungerManager().getSaturationLevel()));
-            case KEYSTROKES -> line(f,(c.options.forwardKey.isPressed()?"W":"·")+" "+(c.options.leftKey.isPressed()?"A":"·")+" "+(c.options.backKey.isPressed()?"S":"·")+" "+(c.options.rightKey.isPressed()?"D":"·")+(p.isSprinting()?"  SPRINT":""));
+            case KEYSTROKES -> {
+                keyMask=c.currentScreen!=null || !c.isWindowFocused() || c.isPaused()?0:
+                        (c.options.forwardKey.isPressed()?KeySettings.FORWARD:0)|(c.options.leftKey.isPressed()?KeySettings.LEFT:0)
+                        |(c.options.backKey.isPressed()?KeySettings.BACK:0)|(c.options.rightKey.isPressed()?KeySettings.RIGHT:0)
+                        |(c.options.attackKey.isPressed()?KeySettings.ATTACK:0)|(c.options.useKey.isPressed()?KeySettings.USE:0)
+                        |(c.options.jumpKey.isPressed()?KeySettings.JUMP:0)|(p.isSprinting()?KeySettings.SPRINT:0);
+                line(f,(keyMask&KeySettings.SPRINT)!=0?"SPRINT":"WASD");
+            }
             case CPS -> line(f,LEFT.count(now)+" / "+RIGHT.count(now)+" CPS");
             case REACH -> line(f,displayName(f)+" "+decimal(reach)+" m");
             case COMBO -> line(f,displayName(f)+" "+combo);

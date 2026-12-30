@@ -50,6 +50,13 @@ for path,source in sources.items():
             'public static boolean supports(Settings.Option option) { return option != Settings.Option.CHUNKS; }',
         '"category.velowclient"':'category',
     }
+    if name=='CapeMixin':
+        replacements.update({
+            'net.minecraft.client.util.SkinTextures':'net.minecraft.entity.player.SkinTextures',
+            'method="getSkinTextures"':'method="getSkin"',
+            'original.texture(),original.textureUrl(),texture,original.elytraTexture()':
+                'original.body(),new net.minecraft.util.AssetInfo.TextureAssetInfo(texture,texture),original.elytra()',
+        })
     if name=='PlayerDetailMixin':
         # Descriptor substitutions must run before replacing the unqualified class
         # name; otherwise an invalid client/network/PlayerLikeEntity target survives.
