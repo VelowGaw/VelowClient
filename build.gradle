@@ -82,6 +82,8 @@ if (smoke) {
             programArgs.addAll('--width','1280','--height','720')
             runDir.set(project.layout.projectDirectory.dir('run/pair'))
             jvmArgs.add('-Dvelow.peers=host')
+        } else if (!project.hasProperty('menuBenchmark')) {
+            programArgs.addAll('--width','1920','--height','1080')
         }
     }
 }

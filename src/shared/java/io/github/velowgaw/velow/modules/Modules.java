@@ -60,8 +60,14 @@ public final class Modules {
     private final CrosshairSettings crosshair = new CrosshairSettings();
     private final CoordinateSettings coordinates = new CoordinateSettings();
     private final KeySettings keys = new KeySettings();
+    private final EnumMap<Feature,ReadoutSettings> readouts=new EnumMap<>(Feature.class);
 
-    public Modules() { resetPositions(); }
+    public Modules() {
+        resetPositions();
+        for(var f:Feature.values())if(f.hud() && f!=Feature.COORDINATES && f!=Feature.KEYSTROKES)
+            readouts.put(f,new ReadoutSettings(f));
+    }
+    public ReadoutSettings readout(Feature f){return readouts.get(f);}
     public boolean enabled(Feature feature) { return enabled.contains(feature); }
     public boolean anyEnabled() { return !active.isEmpty(); }
     /** Immutable snapshots rebuilt only on a toggle, never on the render/tick hot path. */
@@ -79,7 +85,8 @@ public final class Modules {
     public Position position(Feature feature) { return positions.getOrDefault(feature,ZERO); }
     public void position(Feature feature, Position position) { if (feature.hud()) positions.put(feature,position); }
     public int scale() { return scale; }
-    public void scale(int percent) { scale = clamp(percent,75,150); }
+    public static final int MIN_SCALE=50, MAX_SCALE=150, SCALE_STEP=5;
+    public void scale(int percent) { scale = clamp(percent,MIN_SCALE,MAX_SCALE); }
     public int panelScale(Feature f){return panelScale[f.ordinal()];}
     public void panelScale(Feature f,int percent){if(f.hud())panelScale[f.ordinal()]=(clamp(percent,50,300)+5)/10*10;}
     /** Fit the screen without overwriting the user's requested scale on a smaller window. */
@@ -173,6 +180,7 @@ public final class Modules {
         result.zoomSmooth = "true".equals(p.getProperty("ZOOM_SMOOTH"));
         result.crosshair.load(p);
         result.coordinates.load(p);result.keys.load(p);
+        for(var style:result.readouts.values())style.load(p);
         return result;
     }
     public void save(Path path) throws IOException {
@@ -190,6 +198,7 @@ public final class Modules {
         p.setProperty("ZOOM_FACTOR",""+zoomFactor()); p.setProperty("ZOOM_HOLD",""+zoomHold); p.setProperty("ZOOM_SMOOTH",""+zoomSmooth);
         crosshair.store(p);
         coordinates.store(p);keys.store(p);
+        for(var style:readouts.values())style.store(p);
         Path parent = path.toAbsolutePath().getParent(); Files.createDirectories(parent);
         Path tmp = Files.createTempFile(parent,"velow-modules-",".tmp");
         try {

@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
-    private int ui,world,navigation,recordTick;
+    private int ui,world,navigation,recordTick,gallery;
     private boolean coordinates,keys;
     private static Modules saved(){
         try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
@@ -117,6 +117,51 @@ public final class HudCheck {
         var m=saved();
         if(m.panelScale(Feature.FPS)!=120 || m.panelScale(Feature.COORDINATES)!=100 || m.scale()!=100 || !m.grid() || !m.snap())
             throw new AssertionError("Editor resize, grid or snap did not persist independently");
+    }
+    public static void scaleControls(Consumer<String> press){
+        var position=ClientTools.OPTIONS.position(Feature.FPS);
+        for(int i=0;i<11;i++)press.accept("Smaller HUD");
+        if(saved().scale()!=50)throw new AssertionError("Smallest HUD not saved");
+        for(int i=0;i<5;i++)press.accept("Larger HUD");
+        if(saved().scale()!=75)throw new AssertionError("HUD steps");
+        press.accept("HUD size");
+        if(!position.equals(saved().position(Feature.FPS)))throw new AssertionError("Global resize moved FPS");
+        resized();
+    }
+    /** Compare real HUD renders with identical panel scales, FOV, camera, GUI scale and resolution. */
+    public boolean gallery(Consumer<String> capture,Runnable fullHD,Runnable restore){
+        if(gallery>=58)return true;
+        var o=ClientTools.OPTIONS;
+        switch(++gallery){
+            case 1 -> {
+                fullHD.run();o.disableAll();
+                o.set(Feature.FPS,true);o.set(Feature.COORDINATES,true);o.set(Feature.KEYSTROKES,true);
+                o.position(Feature.COORDINATES,new Modules.Position(22,40));
+                o.position(Feature.KEYSTROKES,new Modules.Position(22,900));
+                o.position(Feature.FPS,new Modules.Position(975,40));
+                o.panelScale(Feature.FPS,100);o.scale(100);
+            }
+            case 16 -> capture.accept("hud-100.png");
+            case 18 -> o.scale(75);
+            case 30 -> capture.accept("hud-75.png");
+            case 32 -> o.scale(50);
+            case 44 -> capture.accept("hud-50.png");
+            case 49 -> {o.scale(100);o.panelScale(Feature.FPS,120);restore.run();}
+            case 57 -> {
+                int previous=0;
+                for(int size:new int[]{50,75,100}){
+                    try{
+                        var image=ImageIO.read(Path.of("hud-"+size+".png").toFile());
+                        if(image.getWidth()!=1920 || image.getHeight()!=1080)throw new AssertionError("Wrong HUD resolution");
+                        int count=0;
+                        for(int x=0;x<420;x++)for(int y=540;y<1080;y++)if((image.getRGB(x,y)&0xffffff)==0x304463)count++;
+                        if(count<1000 || count<=previous*1.45)throw new AssertionError("HUD key area at "+size+"%: "+count+" after "+previous);
+                        System.out.println("Full HD HUD "+size+"%: "+count+" key pixels");previous=count;
+                    }catch(IOException e){throw new UncheckedIOException(e);}
+                }
+            }
+        }
+        return false;
     }
     public boolean gameplay(Consumer<String> capture){
         var options=ClientTools.OPTIONS;

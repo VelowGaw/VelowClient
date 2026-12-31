@@ -17,19 +17,20 @@ public final class HudEditorScreen extends ScreenBase {
     private String hint,scaleText,selection;
     private double dx,dy,startX,startY,anchorX,anchorY;
     private boolean resizing;
-    private int startScale;
+    private int startScale,painted;
+    public int paintedFrames(){return painted;}
     public HudEditorScreen(Screen parent) { super(Text.literal("VelowClient HUD")); this.parent=parent; }
     private String tr(String key) { return I18n.translate("velow.hud."+key); }
     @Override protected void init() {
         clearText();controls.clear();HudOverlay.resetMeasurements();selected=null;
         hint=tr("hint");scaleText=ClientTools.OPTIONS.scale()+"%";
-        int bw=Math.min(60,Math.max(1,(width-12)/4)),start=(width-4*bw-6)/2;
-        toolbar(start,bw,tr("done"),false,this::close);
-        toolbar(start+bw+3,2*bw,tr("reset"),false,()->{ClientTools.OPTIONS.resetPositions();ClientTools.save();});
-        toolbar(start+3*bw+6,bw,tr("size"),true,()->{
-            int n=ClientTools.OPTIONS.scale()+25;ClientTools.OPTIONS.scale(n>150?75:n);
-            scaleText=ClientTools.OPTIONS.scale()+"%";ClientTools.save();
-        });
+        int bar=Math.min(width-24,300),start=(width-bar)/2;
+        int bw=(bar-108)/3,scale=start+bar-100;
+        toolbar(start,bw,tr("done"),tr("done"),this::close);
+        toolbar(start+bw+3,2*bw,tr("reset"),tr("reset"),()->{ClientTools.OPTIONS.resetPositions();ClientTools.save();});
+        toolbar(scale,26,"−",tr("smaller"),()->setScale(ClientTools.OPTIONS.scale()-Modules.SCALE_STEP));
+        toolbar(scale+28,44,null,tr("size"),()->setScale(100));
+        toolbar(scale+74,26,"+",tr("larger"),()->setScale(ClientTools.OPTIONS.scale()+Modules.SCALE_STEP));
         var options=ClientTools.OPTIONS;
         if(options.hud().isEmpty()){
             String choose=tr("empty");
@@ -52,12 +53,16 @@ public final class HudEditorScreen extends ScreenBase {
             pill(g,x+b-33,y+h/2,on);
         },()->{change.run();ClientTools.save();})));
     }
-    private void toolbar(int left,int width,String name,boolean scale,Runnable action) {
-        controls.add(addDrawableChild(new Action(left,4,width,19,name,(g,x,y,w,h,over)->{
-            box(g,x,y,w,h,palette().border);
-            box(g,x+1,y+1,w-2,h-2,over?palette().hover:palette().sidebar);
-            if(scale)monoCenter(g,scaleText,x+w/2,y+h/2,palette().text);
-            else titleCenter(g,name,x+w/2,y+h/2,palette().text);
+    private void setScale(int target){
+        var options=ClientTools.OPTIONS;int previous=options.scale();options.scale(target);
+        if(previous!=options.scale() && !ClientTools.save())options.scale(previous);
+        scaleText=options.scale()+"%";
+    }
+    private void toolbar(int left,int width,String name,String accessible,Runnable action) {
+        controls.add(addDrawableChild(new Action(left,4,width,22,accessible,(g,x,y,w,h,over)->{
+            rounded(g,x,y,w,h,over?palette().hover:palette().sidebar);
+            if(name==null)monoCenter(g,scaleText,x+w/2,y+h/2,palette().accent);
+            else compactTitle(g,name,x+w/2,y+h/2,w-4,palette().text);
         },action)));
     }
     @Override public void render(DrawContext g,int mx,int my,float delta) {
@@ -77,6 +82,7 @@ public final class HudEditorScreen extends ScreenBase {
         if(selected==null)for(var b:controls)b.renderMenu(g,mx,my);
         box(g,0,height-21,width,21,alpha(palette().background,220));
         fit(g,selected==null?hint:selection,8,height-15,width-16,palette().text);
+        painted++;
     }
     @Override public boolean mouseClicked(double x,double y,int button) {
         if(button!=0) return super.mouseClicked(x,y,button);
@@ -91,7 +97,7 @@ public final class HudEditorScreen extends ScreenBase {
             double px=p.pixelX(HudOverlay.extent(width,s,w),w)*s,py=p.pixelY(HudOverlay.extent(height,s,h),h)*s;
             if(x>=px && x<px+w*s && y>=py && y<py+h*s) {
                 selected=f;dx=x-px;dy=y-py;anchorX=px;anchorY=py;startX=x;startY=y;
-                resizing=dx>=w*s-Math.max(8,7*s) && dy>=h*s-Math.max(8,7*s);
+                resizing=dx>=w*s-Math.min(w*s*.45,Math.max(12,8*s)) && dy>=h*s-Math.min(h*s*.6,Math.max(12,8*s));
                 startScale=options.panelScale(f);selection=ClientTools.displayName(f)+"  ·  "+startScale+"%";
                 return true;
             }

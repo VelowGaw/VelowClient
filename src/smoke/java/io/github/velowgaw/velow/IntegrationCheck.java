@@ -100,6 +100,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                         if (worldTicks < 30) return;
                         if (!checkZoom(client)) return;
                         if (!checkCrosshair(client)) return;
+                        if (!hud.gallery(name->capture(client,name),()->client.getWindow().setWindowedSize(1920,1080),()->client.getWindow().setWindowedSize(720,480)))return;
                         if (!hud.gameplay(name->capture(client,name))) return;
                         checkWorld(client);
                         if (!Badges.status().equals("badges.active")) throw new AssertionError("Missing automatic relay join: " + Badges.status());
@@ -201,7 +202,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 for (var option : Settings.Option.values()) {
                     if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES)) throw new AssertionError("Default: " + option);
                 }
-                client.getWindow().setWindowedSize(1280, 720);
+                client.getWindow().setWindowedSize(1920, 1080);
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
                 checkLauncher(title);
                 tap(client, GLFW.GLFW_KEY_LEFT_SHIFT);
@@ -370,8 +371,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                 if(crosshairSettingsTicks==5)capture(client,"crosshair-settings.png");
                 if(crosshairSettingsTicks==6){CrosshairCheck.resetSettings(name->clickModuleControl(client,name));checkedCrosshairSettings=true;clickModuleControl(client,"Close");}
             } else if(client.currentScreen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor) {
-                if(editorTicks==0)checkHudDrag(client);
-                if(++editorTicks==5){capture(client,"hud-editor.png");checkedModules=true;client.currentScreen.close();}
+                if(editorTicks++==0){checkHudDrag(client);HudCheck.scaleControls(name->press(editor,name));return;}
+                if(editor.paintedFrames()>=4){capture(client,"hud-editor.png");checkedModules=true;client.currentScreen.close();}
             } else if (!started && client.currentScreen instanceof CreateWorldScreen create) {
                 started = true;
                 createWorld(create);

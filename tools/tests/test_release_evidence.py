@@ -56,7 +56,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
                     file.write('Rendered two TAB badges and one remote nametag: 142 / 71 pixels\n')
                 (game / (role + '.png')).write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
-                            'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
+                            'hud-layout', 'hud-50', 'hud-75', 'hud-100', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
                             'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
@@ -194,15 +194,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 collect(self.root)
             file.write_text(original)
 
-    def test_native_coverage_never_claims_legacy_peers_or_scenes(self):
-        for path in (self.game('26.3') / 'pair').rglob('*.txt'):
-            path.unlink()
+    def test_new_engines_require_both_peers_and_do_not_claim_terrain(self):
         native = collect(self.root)['engines'][-1]
         self.assertEqual(25, native['java'])
-        self.assertEqual(0, native['peer_clients'])
+        self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(39, native['screenshots'])
+        self.assertEqual(44, native['screenshots'])
+        for mc in ('1.21.11','26.3'):
+            for name in ('pair/host.txt','pair/guest/guest.txt'):
+                path = self.game(mc) / name
+                saved = path.read_text()
+                path.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    collect(self.root)
+                path.write_text(saved)
 
     def test_both_menu_reports_are_required_for_every_engine(self):
         for mc in RELEASE_TARGETS:
@@ -217,12 +223,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
                         collect(self.root)
                     file.write_text(original)
 
-    def test_late_engine_has_no_invented_comparison_or_peer_coverage(self):
+    def test_late_engine_has_peers_without_an_invented_baseline(self):
         game = self.game('1.21.11')
         for label in ('baseline', 'current'):
             (game / f'menu-{label}.json').unlink()
         late = collect(self.root)['engines'][3]
-        self.assertEqual(0, late['peer_clients'])
+        self.assertEqual(2, late['peer_clients'])
         self.assertIsNone(late['menu_benchmark'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(late['scenes']))
         self.assertFalse(late['terrain_verified'])
@@ -234,7 +240,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def test_new_ui_and_module_evidence_are_required_on_every_engine(self):
         for mc in RELEASE_TARGETS:
             for picture in ('home', 'modules', 'hud-editor', 'hud', 'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
-                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready'):
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'hud-50', 'hud-75', 'hud-100'):
                 file = self.game(mc) / f'{picture}.png'
                 original = file.read_bytes()
                 file.write_bytes(b'not captured')

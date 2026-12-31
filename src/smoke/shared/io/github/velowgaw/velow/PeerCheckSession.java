@@ -14,7 +14,8 @@ final class PeerCheckSession {
     final String role=host?"host":"guest", target=host?"VelowGuest":"Player123";
     final String picture=role+".png";
     private Process guest;
-    private boolean captured,found;
+    private boolean captured;
+    private volatile boolean found;
     private int settled,ticks;
 
     boolean started(){return guest!=null;}

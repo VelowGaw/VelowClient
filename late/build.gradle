@@ -59,6 +59,11 @@ tasks.register('testPort',net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     programArgs.addAll('--username','Player123','--accessToken','0','--version','1.21.11')
     jvmArgs.addAll('-Xmx2G')
     jvmArgs.add('-Dvelow.testJar='+testedJar)
+    if(project.hasProperty('peers')) {
+        runDir.set(project.layout.projectDirectory.dir('run/pair'))
+        jvmArgs.addAll('-Dvelow.peers=host','-Dvelow.expected=1.21.11')
+        programArgs.addAll('--width','1280','--height','720')
+    } else programArgs.addAll('--width','1920','--height','1080')
 }
 processResources {
     inputs.property('version',props.mod_version)

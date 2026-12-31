@@ -9,6 +9,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HudPreferencesTest {
     @TempDir Path dir;
+    @Test void smallGlobalScalePersistsIndependentlyOfPanelAndPosition() throws Exception {
+        var options=new Modules();var file=dir.resolve("sizes");
+        options.panelScale(FPS,120);options.position(FPS,new Modules.Position(750,200));
+        for(int global:new int[]{50,55,75,95,100,125,150}){
+            options.scale(global);options.save(file);var restored=Modules.load(file);
+            assertEquals(global,restored.scale());assertEquals(120,restored.panelScale(FPS));
+            assertEquals(1.2f*global/100,restored.renderScale(FPS,960,540,80,22),.0001f);
+            assertEquals(global/100f,restored.renderScale(COORDINATES,960,540,80,22),.0001f);
+            assertEquals(options.position(FPS),restored.position(FPS));assertFalse(restored.anyEnabled());
+        }
+        options.scale(Integer.MIN_VALUE);assertEquals(50,options.scale());
+        options.scale(Integer.MAX_VALUE);assertEquals(150,options.scale());
+    }
     @Test void portalHintsFloorNegativeCoordinatesAndTrackFractionalMovement(){
         var c=new CoordinateSettings();c.toggleDimension();c.togglePortal();
         var first=c.sample(-.25,61,-8.1,"minecraft:overworld","","");

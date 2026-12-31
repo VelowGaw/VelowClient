@@ -46,6 +46,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size() != 1)
             throw new AssertionError("Expected only the matching 26.3 engine from the universal JAR");
         if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
+        if(System.getProperty("velow.peers")!=null){new PeerCheck().start();return;}
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("velowtest","stack_scene"),(g,delta)->{
@@ -67,7 +68,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(!hud.home(++homeTicks,name->clickModuleControl(game,name),name->capture(game,name)))return;
             for (var option : Settings.Option.values()) if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES))
                 throw new AssertionError("Fresh setting: " + option);
-            game.getWindow().setWindowed(1280,720);
+            game.getWindow().setWindowed(1920,1080);
             press(screen,"VelowClient");
             if (!(game.gui.screen() instanceof VelowScreen)) throw new AssertionError("Menu shortcut did not open panel");
             opened = true;
@@ -106,7 +107,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                         || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) throw new AssertionError("Reset defaults");
                 press(screen,"Players"); game.getWindow().setWindowed(720,480);
             }
-            if (shown == 90) capture(game,"players-compact.png");
+            if (shown == 90) {capture(game,"players-compact.png");game.getWindow().setWindowed(1920,1080);}
             if (shown == 91 && !checkedModules && !hud.sidebar(name->clickModuleControl(game,name),name->press(game.gui.screen(),name),
                     name->capture(game,name),name->button(game.gui.screen(),name).getY())){shown--;return;}
             if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
@@ -165,21 +166,19 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(crosshairSettingsTicks==5)capture(game,"crosshair-settings.png");
             if(crosshairSettingsTicks==6){CrosshairCheck.resetSettings(name->clickModuleControl(game,name));checkedCrosshairSettings=true;clickModuleControl(game,"Close");}
         } else if(screen instanceof io.github.velowgaw.velow.ui.HudEditorScreen editor){
-            if(editorTicks==0)checkHudDrag(game);
-            if(++editorTicks==5){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
+            if(editorTicks++==0){checkHudDrag(game);HudCheck.scaleControls(name->press(editor,name));return;}
+            if(editor.paintedFrames()>=4){capture(game,"hud-editor.png");checkedModules=true;editor.onClose();}
         } else if (creating && !started && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
             started = true;
             CreateWorldScreen.openFresh(game,() -> game.gui.setScreen(screen));
         } else if (screen instanceof CreateWorldScreen create) {
-            var ui = create.getUiState();
-            ui.setName("Velow CI"); ui.setSeed("147"); ui.setGenerateStructures(false); ui.setDifficulty(Difficulty.PEACEFUL);
-            ui.setWorldType(ui.getNormalPresetList().stream().filter(t -> t.preset() != null && t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
-            press(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString());
+            createWorld(create);
         } else if (game.level != null && game.player != null && screen == null) {
             if(++worldTicks==5)for(var feature:io.github.velowgaw.velow.modules.Modules.Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
             if(worldTicks>=20 && !checkZoom(game))return;
             if(worldTicks>=20 && !checkCrosshair(game))return;
             if (worldTicks < 40) return;
+            if(!hud.gallery(name->capture(game,name),()->game.getWindow().setWindowed(1920,1080),()->game.getWindow().setWindowed(1280,720)))return;
             if(!checkedWorld && !hud.gameplay(name->capture(game,name)))return;
             if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Module workspace, zoom or crosshair settings not tested");
             if(!checkedWorld){checkWorld(game);capture(game,"hud.png");checkedWorld=true;return;}
@@ -190,9 +189,20 @@ public final class IntegrationCheck implements ClientModInitializer {
             done = true; game.stop();
         }
     }
+    static void createWorld(CreateWorldScreen create){
+        var ui = create.getUiState();
+        ui.setName("Velow CI"); ui.setSeed("147"); ui.setGenerateStructures(false); ui.setDifficulty(Difficulty.PEACEFUL);
+        ui.setWorldType(ui.getNormalPresetList().stream().filter(t -> t.preset() != null && t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
+        press(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString());
+    }
     private boolean stackScene(Minecraft game) {
+        var limiter=game.getFramerateLimitTracker();
+        if(stacks==null)System.out.println("Before active scene: "+limiter.getThrottleReason()+" / "+limiter.getFramerateLimit());
+        limiter.onInputReceived();
         if(stacks==null) {
             game.options.enableVsync().set(false); game.options.framerateLimit().set(260);
+            System.out.println("Active scene: "+limiter.getThrottleReason()+" / "+limiter.getFramerateLimit());
+            if(limiter.getFramerateLimit()!=260)throw new AssertionError("Stack scene is throttled");
             var pos=game.gameRenderer.mainCamera().position().add(game.player.getViewVector(1).scale(8));
             for(int i=0;i<StackRenderScene.ITEMS;i++) {
                 var item=new ItemEntity(game.level,pos.x,pos.y-.3,pos.z,new ItemStack(Items.STONE,64)) {

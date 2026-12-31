@@ -36,6 +36,7 @@ def collect(root=Path('.')):
                      ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
         pictures += ('home', 'modules', 'hud-editor', 'hud', 'zoom-settings')
         pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods')
+        pictures += ('hud-50', 'hud-75', 'hud-100')
         pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready')
         pictures += CROSSHAIR_PICTURES
         game = root / 'evidence' / f'game-{mc}'
@@ -62,7 +63,7 @@ def collect(root=Path('.')):
         if 'Ambient particle density and close/combat safeguards passed' not in world:
             raise ValueError(f'{mc}: missing ambient particle safeguards')
         particles = particle_measurement(game, mc, props['mod_version'], digest)
-        peers = () if native or late else (
+        peers = (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
                 ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay'))
         for file, expected in peers:
@@ -150,7 +151,7 @@ def collect(root=Path('.')):
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
                   'monitor_export': monitor_sample(game, mc, java)}
         if not legacy:
-            engine['coverage'] = 'STACKS, STACKS_REPEAT and BOOST via HUD callbacks; independent peers and terrain pacing pending'
+            engine['coverage'] = 'Two independent clients; STACKS, STACKS_REPEAT and BOOST via HUD callbacks; terrain pacing pending'
         report['engines'].append(engine)
     return report
 
@@ -200,7 +201,7 @@ if __name__ == '__main__':
             values = ' | '.join(f'{off[k]:.3f} → {on[k]:.3f}' for k in ('p50_ms', 'p95_ms', 'p99_ms'))
             summary.append(f'| {engine["minecraft"]} | {values} | {off["allocated_p95_bytes"]} → {on["allocated_p95_bytes"]} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
-                    '1.21.11 and 26.3 measure between HUD callbacks, with independent peers and terrain tests pending. Compare each engine only with itself.',
+                    '1.21.11 and 26.3 measure between HUD callbacks; terrain tests pending. Compare each engine only with itself.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])
     text = '\n'.join(summary) + '\n'
     print(text)

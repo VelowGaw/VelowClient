@@ -38,6 +38,7 @@ public final class SmokeClient implements ClientModInitializer {
         var root=loader.getModContainer("velowclient").orElseThrow();var engine=loader.getModContainer("velowclient_engine").orElseThrow();
         if(!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString()+"-mc.1.21.11")
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size()!=1)throw new AssertionError("Incorrect universal engine selection");
+        if(System.getProperty("velow.peers")!=null){new PeerCheck().start();return;}
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.util.Identifier.of("velowtest","stack_scene"), (g,delta)->{
@@ -55,7 +56,7 @@ public final class SmokeClient implements ClientModInitializer {
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         if(!opened && (s instanceof HomeScreen || s instanceof io.github.velowgaw.velow.ui.LibraryScreen)){
             if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name)))return;
-            c.getWindow().setWindowedSize(1280,720);
+            c.getWindow().setWindowedSize(1920,1080);
             press(s,"VelowClient");opened=true;
         }else if(s instanceof VelowScreen && !creating){
             shown++;
@@ -67,7 +68,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(shown==25)capture(c,"players.png");
             if(shown==30)c.getWindow().setWindowedSize(720,480);
             if(shown==35)capture(c,"players-compact.png");
-            if(shown==40){c.getWindow().setWindowedSize(1280,720);press(s,"Style");}
+            if(shown==40){c.getWindow().setWindowedSize(1920,1080);press(s,"Style");}
             if(shown>=45 && shown<85 && shown%5==0){var theme=Appearance.Theme.values()[(shown-45)/5];press(s,theme.name().substring(0,1)+theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));}
             if(shown>=47 && shown<87 && (shown-47)%5==0)capture(c,"theme-"+VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT)+".png");
             if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
@@ -125,20 +126,18 @@ public final class SmokeClient implements ClientModInitializer {
             if(crosshairSettingsTicks==5)capture(c,"crosshair-settings.png");
             if(crosshairSettingsTicks==6){CrosshairCheck.resetSettings(name->clickModuleControl(c,name));checkedCrosshairSettings=true;clickModuleControl(c,"Close");}
         }else if(s instanceof HudEditorScreen editor){
-            if(editorTicks==0)checkHudDrag(c);
-            if(++editorTicks==5)capture(c,"hud-editor.png");
-            if(editorTicks==10){checkedModules=true;s.close();}
+            if(editorTicks++==0){checkHudDrag(c);HudCheck.scaleControls(name->press(editor,name));return;}
+            if(editor.paintedFrames()>=4){capture(c,"hud-editor.png");checkedModules=true;s.close();}
         }else if(creating && !worldStarted && s instanceof HomeScreen){
-            worldStarted=true;CreateWorldScreen.show(c,()->c.setScreen(s));
+            c.getWindow().setWindowedSize(1280,720);worldStarted=true;CreateWorldScreen.show(c,()->c.setScreen(s));
         }else if(s instanceof CreateWorldScreen create){
-            var creator=create.getWorldCreator();creator.setWorldName("Velow CI");creator.setSeed("147");creator.setGenerateStructures(false);creator.setDifficulty(Difficulty.PEACEFUL);
-            creator.setWorldType(creator.getNormalWorldTypes().stream().filter(t->t.preset()!=null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
-            press(s,Text.translatable("selectWorld.create").getString());
+            createWorld(create);
         }else if(c.world!=null && c.player!=null && s==null){
             if(++worldTicks==5)for(var feature:Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
             if(worldTicks>=20 && !checkZoom(c))return;
             if(worldTicks>=20 && !checkCrosshair(c))return;
             if(worldTicks<40)return;
+            if(!hud.gallery(name->capture(c,name),()->c.getWindow().setWindowedSize(1920,1080),()->c.getWindow().setWindowedSize(1280,720)))return;
             if(!checkedWorld && !hud.gameplay(name->capture(c,name)))return;
             if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Modules, zoom or crosshair settings untested");
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
@@ -148,9 +147,19 @@ public final class SmokeClient implements ClientModInitializer {
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
     }
+    static void createWorld(CreateWorldScreen create){
+        var creator=create.getWorldCreator();creator.setWorldName("Velow CI");creator.setSeed("147");creator.setGenerateStructures(false);creator.setDifficulty(Difficulty.PEACEFUL);
+        creator.setWorldType(creator.getNormalWorldTypes().stream().filter(t->t.preset()!=null && t.preset().matchesKey(WorldPresets.FLAT)).findFirst().orElseThrow());
+        press(create,Text.translatable("selectWorld.create").getString());
+    }
     private boolean stackScene(MinecraftClient c) {
+        var limiter=c.getInactivityFpsLimiter();
+        if(stacks==null)System.out.println("Before active scene: "+limiter.getLimitReason()+" / "+limiter.update());
+        limiter.onInput(); // The unattended 60 s Monitor check can otherwise trip Vanilla's AFK cap.
         if(stacks==null) {
             c.options.getEnableVsync().setValue(false); c.options.getMaxFps().setValue(260);
+            System.out.println("Active scene: "+limiter.getLimitReason()+" / "+limiter.update());
+            if(limiter.update()!=260)throw new AssertionError("Stack scene is throttled");
             var pos=c.gameRenderer.getCamera().getCameraPos().add(c.player.getRotationVec(1).multiply(8));
             for(int i=0;i<StackRenderScene.ITEMS;i++) {
                 var item=new ItemEntity(c.world,pos.x,pos.y-.3,pos.z,new ItemStack(Items.STONE,64)) {

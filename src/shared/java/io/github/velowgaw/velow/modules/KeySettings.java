@@ -22,6 +22,25 @@ public final class KeySettings {
     public int width(){return size*3+gap*2;}
     public int height(){return size*2+gap+(mouse?size+gap:0)+(space?size/2+gap:0);}
     public int fill(boolean down){return 0xff000000|(down?pressed:normal);}
+    /** Key names come from the player's controls, including rebound mouse and jump keys. */
+    public static String label(String id,String localized){
+        return switch(id){
+            case "key.keyboard.unknown", "key.unknown" -> "–";
+            case "key.mouse.left" -> "L";
+            case "key.mouse.right" -> "R";
+            case "key.mouse.middle" -> "M";
+            case "key.keyboard.left.shift" -> "L⇧";
+            case "key.keyboard.right.shift" -> "R⇧";
+            case "key.keyboard.left.control" -> "LC";
+            case "key.keyboard.right.control" -> "RC";
+            case "key.keyboard.space" -> "SP";
+            default -> {
+                String name=localized.strip().toUpperCase(java.util.Locale.ROOT);
+                if(name.isEmpty())yield "–";
+                yield name.codePointCount(0,name.length())>5?name.substring(0,name.offsetByCodePoints(0,5)):name;
+            }
+        };
+    }
     public int ink(boolean down){
         int c=down?pressed:normal;
         return (c>>16)*299+(c>>8&255)*587+(c&255)*114>=140000?0xff101620:0xfff5f8ff;
