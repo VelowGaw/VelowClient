@@ -29,6 +29,8 @@ final class PeerCheckSession {
                 "-Dfabric.addMods="+System.getProperty("fabric.addMods"),"-cp",System.getProperty("java.class.path"),
                 "net.fabricmc.loader.impl.launch.knot.KnotClient","--username",target,"--accessToken","0",
                 "--version",System.getProperty("velow.expected"),"--gameDir",dir.toString(),
+                // At 854px the vanilla chat trust toast can cover both TAB badges on join.
+                "--width","1280","--height","720",
                 "--assetIndex",args.get(args.indexOf("--assetIndex")+1),"--assetsDir",args.get(args.indexOf("--assetsDir")+1),
                 "--quickPlayMultiplayer","127.0.0.1:"+PORT).directory(dir.toFile()).inheritIO().start();
         Runtime.getRuntime().addShutdownHook(new Thread(()->{if(guest.isAlive())guest.destroy();}));
@@ -52,6 +54,7 @@ final class PeerCheckSession {
         try{
             var image=ImageIO.read(Path.of(picture).toFile());
             int w=image.getWidth(),h=image.getHeight();
+            if(w<1280 || h<720)throw new AssertionError("Peer capture too small for the join toast: "+w+"x"+h);
             int rows=0,head=0,tab=0;boolean inLogo=false;
             // The two blue V glyphs occupy separate TAB rows. Require another beside the remote nametag.
             for(int y=0;y<h/2;y++){

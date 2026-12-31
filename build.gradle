@@ -79,6 +79,7 @@ if (smoke) {
             jvmArgs.add('-Dvelow.benchSha256=' + (findProperty('benchSha256') ?: ''))
         }
         if (project.hasProperty('peers')) {
+            programArgs.addAll('--width','1280','--height','720')
             runDir.set(project.layout.projectDirectory.dir('run/pair'))
             jvmArgs.add('-Dvelow.peers=host')
         }
