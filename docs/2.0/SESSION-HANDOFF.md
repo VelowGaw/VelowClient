@@ -4,6 +4,8 @@
 
 ## Arah yang diminta pengguna
 
+- **`bf664cb`** lulus [produksi dan pengujian ulang peer](inter/README.md). Pengguna meminta bukti ukuran HUD yang lebih kecil, jumlah kosmetik dan sisa pekerjaan. Lanjutkan tombol −/+ pada skala global HUD, perbandingan 50/75/100%, pertahankan pegangan tiap panel 50–300%. Foto editor 1.21.4 di run ini benar; pastikan driver menunggu frame yang benar secara konsisten. Selanjutnya uji pembatas idle, kedua versi baru dan koleksi 32 item. Belum ada estimasi tanggal rilis yang didukung data.
+
 - **`7d6deca`**: [galeri Inter](inter/README.md), kelima game menghasilkan bukti layar, tetapi [tes tamu 1.21.1](inter/toast-1.21.1.png) gagal karena toast chat Vanilla menutup logo TAB. Driver kedua proses kini meminta 1280×720, tanpa mengubah peringatan chat atau syarat piksel. Menunggu CI. Perbaiki tangkapan editor HUD yang masih menampilkan Comfort, label kamera, lalu tambah uji peer pada 1.21.11/26.3. Pekerjaan HUD lokal mencakup `ReadoutSettings`, `Readouts`, `KeySettings` dan `Modules`.
 
 - **`7622a2b`**: [foto dari dua proses dan hasil pengukuran Boost](peers/README.md) sudah diperiksa. Lanjutkan UI sesuai revisi terbaru: Inter, tema dasar #0F1115, kartu #161920, aksen aktif #38BDF8, satu sidebar Module/Optimizer/Preset, filter horizontal hanya pada Module, ikon khusus 16×16 dan sakelar kapsul. Pengguna meminta screenshot game nyata. Ada pekerjaan lokal HUD yang harus dipertahankan. Selanjutnya grup tag/kosmetik, versi baru, pengukuran dan kendala di [PROGRESS.md](../../PROGRESS.md).

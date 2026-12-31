@@ -4,6 +4,32 @@ Tangkapan asli Minecraft 1.21.4 dari [GitHub Actions 52879894932](https://github
 
 Original Minecraft 1.21.4 captures from the production JAR on a software renderer. The FPS Boost preset targets adaptive 240 FPS; actual frame rates depend on the scene and hardware.
 
+## Hasil uji ulang / Verified captures
+
+[Produksi 52883824813](https://github.com/VelowGaw/VelowClient/actions/runs/52883824813) · `bf664cb` · [data lengkap](release-evidence.json). Lima game dan pemeriksaan kandidat lulus dengan SHA-256 yang sama, 695 eksekusi JUnit dan 213 screenshot wajib. Tamu 1.21.1 kini memperlihatkan [dua logo TAB dan satu nametag](guest-1.21.1.png), 118 / 96 piksel. All five game launches and the candidate gate passed. The captures below are from this rerun, without edits.
+
+### Cosmetics · 4 jubah lokal / local capes
+
+![Aurora terpasang; Velocity, Ember, Lunar](verified-cosmetics.png)
+
+### Right Shift → HUD
+
+Tarik sudut kanan bawah untuk mengubah ukuran tiap panel 50–300%. Pada foto ini, FPS 120%, skala keseluruhan 100%. Drag a panel's lower-right corner to resize it independently.
+
+![Editor HUD dengan pegangan setiap panel](verified-hud-editor.png)
+
+### Boost · waktu frame dalam ms / frame time in ms
+
+| Minecraft | Median mati → aktif | p95 | p99 |
+|---|---:|---:|---:|
+| 1.20.1 | 11.92 → 8.29 | 14.24 → 10.19 | 15.05 → 12.82 |
+| 1.21.1 | 10.51 → 7.50 | 14.15 → 9.96 | 16.64 → 11.46 |
+| 1.21.4 | 7.28 → 4.96 | 8.96 → 6.45 | 9.46 → 6.73 |
+| 1.21.11 | 32.91 → 33.74 | 37.19 → 36.42 | 38.78 → 38.88 |
+| 26.3 | 33.75 → 33.76 | 35.22 → 35.30 | 38.63 → 35.45 |
+
+256 tumpukan di tempat yang sama, ABBA, 120 interval per kondisi. Angka sekitar 33 ms setelah Monitor perlu diuji ulang karena pembatas AFK. The two newer engines need a repeat with active input after the 60-second Monitor recording. Physical Android and desktop checks remain open.
+
 ## Module
 
 ![Module · Inter, filter dan sakelar](modules.png)
