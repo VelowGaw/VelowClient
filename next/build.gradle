@@ -7,7 +7,10 @@ file('../gradle.properties').withInputStream { rootProps.load(it) }
 group = 'io.github.velowgaw'
 version = "${rootProps.mod_version}+mc26.3"
 base.archivesName = 'VelowClient'
-repositories { mavenCentral() }
+repositories {
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
 
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'

@@ -1,0 +1,2 @@
+host saw VelowGuest in TAB and nametag without relay
+Rendered two TAB badges and one remote nametag: 118 / 42 pixels
