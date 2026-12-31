@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
-    private int ui,world,navigation;
+    private int ui,world,navigation,recordTick;
     private boolean coordinates,keys;
     private static Modules saved(){
         try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
@@ -134,9 +134,35 @@ public final class HudCheck {
                 throw new AssertionError("No Overworld coordinates or Nether target: "+java.util.Arrays.toString(data));
             capture.accept("hud-layout.png");
         }
-        if(world==16)for(var f:Feature.values())if(f.hud())options.set(f,true);
-        if(world==24)verifyPixels();
-        return world>=24;
+        if(world==16)recordTick=1;
+        if(world==17)for(var f:Feature.values())if(f.hud())options.set(f,true);
+        if(world==25)verifyPixels();
+        return world>=25;
+    }
+    public boolean recording(){return recordTick!=0;}
+    /** Real gameplay only: do not inject timestamps, call the sampler, or write a substitute export. */
+    public void record(Runnable open,Runnable back,Consumer<String> press,Consumer<String> click,Consumer<String> capture){
+        var sample=VelowClient.BUDGET.capture();
+        switch(recordTick++){
+            case 1 -> {open.run();press.accept("Preset");press.accept("FPS Boost");press.accept("Monitor");}
+            case 14 -> {
+                click.accept("Record 60 s");
+                if(sample.state()!=FrameCapture.State.RECORDING)throw new AssertionError("Recorder did not start");
+                back.run();
+            }
+            case 15 -> {
+                if(sample.state()==FrameCapture.State.RECORDING){recordTick=15;return;}
+                if(sample.state()!=FrameCapture.State.COMPLETE || sample.seconds()!=60)
+                    throw new AssertionError("Recorder stopped early: "+sample.state()+" after "+sample.seconds());
+                open.run();press.accept("Monitor");
+            }
+            case 27 -> capture.accept("monitor-ready.png");
+            case 29 -> {
+                click.accept("Save frame times");
+                if(sample.state()!=FrameCapture.State.IDLE)throw new AssertionError("Monitor did not save the sample");
+                press.accept("Preset");press.accept("Vanilla");back.run();recordTick=0;
+            }
+        }
     }
     private static void verifyPixels(){
         try{

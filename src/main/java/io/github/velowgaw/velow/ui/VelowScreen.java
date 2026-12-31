@@ -54,6 +54,7 @@ public final class VelowScreen extends ScreenBase {
     private boolean rendered;
     private String version;
     private int versionWidth;
+    private boolean singleLinePreset;
     private Language language;
     private List<net.minecraft.text.OrderedText> tooltipLines;
 
@@ -77,6 +78,7 @@ public final class VelowScreen extends ScreenBase {
         versionWidth = textRenderer.getWidth(numbered(version));
         viewport = MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
         layout = MenuLayout.of(viewport.width(),viewport.height());
+        measurePreset();
         rows.clear();
         controls.clear();
         descriptions.clear();
@@ -277,7 +279,9 @@ public final class VelowScreen extends ScreenBase {
         preset = activeProfile == null ? tr("custom") : title(activeProfile);
         widePreset = " • " + preset;
         wideError = " • " + tr("error");
+        if(layout!=null)measurePreset();
     }
+    private void measurePreset(){singleLinePreset=layout.rail()>100 && labelWidth(saved?widePreset:wideError)<=layout.rail()-27-versionWidth;}
 
     @Override public void render(DrawContext g,int mx,int my,float delta) {
         if (language != Language.getInstance()) clearAndInit();
@@ -322,7 +326,7 @@ public final class VelowScreen extends ScreenBase {
         box(g,l + 7,layout.scaleY() - 1,rail - 14,24,c.border);
         box(g,l + 8,layout.scaleY(),rail - 16,22,c.background);
         g.fill(l + 13,t + h - 22,l + 16,t + h - 19,saved ? c.positive : 0xffedb4a9);
-        if (rail > 100) {
+        if (singleLinePreset) {
             mono(g,version,l + 21,t + h - 22,c.text);
             fit(g,saved ? widePreset : wideError,l + 21 + versionWidth,t + h - 22,rail - 27 - versionWidth,c.muted);
         } else {

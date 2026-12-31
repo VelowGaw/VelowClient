@@ -56,6 +56,11 @@ public final class IntegrationCheck implements ClientModInitializer {
         if (done) return;
         if (++tick > 3600) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
+        if(hud.recording()){
+            hud.record(()->game.gui.setScreen(new VelowScreen(null)),()->game.gui.setScreen(null),
+                    name->press(game.gui.screen(),name),name->clickModuleControl(game,name),name->capture(game,name));
+            return;
+        }
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         var screen = game.gui.screen();
         if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof io.github.velowgaw.velow.ui.LibraryScreen)) {

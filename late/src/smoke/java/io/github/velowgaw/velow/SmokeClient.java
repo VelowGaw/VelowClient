@@ -47,6 +47,11 @@ public final class SmokeClient implements ClientModInitializer {
     private void tick(MinecraftClient c){
         if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
+        if(hud.recording()){
+            hud.record(()->c.setScreen(new VelowScreen(null)),()->c.setScreen(null),
+                    name->press(c.currentScreen,name),name->clickModuleControl(c,name),name->capture(c,name));
+            return;
+        }
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         if(!opened && (s instanceof HomeScreen || s instanceof io.github.velowgaw.velow.ui.LibraryScreen)){
             if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name)))return;

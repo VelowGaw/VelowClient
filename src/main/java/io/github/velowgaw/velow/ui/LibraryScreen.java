@@ -96,8 +96,8 @@ public final class LibraryScreen extends ScreenBase {
         matches=query.isBlank()?mods:mods.stream().filter(m->SettingsSearch.matches(query,m.name(),m.id())).toList();
         rows=(h-114)/32;pages=Math.max(1,(matches.size()+rows-1)/rows);page=Math.min(page,pages-1);
         pageLabel=(page+1)+" / "+pages;note=matches.isEmpty()?tr("search.empty"):matches.size()+" "+tr("mods");
-        String text=editing?query+"|":query.isEmpty()?tr("search"):query;
-        var search=new Action(left+12,top+40,w-24,24,tr("search"),(g,x,y,b,a,over)->{
+        String text=editing?query+"|":query.isEmpty()?tr("mods.search"):query;
+        var search=new Action(left+12,top+40,w-24,24,tr("mods.search"),(g,x,y,b,a,over)->{
             var c=palette();box(g,x,y,b,a,editing?c.accent:c.border);box(g,x+1,y+1,b-2,a-2,c.sidebar);
             fit(g,text,x+8,y+8,b-16,editing?c.text:c.muted);
         },()->{editing=true;clearAndInit();});

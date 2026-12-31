@@ -80,6 +80,11 @@ public final class IntegrationCheck implements ClientModInitializer {
             if (++ticks > 6000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
+            if(hud.recording()){
+                hud.record(()->client.setScreen(new VelowScreen(null)),()->client.setScreen(null),
+                        name->press(client.currentScreen,name),name->clickModuleControl(client,name),name->capture(client,name));
+                return;
+            }
             if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
             // Move before the preceding UI frame, not only after it has already been captured.
             if (client.currentScreen instanceof VelowScreen)

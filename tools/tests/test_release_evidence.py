@@ -34,6 +34,14 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'pair/guest').mkdir(parents=True)
             (game / 'jar.sha256').write_text(checksum)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
+            (game / 'velow-frames').mkdir()
+            frame_export = dict(schema=1, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
+                                hud_hidden=False, hud=['FPS', 'COORDINATES', 'KEYSTROKES'],
+                                options=dict(TARGET=240, GAME=0, PARTICLES=1, STACKS=1, DEBRIS=1, BLOCKS=1,
+                                             GEAR=0, PROJECTILES=0, BURSTS=0, CARTS=0, CHUNKS=0),
+                                elapsed_ns=60_000_000_000, frames=600, raw_ns=[100_000_000] * 600,
+                                median_fps=10, p50_ms=100, p95_ms=100, p99_ms=100)
+            (game / 'velow-frames/frames-test.json').write_text(json.dumps(frame_export))
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:
                 file.write('HUD settings, independent resize, Overworld conversion and graphical keys passed\n')
@@ -45,7 +53,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
                             'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
-                            'fps-boost', 'adaptive-fps', 'boost-optimizer',
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             scenes = []
@@ -173,7 +181,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(0, native['peer_clients'])
         self.assertEqual({'STACKS=0', 'STACKS=1'}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(38, native['screenshots'])
+        self.assertEqual(39, native['screenshots'])
 
     def test_both_menu_reports_are_required_for_every_engine(self):
         for mc in RELEASE_TARGETS:
@@ -205,7 +213,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def test_new_ui_and_module_evidence_are_required_on_every_engine(self):
         for mc in RELEASE_TARGETS:
             for picture in ('home', 'modules', 'hud-editor', 'hud', 'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
-                            'fps-boost', 'adaptive-fps', 'boost-optimizer'):
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready'):
                 file = self.game(mc) / f'{picture}.png'
                 original = file.read_bytes()
                 file.write_bytes(b'not captured')
@@ -218,6 +226,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '2.0 module'):
                 collect(self.root)
             file.write_text(original)
+
+    def test_monitor_requires_a_real_duration_matched_profile_and_recomputed_metrics(self):
+        path = self.game() / 'velow-frames/frames-test.json'
+        clean = json.loads(path.read_text())
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'Monitor export'):
+            collect(self.root)
+        for patch_data in (dict(hud_hidden=True), dict(hud=[]), dict(options={**clean['options'], 'TARGET': 90}),
+                           dict(raw_ns=[True] * 600), dict(frames=123), dict(p99_ms=99), dict(p50_ms=0),
+                           dict(median_fps=11), dict(p95_ms=float('nan')), dict(minecraft='other'),
+                           dict(elapsed_ns=59_900_000_000, frames=599, raw_ns=clean['raw_ns'][:-1]),
+                           dict(elapsed_ns=60_100_000_000, frames=601, raw_ns=clean['raw_ns']+[100_000_000])):
+            path.write_text(json.dumps({**clean, **patch_data}))
+            with self.assertRaisesRegex(ValueError, 'Monitor'):
+                collect(self.root)
 
     def test_sidebar_and_hud_production_markers_are_required(self):
         for mc in RELEASE_TARGETS:

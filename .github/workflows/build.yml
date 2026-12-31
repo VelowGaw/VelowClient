@@ -289,6 +289,8 @@ jobs:
             run/modules.png
             run/hud-editor.png
             run/hud-layout.png
+            run/monitor-ready.png
+            run/velow-frames/*.json
             run/coordinates-settings.png
             run/keys-settings.png
             run/hud.png
@@ -356,6 +358,7 @@ jobs:
           name: game-1.21.11
           path: |
             late/run/*.png
+            late/run/velow-frames/*.json
             late/run/jar.sha256
             late/run/world-check.txt
             late/run/scene.txt
@@ -435,6 +438,7 @@ jobs:
           name: game-26.3
           path: |
             next/run/*.png
+            next/run/velow-frames/*.json
             next/run/jar.sha256
             next/run/world-check.txt
             next/run/scene.txt

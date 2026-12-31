@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 
 from universal import RELEASE_TARGETS, java_level
 from menu_evidence import compare
+from frame_evidence import monitor_sample
 from particle_evidence import measurement as particle_measurement
 
 CROSSHAIR_PICTURES = tuple('crosshair-' + name for name in (
@@ -35,7 +36,7 @@ def collect(root=Path('.')):
                      ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
         pictures += ('home', 'modules', 'hud-editor', 'hud', 'zoom-settings')
         pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods')
-        pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer')
+        pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready')
         pictures += CROSSHAIR_PICTURES
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_text() != checksum:
@@ -126,7 +127,8 @@ def collect(root=Path('.')):
             row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
         engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
-                  'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles}
+                  'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
+                  'monitor_export': monitor_sample(game, mc, java)}
         if not legacy:
             engine['coverage'] = 'STACKS via HUD callbacks only; independent peers and terrain pacing pending'
         report['engines'].append(engine)
