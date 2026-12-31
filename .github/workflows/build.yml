@@ -188,6 +188,7 @@ jobs:
           VERSIONS: ${{ needs.targets.outputs.versions }}
         run: |
           python3 tools/capes.py
+          python3 tools/ui_art.py
           python3 tools/universal.py "$VERSIONS"
           bash tools/verify-release.sh dist $(jq -r '.[]' <<< "$VERSIONS")
           cd dist

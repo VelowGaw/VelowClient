@@ -20,8 +20,8 @@ abstract class KeyboardMixin {
         ClientTools.zoomKey(input,action);
         if(action==0 || !VelowClient.isMenuKey(input) || c.getOverlay()!=null)return;
         var s=c.currentScreen;
-        if(!(s==null || s instanceof VelowScreen || s instanceof HomeScreen || s instanceof TitleScreen || s instanceof GameMenuScreen))return;
+        if(!(s==null || s instanceof VelowScreen || s instanceof HubScreen || s instanceof HomeScreen || s instanceof TitleScreen || s instanceof GameMenuScreen))return;
         ci.cancel();if(action!=1)return;
-        if(s instanceof VelowScreen panel)panel.toggle();else c.setScreen(new VelowScreen(s));
+        if(s instanceof VelowScreen panel)panel.toggle();else if(s instanceof HubScreen hub)hub.dismiss();else c.setScreen(new VelowScreen(s));
     }
 }

@@ -5,7 +5,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 output = Path(sys.argv[1]) / 'io/github/velowgaw/velow/ui'
 output.mkdir(parents=True, exist_ok=True)
-for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'HudEditorScreen', 'ModuleSettingsScreen', 'CrosshairPainter', 'LibraryScreen'):
+for name in ('Panel', 'Workspace', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'HudEditorScreen', 'ModuleSettingsScreen', 'CrosshairPainter', 'LibraryScreen'):
     source = (root / f'src/main/java/io/github/velowgaw/velow/ui/{name}.java').read_text()
     replacements = {
         'net.minecraft.client.MinecraftClient': 'net.minecraft.client.Minecraft',
@@ -65,6 +65,7 @@ for name in ('Panel', 'VelowScreen', 'HubScreen', 'HomeScreen', 'HudOverlay', 'H
         'matrices.scale(scale,scale,1)': 'matrices.scale(scale,scale)',
         'font.wrapLines(': 'font.split(',
         'public void close()': 'public void onClose()', 'this::close': 'this::onClose',
+        'void dismiss(){close();}': 'void dismiss(){onClose();}',
         'public boolean shouldPause()': 'public boolean isPauseScreen()',
         'parent.shouldPause()': 'parent.isPauseScreen()',
         'hasShiftDown()': 'shiftDown()',

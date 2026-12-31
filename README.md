@@ -4,7 +4,7 @@
 
 VelowClient is a **client-side Fabric mod for Minecraft Java** with performance controls, a customizable HUD and opt-in utilities. Version 2.0 is independently implemented and keeps Velow's visual identity; it does not use FastClient's account/telemetry services.
 
-The menu bundles [Poppins](src/main/resources/assets/velowclient/font/poppins-ofl.txt) offline: Regular for descriptions, Medium for counters and SemiBold for headings. [FPS Boost test JAR, in-game gallery and raw timings](docs/2.0/boost-240/README.md) · [Zoom and crosshair gallery](docs/2.0/poppins/README.md).
+The menu bundles [Inter](src/main/resources/assets/velowclient/font/inter-ofl.txt): Regular for descriptions, Medium for counters and SemiBold for headings. **Module**, **Optimizer** and **Preset** share one sidebar. The tabs in Module filter the catalog. [Two real clients: badges and FPS Boost results](docs/2.0/peers/README.md) · [Previous interface](docs/2.0/boost-240/README.md).
 
 **Right Shift** → **Module** opens the utility list. **HUD** opens the layout editor with a grid, alignment guides, snapping and individual panel sizes. The home screen also offers a Fabric mod browser and four local-only capes.
 

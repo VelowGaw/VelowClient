@@ -92,7 +92,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if (shown == 25) capture(game,"optimizer.png");
             if (shown == 30) press(screen,"Players");
             if (shown == 35) capture(game,"players.png");
-            if (shown == 40) press(screen,"Appearance");
+            if (shown == 40) press(screen,"Style");
             if (shown >= 45 && shown < 85 && shown % 5 == 0) {
                 var theme = Appearance.Theme.values()[(shown - 45) / 5];
                 press(screen,theme.name().substring(0,1) + theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));
@@ -125,7 +125,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 checkHomePreference(hub);
             }
             if(moduleTicks==5){capture(game,"modules.png");clickModuleControl(game,"Settings · Coordinates");}
-            if(moduleTicks==6)clickModuleControl(game,"Settings · Keystrokes");
+            if(moduleTicks==6){clickModuleControl(game,"↓");clickModuleControl(game,"Settings · Keystrokes");}
             if(moduleTicks==7){clickModuleControl(game,"Comfort");clickModuleControl(game,"Settings · Zoom");}
             if(moduleTicks==8)clickModuleControl(game,"Settings · Crosshair");
             if(moduleTicks==9)press(hub,"Edit HUD layout");

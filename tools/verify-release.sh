@@ -18,11 +18,12 @@ done
 contents=$(unzip -Z1 "$outer")
 [[ $(grep -c '\.jar$' <<< "$contents") == "$#" ]]
 if grep -Eq '\.class$' <<< "$contents"; then exit 1; fi
-for resource in ui.json heading.json mono.json poppins-ofl.txt poppins-regular.ttf poppins-medium.ttf poppins-semibold.ttf; do
+for resource in ui.json heading.json mono.json inter-ofl.txt inter-regular.ttf inter-medium.ttf inter-semibold.ttf; do
   grep -Fxq "assets/velowclient/font/$resource" <<< "$contents"
 done
-if grep -E '^assets/velowclient/font/(plex-|geist-|jakarta-|outfit).*\.ttf$' <<< "$contents"; then exit 1; fi
+if grep -E '^assets/velowclient/font/(plex-|geist-|jakarta-|poppins-|outfit).*\.ttf$' <<< "$contents"; then exit 1; fi
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
+for texture in modules switches; do grep -Fxq "assets/velowclient/$texture.png" <<< "$contents"; done
 for cape in velocity aurora ember lunar preview; do
   grep -Fxq "assets/velowclient/textures/capes/$cape.png" <<< "$contents"
 done

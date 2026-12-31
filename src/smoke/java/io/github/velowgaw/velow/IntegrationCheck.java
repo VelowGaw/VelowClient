@@ -279,7 +279,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     press(screen, "Balanced");
                     press(screen, "Monitor");
                 }
-                if (shown == 80) press(screen, "Appearance");
+                if (shown == 80) press(screen, "Style");
                 if (shown >= 85 && shown < 125 && shown % 5 == 0) {
                     var theme = Appearance.Theme.values()[(shown - 85) / 5];
                     press(screen, theme.name().substring(0, 1) + theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));
@@ -327,7 +327,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     checkHomePreference(hub);
                 }
                 if(moduleTicks==5){capture(client,"modules.png");clickModuleControl(client,"Settings · Coordinates");}
-                if(moduleTicks==6)clickModuleControl(client,"Settings · Keystrokes");
+                if(moduleTicks==6){clickModuleControl(client,"↓");clickModuleControl(client,"Settings · Keystrokes");}
                 if(moduleTicks==7){clickModuleControl(client,"Comfort");clickModuleControl(client,"Settings · Zoom");}
                 if(moduleTicks==8)clickModuleControl(client,"Settings · Crosshair");
                 if(moduleTicks==9)press(hub,"Edit HUD layout");

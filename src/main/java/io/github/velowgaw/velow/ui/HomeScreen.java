@@ -46,10 +46,10 @@ public final class HomeScreen extends ScreenBase {
     private void link(int x,int y,int w,int h,int glyph,String text,Runnable action){
         int tw=titleWidth(text);
         var b=new Action(x,y,w,h,text,(g,px,py,pw,ph,over)->{
-            var c=palette();boolean accent=glyph==0 || glyph==CLIENT,quit=glyph==QUIT;
+            var c=palette();boolean quit=glyph==QUIT;
             int mid=py+ph/2;
-            rounded(g,px,py,pw,ph,quit?0xffb84e55:accent||over?c.accent:0xff343b46);
-            int fill=quit?(over?0xffa0393e:0xff772c33):accent?blend(0xff0c1426,c.accent,over?.58f:.40f):over?c.hover:0xff0e1218;
+            rounded(g,px,py,pw,ph,over?c.inactive():c.border);
+            int fill=quit && over?0xff652831:over?c.hover:c.card;
             rounded(g,px+1,py+1,pw-2,ph-2,fill);
             if(glyph==CLIENT)logo(g,px+(pw-19)/2,mid-9,19);
             else if(glyph==OPTIONS || glyph==EDITOR)icon(g,glyph==OPTIONS?0:9,px+(pw-15)/2,mid-7,15);

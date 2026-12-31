@@ -67,7 +67,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(shown==25)capture(c,"players.png");
             if(shown==30)c.getWindow().setWindowedSize(720,480);
             if(shown==35)capture(c,"players-compact.png");
-            if(shown==40){c.getWindow().setWindowedSize(1280,720);press(s,"Appearance");}
+            if(shown==40){c.getWindow().setWindowedSize(1280,720);press(s,"Style");}
             if(shown>=45 && shown<85 && shown%5==0){var theme=Appearance.Theme.values()[(shown-45)/5];press(s,theme.name().substring(0,1)+theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));}
             if(shown>=47 && shown<87 && (shown-47)%5==0)capture(c,"theme-"+VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT)+".png");
             if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
@@ -86,7 +86,7 @@ public final class SmokeClient implements ClientModInitializer {
             }
             if(hubTicks==5)capture(c,"modules.png");
             if(hubTicks==6)clickModuleControl(c,"Settings · Coordinates");
-            if(hubTicks==7)clickModuleControl(c,"Settings · Keystrokes");
+            if(hubTicks==7){clickModuleControl(c,"↓");clickModuleControl(c,"Settings · Keystrokes");}
             if(hubTicks==10){clickModuleControl(c,"Comfort");clickModuleControl(c,"Settings · Zoom");}
             if(hubTicks==11)clickModuleControl(c,"Settings · Crosshair");
             if(hubTicks==12)press(s,"Edit HUD layout");

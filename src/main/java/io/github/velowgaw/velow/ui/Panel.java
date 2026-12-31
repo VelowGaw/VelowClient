@@ -17,6 +17,8 @@ final class Panel {
     private static final Identifier HEADING = Identifier.of("velowclient", "heading");
     private static final Identifier MONO = Identifier.of("velowclient", "mono");
     private static final Identifier ICONS = Identifier.of("velowclient", "icons.png");
+    private static final Identifier MODULES = Identifier.of("velowclient", "modules.png");
+    private static final Identifier SWITCHES = Identifier.of("velowclient", "switches.png");
     private static final Identifier LOGO = Identifier.of("velowclient", "icon.png");
     private static final Identifier LANDSCAPE = Identifier.of("minecraft","textures/gui/title/background/panorama_0.png");
     private static final BoundedCache<String,Label> BODY_TEXT = new BoundedCache<>(192,s -> new Label(styled(s)));
@@ -66,6 +68,23 @@ final class Panel {
 
     static void icon(DrawContext g, int index, int x, int y, int size) {
         Textures.draw(g, ICONS, x, y, size, index * 32, 32, 512);
+    }
+
+    static void moduleIcon(DrawContext g,io.github.velowgaw.velow.modules.Modules.Feature feature,int x,int y){
+        Textures.draw(g,MODULES,x,y,16,feature.ordinal()*16,16,1024);
+    }
+
+    /** Pre-rasterized at the same size in every view: a single quad, including the knob. */
+    static void pill(DrawContext g,int x,int centerY,boolean on){
+        int u=(palette().ordinal()*2+(on?1:0))*28;
+        Textures.draw(g,SWITCHES,x,centerY-14,28,u,28,448);
+    }
+
+    static void card(DrawContext g,int x,int y,int w,int h,boolean hover,boolean selected){
+        var c=palette();
+        box(g,x,y,w,h,c.border);
+        box(g,x+1,y+1,w-2,h-2,selected?blend(c.card,c.accent,.09f):hover?c.hover:c.card);
+        if(selected)box(g,x,y+5,2,h-10,c.accent);
     }
 
     static void logo(DrawContext g, int x, int y, int size) {

@@ -31,16 +31,18 @@ class AppearanceTest {
             assertTrue(contrast(theme.muted,theme.card) >= 4.5,theme.name());
             for (int shift : new int[]{0,8,16}) {
                 int component = theme.background >> shift & 255;
-                assertTrue(component >= 18 && component <= 90,theme.name());
+                assertTrue(component >= (theme==Appearance.Theme.SLATE?15:18) && component <= 90,theme.name());
             }
         }
     }
-    @Test void slateMatchesThe15PaletteAndResetIsIndependentOfSharing() {
+    @Test void flatDarkSlateKeepsTextLegibleAndResetIndependentOfSharing() {
         var theme = Appearance.Theme.SLATE;
-        assertEquals(0xff121417,theme.background);
-        assertEquals(0xff181b20,theme.sidebar); assertEquals(theme.sidebar,theme.card);
-        assertEquals(0xff262b33,theme.border); assertEquals(0xfff1f5f9,theme.text);
-        assertEquals(0xff94a3b8,theme.muted); assertEquals(0xff5e81ac,theme.accent);
+        assertEquals(0xff0f1115,theme.background);
+        assertEquals(0xff12151b,theme.sidebar); assertEquals(0xff161920,theme.card);
+        assertEquals(0xff292b32,theme.border); assertEquals(0xfff1f5f9,theme.text);
+        assertEquals(0xff64748b,theme.inactive()); assertEquals(0xff38bdf8,theme.accent);
+        assertEquals(theme.accent,theme.positive);
+        assertTrue(contrast(theme.inactive(),theme.card)>=3);
         var look = new Appearance(); var settings = new Settings();
         settings.step(Settings.Option.BADGES,1); settings.step(Settings.Option.TAB_SIDE,1);
         look.theme(Appearance.Theme.ROSE); look.toggleMotion(); look.uiScale(140);

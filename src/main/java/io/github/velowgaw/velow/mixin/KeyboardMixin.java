@@ -3,6 +3,7 @@ package io.github.velowgaw.velow.mixin;
 import io.github.velowgaw.velow.VelowClient;
 import io.github.velowgaw.velow.ClientTools;
 import io.github.velowgaw.velow.ui.VelowScreen;
+import io.github.velowgaw.velow.ui.HubScreen;
 import net.minecraft.client.Keyboard;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.GameMenuScreen;
@@ -23,11 +24,12 @@ abstract class KeyboardMixin {
         ClientTools.zoomKey(key,scan,action);
         if (action == GLFW.GLFW_RELEASE || !VelowClient.isMenuKey(key, scan) || client.getOverlay() != null) return;
         var screen = client.currentScreen;
-        if (!(screen instanceof VelowScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof TitleScreen || screen instanceof GameMenuScreen
+        if (!(screen instanceof VelowScreen || screen instanceof HubScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof TitleScreen || screen instanceof GameMenuScreen
                 || (screen == null && client.world != null && client.player != null))) return;
         ci.cancel();
         if (action != GLFW.GLFW_PRESS) return; // Holding the key must not reopen or close the panel.
         if (screen instanceof VelowScreen panel) panel.toggle();
+        else if(screen instanceof HubScreen hub)hub.dismiss();
         else client.setScreen(new VelowScreen(screen));
     }
 }

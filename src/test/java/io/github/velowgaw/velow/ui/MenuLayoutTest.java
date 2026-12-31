@@ -4,6 +4,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MenuLayoutTest {
+    @Test void moduleFiltersCardsAndFooterNeverOverlap(){
+        for(int w=360;w<=820;w+=3)for(int h=240;h<=480;h+=5){
+            var l=MenuLayout.of(w,h);
+            assertTrue(l.filterY()>=l.searchY()+20);
+            assertTrue(l.gridTop()>=l.filterY()+23);
+            assertTrue(l.cardWidth()>=151);
+            assertTrue(l.gridColumns()*l.cardWidth()+(l.gridColumns()-1)*MenuLayout.GAP<=l.content());
+            assertTrue(l.gridTop()+l.cardStride()-MenuLayout.GAP+26<=l.rowBottom());
+        }
+        var desktop=MenuLayout.of(960,540);
+        assertEquals(3,desktop.gridColumns());
+        assertEquals(10,desktop.stride(7)-desktop.rowHeight(desktop.stride(7)));
+        assertTrue(desktop.gridTop()+3*desktop.cardStride()-MenuLayout.GAP<=desktop.rowBottom());
+    }
     @Test void tenSidebarButtonsFitAboveScaleWithoutCoveringFooterControls() {
         for(int height=240;height<=540;height++) {
             var layout=MenuLayout.of(360,height);

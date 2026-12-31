@@ -26,7 +26,14 @@ public record MenuLayout(int left, int top, int width, int height, int rail) {
     public boolean containsRows(double x, double y) {
         return x >= body() && x < body() + content() && y >= rowTop() && y < rowBottom();
     }
-    public int stride(int count) { return Math.max(24, Math.min(40, viewport() / Math.max(1, count))); }
+    public int stride(int count) { return Math.max(24, Math.min(54, viewport() / Math.max(1, count))); }
+    public int rowHeight(int stride) { return stride-Math.max(3,Math.min(10,stride-31)); }
+    public static final int GAP=10, PAD=12;
+    public int filterY(){return top+(wideHeader()?33:55);}
+    public int gridTop(){return filterY()+30;}
+    public int gridColumns(){return Math.max(1,(content()+GAP)/161);}
+    public int cardWidth(){return (content()+GAP)/gridColumns()-GAP;}
+    public int cardStride(){return Math.max(94, Math.min(104,(rowBottom()-gridTop()+GAP)/3));}
     public int scroll(int requested, int count, int stride) {
         return Math.max(0, Math.min(Math.max(0, count * stride - viewport()), requested));
     }

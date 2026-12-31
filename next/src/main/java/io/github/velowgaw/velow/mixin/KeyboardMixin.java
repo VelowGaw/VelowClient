@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.velowgaw.velow.VelowClient;
 import io.github.velowgaw.velow.ClientTools;
 import io.github.velowgaw.velow.ui.VelowScreen;
+import io.github.velowgaw.velow.ui.HubScreen;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
@@ -23,10 +24,11 @@ abstract class KeyboardMixin {
         ClientTools.zoomKey(key,action);
         if (action == InputConstants.RELEASE || !VelowClient.menuKey(key)) return;
         var screen = client.gui.screen();
-        if (client.gui.overlay() != null || !(screen == null || screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof PauseScreen || screen instanceof VelowScreen)) return;
+        if (client.gui.overlay() != null || !(screen == null || screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof PauseScreen || screen instanceof VelowScreen || screen instanceof HubScreen)) return;
         ci.cancel();
         if (action != InputConstants.PRESS) return;
         if (screen instanceof VelowScreen panel) panel.toggle();
+        else if(screen instanceof HubScreen hub)hub.dismiss();
         else client.gui.setScreen(new VelowScreen(screen));
     }
 }

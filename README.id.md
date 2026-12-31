@@ -4,7 +4,7 @@
 
 VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimizer, HUD kustom dan utilitas opsional. Versi 2.0 memakai implementasi sendiri serta identitas visual Velow; tidak memakai layanan akun/telemetri FastClient.
 
-Menu memakai [Poppins](src/main/resources/assets/velowclient/font/poppins-ofl.txt) bawaan: Regular untuk deskripsi, Medium untuk angka dan SemiBold untuk judul. [JAR uji FPS Boost, galeri dalam game dan hasil mentah](docs/2.0/boost-240/README.md) · [Galeri zoom dan crosshair](docs/2.0/poppins/README.md).
+Menu memakai [Inter](src/main/resources/assets/velowclient/font/inter-ofl.txt): Regular untuk deskripsi, Medium untuk angka dan SemiBold untuk judul. **Modul**, **Optimizer** dan **Preset** memakai satu sidebar. Tab di Modul menyaring daftar modul. [Foto tag dari kedua pemain dan hasil FPS Boost](docs/2.0/peers/README.md) · [Tampilan sebelumnya](docs/2.0/boost-240/README.md).
 
 **Right Shift** → **Modul** membuka daftar fitur. **HUD** membuka editor dengan kisi, garis bantu, snap dan ukuran tiap panel. Menu utama juga menyediakan daftar mod Fabric dan empat jubah yang hanya terlihat di perangkat sendiri.
 

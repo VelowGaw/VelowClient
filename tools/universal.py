@@ -73,7 +73,8 @@ def assemble(targets, root=Path('.')):
             badge_icon = 'assets/velowclient/textures/font/icon.png'
             # Keep historical assets in Git for older releases, outside the 2.0 download.
             retired = {'plex-regular.ttf', 'plex-medium.ttf', 'geist-mono-medium.ttf',
-                       'jakarta-regular.ttf', 'jakarta-semibold.ttf', 'outfit.ttf'}
+                       'jakarta-regular.ttf', 'jakarta-semibold.ttf', 'outfit.ttf',
+                       'poppins-regular.ttf', 'poppins-medium.ttf', 'poppins-semibold.ttf'}
             for file in sorted((source / 'assets').rglob('*')):
                 if file.parent == source / 'assets/velowclient/font' and file.name in retired:
                     continue

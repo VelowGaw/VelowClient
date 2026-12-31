@@ -3,7 +3,8 @@
 **Not released. Do not interpret a successful compile or production smoke as feature parity or a physical-device FPS result.**
 
 - Target matrix: **1.20.1 / 1.21.1 / 1.21.4 / 1.21.11 / 26.3** in one Fabric JAR.
-- Branding: Velow ribbon, eight palettes and [Poppins 400/500/600](https://github.com/google/fonts/tree/fed5da597e27464f90d03bc888ebfd428998aa36/ofl/poppins) ([SIL OFL 1.1](../../src/main/resources/assets/velowclient/font/poppins-ofl.txt)). The three unmodified TTFs ship offline; the `mono` resource ID is kept for compatibility and now selects proportional Medium. Minecraft supplies fallback characters. Bitmap badges keep their own provider.
+- Branding: Velow ribbon, eight palettes and [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1) ([SIL OFL 1.1](../../src/main/resources/assets/velowclient/font/inter-ofl.txt)). The three unmodified static TTFs ship offline; the `mono` resource ID selects proportional Medium. Minecraft supplies fallback characters. Bitmap badges keep their own provider.
+- `Workspace` owns the shared rail, menu scale and header. Slate uses `#0F1115` for the background, `#161920` for cards, an 8% white edge, `#64748B` for inactive switches and `#38BDF8` for active states. `tools/ui_art.py` draws distinct 16×16 module symbols and switch states at packaging time. The catalog uses 12-unit insets and 10-unit gutters; compact lists adapt to fit smaller screens.
 - Build: GitHub Actions only. The isolated driver must run the actual universal JAR, never development classes.
 - Source inventory: [local JAR audit](fastclient-inventory.json). [Feature parity](feature-parity.json) distinguishes implementation from verification.
 - Release blockers: unfinished modules/settings, newer-engine terrain and independent badge discovery coverage, physical Android and desktop/laptop measurements. Native 26.3 debris now has a [production particle-queue check](debris/world-check.txt).

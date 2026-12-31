@@ -48,7 +48,7 @@ public final class HudCheck {
         switch(++navigation){
             case 1 -> {
                 if(!(y.applyAsInt("Frame rate")<y.applyAsInt("Module") && y.applyAsInt("Module")<y.applyAsInt("HUD")
-                        && y.applyAsInt("HUD")<y.applyAsInt("Preset") && y.applyAsInt("Preset")<y.applyAsInt("Appearance")))
+                        && y.applyAsInt("HUD")<y.applyAsInt("Preset") && y.applyAsInt("Preset")<y.applyAsInt("Style")))
                     throw new AssertionError("Sidebar order");
                 click.accept("HUD");press.accept("Done");click.accept("Preset");
             }

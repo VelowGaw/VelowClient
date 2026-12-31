@@ -47,14 +47,14 @@ public final class HudEditorScreen extends ScreenBase {
         String name=tr(key);
         controls.add(addDrawableChild(new Action(left,height-43,w,20,name,(g,x,y,b,h,over)->{
             var c=palette();boolean on=state.getAsBoolean();
-            box(g,x,y,b,h,over?c.hover:c.sidebar);
-            if(on)box(g,x,y+h-2,b,2,c.accent);
-            titleCenter(g,name,x+b/2,y+h/2,on?c.text:c.muted);
+            rounded(g,x,y,b,h,over?c.hover:c.sidebar);
+            fitHeading(g,name,x+6,y+6,b-42,on?c.text:c.muted);
+            pill(g,x+b-33,y+h/2,on);
         },()->{change.run();ClientTools.save();})));
     }
     private void toolbar(int left,int width,String name,boolean scale,Runnable action) {
         controls.add(addDrawableChild(new Action(left,4,width,19,name,(g,x,y,w,h,over)->{
-            box(g,x,y,w,h,over?palette().accent:palette().border);
+            box(g,x,y,w,h,palette().border);
             box(g,x+1,y+1,w-2,h-2,over?palette().hover:palette().sidebar);
             if(scale)monoCenter(g,scaleText,x+w/2,y+h/2,palette().text);
             else titleCenter(g,name,x+w/2,y+h/2,palette().text);

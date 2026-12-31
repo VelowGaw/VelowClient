@@ -37,6 +37,7 @@ Setelah `028faf4`: menu utama terpusat tanpa Store, daftar mod Fabric, empat jub
 
 ## Selanjutnya
 
+- Setelah `5caf324`: UI Inter, `Workspace` untuk sidebar, filter Modul, ikon 16×16 tiap fitur, sakelar kapsul di modul, opsi, pengaturan, editor HUD dan pengujian baru. Periksa CI dan tampilkan `modules.png`, `boost-optimizer.png`, `fps-boost.png` dari game terbaru. Jangan memakai tangkapan Poppins lama untuk desain baru.
 - Terbaru: **semua** peserta Velow pada server yang sama harus bisa saling melihat logo dan kosmetik, juga antarversi Minecraft. Dua proses di CI hanya ukuran uji. Buat protokol Velow sendiri, uji grup, late join, ubah dan lepas, putus sambungan, privasi dan pemisahan server. Layanan lintas server tanpa plugin memerlukan hosting Velow yang disetujui. Jangan memakai endpoint milik klien lain.
 - Selidiki regresi p99, `MARKS` dan `CHUNKS`. Tambah pengaturan koordinat, konversi dimensi dan perbaikan HUD sesuai [inventaris](docs/2.0/feature-parity.json). Saat ini 13 modul memiliki implementasi, 19 parsial, 8 belum ada dan satu memerlukan persetujuan layanan. Tetap uji peer/terrain 1.21.11 dan 26.3 secara terpisah.
 - Masih perlu pengukuran pada Android dan PC/laptop fisik dengan JAR, rute, pengaturan dan kondisi yang sama per perbandingan. Simpan hasil mentah off → on → on → off, minimal 60 detik per fase, termasuk stall gameplay. Belum ada hasil perangkat tersebut di repo.
