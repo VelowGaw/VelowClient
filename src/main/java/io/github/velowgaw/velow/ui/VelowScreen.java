@@ -45,6 +45,8 @@ public final class VelowScreen extends ScreenBase {
     private String scaleText, pageTitle, pageSummary, fpsText;
     private int displayedFps = -1;
     private String captureStatus;
+    private String peerStatus,peerFooter;
+    private int lastDetected=-1;
     private String[] monitorLines;
     private String query = "";
     private boolean searchFocused;
@@ -70,6 +72,7 @@ public final class VelowScreen extends ScreenBase {
 
     @Override protected void init() {
         clearText(); labels.clear();
+        peerStatus=null;
         language = Language.getInstance(); updatePreset();
         scaleText = LOOK.uiScale() + "%";
         pageTitle = query.isBlank() ? title(page) : tr("search.results");
@@ -356,7 +359,7 @@ public final class VelowScreen extends ScreenBase {
             g.fill(l + w - 7,y,l + w - 5,y + thumb,c.border);
         }
         if(page!=Page.MONITOR || !query.isBlank()){
-            String footer = page == Page.PLAYERS ? tr(Badges.status()) : tr("workspace.local");
+            String footer = page == Page.PLAYERS ? peerFooter() : tr("workspace.local");
             fit(g,footer,layout.body() + 1,t + h - 16,layout.footerWidth(),c.muted);
         }
         matrices.pop();
@@ -435,6 +438,18 @@ public final class VelowScreen extends ScreenBase {
         return false;
     }
 
+    private String peerFooter(){
+        String status=Badges.status();int n=Badges.detected();
+        if(n!=lastDetected || !status.equals(peerStatus)){
+            lastDetected=n;peerStatus=status;
+            peerFooter=switch(status){
+                case "badges.nearby"->n==0?tr("badges.none"):n+" "+tr(status);
+                case "badges.active"->n+" "+tr(status);
+                default->tr(status);
+            };
+        }
+        return peerFooter;
+    }
     private void prepareMonitor(){
         // Menu frames pause the gameplay sampler. Format once, including on returning from a child screen.
         var timings=BUDGET.timings();

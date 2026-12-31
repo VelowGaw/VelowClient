@@ -45,6 +45,7 @@ public final class Badges {
         if (!VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) return "badges.disabled";
         return connection == null ? "badges.offline" : "badges.nearby";
     }
+    public static int detected(){return local!=null && VelowClient.SETTINGS.enabled(Settings.Option.BADGES)?SIGNAL.detected():0;}
     public static Component decorate(Component original,UUID id,Settings.Option side) {
         if (original == null || local == null || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) return original;
         if (!local.equals(id) && !SIGNAL.known(id,connection.getPlayerInfo(id))) return original;

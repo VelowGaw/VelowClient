@@ -60,6 +60,26 @@ class RenderBudgetTest {
         assertEquals(0, budget.tier());
     }
 
+    @Test void frameDropCountIsIndependentOfMeshCopiesAndMonitorTotals(){
+        config.apply(BOOST);budget.reset();budget.frame(1);
+        for(int i=0;i<255;i++){budget.duplicateDrop();budget.skippedDraw();}
+        assertEquals(2,budget.stackCopies(5,64,0,0));
+        assertEquals(255,budget.frameDuplicateDrops());assertEquals(3,budget.frameCopies());
+        budget.frame(2);assertEquals(0,budget.frameDuplicateDrops());assertEquals(0,budget.frameCopies());
+        budget.sample(60,260);assertEquals(258,budget.lastDraws());
+        budget.duplicateDrop();budget.interrupt();assertEquals(0,budget.frameDuplicateDrops());
+    }
+
+    @Test void fpsReadoutUsesOnlyTheMostRecentThirtyValidGameplaySamples(){
+        assertEquals(0,budget.averageFps());assertEquals(0,budget.minimumFps());
+        play(1,19);play(1,60);play(3,0);budget.interrupt();
+        assertEquals(40,budget.averageFps());assertEquals(19,budget.minimumFps());
+        play(28,120);assertEquals(19,budget.minimumFps());
+        play(1,120);assertEquals(60,budget.minimumFps());assertEquals(118,budget.averageFps());
+        play(30,Integer.MAX_VALUE);assertEquals(Integer.MAX_VALUE,budget.averageFps());
+        budget.reset();assertEquals(0,budget.minimumFps());assertEquals(0,budget.averageFps());
+    }
+
     @Test void ignoresPausesAndRespectsFpsCeilings() {
         play(2, 10);
         budget.interrupt();

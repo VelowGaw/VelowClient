@@ -31,23 +31,28 @@ public final class Optimizer {
         if (original <= 2 || !SETTINGS.enabled(STACKS) || !item.onGround()) return original;
         var client = Minecraft.getInstance();
         var camera = client.gameRenderer.mainCamera();
-        if (!camera.isInitialized() || item.level() != client.level || item.hasCustomName() || item.isVehicle()
-                || item.isPassenger() || item.isOnFire() || item.isInvisible() || client.shouldEntityAppearGlowing(item)
-                || item.getItem().isEmpty() || !item.getItem().getComponentsPatch().isEmpty()) return original;
+        if (!camera.isInitialized() || item.level() != client.level) return original;
+        double distance = item.distanceToSqr(camera.position());
+        if (!(distance > 36) || !Double.isFinite(distance)) return original;
         var velocity = item.getDeltaMovement();
-        return BUDGET.stackCopies(original, item.distanceToSqr(camera.position()), velocity.horizontalDistanceSqr(), velocity.y);
+        double speed = velocity.horizontalDistanceSqr();
+        if (speed > .0004 || Math.abs(velocity.y) > .12) return original;
+        var stack = item.getItem();
+        if (stack.isEmpty() || !stack.getComponentsPatch().isEmpty() || item.hasCustomName() || item.isVehicle()
+                || item.isPassenger() || item.isOnFire() || item.isInvisible() || client.shouldEntityAppearGlowing(item)) return original;
+        return BUDGET.stackCopies(original, distance, speed, velocity.y);
     }
     public static boolean skip(Entity e,double cameraX,double cameraY,double cameraZ) {
         if (!enabled) return false;
         var type = e.getType();
-        boolean decor = decorations && (type == EntityTypes.ITEM_FRAME || type == EntityTypes.GLOW_ITEM_FRAME || type == EntityTypes.PAINTING);
         boolean drop = (drops || items) && (e instanceof ItemEntity || e instanceof ExperienceOrb);
-        boolean cart = carts && (e instanceof AbstractMinecart || e instanceof PrimedTnt);
-        boolean stand = (stands || decorations) && e instanceof ArmorStand;
-        boolean shot = shots && e instanceof Projectile;
-        if (!decor && !drop && !cart && !stand && !shot) return false;
+        boolean decor = !drop && decorations && (type == EntityTypes.ITEM_FRAME || type == EntityTypes.GLOW_ITEM_FRAME || type == EntityTypes.PAINTING);
+        boolean cart = !drop && carts && (e instanceof AbstractMinecart || e instanceof PrimedTnt);
+        if (!drop && !decor && !cart && !((stands || decorations) && e instanceof ArmorStand)
+                && !(shots && e instanceof Projectile)) return false;
         double distance = e.distanceToSqr(cameraX,cameraY,cameraZ);
-        if (distance <= 16 || e.hasCustomName() || e.isVehicle() || e.isPassenger() || e.isOnFire()
+        if (!(distance > 16) || !Double.isFinite(distance) || (drop && !drops && !BUDGET.skipItem(distance))
+                || e.hasCustomName() || e.isVehicle() || e.isPassenger() || e.isOnFire()
                 || e.isInvisible() || Minecraft.getInstance().shouldEntityAppearGlowing(e)) return false;
         Object kind = type;
         int precision = 2,variant = 0;
@@ -60,7 +65,7 @@ public final class Optimizer {
             } else if (e instanceof ExperienceOrb orb) variant = orb.getIcon();
             if (BUDGET.skipItem(distance)) return true;
             var v = e.getDeltaMovement();
-            if (!drops || !e.onGround() || v.horizontalDistanceSqr() > .0004 || Math.abs(v.y) > .12) return false;
+            if (!drops || !e.onGround() || !(v.horizontalDistanceSqr() <= .0004) || !(Math.abs(v.y) <= .12)) return false;
             precision = BUDGET.tier() == 0 ? 2 : 1;
         } else if (cart) {
             if (e.getDeltaMovement().lengthSqr() > .0025) return false;
@@ -74,7 +79,7 @@ public final class Optimizer {
             if (!stands) return false;
             precision = 8;
             variant = (armor.isSmall() ? 1 : 0) | (armor.showArms() ? 2 : 0) | Math.floorMod(Math.round(armor.getYRot() / 5),72) << 2;
-        } else if (shot) {
+        } else if (e instanceof Projectile) {
             if (distance < 64) return false;
             if (type != EntityTypes.ARROW && type != EntityTypes.SPECTRAL_ARROW) {
                 var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -86,7 +91,9 @@ public final class Optimizer {
             variant = (x + 512) << 20 | (y + 512) << 10 | z + 512;
             precision = 8;
         } else return false;
-        return VISUALS.duplicate(kind,variant,Mth.floor(e.getX() * precision),Mth.floor(e.getY() * precision),Mth.floor(e.getZ() * precision),e.getId());
+        boolean duplicate = VISUALS.duplicate(kind,variant,Mth.floor(e.getX() * precision),Mth.floor(e.getY() * precision),Mth.floor(e.getZ() * precision),e.getId());
+        if (drop && duplicate) BUDGET.duplicateDrop();
+        return duplicate;
     }
     private static boolean empty(ArmorStand stand) {
         return stand.getMainHandItem().isEmpty() && stand.getOffhandItem().isEmpty()

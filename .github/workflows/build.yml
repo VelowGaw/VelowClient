@@ -225,7 +225,7 @@ jobs:
         run: |
           (cd dist && sha256sum -c jar.sha256)
           ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke || ./gradlew remapJar downloadAssets -Pmc=${{ matrix.mc }} -Psmoke
-          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|HudCheck)(\$.*)?\.class$'; then exit 1; fi
+          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|IntegrationCheck|RenderScene|StackRenderScene|ScenePlayer|PeerCheck|PeerCheckSession|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|HudCheck)(\$.*)?\.class$'; then exit 1; fi
       - name: Compare real menu frame times with the published 1.6 baseline (same runner)
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -269,7 +269,7 @@ jobs:
           ALSOFT_DRIVERS: 'null'
         run: |
           mkdir -p run/pair
-          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\n' > run/pair/options.txt
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\n' > run/pair/options.txt
           xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew testUniversal -Pmc=${{ matrix.mc }} -Psmoke -Ppeers
           grep -Fx 'host saw VelowGuest in TAB and nametag without relay' run/pair/host.txt
           grep -Fx 'guest saw Player123 in TAB and nametag without relay' run/pair/guest/guest.txt
@@ -309,6 +309,8 @@ jobs:
             run/menu-*.json
             run/pair/host.txt
             run/pair/guest/guest.txt
+            run/pair/host.png
+            run/pair/guest/guest.png
             run/theme-*.png
           if-no-files-found: error
       - uses: actions/upload-artifact@v7

@@ -18,10 +18,11 @@ public final class RenderBudget {
     private final FrameCapture capture=new FrameCapture();
     private final AmbientDensity ambient = new AmbientDensity(256);
     private int cursor, count, slow, fast, tier, admitted;
+    private int averageFps,minimumFps;
     private int skipped, lastSkipped, draws, lastDraws, sounds, lastSounds;
     private int paced, lastPaced, simplified, lastSimplified, bursts;
     private int debris;
-    private int copies;
+    private int copies, duplicateDrops;
     private final FramePressure pressure = new FramePressure();
 
     public RenderBudget(Settings settings) {
@@ -35,6 +36,8 @@ public final class RenderBudget {
     // Short spikes only affect newly created effects and queued work, never visibility of existing items.
     public int workTier() { return pressure.active() ? Math.min(2, tier + 1) : tier; }
     public int samples() { return count; }
+    public int averageFps(){return averageFps;}
+    public int minimumFps(){return minimumFps;}
     public int fps(int secondsAgo) {
         return secondsAgo < 0 || secondsAgo >= count ? 0 : history[(cursor + HISTORY - secondsAgo - 1) % HISTORY];
     }
@@ -43,6 +46,8 @@ public final class RenderBudget {
     public int lastSounds() { return lastSounds; }
     int pendingDraws() { return draws; }
     int frameCopies() { return copies; }
+    int frameDuplicateDrops() { return duplicateDrops; }
+    void duplicateDrop() { duplicateDrops++; }
     public void skippedDraw() { draws++; }
     public void skippedSound() { sounds++; }
     public void paced() { paced++; }
@@ -63,6 +68,7 @@ public final class RenderBudget {
         timings.reset();
         tier = settings.get(DETAIL);
         cursor = count = lastSkipped = lastDraws = lastSounds = 0;
+        averageFps=minimumFps=0;
         lastPaced = lastSimplified = 0;
         interrupt();
     }
@@ -71,7 +77,7 @@ public final class RenderBudget {
 
     // Ignore pauses, menus, loading spikes and intentionally slow background frames.
     public void interrupt() {
-        admitted = bursts = debris = skipped = draws = copies = sounds = paced = simplified = slow = fast = 0;
+        admitted = bursts = debris = skipped = draws = copies = duplicateDrops = sounds = paced = simplified = slow = fast = 0;
         pressure.reset();
         ambient.begin();
         timings.pause();
@@ -86,7 +92,7 @@ public final class RenderBudget {
 
     public void frame(long now) {
         // Count copies in the current world pass; draws still aggregates all work for Monitor.
-        copies = 0;
+        copies = duplicateDrops = 0;
         long interval=timings.frame(now);
         pressure.frame(interval);
         capture.frame(interval);
@@ -111,13 +117,17 @@ public final class RenderBudget {
         history[cursor] = fps;
         cursor = (cursor + 1) % HISTORY;
         count = Math.min(count + 1, HISTORY);
+        // Reuse the 30 Monitor samples. Never traverse history or allocate a stream per frame.
+        long sum=0;minimumFps=fps;
+        for(int i=0;i<count;i++){sum+=history[i];minimumFps=Math.min(minimumFps,history[i]);}
+        averageFps=(int)((sum+count/2)/count);
         timings.sample();
         lastSkipped = skipped;
         lastDraws = draws;
         lastSounds = sounds;
         lastPaced = paced;
         lastSimplified = simplified;
-        skipped = draws = copies = sounds = paced = simplified = 0;
+        skipped = draws = copies = duplicateDrops = sounds = paced = simplified = 0;
         int base = settings.get(DETAIL);
         int target = pressure.target();
         if (target <= 0) { tier = base; slow = fast = 0; return; }

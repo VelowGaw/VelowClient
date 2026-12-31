@@ -66,8 +66,13 @@ def collect(root=Path('.')):
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
                 ('pair/guest/guest.txt', 'guest saw Player123 in TAB and nametag without relay'))
         for file, expected in peers:
-            if expected not in (game / file).read_text().splitlines():
+            verification = (game / file).read_text().splitlines()
+            if expected not in verification:
                 raise ValueError(f'{mc}: missing independent peer check: {file}')
+            measured = re.fullmatch(r'Rendered two TAB badges and one remote nametag: (\d+) / (\d+) pixels', verification[-1])
+            if not measured or int(measured[1]) < 80 or int(measured[2]) < 35:
+                raise ValueError(f'{mc}: missing independent peer pixels: {file}')
+            pictures += (file[:-4],)
         for picture in (*pictures, *(f'theme-{theme}' for theme in themes)):
             if not (game / f'{picture}.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'):
                 raise ValueError(f'{mc}: missing or invalid screenshot: {picture}')
@@ -95,8 +100,16 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing production scene')
         scene_text = (game / 'scene.txt').read_text()
         scenes = {}
-        raw = {}
+        raw, allocations = {}, {}
         for line in scene_text.splitlines():
+            if line.startswith('raw_bytes '):
+                _, key, values = line.split(' ', 2)
+                samples = json.loads(values)
+                if key in allocations or not isinstance(samples, list) or len(samples) != 120 or not any(samples) \
+                        or any(type(v) is not int or v < 0 for v in samples):
+                    raise ValueError(f'{mc}: invalid scene allocation data: {key}')
+                allocations[key] = samples
+                continue
             if line.startswith('raw_ns '):
                 _, key, values = line.split(' ', 2)
                 samples = json.loads(values)
@@ -104,15 +117,18 @@ def collect(root=Path('.')):
                     raise ValueError(f'{mc}: invalid scene intervals: {key}')
                 raw[key] = samples
                 continue
-            match = re.fullmatch(r'(DROPS|CROWD|GEAR|MARKS|CHUNKS|STACKS)=([01]); frames=(\d+); events=(\d+); p50=([\d.]+) ms; p95=([\d.]+) ms', line)
+            match = re.fullmatch(r'(DROPS|CROWD|GEAR|MARKS|CHUNKS|STACKS|STACKS_REPEAT|BOOST)=([01]); frames=(\d+); events=(\d+); p50=([\d.]+) ms; p95=([\d.]+) ms', line)
             if match:
                 option, enabled, frames, events, p50, p95 = match.groups()
                 key = f'{option}={enabled}'
                 if key in scenes or int(frames) != 120 or not 0 < float(p50) <= float(p95):
                     raise ValueError(f'{mc}: invalid paired measurement: {line}')
                 scenes[key] = {'frames': int(frames), 'events': int(events), 'p50_ms': float(p50), 'p95_ms': float(p95)}
-        options = ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS') if legacy else ('STACKS',)
+        options = (('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') if legacy else ()) + ('STACKS', 'STACKS_REPEAT', 'BOOST')
         expected = {f'{option}={enabled}' for option in options for enabled in (0, 1)}
+        measured = ('STACKS_REPEAT', 'BOOST') if legacy else ('STACKS', 'STACKS_REPEAT', 'BOOST')
+        if set(allocations) != {f'{name}={n}' for name in measured for n in (0, 1)}:
+            raise ValueError(f'{mc}: incomplete allocation evidence')
         terrain = bool(re.search(r'^32 FIFO probes drained in [1-9]\d* frames$', scene_text, re.M)
                        and 'Terrain ready at eight successive chunk crossings' in scene_text.splitlines())
         if set(scenes) != expected or set(raw) != expected or (legacy and not terrain):
@@ -122,15 +138,19 @@ def collect(root=Path('.')):
             if not math.isclose(row['p50_ms'], (ordered[59] + ordered[60]) / 2e6, abs_tol=.000501, rel_tol=0) \
                     or not math.isclose(row['p95_ms'], ordered[113] / 1e6, abs_tol=.000501, rel_tol=0):
                 raise ValueError(f'{mc}: timing mismatch for {key}')
-            if (row['events'] > 0) != key.endswith('=1') or key == 'STACKS=1' and row['events'] != 3 * 256 * 120:
+            if (row['events'] > 0) != key.endswith('=1') \
+                    or key in ('STACKS=1', 'STACKS_REPEAT=1') and row['events'] != 3 * 256 * 120 \
+                    or key == 'BOOST=1' and row['events'] != 255 * 120:
                 raise ValueError(f'{mc}: invalid render event count for {key}')
             row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
+            if key in allocations:
+                row.update(allocated_p95_bytes=sorted(allocations[key])[113], raw_bytes=allocations[key])
         engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
                   'monitor_export': monitor_sample(game, mc, java)}
         if not legacy:
-            engine['coverage'] = 'STACKS via HUD callbacks only; independent peers and terrain pacing pending'
+            engine['coverage'] = 'STACKS, STACKS_REPEAT and BOOST via HUD callbacks; independent peers and terrain pacing pending'
         report['engines'].append(engine)
     return report
 
@@ -172,8 +192,15 @@ if __name__ == '__main__':
             off, on = (engine['scenes'][f'STACKS={n}'] for n in (0, 1))
             values = ' | '.join(f'{off[k]:.3f} → {on[k]:.3f}' for k in ('p50_ms', 'p95_ms', 'p99_ms'))
             summary.append(f'| {engine["minecraft"]} | {on["events"] // on["frames"]} | {values} |')
+    for scene, label in [('STACKS_REPEAT', 'Repeat of the lighter stacks comparison'), ('BOOST', 'Vanilla → FPS Boost, 256 colocated full stacks')]:
+        summary.extend(['', '### ' + label, '', '| Minecraft | p50 ms | p95 ms | p99 ms | Render-thread allocation p95 (bytes) |',
+                        '| --- | ---: | ---: | ---: | ---: |'])
+        for engine in report['engines']:
+            off, on = (engine['scenes'][f'{scene}={n}'] for n in (0, 1))
+            values = ' | '.join(f'{off[k]:.3f} → {on[k]:.3f}' for k in ('p50_ms', 'p95_ms', 'p99_ms'))
+            summary.append(f'| {engine["minecraft"]} | {values} | {off["allocated_p95_bytes"]} → {on["allocated_p95_bytes"]} |')
     summary.extend(['', f'SHA-256: `{report["sha256"]}`', '',
-                    '1.21.11 and 26.3 measure STACKS between HUD callbacks, with independent peers and terrain tests pending. Compare each engine only with itself.',
+                    '1.21.11 and 26.3 measure between HUD callbacks, with independent peers and terrain tests pending. Compare each engine only with itself.',
                     'Frame times use Linux software rendering; physical GPUs and Android remain unverified.'])
     text = '\n'.join(summary) + '\n'
     print(text)

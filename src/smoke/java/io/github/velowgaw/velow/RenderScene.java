@@ -32,6 +32,7 @@ final class RenderScene {
     private final int[] counts = new int[2];
     private final long[] skipped = new long[2];
     private MinecraftClient client;
+    private StackRenderScene repeat;
     private int scene, phase, frame, before, drained, traveled;
     private int targetChunk;
     private long previous;
@@ -120,6 +121,15 @@ final class RenderScene {
     private void recordFrame() {
         if (client.player == null || !client.player.isAlive()) throw new AssertionError("Test observer lost: scene=" + scene + ", frame=" + frame);
         if (scene == SCENES.length) { checkDrain(); return; }
+        if (repeat!=null) {
+            repeat.record();
+            if(repeat.done()){
+                repeat.appendTo(report);
+                finishStacks();
+                scene++;frame=0;
+            }
+            return;
+        }
         long now = System.nanoTime();
         if (++frame > WARMUP) {
             int group = enabled() ? 1 : 0;
@@ -171,24 +181,29 @@ final class RenderScene {
             addItems(client,8);
         } else if (scene == 5) {
             if (skipped[1] != 3L * ITEMS * counts[1]) throw new AssertionError("Unexpected stack copies: " + skipped[1]);
-            for (int i=0;i<ITEMS;i++) {
-                var item = (ItemEntity)client.world.getEntityById(-2000-i);
-                if (item.getStack().getCount()!=64) throw new AssertionError("Stack size changed during rendering");
-                client.world.removeEntity(-2000-i,Entity.RemovalReason.DISCARDED);
-            }
-            // Deterministic real-queue check in addition to the variable timing scene.
-            VelowClient.SETTINGS.step(Settings.Option.CHUNKS, 1);
-            var uploads = ((UploadAccess) client.worldRenderer.getChunkBuilder()).velow$uploads();
-            for (int i = 0; i < 32; i++) {
-                int expected = i;
-                uploads.add(() -> { if (drained++ != expected) throw new AssertionError("Reordered upload"); });
-            }
+            repeat=new StackRenderScene(true);
+            return;
         }
         phase = 0;
         Arrays.fill(skipped, 0);
         Arrays.fill(counts, 0);
         if (++scene < SCENES.length) { configure(); return; }
         frame = 0;
+    }
+
+    private void finishStacks(){
+        for (int i=0;i<ITEMS;i++) {
+            var item = (ItemEntity)client.world.getEntityById(-2000-i);
+            if (item.getStack().getCount()!=64) throw new AssertionError("Stack size changed during rendering");
+            client.world.removeEntity(-2000-i,Entity.RemovalReason.DISCARDED);
+        }
+        // Deterministic real-queue check in addition to the variable timing scene.
+        VelowClient.SETTINGS.step(Settings.Option.CHUNKS, 1);
+        var uploads = ((UploadAccess) client.worldRenderer.getChunkBuilder()).velow$uploads();
+        for (int i = 0; i < 32; i++) {
+            int expected = i;
+            uploads.add(() -> { if (drained++ != expected) throw new AssertionError("Reordered upload"); });
+        }
     }
 
     private void checkDrain() {

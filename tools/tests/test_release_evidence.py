@@ -51,6 +51,10 @@ class ReleaseEvidenceTest(unittest.TestCase):
                     file.write('Native debris UI, queue counts, close range and tick reset passed\n')
             (game / 'pair/host.txt').write_text('host saw VelowGuest in TAB and nametag without relay\n')
             (game / 'pair/guest/guest.txt').write_text('guest saw Player123 in TAB and nametag without relay\n')
+            for role in ('pair/host', 'pair/guest/guest'):
+                with (game / (role + '.txt')).open('a') as file:
+                    file.write('Rendered two TAB badges and one remote nametag: 142 / 71 pixels\n')
+                (game / (role + '.png')).write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
                             'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
                             'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready',
@@ -58,12 +62,14 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             scenes = []
             legacy = mc not in ('1.21.11', '26.3')
-            options = ('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS', 'STACKS') if legacy else ('STACKS',)
+            options = (('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') if legacy else ()) + ('STACKS', 'STACKS_REPEAT', 'BOOST')
             for option in options:
                 for enabled in (0, 1):
-                    events = enabled * (92160 if option == 'STACKS' else 100)
+                    events = enabled * (92160 if option.startswith('STACKS') else 30600 if option == 'BOOST' else 100)
                     samples = [10_000_000] * 110 + [20_000_000] * 8 + [95_000_000] * 2
                     scenes.append(f'raw_ns {option}={enabled} {json.dumps(samples)}')
+                    if not legacy or option in ('STACKS_REPEAT', 'BOOST'):
+                        scenes.append(f'raw_bytes {option}={enabled} {json.dumps([1024] * 120)}')
                     scenes.append(f'{option}={enabled}; frames=120; events={events}; p50=10.000 ms; p95=20.000 ms')
             if legacy:
                 scenes.extend(['32 FIFO probes drained in 8 frames', 'Terrain ready at eight successive chunk crossings'])
@@ -124,6 +130,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'runtime'):
             collect(self.root)
 
+    def test_two_peer_screenshots_and_rendered_badges_are_required(self):
+        for role in ('pair/host', 'pair/guest/guest'):
+            report = self.game() / (role + '.txt')
+            clean = report.read_text()
+            report.write_text(clean.replace('142 / 71', '142 / 0'))
+            with self.assertRaisesRegex(ValueError, 'peer pixels'):
+                collect(self.root)
+            report.write_text(clean)
+            path = report.with_suffix('.png')
+            image = path.read_bytes()
+            path.write_bytes(b'unavailable')
+            with self.assertRaisesRegex(ValueError, 'screenshot'):
+                collect(self.root)
+            path.write_bytes(image)
+
     def test_missing_peer_confirmation_is_rejected(self):
         (self.game() / 'pair/guest/guest.txt').write_text('connected but not detected\n')
         with self.assertRaisesRegex(ValueError, 'peer check'):
@@ -179,7 +200,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         native = collect(self.root)['engines'][-1]
         self.assertEqual(25, native['java'])
         self.assertEqual(0, native['peer_clients'])
-        self.assertEqual({'STACKS=0', 'STACKS=1'}, set(native['scenes']))
+        self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
         self.assertEqual(39, native['screenshots'])
 
@@ -203,7 +224,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         late = collect(self.root)['engines'][3]
         self.assertEqual(0, late['peer_clients'])
         self.assertIsNone(late['menu_benchmark'])
-        self.assertEqual({'STACKS=0', 'STACKS=1'}, set(late['scenes']))
+        self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(late['scenes']))
         self.assertFalse(late['terrain_verified'])
         file = game / 'world-check.txt'
         file.write_text(file.read_text().replace('1.21.11 world, item coalescing, particles and relay badge opt-out passed', ''))
@@ -226,6 +247,17 @@ class ReleaseEvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '2.0 module'):
                 collect(self.root)
             file.write_text(original)
+
+    def test_boost_needs_exact_drop_counts_and_positive_raw_allocation_evidence(self):
+        for mc in RELEASE_TARGETS:
+            path = self.game(mc) / 'scene.txt'
+            text = path.read_text()
+            for before, after in [('30600;', '30599;'), ('raw_bytes BOOST=1', 'raw_bytes BOOST=0'),
+                                  ('raw_bytes STACKS_REPEAT=0 [1024', 'raw_bytes STACKS_REPEAT=0 [-1')]:
+                path.write_text(text.replace(before, after))
+                with self.assertRaises(ValueError):
+                    collect(self.root)
+            path.write_text(text)
 
     def test_monitor_requires_a_real_duration_matched_profile_and_recomputed_metrics(self):
         path = self.game() / 'velow-frames/frames-test.json'

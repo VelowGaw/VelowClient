@@ -48,6 +48,12 @@ public final class Badges {
         return direct ? "badges.nearby" : "badges.pending";
     }
 
+    /** Seeing your own logo does not confirm another client. */
+    public static int detected(){
+        if(local==null || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES))return 0;
+        return confirmed?MEMBERS.size()-(MEMBERS.contains(local)?1:0):SIGNAL.detected();
+    }
+
     static void tick(MinecraftClient client) {
         if (connection == null || client.getNetworkHandler() != connection || client.player == null || client.world == null) return;
         if (!VelowClient.SETTINGS.enabled(Settings.Option.BADGES)) {
