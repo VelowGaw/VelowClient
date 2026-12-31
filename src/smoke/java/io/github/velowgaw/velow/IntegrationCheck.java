@@ -629,7 +629,12 @@ public final class IntegrationCheck implements ClientModInitializer {
                     var block=new TntEntity(client.world,eye.x+6,eye.y,eye.z,null);block.setVelocity(0,0,0);
                     if(dispatcher.shouldRender(block,frustum,eye.x,eye.y,eye.z))grouped++;
                 }
-                if(grouped!=1)throw new AssertionError("Manual cart/TNT optimization failed: "+grouped);
+                // beginFrame clears the spatial index, but Monitor aggregates skipped draws until sample().
+                // Check this interval independently before measuring debris and the enchanting table.
+                VelowClient.BUDGET.sample(60,120);
+                if(grouped!=1 || VelowClient.BUDGET.lastDraws()!=7 || VelowClient.BUDGET.lastSkipped()!=0)
+                    throw new AssertionError("Manual TNT: rendered="+grouped+", skipped="+VelowClient.BUDGET.lastDraws()
+                            +", particles="+VelowClient.BUDGET.lastSkipped());
                 VelowClient.SETTINGS.step(Settings.Option.CARTS,1);Optimizer.beginFrame();
                 report.append("Boost kept 8 TNT, manual TNT grouping rendered 1 of 8\n");
             }
@@ -642,7 +647,8 @@ public final class IntegrationCheck implements ClientModInitializer {
             VelowClient.BUDGET.sample(60, 120);
             int filtered = boost ? 1 : 0;
             if (VelowClient.BUDGET.lastSkipped() != filtered || VelowClient.BUDGET.lastDraws() != filtered)
-                throw new AssertionError("Debris / book: " + profile);
+                throw new AssertionError("Debris / book: " + profile+" skipped="+VelowClient.BUDGET.lastSkipped()
+                        +", draws="+VelowClient.BUDGET.lastDraws()+", expected="+filtered+" each");
             report.append("Distant debris and book filtered: ").append(filtered).append(" each\n");
         }
         checkAmbientDensity(client);
