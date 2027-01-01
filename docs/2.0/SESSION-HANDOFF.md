@@ -6,6 +6,14 @@
 
 **Diperbarui: 1 Januari 2027.** Baca `AGENTS.md` dan `PROGRESS.md` di root sebelum melanjutkan. Bukti setiap tahap di bawah terikat pada run yang disebutkan.
 
+## Prioritas aktif — blackscreen loading Android
+
+**1 Januari 2027:** pengguna melaporkan JAR uji source bd2184e / SHA-256 3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a blackscreen saat loading Minecraft **1.21.4**, **Mojo Extended + MobileGlues**. Penyebab belum diketahui; log belum diterima. Jangan menuduh perangkat/GPU, menandai kasus selesai dari CI, atau mengklaim semua CPU/GPU sudah didukung. Ini blocker kompatibilitas/stabilitas rilis. [Laporan dan langkah diagnosis](MOBILEGLUES-LOADING.md).
+
+Run produksi **53156132616 kini completed/success**, termasuk kedua diagnostik panjang, lima launch/peer, 700 eksekusi Java, 242 capture wajib dan gate JAR. Arsip c109965 hanya docs/evidence; kode teruji tetap bd2184e. CI memakai Ubuntu/Xvfb/Mesa software, bukan Android/MobileGlues. Build diagnosis font terpisah di branch diagnostic/mobileglues-loading, commit fd66e3cdc375b3c24c18797e7fd76b6ea35f758e; [run53164518256](https://github.com/VelowGaw/VelowClient/actions/runs/53164518256) masih menyiapkan driver saat catatan ini dibuat. Varian hanya mengubah empat JSON font menjadi minecraft:default dan punya hash/provenance sendiri. Bukan kandidat rilis, bukan fix terkonfirmasi, dan tidak mengganti desain final Jakarta/JetBrains. JAR diagnosis baru boleh dibagikan sesudah launch benar-benar lulus.
+
+Berikutnya: ambil hasil run yang sama, bagikan artifact diagnosis bila lulus dan minta latestlog.txt melalui tombol Bagikan file log pada Mojo tepat setelah percobaan gagal. Jangan restart game dulu karena log direset. Bandingkan profil/renderer/mod yang sama dengan satu JAR Velow saja. Selidiki error resource/font/native yang benar-benar muncul; Mojo sudah membundel/mengonfigurasi FreeType, jadi jangan menyatakan library pasti hilang. HOME=false tidak menghilangkan provider TTF. Semua fitur/UI/32 cosmetics, grup/lintas versi, optimasi dan bukti perangkat fisik tetap dalam goal aktif.
+
 ## Kelanjutan aktif — seluruh UI, cosmetics dan diagnostik frame
 
 **1 Januari 2027:** pengguna menegaskan cakupan seluruh UI/fitur/cosmetics, bukan hanya Modules dan Optimizer; meminta tanggal stabil/persentase. Belum ada estimasi tanggal atau persentase keseluruhan yang bisa dipertanggungjawabkan. Inventaris tepat: 41 modul, 13 implemented (kode tersedia, bukan validasi lengkap), 19 partial, 8 pending, 1 external-service. Cosmetics baru 4 cape lokal dari target 32; grup/lintas versi belum selesai. Jangan mengubah angka modul menjadi persentase keseluruhan proyek.
