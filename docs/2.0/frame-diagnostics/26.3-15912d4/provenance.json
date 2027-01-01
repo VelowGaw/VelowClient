@@ -1,0 +1,39 @@
+{
+  "source_head": "15912d46ff840738d7216b8a5881c75f28a2f86c",
+  "tested_merge": "996881d60bc45baeec859da4be2091c561e64736",
+  "run_id": 53149786237,
+  "artifact_id": 18408011126,
+  "artifact_name": "stack-diagnostics-26.3",
+  "minecraft": "26.3",
+  "jar_sha256": "c8f209a4e335b494f9499aa3dd068498821730e6f0d330c27009cfbc1c44c178",
+  "baseline_jar_identical": true,
+  "mode_separation": "Profile-mode timings must not be pooled with timing passes.",
+  "physical_device_verified": false,
+  "reports": [
+    {
+      "source_path": "diagnostics/baseline-timing/report.md",
+      "sha256": "5117010b17c9a81106541aa16337fe7af673748d21005d00e375af7435e34c57",
+      "bytes": 1724
+    },
+    {
+      "source_path": "diagnostics/comparison.md",
+      "sha256": "4c6c84f6b530ee369dab0394b948cdb419fc57239182ce547e2a78aed0bffc8a",
+      "bytes": 3612
+    },
+    {
+      "source_path": "diagnostics/current-profile/jfr-summary.txt",
+      "sha256": "0f6d570679a876567f2a2c0be78f4f0a0ddc951a1e7749b5602cf787c3778b18",
+      "bytes": 13012
+    },
+    {
+      "source_path": "diagnostics/current-profile/report.md",
+      "sha256": "9d7b0e5c62df235237593bc13f2658da897a25b292340ab55c1777e678bcf0b2",
+      "bytes": 1725
+    },
+    {
+      "source_path": "diagnostics/current-timing/report.md",
+      "sha256": "e40577a7a19880416915d295bb159b238e791b5a3b3a924432218b643c70c91d",
+      "bytes": 1723
+    }
+  ]
+}
