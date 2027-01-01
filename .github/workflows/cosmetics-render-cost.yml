@@ -32,13 +32,13 @@ jobs:
               doLast {
                 def cp=rootProject.sourceSets.main.compileClasspath.asPath
                 def nativeEngine=System.getenv('TARGET_MC')=='26.3'
-                def names=nativeEngine?['net.minecraft.client.Minecraft','net.minecraft.client.renderer.GameRenderer']:['net.minecraft.client.MinecraftClient','net.minecraft.client.render.GameRenderer']
+                def names = nativeEngine ? ['net.minecraft.client.Minecraft', 'net.minecraft.client.renderer.GameRenderer'] : ['net.minecraft.client.MinecraftClient', 'net.minecraft.client.render.GameRenderer']
                 def javap=new File(System.getProperty('java.home'),'bin/javap').absolutePath
                 names.each { name ->
                   println('EXACT FRAME API '+name)
-                  def proc=new ProcessBuilder([javap,'-p','-c','-classpath',cp,name]).redirectErrorStream(true).start()
-                  proc.inputStream.transferTo(System.out)
-                  if(proc.waitFor()!=0)throw new GradleException('Missing API '+name)
+                  def process = new ProcessBuilder([javap,'-p','-c','-classpath',cp,name]).redirectErrorStream(true).start()
+                  process.inputStream.transferTo(System.out)
+                  if (process.waitFor() != 0) throw new GradleException('Missing API '+name)
                 }
               }
             }
