@@ -407,6 +407,9 @@ public final class IntegrationCheck implements ClientModInitializer {
                     scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
                     volumeAngle=angle;
                 }
+                public void prepareCostFrame() { game.getFramerateLimitTracker().onInputReceived(); }
+                public int costFrameLimit() { return game.getFramerateLimitTracker().getFramerateLimit(); }
+                public String costFrameReason() { return game.getFramerateLimitTracker().getThrottleReason().name(); }
                 public boolean frameActive() { return game.player==expectedPlayer&&game.level==expectedWorld&&game.player.isAlive()&&game.gui.screen()==null&&game.gui.overlay()==null&&game.isWindowActive()&&!game.isPaused()&&game.options.getCameraType()==net.minecraft.client.CameraType.THIRD_PERSON_BACK&&!game.options.enableVsync().get()&&game.options.framerateLimit().get()==260&&game.getWindow().getWidth()==1920&&game.getWindow().getHeight()==1080; }
                 public void hold() {
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;

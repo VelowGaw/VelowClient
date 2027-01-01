@@ -13,7 +13,7 @@ def require(value, message):
 
 def main(path):
     report=json.loads(path.read_text())
-    require(report['schema']==1 and report['passed'] is True,'Incomplete benchmark')
+    require(report['schema']==2 and report['passed'] is True,'Incomplete benchmark')
     engine=os.environ['TARGET_MC']
     require(report['engine']==engine,'Engine mismatch')
     require(report['java']==(25 if engine=='26.3' else 17 if engine=='1.20.1' else 21),'Wrong game Java')
@@ -33,6 +33,9 @@ def main(path):
         index=0 if part in (0,3) else 1
         mode=pairs[pair][index if round_==0 else 1-index]
         require((row['loadout'],row['pair'],row['round'],row['order'],row['phase'],row['mode'],row['sample'])==(loadout,pair,round_,'ABBA' if round_==0 else 'BAAB',part,mode,i%48),'Sequence changed')
+        legacy=engine in ('1.20.1','1.21.1')
+        reason='CONFIGURED_ONLY' if legacy else 'ACTIVE_LIMIT_260' if engine=='1.21.4' else 'NONE'
+        require(row['actualFrameLimit']==(None if legacy else 260) and row['limiterReason']==reason,'Unverified or throttled frame limiter')
         require(type(row['wallNanos']) is int and row['wallNanos']>0,'Invalid wall clock')
         for key,supported in [('cpuNanos','cpuSupported'),('allocatedBytes','allocationSupported')]:
             require((type(row[key]) is int and row[key]>=0) if report[supported] else row[key] is None,'Invalid/unsupported '+key)
@@ -48,7 +51,7 @@ def main(path):
             entry[key]=None if not values else {'median':statistics.median(values),'p95':values[math.ceil(len(values)*.95)-1],'p99':values[math.ceil(len(values)*.99)-1]}
         summary.append(entry)
     provenance={'productionSource':os.environ['PRODUCTION_SOURCE'],'driverSource':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'rawSha256':hashlib.sha256(path.read_bytes()).hexdigest()}
-    output={'measurement':report['measurement'],'provenance':provenance,'loadouts':report['loadouts'],'summary':summary,'validatedSamples':len(samples)}
+    output={'measurement':report['measurement'],'limiterControl':report['limiterControl'],'provenance':provenance,'loadouts':report['loadouts'],'summary':summary,'validatedSamples':len(samples)}
     path.with_name('cosmetics-frame-cost-summary.json').write_text(json.dumps(output,indent=2)+'\n')
     print(json.dumps(output,indent=2))
 

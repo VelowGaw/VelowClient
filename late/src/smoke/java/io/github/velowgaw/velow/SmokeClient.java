@@ -301,6 +301,9 @@ public final class SmokeClient implements ClientModInitializer {
                     scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
                     volumeAngle=angle;
                 }
+                public void prepareCostFrame() { c.getInactivityFpsLimiter().onInput(); }
+                public int costFrameLimit() { return c.getInactivityFpsLimiter().update(); }
+                public String costFrameReason() { return c.getInactivityFpsLimiter().getLimitReason().name(); }
                 public boolean frameActive() { return c.player==expectedPlayer&&c.world==expectedWorld&&c.player.isAlive()&&c.currentScreen==null&&c.getOverlay()==null&&c.isWindowFocused()&&!c.isPaused()&&c.options.getPerspective()==net.minecraft.client.option.Perspective.THIRD_PERSON_BACK&&!c.options.getEnableVsync().getValue()&&c.options.getMaxFps().getValue()==260&&c.getWindow().getWidth()==1920&&c.getWindow().getHeight()==1080; }
                 public void hold() {
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;

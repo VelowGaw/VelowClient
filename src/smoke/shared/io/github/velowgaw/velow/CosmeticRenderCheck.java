@@ -33,6 +33,9 @@ public final class CosmeticRenderCheck {
         void scene(View view,Guard guard);
         void volumeScene(CosmeticVolumeCheck.Angle angle);
         boolean frameActive();
+        void prepareCostFrame();
+        int costFrameLimit();
+        String costFrameReason();
         void hold();
         void capture(String file,Runnable verify);
         void restore();

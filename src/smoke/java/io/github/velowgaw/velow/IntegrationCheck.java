@@ -491,6 +491,22 @@ public final class IntegrationCheck implements ClientModInitializer {
                     scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
                     volumeAngle=angle;
                 }
+                private Runnable frameCostInput;
+                private java.util.function.IntSupplier frameCostLimit;
+                public void prepareCostFrame() {
+                    if(!engine().equals("1.21.4"))return;
+                    if(frameCostInput==null)try {
+                        Object limiter=c.getClass().getMethod("method_61964").invoke(c);
+                        var lookup=java.lang.invoke.MethodHandles.publicLookup();
+                        var input=lookup.unreflect(limiter.getClass().getMethod("method_61939")).bindTo(limiter);
+                        var update=lookup.unreflect(limiter.getClass().getMethod("method_61937")).bindTo(limiter);
+                        frameCostInput=()->{try{input.invokeExact();}catch(Throwable failure){throw new AssertionError("Cannot refresh diagnostic input",failure);}};
+                        frameCostLimit=()->{try{return (int)update.invokeExact();}catch(Throwable failure){throw new AssertionError("Cannot read actual diagnostic limiter",failure);}};
+                    } catch(ReflectiveOperationException failure){throw new AssertionError("Missing 1.21.4 frame limiter",failure);}
+                    frameCostInput.run();
+                }
+                public int costFrameLimit() { return frameCostLimit==null?-1:frameCostLimit.getAsInt(); }
+                public String costFrameReason() { return engine().equals("1.21.4")?"ACTIVE_LIMIT_260":"CONFIGURED_ONLY"; }
                 public boolean frameActive() { return c.player==expectedPlayer&&c.world==expectedWorld&&c.player.isAlive()&&c.currentScreen==null&&c.getOverlay()==null&&c.isWindowFocused()&&!c.isPaused()&&c.options.getPerspective()==net.minecraft.client.option.Perspective.THIRD_PERSON_BACK&&!c.options.getEnableVsync().getValue()&&c.options.getMaxFps().getValue()==260&&c.getWindow().getWidth()==1920&&c.getWindow().getHeight()==1080; }
                 public void hold() {
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;

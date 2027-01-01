@@ -29,7 +29,8 @@ public final class CosmeticFrameCost {
     private final Item[][] loadouts=new Item[3][3];
     private final int[] expectedVertices=new int[3],expectedCalls=new int[3];
     private final long[] wall=new long[ROWS],cpu=new long[ROWS],allocated=new long[ROWS];
-    private final int[] drawCalls=new int[ROWS],vertices=new int[ROWS];
+    private final int[] drawCalls=new int[ROWS],vertices=new int[ROWS],limiterLimits=new int[ROWS];
+    private final String[] limiterReasons=new String[ROWS];
     private final java.lang.management.ThreadMXBean threads=ManagementFactory.getThreadMXBean();
     private final com.sun.management.ThreadMXBean allocation=threads instanceof com.sun.management.ThreadMXBean bean?bean:null;
     private final Thread renderThread=Thread.currentThread();
@@ -71,6 +72,7 @@ public final class CosmeticFrameCost {
     private void begin(){
         thread();if(inFrame)throw new AssertionError("Nested cosmetic frame");
         if(!driver.ready())return;
+        driver.prepareCostFrame();verifyLimiter();
         if(!driver.frameActive())throw new AssertionError("Cosmetic benchmark lost its active game/fixture");
         if(within==0){
             var wardrobe=ClientTools.OPTIONS.cosmetics();for(Slot slot:Slot.values())wardrobe.clear(slot);
@@ -97,24 +99,32 @@ public final class CosmeticFrameCost {
         long cpuEnd=cpuSupported?threads.getCurrentThreadCpuTime():-1;
         long allocationEnd=allocationSupported?allocation.getThreadAllocatedBytes(threadId):-1;
         if(!inFrame)return;thread();inFrame=false;
+        verifyLimiter();
         if(!driver.frameActive())throw new AssertionError("Cosmetic benchmark became inactive during frame");
         int expected=mode()==Mode.OFF?0:expectedVertices[loadout()],expectedDraws=mode()==Mode.OFF?0:expectedCalls[loadout()];
         if(vertexCount!=expected||calls!=expectedDraws)throw new AssertionError("Actual mesh draw mismatch phase="+phase+" frame="+within+" mode="+mode()+" calls="+calls+"/"+expectedDraws+" vertices="+vertexCount+"/"+expected);
-        if(within>=WARMUP){int row=phase*SAMPLES+within-WARMUP;wall[row]=elapsed;cpu[row]=cpuStart<0||cpuEnd<0?-1:cpuEnd-cpuStart;allocated[row]=allocationStart<0||allocationEnd<0?-1:allocationEnd-allocationStart;drawCalls[row]=calls;vertices[row]=vertexCount;}
+        if(within>=WARMUP){int row=phase*SAMPLES+within-WARMUP;wall[row]=elapsed;cpu[row]=cpuStart<0||cpuEnd<0?-1:cpuEnd-cpuStart;allocated[row]=allocationStart<0||allocationEnd<0?-1:allocationEnd-allocationStart;drawCalls[row]=calls;vertices[row]=vertexCount;limiterLimits[row]=driver.costFrameLimit();limiterReasons[row]=driver.costFrameReason();}
         if(++within==WARMUP+SAMPLES){within=0;if(++phase==PHASES){active=null;done=true;restoreOptions();write();}}
+    }
+    private void verifyLimiter(){
+        int limit=driver.costFrameLimit();String reason=driver.costFrameReason();
+        boolean legacy=driver.engine().equals("1.20.1")||driver.engine().equals("1.21.1");
+        String expected=legacy?"CONFIGURED_ONLY":driver.engine().equals("1.21.4")?"ACTIVE_LIMIT_260":"NONE";
+        if(limit!=(legacy?-1:260)||!reason.equals(expected))throw new AssertionError("Frame limiter changed: "+limit+" / "+reason);
     }
     private void restoreOptions(){for(var option:Settings.Option.values()){int guard=0;while(VelowClient.SETTINGS.get(option)!=savedOptions[option.ordinal()]){if(++guard>32)throw new AssertionError("Cannot restore setting "+option);VelowClient.SETTINGS.step(option,1);}}}
     private void abort(){active=null;inFrame=false;try{restoreOptions();}finally{restoreOnFailure.run();}}
     private void write(){
-        var report=new LinkedHashMap<String,Object>();report.put("schema",1);report.put("engine",driver.engine());report.put("java",Runtime.version().feature());report.put("sourceJarSha256",jarHash);
+        var report=new LinkedHashMap<String,Object>();report.put("schema",2);report.put("engine",driver.engine());report.put("java",Runtime.version().feature());report.put("sourceJarSha256",jarHash);
         report.put("measurement","Instrumented whole-frame Minecraft loop wall time, render-thread CPU and allocated bytes; includes ticks, rendering, deferred mesh execution, display/driver waits and test-counter overhead. CI software rendering is not GPU timing, displayed FPS or physical-device performance; no device speedup is established.");
+        report.put("limiterControl","Test-only input refresh before each measured frame on engines with an inactivity tracker; exact actual limit is checked at HEAD and RETURN. Older 1.20.1/1.21.1 engines have no tracker probe: configured 260 cap, active world/focus and no menu are checked; actual limit remains null.");
         report.put("boundary",driver.engine().equals("26.3")?"Minecraft.runTick HEAD through RETURN":"MinecraftClient.render HEAD through RETURN");
         report.put("renderThread",renderThread.getName());report.put("renderThreadId",threadId);report.put("cpuSupported",cpuSupported);report.put("allocationSupported",allocationSupported);
         report.put("warmupFramesPerPhase",WARMUP);report.put("measuredFramesPerPhase",SAMPLES);report.put("totalFrames",PHASES*(WARMUP+SAMPLES));
         var profiles=new ArrayList<Object>();for(int i=0;i<loadouts.length;i++){var profile=new LinkedHashMap<String,Object>();profile.put("items",List.of(loadouts[i][0].id(),loadouts[i][1].id(),loadouts[i][2].id()));profile.put("expectedDrawCalls",expectedCalls[i]);profile.put("expectedVertices",expectedVertices[i]);profiles.add(profile);}report.put("loadouts",profiles);
         var rows=new ArrayList<Object>(ROWS);
         for(int p=0;p<PHASES;p++){int local=p%24,pair=local/8,round=local/4%2,part=local%4,index=(part==0||part==3)?0:1;Mode mode=PAIRS[pair][round==0?index:1-index];
-            for(int f=0;f<SAMPLES;f++){int i=p*SAMPLES+f;var row=new LinkedHashMap<String,Object>();row.put("loadout",p/24);row.put("pair",pair);row.put("round",round);row.put("order",round==0?"ABBA":"BAAB");row.put("phase",part);row.put("mode",mode.name());row.put("sample",f);row.put("wallNanos",wall[i]);row.put("cpuNanos",cpu[i]<0?null:cpu[i]);row.put("allocatedBytes",allocated[i]<0?null:allocated[i]);row.put("meshDrawCalls",drawCalls[i]);row.put("vertices",vertices[i]);rows.add(row);}}
+            for(int f=0;f<SAMPLES;f++){int i=p*SAMPLES+f;var row=new LinkedHashMap<String,Object>();row.put("loadout",p/24);row.put("pair",pair);row.put("round",round);row.put("order",round==0?"ABBA":"BAAB");row.put("phase",part);row.put("mode",mode.name());row.put("sample",f);row.put("wallNanos",wall[i]);row.put("cpuNanos",cpu[i]<0?null:cpu[i]);row.put("allocatedBytes",allocated[i]<0?null:allocated[i]);row.put("meshDrawCalls",drawCalls[i]);row.put("vertices",vertices[i]);row.put("actualFrameLimit",limiterLimits[i]<0?null:limiterLimits[i]);row.put("limiterReason",limiterReasons[i]);rows.add(row);}}
         report.put("samples",rows);report.put("passed",true);
         try{Files.writeString(Path.of("cosmetics-frame-cost.json"),new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(report)+System.lineSeparator());}catch(IOException e){throw new UncheckedIOException(e);}
     }
