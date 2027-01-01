@@ -32,6 +32,7 @@ jobs:
           jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "bd2184eed2d66c3dced55892598d34c25a827467"' "$RUNNER_TEMP/original-run.json"
           gh api repos/VelowGaw/VelowClient/actions/artifacts/18407904160/zip > "$RUNNER_TEMP/original-candidate.zip"
           python3 - <<'PY'
+          import copy
           import hashlib
           import io
           import json
@@ -57,7 +58,7 @@ jobs:
                   raise ValueError('Cannot rewrite a signed archive')
               with zipfile.ZipFile(target, 'w') as result:
                   for item in source.infolist():
-                      result.writestr(item, replacement if item.filename in changed else source.read(item))
+                      result.writestr(copy.copy(item), replacement if item.filename in changed else source.read(item))
               with zipfile.ZipFile(target) as result:
                   if result.namelist() != names:
                       raise ValueError('Entry set or order changed')
