@@ -47,6 +47,7 @@ public final class CosmeticRenderCheck {
     private record Scenario(String name,View view,Guard guard,List<Item> items,String reference,Expect expect) {}
     private final Driver driver;
     private CosmeticVolumeCheck volume;
+    private CosmeticAnimationClipCheck clips;
     private final List<Scenario> scenarios=new ArrayList<>();
     private final List<AnimationScenario> animationScenarios=new ArrayList<>();
     private final List<Map<String,Object>> animationRecords=new ArrayList<>();
@@ -157,7 +158,14 @@ public final class CosmeticRenderCheck {
                 System.out.println("Cosmetic stage warmup complete: engine="+driver.engine()+", ticks="+stageSettled+", before all PNG baselines");
             return false;
         }
-        if(restoring) { writeEvidence();done=true;return true; }
+        if(restoring) { if(clips==null)writeEvidence();else clips.writeEvidence();done=true;return true; }
+        if(CosmeticAnimationClipCheck.requested()) {
+            try {
+                if(clips==null)clips=new CosmeticAnimationClipCheck(driver,sourceJarSha256,this::restoreFixture);
+                if(clips.tick()) { restoreFixture();restoring=true; }
+            } catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+            return false;
+        }
         if(captured) {
             captured=false;configured=false;capturing=false;settled=0;phase++;
         }

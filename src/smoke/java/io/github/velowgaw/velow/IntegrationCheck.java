@@ -78,7 +78,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             game.inGameHud.getPlayerListHud().render(g, game.getWindow().getScaledWidth(), game.world.getScoreboard(), null);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
+            if (++ticks > (CosmeticAnimationClipCheck.requested()?20000:StackRenderScene.diagnosticsRequested() ? 60000 : 6000+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
             if(StackRenderScene.diagnosticsRequested()){
@@ -92,7 +92,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 return;
             }
             if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
-            if(cosmetics!=null && !cosmetics.done()){cosmetics.tick();return;}
+            if(cosmetics!=null && !cosmetics.done()){cosmetics.tick();if(cosmetics.done() && CosmeticAnimationClipCheck.requested()){done=true;client.scheduleStop();}return;}
             // Move before the preceding UI frame, not only after it has already been captured.
             if (client.currentScreen instanceof VelowScreen)
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);

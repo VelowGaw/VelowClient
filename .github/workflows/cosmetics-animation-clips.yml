@@ -1,0 +1,107 @@
+name: Cosmetic animation clips (1.21.4 diagnostic)
+on:
+  push:
+    branches: [diagnostic/cosmetics-animation-clips]
+  workflow_dispatch:
+    inputs:
+      universal_run_id:
+        description: Exact feature run containing universal artifact; 0 compiles only
+        type: string
+        default: '0'
+      source_sha:
+        description: Full source SHA matching the exact universal artifact
+        type: string
+        default: '78982f609f7c48efc1eda3f7b481f37243340d34'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Validate clip manifest contracts normally and with optimized Python
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          PYTHONPATH=tools python3 -m unittest discover -s tools/tests -p test_cosmetic_animation_clips.py -v
+          PYTHONPATH=tools python3 -O -m unittest discover -s tools/tests -p test_cosmetic_animation_clips.py -v
+      - name: Compile isolated real-render clip driver
+        run: sh gradlew remapJar -Pmc=1.21.4 -Psmoke --stacktrace
+  capture:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.universal_run_id != '0' }}
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - name: Verify exact source run and production tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.universal_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "${#SOURCE_SHA}" = 40
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/clip-source-run.json"
+          jq -e --arg source "$SOURCE_SHA" '.head_sha == $source and .head_repository.full_name == "VelowGaw/VelowClient"' "$RUNNER_TEMP/clip-source-run.json"
+          for source in 78982f609f7c48efc1eda3f7b481f37243340d34 "$SOURCE_SHA"; do
+            gh api "repos/$GITHUB_REPOSITORY/git/trees/$source?recursive=1" > "$RUNNER_TEMP/clip-tree-$source.json"
+            jq -e '.truncated == false' "$RUNNER_TEMP/clip-tree-$source.json"
+            jq -S '[.tree[] | select(.type == "blob") | select(.path | test("^(src/(main|platform|shared)/|late/src/main/|next/src/main/|tools/(port-12111.py|port-tools26.py|port-ui26.py|capes.py|cosmetics.py|ui_art.py|universal.py)$|gradle.properties$)")) | {path,sha}] | sort_by(.path)' "$RUNNER_TEMP/clip-tree-$source.json" > "$RUNNER_TEMP/clip-production-$source.json"
+          done
+          diff -u "$RUNNER_TEMP/clip-production-78982f609f7c48efc1eda3f7b481f37243340d34.json" "$RUNNER_TEMP/clip-production-$SOURCE_SHA.json"
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: universal
+          path: dist
+          run-id: ${{ inputs.universal_run_id }}
+          github-token: ${{ github.token }}
+      - name: Graphics and silent-video export libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils ffmpeg
+          python3 -m pip install Pillow==11.3.0
+      - name: Capture 3120 original real-render logical poses
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+          PRODUCTION_SOURCE: ${{ inputs.source_sha }}
+          SOURCE_RUN_ID: ${{ inputs.universal_run_id }}
+        run: |
+          (cd dist && sha256sum -c jar.sha256)
+          export TESTED_JAR_HASH=$(cut -d ' ' -f1 dist/jar.sha256)
+          if unzip -Z1 dist/*.jar | grep -E 'CosmeticAnimationClipCheck|CosmeticAnimationFrameMixin'; then exit 1; fi
+          mkdir -p run
+          python3 -c 'import json,os,pathlib;pathlib.Path("run/clip-provenance.json").write_text(json.dumps({"sourceSha":os.environ["PRODUCTION_SOURCE"],"sourceRunId":os.environ["SOURCE_RUN_ID"],"sourceJarSha256":os.environ["TESTED_JAR_HASH"],"workflowSha":os.environ["GITHUB_SHA"],"workflowRunId":os.environ["GITHUB_RUN_ID"],"engine":"1.21.4","runtime":21,"measurement":"Exported consecutive logical poses; presentation rate is not measured game FPS"},indent=2))'
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\nenableVsync:false\nmaxFps:260\n' > run/options.txt
+          timeout --kill-after=20s 24m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew testUniversal -Pmc=1.21.4 -Psmoke -PcosmeticAnimationClips -PclipSource="$PRODUCTION_SOURCE" --stacktrace
+          test -s run/cosmetic-animation-clips.json
+      - name: Validate raw frames and export silent MP4 without interpolation
+        env:
+          PRODUCTION_SOURCE: ${{ inputs.source_sha }}
+        run: |
+          TESTED_JAR_HASH=$(cut -d ' ' -f1 dist/jar.sha256)
+          python3 tools/cosmetic_animation_clips.py run --source "$PRODUCTION_SOURCE" --jar "$TESTED_JAR_HASH" --encode run/cosmetic-clip-video
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: cosmetic-animation-clips-1.21.4
+          path: |
+            run/cosmetic-clips/
+            run/cosmetic-clip-video/
+            run/cosmetic-animation-clips*.json
+            run/clip-provenance.json
+            run/logs/
+            run/crash-reports/
+            dist/jar.sha256
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: error

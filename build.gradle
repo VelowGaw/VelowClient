@@ -60,7 +60,7 @@ if (smoke) {
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class', '**/CosmeticVolumeCheck*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class', '**/CosmeticVolumeCheck*.class', '**/CosmeticAnimationClipCheck*.class', '**/CosmeticAnimationFrameMixin*.class', 'velow-cosmetic-animation-clips.mixins.json'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
@@ -72,6 +72,11 @@ if (smoke) {
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
         jvmArgs.add('-Dvelow.testJar='+testedJar)
+        if(project.hasProperty('cosmeticAnimationClips')) {
+            if(project.mc!='1.21.4' || project.hasProperty('peers') || project.hasProperty('stackDiagnostics') || project.hasProperty('menuBenchmark'))
+                throw new GradleException('Animation clips require isolated 1.21.4')
+            jvmArgs.addAll('-Dvelow.cosmeticAnimationClips=true','-Dvelow.clipSource='+(findProperty('clipSource')?:''))
+        }
         if (project.hasProperty('stackDiagnostics')) {
             if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
                 throw new GradleException('Stack diagnostics require an isolated game process')
