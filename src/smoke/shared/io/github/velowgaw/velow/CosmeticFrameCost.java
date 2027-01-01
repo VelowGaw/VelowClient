@@ -24,6 +24,8 @@ public final class CosmeticFrameCost {
     private static CosmeticFrameCost active;
     private final CosmeticRenderCheck.Driver driver;
     private final String jarHash;
+    private final Runnable restoreOnFailure;
+    private final int[] savedOptions=new int[Settings.Option.values().length];
     private final Item[][] loadouts=new Item[3][3];
     private final int[] expectedVertices=new int[3],expectedCalls=new int[3];
     private final long[] wall=new long[ROWS],cpu=new long[ROWS],allocated=new long[ROWS];
@@ -37,9 +39,10 @@ public final class CosmeticFrameCost {
     private int phase,within,calls,vertexCount;
     private boolean started,inFrame,done;
     public static boolean requested(){return Boolean.getBoolean("velow.cosmeticFrameCost");}
-    public CosmeticFrameCost(CosmeticRenderCheck.Driver driver,String jarHash) {
+    public CosmeticFrameCost(CosmeticRenderCheck.Driver driver,String jarHash,Runnable restoreOnFailure) {
         if(active!=null)throw new AssertionError("Duplicate frame cost collector");
-        this.driver=driver;this.jarHash=jarHash;
+        this.driver=driver;this.jarHash=jarHash;this.restoreOnFailure=restoreOnFailure;
+        for(var option:Settings.Option.values())savedOptions[option.ordinal()]=VelowClient.SETTINGS.get(option);
         VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
         if(!RenderSystem.isOnRenderThread())throw new AssertionError("Collector not on actual render thread");
         cpuSupported=threads.isCurrentThreadCpuTimeSupported();
@@ -64,7 +67,7 @@ public final class CosmeticFrameCost {
     private Mode mode(){int local=phase%24,pair=local/8,round=local/4%2,part=local%4;int index=(part==0||part==3)?0:1;return PAIRS[pair][round==0?index:1-index];}
     private void thread(){if(Thread.currentThread()!=renderThread||!RenderSystem.isOnRenderThread())throw new AssertionError("Frame/draw left render thread");}
     /** MinecraftClient.render / Minecraft.runTick HEAD: setup occurs before measured interval. */
-    public static void frameHead(){if(active!=null)active.begin();}
+    public static void frameHead(){var collector=active;if(collector!=null)try{collector.begin();}catch(RuntimeException|Error failure){collector.abort();throw failure;}}
     private void begin(){
         thread();if(inFrame)throw new AssertionError("Nested cosmetic frame");
         if(!driver.ready())return;
@@ -83,10 +86,12 @@ public final class CosmeticFrameCost {
     /** Draw execution only, injected into the production MeshCuboid override by the isolated test mod. */
     public static void meshDraw(int count){
         CosmeticFrameCost collector=active;if(collector==null)return;
-        collector.thread();if(!collector.started)return;if(!collector.inFrame)throw new AssertionError("Cosmetic draw escaped whole-frame boundary");
-        collector.calls++;collector.vertexCount+=count;
+        try {
+            collector.thread();if(!collector.started)return;if(!collector.inFrame)throw new AssertionError("Cosmetic draw escaped whole-frame boundary");
+            collector.calls++;collector.vertexCount+=count;
+        } catch(RuntimeException|Error failure){collector.abort();throw failure;}
     }
-    public static void frameReturn(){if(active!=null)active.end();}
+    public static void frameReturn(){var collector=active;if(collector!=null)try{collector.end();}catch(RuntimeException|Error failure){collector.abort();throw failure;}}
     private void end(){
         long elapsed=System.nanoTime()-wallStart;
         long cpuEnd=cpuSupported?threads.getCurrentThreadCpuTime():-1;
@@ -96,8 +101,10 @@ public final class CosmeticFrameCost {
         int expected=mode()==Mode.OFF?0:expectedVertices[loadout()],expectedDraws=mode()==Mode.OFF?0:expectedCalls[loadout()];
         if(vertexCount!=expected||calls!=expectedDraws)throw new AssertionError("Actual mesh draw mismatch phase="+phase+" frame="+within+" mode="+mode()+" calls="+calls+"/"+expectedDraws+" vertices="+vertexCount+"/"+expected);
         if(within>=WARMUP){int row=phase*SAMPLES+within-WARMUP;wall[row]=elapsed;cpu[row]=cpuStart<0||cpuEnd<0?-1:cpuEnd-cpuStart;allocated[row]=allocationStart<0||allocationEnd<0?-1:allocationEnd-allocationStart;drawCalls[row]=calls;vertices[row]=vertexCount;}
-        if(++within==WARMUP+SAMPLES){within=0;if(++phase==PHASES){active=null;done=true;write();}}
+        if(++within==WARMUP+SAMPLES){within=0;if(++phase==PHASES){active=null;done=true;restoreOptions();write();}}
     }
+    private void restoreOptions(){for(var option:Settings.Option.values()){int guard=0;while(VelowClient.SETTINGS.get(option)!=savedOptions[option.ordinal()]){if(++guard>32)throw new AssertionError("Cannot restore setting "+option);VelowClient.SETTINGS.step(option,1);}}}
+    private void abort(){active=null;inFrame=false;try{restoreOptions();}finally{restoreOnFailure.run();}}
     private void write(){
         var report=new LinkedHashMap<String,Object>();report.put("schema",1);report.put("engine",driver.engine());report.put("java",Runtime.version().feature());report.put("sourceJarSha256",jarHash);
         report.put("measurement","Instrumented whole-frame Minecraft loop wall time, render-thread CPU and allocated bytes; includes ticks, rendering, deferred mesh execution, display/driver waits and test-counter overhead. CI software rendering is not GPU timing, displayed FPS or physical-device performance; no device speedup is established.");

@@ -150,7 +150,7 @@ public final class CosmeticRenderCheck {
         if(!driver.ready())return false;
         if(restoring) { if(!CosmeticFrameCost.requested())writeEvidence();done=true;return true; }
         if(CosmeticFrameCost.requested()) {
-            if(frameCost==null)frameCost=new CosmeticFrameCost(driver,sourceJarSha256);
+            if(frameCost==null)frameCost=new CosmeticFrameCost(driver,sourceJarSha256,this::restoreFixture);
             if(!frameCost.done()){frameCost.hold();return false;}
             restoreFixture();restoring=true;return false;
         }
