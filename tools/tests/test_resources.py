@@ -29,15 +29,17 @@ class ResourcesTest(unittest.TestCase):
                 self.assertNotIn('%', value.replace('%%', ''), f'{language}: {key}')
 
     def test_ui_fonts_and_their_licenses_are_present(self):
-        # Unmodified static TTFs from rsms/inter v4.1 extras/ttf.
-        for name, filename, weight, digest in (
-                ('ui', 'inter-regular.ttf', 400, '40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82'),
-                ('heading', 'inter-semibold.ttf', 600, '78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3'),
-                ('mono', 'inter-medium.ttf', 500, '97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872')):
+        # Unmodified static fonts pinned to the upstream revisions documented in tools/UI-ASSETS.md.
+        for name, filename, weight, size, digest in (
+                ('ui', 'jakarta-regular.ttf', 400, 11.5, 'bd6276d4060e3b1ebc45047469e0bb86b08f301ba681cdf1ceb6245ea10478d2'),
+                ('heading', 'jakarta-semibold.ttf', 600, 13, '65dbcedb6596a41c30869729eb31cb57d1f5edfe365684314bba8a1994eaa4cb'),
+                ('page', 'jakarta-bold.ttf', 700, 20, '5f5342ef76862b5b5365d1dff1a667629dfa484e388dd602552f647219c3870f'),
+                ('mono', 'jetbrains-mono-medium.ttf', 500, 12, 'd16e6dc99672734698d629705f617c79f6eb6040f5113efe3a145204dc988109')):
             data = json.loads((ASSETS / f'velowclient/font/{name}.json').read_text())
             provider = data['providers'][0]
             self.assertEqual('ttf', provider['type'])
             self.assertEqual(2, provider['oversample'])
+            self.assertEqual(size, provider['size'])
             namespace, path = provider['file'].split(':')
             self.assertEqual('velowclient', namespace)
             # Minecraft's TTF loader prepends font/, unlike bitmap texture providers.
@@ -55,10 +57,11 @@ class ResourcesTest(unittest.TestCase):
             else:
                 self.fail(f'{font}: missing OS/2 weight metadata')
             self.assertIn({'type': 'reference', 'id': 'minecraft:default'}, data['providers'])
-        for license in ('ofl.txt', 'plex-ofl.txt', 'jakarta-ofl.txt', 'geist-ofl.txt', 'poppins-ofl.txt', 'inter-ofl.txt'):
+        for license in ('ofl.txt', 'plex-ofl.txt', 'jakarta-ofl.txt', 'geist-ofl.txt', 'poppins-ofl.txt', 'inter-ofl.txt', 'jetbrains-ofl.txt'):
             self.assertIn('SIL OPEN FONT LICENSE', (ASSETS / 'velowclient/font' / license).read_text())
         self.assertIn('The Poppins Project Authors', (ASSETS / 'velowclient/font/poppins-ofl.txt').read_text())
-        self.assertIn('The Inter Project Authors', (ASSETS / 'velowclient/font/inter-ofl.txt').read_text())
+        self.assertIn('The Plus Jakarta Sans Project Authors', (ASSETS / 'velowclient/font/jakarta-ofl.txt').read_text())
+        self.assertIn('The JetBrains Mono Project Authors', (ASSETS / 'velowclient/font/jetbrains-ofl.txt').read_text())
 
     def test_badge_bitmap_uses_the_packaged_logo_alias(self):
         data = json.loads((ASSETS / 'velowclient/font/badge.json').read_text())
@@ -68,29 +71,47 @@ class ResourcesTest(unittest.TestCase):
         self.assertEqual(b'\x89PNG\r\n\x1a\n', png[:8])
         self.assertEqual((128, 128), struct.unpack('>II', png[16:24]))
 
-    def test_navigation_atlas_has_all_sixteen_icons(self):
-        png = (ASSETS / 'velowclient/icons.png').read_bytes()
-        self.assertEqual(b'\x89PNG\r\n\x1a\n', png[:8])
-        self.assertEqual((16 * 32, 32), struct.unpack('>II', png[16:24]))
+    def test_baked_atlas_dimensions_match_the_shared_panel(self):
+        expected = {'icons.png': (24*32, 32), 'modules.png': (64*32, 32), 'switches.png': (16*34, 34)}
+        generated = ui_art.atlases()
+        self.assertEqual(set(expected), set(generated))
+        for name, dimensions in expected.items():
+            self.assertEqual(b'\x89PNG\r\n\x1a\n', generated[name][:8], name)
+            self.assertEqual(dimensions, struct.unpack('>II', generated[name][16:24]), name)
 
-    def test_every_module_has_its_own_nonempty_monochrome_symbol(self):
+    def test_every_module_has_its_own_nonempty_monochrome_lucide_symbol(self):
         pixels = ui_art.symbols()
         shapes = set()
         for index, name in enumerate(ui_art.features()):
-            mask = bytes(pixels.get((16*index+x,y),bytes(4))[3] for y in range(16) for x in range(16))
-            self.assertGreater(sum(mask), 255*20, name)
+            mask = bytes(pixels.get((32*index+x,y),bytes(4))[3] for y in range(32) for x in range(32))
+            self.assertGreater(sum(mask), 255*45, name)
             self.assertNotIn(mask, shapes, name)
             shapes.add(mask)
         self.assertEqual({ui_art.INK}, {tuple(pixel[:3]) for pixel in pixels.values()})
 
     def test_switch_track_and_knob_change_together_on_all_themes(self):
         pixels = ui_art.switches()
-        self.assertEqual(bytes.fromhex('64748bff'), pixels[21,14])
-        self.assertEqual(bytes.fromhex('38bdf8ff'), pixels[28+7,14])
-        for start in range(0,448,56):
-            self.assertNotEqual(pixels[start+7,14],pixels[start+21,14])
-            self.assertNotEqual(pixels[start+28+7,14],pixels[start+28+21,14])
-            self.assertNotIn((start,7),pixels)
+        self.assertEqual(bytes.fromhex('64748bff'), pixels[9,17])
+        self.assertEqual(bytes.fromhex('262d3aff'), pixels[25,17])
+        self.assertEqual(bytes.fromhex('38bdf8ff'), pixels[34+9,17])
+        self.assertEqual(bytes.fromhex('ffffffff'), pixels[34+25,17])
+        for start in range(0,16*34,2*34):
+            self.assertNotEqual(pixels[start+9,17],pixels[start+25,17])
+            self.assertNotEqual(pixels[start+34+9,17],pixels[start+34+25,17])
+            self.assertNotIn((start,8),pixels)
+        self.assertTrue(all(8 <= y < 26 for _,y in pixels), 'Switch alpha must stay within its 18px track')
+
+    def test_lucide_sources_are_offline_and_licensed(self):
+        self.assertEqual(24, len(ui_art.ICONS))
+        self.assertEqual(len(ui_art.ICONS), len(set(ui_art.ICONS)))
+        for name in set(ui_art.ART.values()) | set(ui_art.ICONS):
+            source = ui_art.source(name)
+            self.assertIn('stroke-width="2.25"', source, name)
+            self.assertNotIn('currentColor', source, name)
+            self.assertNotIn('href=', source, name)
+        license = (ASSETS / 'velowclient/lucide-license.txt').read_text()
+        self.assertIn('ISC License', license)
+        self.assertIn('Lucide Contributors', license)
 
     def test_only_legacy_engines_use_the_runnable_batching_scope(self):
         legacy = ROOT / 'src/platform/legacy/io/github/velowgaw/velow/ui/Textures.java'

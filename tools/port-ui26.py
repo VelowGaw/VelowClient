@@ -29,6 +29,7 @@ for name in ('Panel', 'Workspace', 'VelowScreen', 'HubScreen', 'HomeScreen', 'Hu
         'Identifier.of(': 'Identifier.fromNamespaceAndPath(',
         '.withFont(FONT)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(FONT))',
         '.withFont(HEADING)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(HEADING))',
+        '.withFont(PAGE)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(PAGE))',
         '.withFont(MONO)': '.withFont(new net.minecraft.network.chat.FontDescription.Resource(MONO))',
         '.styled(style ->': '.withStyle(style ->',
         '.textRenderer': '.font', 'textRenderer.': 'font.', 'textRenderer,': 'font,',

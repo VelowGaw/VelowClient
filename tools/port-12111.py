@@ -30,6 +30,7 @@ for path,source in sources.items():
         '.getEntityRenderDispatcher()':'.getEntityRenderManager()',
         '.withFont(FONT)':'.withFont(new net.minecraft.text.StyleSpriteSource.Font(FONT))',
         '.withFont(HEADING)':'.withFont(new net.minecraft.text.StyleSpriteSource.Font(HEADING))',
+        '.withFont(PAGE)':'.withFont(new net.minecraft.text.StyleSpriteSource.Font(PAGE))',
         '.withFont(MONO)':'.withFont(new net.minecraft.text.StyleSpriteSource.Font(MONO))',
         '.withFont(Identifier.of("velowclient", "badge"))':'.withFont(new net.minecraft.text.StyleSpriteSource.Font(Identifier.of("velowclient", "badge")))',
         'matrices.push()':'matrices.pushMatrix()', 'matrices.pop()':'matrices.popMatrix()',

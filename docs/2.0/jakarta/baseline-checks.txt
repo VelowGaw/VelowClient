@@ -1,0 +1,111 @@
+VelowClient historical b3014c6 baseline
+Historical b3014c6 verification baseline before Jakarta/Lucide continuation. Not validation of the new UI or release approval.
+Source run 52907004050; exact merge cda2e362b1ceaf427f84bde7c8b57cf464f81568
+
+Minecraft 1.20.1; source job 163795937089
+game (1.20.1)	UNKNOWN STEP	2026-12-31T05:19:59.2185256Z [05:19:59] [Render thread/INFO]: [STDOUT]: Full HD HUD 50%: 4707 key pixels
+game (1.20.1)	UNKNOWN STEP	2026-12-31T05:19:59.3184926Z [05:19:59] [Render thread/INFO]: [STDOUT]: Full HD HUD 75%: 10594 key pixels
+game (1.20.1)	UNKNOWN STEP	2026-12-31T05:19:59.3185737Z [05:19:59] [Render thread/INFO]: [STDOUT]: Full HD HUD 100%: 18844 key pixels
+
+Minecraft 1.21.1; source job 163795937126
+game (1.21.1)	UNKNOWN STEP	2026-12-31T05:19:18.8770202Z [05:19:18] [Render thread/INFO]: [STDOUT]: Full HD HUD 50%: 4624 key pixels
+game (1.21.1)	UNKNOWN STEP	2026-12-31T05:19:18.8781747Z [05:19:18] [Render thread/INFO]: [STDOUT]: Full HD HUD 75%: 10420 key pixels
+game (1.21.1)	UNKNOWN STEP	2026-12-31T05:19:18.8782641Z [05:19:18] [Render thread/INFO]: [STDOUT]: Full HD HUD 100%: 18524 key pixels
+
+Minecraft 1.21.4; source job 163795937104
+game (1.21.4)	UNKNOWN STEP	2026-12-31T05:19:17.8212846Z [05:19:17] [Render thread/INFO]: [STDOUT]: Full HD HUD 50%: 4624 key pixels
+game (1.21.4)	UNKNOWN STEP	2026-12-31T05:19:17.8213551Z [05:19:17] [Render thread/INFO]: [STDOUT]: Full HD HUD 75%: 10420 key pixels
+game (1.21.4)	UNKNOWN STEP	2026-12-31T05:19:17.9232625Z [05:19:17] [Render thread/INFO]: [STDOUT]: Full HD HUD 100%: 18524 key pixels
+
+Minecraft 1.21.11; source job 163795937072
+Production universal JAR on 1.21.11	UNKNOWN STEP	2026-12-31T05:19:03.4343039Z [05:19:03] [Render thread/INFO]: [STDOUT]: Full HD HUD 50%: 4624 key pixels
+Production universal JAR on 1.21.11	UNKNOWN STEP	2026-12-31T05:19:03.4344988Z [05:19:03] [Render thread/INFO]: [STDOUT]: Full HD HUD 75%: 10421 key pixels
+Production universal JAR on 1.21.11	UNKNOWN STEP	2026-12-31T05:19:03.5352947Z [05:19:03] [Render thread/INFO]: [STDOUT]: Full HD HUD 100%: 18524 key pixels
+Production universal JAR on 1.21.11	UNKNOWN STEP	2026-12-31T05:20:06.4348392Z [05:20:06] [Render thread/INFO]: [STDOUT]: Before active scene: SHORT_AFK / 30
+Production universal JAR on 1.21.11	UNKNOWN STEP	2026-12-31T05:20:06.4368759Z [05:20:06] [Render thread/INFO]: [STDOUT]: Active scene: NONE / 260
+
+Minecraft 26.3; source job 163795937127
+Production universal JAR on 26.3	UNKNOWN STEP	2026-12-31T05:18:10.1514965Z [05:18:10] [Render thread/INFO]: [STDOUT]: Full HD HUD 50%: 4625 key pixels
+Production universal JAR on 26.3	UNKNOWN STEP	2026-12-31T05:18:10.2521171Z [05:18:10] [Render thread/INFO]: [STDOUT]: Full HD HUD 75%: 10421 key pixels
+Production universal JAR on 26.3	UNKNOWN STEP	2026-12-31T05:18:10.2521816Z [05:18:10] [Render thread/INFO]: [STDOUT]: Full HD HUD 100%: 18524 key pixels
+Production universal JAR on 26.3	UNKNOWN STEP	2026-12-31T05:19:13.0514806Z [05:19:12] [Render thread/INFO]: [STDOUT]: Before active scene: SHORT_AFK / 30
+Production universal JAR on 26.3	UNKNOWN STEP	2026-12-31T05:19:13.0515649Z [05:19:12] [Render thread/INFO]: [STDOUT]: Active scene: NONE / 260
+
+Candidate summary; source job 163798825272
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4961007Z ## Verified release candidate
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4961277Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4961876Z `VelowClient-2.0.jar` · commit `cda2e362b1ceaf427f84bde7c8b57cf464f81568`
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4962215Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4962420Z | Minecraft | Java | JUnit passed | Screenshots | Independent clients |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4962816Z | --- | ---: | ---: | ---: | ---: |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4963097Z | 1.20.1 | 17 | 140 | 48 | 2 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4963357Z | 1.21.1 | 21 | 140 | 48 | 2 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4963619Z | 1.21.4 | 21 | 140 | 48 | 2 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4963875Z | 1.21.11 | 21 | 140 | 44 | 2 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4964139Z | 26.3 | 25 | 140 | 44 | 2 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4964304Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4964515Z ### Menu comparison: published 1.6 → candidate
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4964729Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4964878Z | Minecraft | CPU p95 (ms) | Frame interval p95 (ms) |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4965201Z | --- | ---: | ---: |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4965518Z | 1.20.1 | 2.255 → 2.143 | 16.950 → 16.942 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4965873Z | 1.21.1 | 1.309 → 1.357 | 17.222 → 17.227 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4966221Z | 1.21.4 | 1.140 → 1.320 | 17.226 → 17.256 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4966897Z | 1.21.11 | N/A: no published baseline | Not measured |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4967285Z | 26.3 | 0.178 → 0.175 | 33.918 → 35.340 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4967485Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4967682Z ### Ambient factory calls: option off → on (not FPS)
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4967911Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4968243Z 64 colocated smoke requests per burst at six blocks; nearby smoke and combat particles are checked separately.
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4968628Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4968843Z | Minecraft | Elapsed p95 / burst (ms) | Allocated p95 / burst (bytes) |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4969223Z | --- | ---: | ---: |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4969537Z | 1.20.1 | 0.078 → 0.041 | 25600 → 1912 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4970052Z | 1.21.1 | 0.105 → 0.047 | 25600 → 1912 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4970377Z | 1.21.4 | 0.137 → 0.042 | 25600 → 1912 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4970711Z | 1.21.11 | 0.131 → 0.046 | 25600 → 1912 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4971227Z | 26.3 | 0.067 → 0.035 | 25600 → 1912 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4971441Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4971695Z ### Resting stacks: original → lighter (same JAR, 256 full stacks)
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4971965Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4972175Z | Minecraft | Copies saved / frame | p50 (ms) | p95 (ms) | p99 (ms) |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4972583Z | --- | ---: | ---: | ---: | ---: |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4973030Z | 1.20.1 | 768 | 12.854 → 10.605 | 15.581 → 15.347 | 17.104 → 16.670 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4973530Z | 1.21.1 | 768 | 9.494 → 7.773 | 11.183 → 10.342 | 12.509 → 13.758 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4974054Z | 1.21.4 | 768 | 8.724 → 7.283 | 10.500 → 12.790 | 11.307 → 16.285 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4974869Z | 1.21.11 | 768 | 32.823 → 30.560 | 40.117 → 36.967 | 51.985 → 40.357 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4975387Z | 26.3 | 768 | 24.482 → 22.497 | 28.792 → 29.975 | 33.855 → 45.181 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4975671Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4975815Z ### Repeat of the lighter stacks comparison
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4976035Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4976285Z | Minecraft | p50 ms | p95 ms | p99 ms | Render-thread allocation p95 (bytes) |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4976752Z | --- | ---: | ---: | ---: | ---: |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4977269Z | 1.20.1 | 12.932 → 9.991 | 15.377 → 12.302 | 19.034 → 13.531 | 2421784 → 1186856 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4977875Z | 1.21.1 | 9.468 → 7.936 | 10.812 → 11.988 | 11.603 → 14.942 | 1340480 → 693640 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4978392Z | 1.21.4 | 8.920 → 7.201 | 12.190 → 9.753 | 13.307 → 10.748 | 2251968 → 1053896 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4978932Z | 1.21.11 | 32.728 → 30.360 | 37.325 → 39.778 | 39.787 → 49.783 | 2313504 → 1381072 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4979724Z | 26.3 | 24.498 → 22.099 | 32.552 → 25.192 | 36.107 → 28.491 | 1454568 → 818584 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4980021Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4980259Z ### Vanilla → FPS Boost, 256 colocated full stacks
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4980531Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4980799Z | Minecraft | p50 ms | p95 ms | p99 ms | Render-thread allocation p95 (bytes) |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4981216Z | --- | ---: | ---: | ---: | ---: |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4981704Z | 1.20.1 | 13.266 → 8.930 | 16.078 → 10.538 | 20.676 → 11.830 | 2421872 → 145856 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4982271Z | 1.21.1 | 9.426 → 7.087 | 11.166 → 8.442 | 13.339 → 8.868 | 1338640 → 144584 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4982842Z | 1.21.4 | 8.904 → 6.482 | 10.802 → 8.745 | 14.813 → 10.154 | 2251784 → 137568 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4983374Z | 1.21.11 | 32.817 → 20.184 | 46.021 → 22.750 | 50.455 → 25.487 | 2335584 → 199992 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4983920Z | 26.3 | 24.243 → 13.647 | 34.175 → 16.124 | 46.059 → 20.419 | 1460184 → 190816 |
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4984189Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4984428Z SHA-256: `3927d71a04a30202b380687796e94d72e154fced6ed49f1dfac611f770a4329b`
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4984742Z 
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4985056Z 1.21.11 and 26.3 measure between HUD callbacks; terrain tests pending. Compare each engine only with itself.
+Automated production candidate (not release approval)	UNKNOWN STEP	2026-12-31T05:23:32.4985727Z Frame times use Linux software rendering; physical GPUs and Android remain unverified.
+
+Python contracts; source job 163795109754
+targets	UNKNOWN STEP	2026-12-31T05:14:14.1670813Z ##[group]Run python3 -m unittest discover -s tools/tests -v
+targets	UNKNOWN STEP	2026-12-31T05:14:14.1672018Z ^[[36;1mpython3 -m unittest discover -s tools/tests -v^[[0m
+targets	UNKNOWN STEP	2026-12-31T05:14:14.1673058Z ^[[36;1mpython3 -O -m unittest discover -s tools/tests -v^[[0m
+targets	UNKNOWN STEP	2026-12-31T05:14:16.8868584Z Ran 83 tests in 2.620s
+targets	UNKNOWN STEP	2026-12-31T05:14:16.8868772Z OK
+targets	UNKNOWN STEP	2026-12-31T05:14:19.8007254Z Ran 83 tests in 2.498s
+targets	UNKNOWN STEP	2026-12-31T05:14:19.8007491Z OK

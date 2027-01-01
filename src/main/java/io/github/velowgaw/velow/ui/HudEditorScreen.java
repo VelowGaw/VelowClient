@@ -45,13 +45,13 @@ public final class HudEditorScreen extends ScreenBase {
         toggle(x+2*(button+3),button,"guides",options::guides,options::toggleGuides);
     }
     private void toggle(int left,int w,String key,java.util.function.BooleanSupplier state,Runnable change){
-        String name=tr(key);
+        String name=tr(key),enabled=I18n.translate("velow.on"),disabled=I18n.translate("velow.off");
         controls.add(addDrawableChild(new Action(left,height-43,w,20,name,(g,x,y,b,h,over)->{
             var c=palette();boolean on=state.getAsBoolean();
             rounded(g,x,y,b,h,over?c.hover:c.sidebar);
-            fitHeading(g,name,x+6,y+6,b-42,on?c.text:c.muted);
-            pill(g,x+b-33,y+h/2,on);
-        },()->{change.run();ClientTools.save();})));
+            fitHeading(g,name,x+6,y+6,b-48,on?c.text:c.muted);
+            pill(g,x+b-38,y+h/2,on);
+        },()->{change.run();ClientTools.save();}).narration(()->name+" · "+(state.getAsBoolean()?enabled:disabled))));
     }
     private void setScale(int target){
         var options=ClientTools.OPTIONS;int previous=options.scale();options.scale(target);

@@ -2,6 +2,8 @@
 
 ## 2.0 — unreleased development
 
+- Continue the Jakarta interface with offline Plus Jakarta Sans/JetBrains Mono, pinned Lucide artwork, capsule navigation, rounded cards, a responsive three-column catalog and 34×18 switches. Update resource contracts, packaging and the native font/atlas adapter together. Menu blur remains pending; this is not an FPS claim.
+- Verify baseline `b3014c6` with 700 Java test executions, 83 Python tests normal/`-O`, 232 required captures and two actual clients on all five engines. Add Full HD HUD scale comparisons and retain software-rendering regressions. [Revision status](docs/2.0/jakarta/README.md).
 - Replace the two-column home screen with a centered menu, loaded Fabric mod browser and four original local capes. Add Module and HUD above Preset in the Right Shift sidebar. No store or online cosmetic service.
 - Add per-panel HUD scaling, corner dragging, grid, guides, snap, color controls, portal coordinates and graphical key feedback. Keep existing module choices.
 - FPS Boost now targets 240 FPS adaptively with no added gameplay cap. It preserves gear, TNT, projectiles, explosion flashes and normal terrain timing. Reapplying the preset is required to replace an existing 90 FPS preference.
@@ -79,3 +81,4 @@ Eight themes, separate appearance preferences, Plex typography, optional menu ef
 ## 1.3 — previous release
 
 Eleven original Minecraft targets, automatic nearby badge discovery, player detail controls and measured terrain/item/crowd workloads. [Release and assets](https://github.com/VelowGaw/VelowClient/releases/tag/v1.3).
+

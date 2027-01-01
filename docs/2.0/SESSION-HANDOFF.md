@@ -1,8 +1,12 @@
 # VelowClient 2.0 — ingatan proyek untuk sesi berikutnya
 
-**Diperbarui: 31 Desember 2026.** Baca `AGENTS.md` dan `PROGRESS.md` di root sebelum melanjutkan. Bukti setiap tahap di bawah terikat pada run yang disebutkan.
+**Diperbarui: 1 Januari 2027.** Baca `AGENTS.md` dan `PROGRESS.md` di root sebelum melanjutkan. Bukti setiap tahap di bawah terikat pada run yang disebutkan.
 
 ## Arah yang diminta pengguna
+
+- **1 Januari 2027 — GitHub saja:** pengguna meminta semua pembuatan, edit, build, tes dan benchmark melalui GitHub, tidak di Termux/lokal. Pakai Git Data API dengan parent yang diperiksa dan update `force:false`; build/test di Actions. Snapshot lokal dengan perubahan aset belum dipublish dibiarkan utuh. Skill `$openai-docs` sudah dibaca; ini pekerjaan repository Minecraft, bukan migrasi API OpenAI.
+- **Checkpoint `b3014c6` sudah terverifikasi:** [produksi 52907004050](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050), merge uji `cda2e362b1ceaf427f84bde7c8b57cf464f81568`, serta development `52906998117` lulus. 700 eksekusi JUnit, 83 tes Python normal/`-O`, 232 foto wajib; dua klien sungguhan di kelima versi. SHA-256 JAR `3927d71a04a30202b380687796e94d72e154fced6ed49f1dfac611f770a4329b`. `SHORT_AFK / 30` sebelum aktivitas dan `NONE / 260` sesudah input adalah observasi limiter Vanilla dalam driver; jangan mengklaim perbaikan FPS produksi. HUD 50/75/100% menggunakan PNG Full HD.
+- **Kelanjutan UI Jakarta:** font, ikon Lucide, sidebar kapsul, kartu radius 8, sakelar 34×18, halaman Bold 20 dan tombol utama 260 diterapkan bersama kontrak resource/packaging serta adapter 26.3. Hasil commit baru belum ada saat checkpoint ini ditulis; [catatan UI](jakarta/README.md) harus menyebut SHA/run yang benar. Blur 12 px lintas engine tetap terbuka dan bukan klaim optimasi.
 
 - Setelah `570ac9e`: **revisi terbaru untuk kelima versi** menggantikan Inter. Plus Jakarta Sans 13 SemiBold / 11,5 Regular / 20 Bold, JetBrains Mono untuk angka, satu set Lucide 16×16, jalur 34×18 tanpa teks, kartu radius 8, sidebar tanpa garis dan lencana sejajar, grid tiga kolom, menu utama 260, jendela #0D1017 88% dengan blur 12 px. PNG Full HD dan potongan 1:1 diminta. Driver Full HD, tombol skala HUD, pengukuran idle, dua versi uji peer dan data preferensi panel ditambahkan, menunggu CI. Lanjutkan font, UI, pengaturan panel dan 32 kosmetik. Sumber Lucide statis 0.468.0 dari npm, font Bold dari tokotype/PlusJakartaSans dan JetBrains Mono Medium dari JetBrains/JetBrainsMono disiapkan. Jangan mengklaim persentase stabilitas berdasarkan jumlah tombol.
 
@@ -107,6 +111,7 @@ Tetap jalankan seluruh matriks; jangan mengubah status menjadi `implemented` han
 - Dalam lingkungan Termux sebelumnya, salinan berada di `~/downloads/VelowClient`, tanpa `.git`. `git` gagal karena `libcrypto.so.4`; `gh` dan `bun` berfungsi, Java/Python lokal tidak tersedia. Ini catatan lingkungan, bukan persyaratan proyek.
 - Perbedaan lokal `gradlew.bat` sudah ada sebelum sesi zoom; sengaja tidak ditimpa atau dipublish. Bandingkan dengan remote sebelum memperlakukannya sebagai perubahan baru. Semua perubahan source zoom dan bukti sesi ini dipublish di branch pengembangan, bukan main/tag/release.
 - Publikasi sebelumnya memakai Git Data API lewat `gh`, memeriksa parent branch dan mengupdate ref dengan `force:false`. Helper/state sementara pernah ada di `$PREFIX/tmp/opencode/velow-publish.mjs` dan `velow-publish-state.json`, **tetapi sesi/mesin baru tidak boleh bergantung pada keberadaannya**. Gunakan clone Git normal bila memungkinkan; jangan reset/overwrite perubahan yang tidak dikenal.
-- Build/test penuh di GitHub Actions saja. PR push otomatis menjalankan `develop-2.yml` dan `build.yml`; jangan dispatch full workflow kedua bila PR sudah memulainya.
+- Semua pembuatan/edit melalui GitHub API; build/test penuh di GitHub Actions saja. PR push otomatis menjalankan `develop-2.yml` dan `build.yml`; jangan dispatch full workflow kedua bila PR sudah memulainya.
 - Pantau satu run dengan `gh run watch <id> --exit-status`; perbaiki penyebab gagal, jangan melonggarkan assertion. Jika menunggu secara background, gunakan notifikasi selesai, bukan loop polling manual.
 - Sebelum mengakhiri pekerjaan, perbarui bagian yang sedang dikerjakan, status CI dan tugas selanjutnya di catatan ini, lalu push. Jangan simpan token, isi kredensial atau penalaran privat.
+

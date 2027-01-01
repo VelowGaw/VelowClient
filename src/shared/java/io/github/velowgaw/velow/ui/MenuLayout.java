@@ -31,7 +31,7 @@ public record MenuLayout(int left, int top, int width, int height, int rail) {
     public static final int GAP=10, PAD=12;
     public int filterY(){return top+(wideHeader()?33:55);}
     public int gridTop(){return filterY()+30;}
-    public int gridColumns(){return Math.max(1,(content()+GAP)/161);}
+    public int gridColumns(){return Math.min(3,Math.max(1,(content()+GAP)/161));}
     public int cardWidth(){return (content()+GAP)/gridColumns()-GAP;}
     public int cardStride(){return Math.max(94, Math.min(104,(rowBottom()-gridTop()+GAP)/3));}
     public int scroll(int requested, int count, int stride) {

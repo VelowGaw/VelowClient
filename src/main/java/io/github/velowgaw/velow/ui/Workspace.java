@@ -58,16 +58,15 @@ abstract class Workspace extends ScreenBase {
             String accessible=p==Page.HUD && page==Page.MODULE?tr("hud.editor"):caption;
             addDrawableChild(new Action(l+8,layout.navY(p.ordinal()),rail-16,nav-2,accessible,(g,x,y,b,a,over)->{
                 var c=palette();boolean active=p==page;
-                if(active || over)rounded(g,x,y,b,a,active?blend(c.sidebar,c.accent,.13f):c.hover);
-                if(active)box(g,x,y+4,2,a-8,c.accent);
+                if(active || over)capsule(g,x,y,b,a,active?blend(c.sidebar,c.accent,.18f):c.hover);
                 boolean glyph=a>=19 && rail>100;
-                if(glyph)icon(g,p.icon,x+8,y+(a-12)/2,12);
-                fitHeading(g,caption,x+(glyph?26:8),y+(a-8)/2,b-(glyph?29:12),active?c.accent:over?c.text:c.muted);
+                if(glyph)icon(g,p.icon,x+8,y+(a-16)/2,16);
+                fitHeading(g,caption,x+(glyph?30:8),y+(a-8)/2,b-(glyph?34:12),active?c.accent:over?c.text:c.muted);
             },()->{if(!closing())navigate(p);}));
         }
         addDrawableChild(new Action(l+layout.width()-31,t+10,20,20,tr("close"),(g,x,y,b,a,over)->{
             if(over)rounded(g,x,y,b,a,palette().hover);
-            icon(g,12,x+5,y+5,10);
+            icon(g,12,x+2,y+2,16);
         },this::dismiss));
         int x0=l+8,w=rail-16,y0=layout.scaleY();
         var smaller=addDrawableChild(new Action(x0,y0,22,22,tr("scale.smaller"),
@@ -86,18 +85,20 @@ abstract class Workspace extends ScreenBase {
     final void frame(DrawContext g,String heading,String summary){
         var c=palette();
         int l=layout.left(),t=layout.top(),w=layout.width(),h=layout.height(),rail=layout.rail();
-        box(g,l-1,t-1,w+2,h+2,c.border);
-        box(g,l,t,w,h,c.background);
-        box(g,l,t,rail,h,c.sidebar);
-        box(g,l+rail,t,1,h,c.border);
+        int surface=c==Appearance.Theme.SLATE?0xff0d1017:c.background;
+        rounded(g,l,t,w,h,alpha(surface,224));
         logo(g,l+12,t+(layout.categories()?13:6),22);
-        fitHeading(g,rail>100?"VelowClient":"Velow",l+40,t+(layout.categories()?15:13),rail-44,c.text);
+        int brandY=t+(layout.categories()?17:11);
+        fitHeading(g,"Velow",l+40,brandY,rail-(rail>100?78:44),c.text);
+        if(rail>100){
+            capsule(g,l+rail-33,brandY-3,26,16,c.card);
+            monoCenter(g,"2.0",l+rail-20,brandY+5,c.muted);
+        }
         if(layout.categories()){
-            mono(g,"2.0",l+40,t+29,c.muted);
             mono(g,performance,l+12,layout.navTop()-13,c.muted);
             mono(g,system,l+12,layout.navY(Page.APPEARANCE.ordinal())-13,c.muted);
         }
-        fitHeading(g,heading,layout.body(),t+15,layout.wideHeader()?layout.searchX()-layout.body()-10:layout.content()-30,c.text);
+        pageHeading(g,heading,layout.body(),t+(layout.wideHeader()?11:7),layout.wideHeader()?layout.searchX()-layout.body()-10:layout.content()-30,c.text);
         if(summary!=null && layout.wideHeader())fit(g,summary,layout.body(),t+38,layout.content()-6,c.muted);
         rounded(g,layout.fpsX(),layout.searchY(),62,20,c.card);
         int fps=client.getCurrentFps();
@@ -105,8 +106,7 @@ abstract class Workspace extends ScreenBase {
         monoCenter(g,fpsText,layout.fpsX()+31,layout.searchY()+10,c.muted);
         if(page!=Page.MODULE || layout.wideHeader())box(g,l+rail+1,t+56,w-rail-1,1,c.border);
         box(g,l+rail+1,t+h-26,w-rail-1,1,c.border);
-        rounded(g,l+8,layout.scaleY(),rail-16,22,c.background);
-        box(g,l+12,t+h-31,rail-24,1,c.border);
+        capsule(g,l+8,layout.scaleY(),rail-16,22,alpha(c.card,220));
         mono(g,version,l+14,t+h-26,c.muted);
         fit(g,saved?preset:tr("error"),l+14,t+h-15,rail-24,saved?c.text:0xfffda4af);
     }

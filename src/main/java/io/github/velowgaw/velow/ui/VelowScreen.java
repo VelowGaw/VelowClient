@@ -124,17 +124,20 @@ public final class VelowScreen extends Workspace {
             boolean available = VelowClient.supports(option);
             String name = title(option), desc = available ? tr(key(option) + ".desc") : tr("unavailable");
             String enabled = tr("on"), disabled = available ? tr("off") : "N/A";
-            row(name,desc,i,(g,x,y,b,a,over) -> {
+            var action=row(name,desc,i,(g,x,y,b,a,over) -> {
                 var c = palette();
                 boolean on = available && option.toggle() && SETTINGS.enabled(option);
                 surface(g,x,y,b,a,over,false);
                 int end = x + b - 12;
                 if (option.toggle()) {
                     int cy = y + a / 2;
-                    if(available)pill(g,end-28,cy,on);
-                    end -= available?36:0;
-                    center(g,on ? enabled : disabled,end - 12,cy,on ? c.accent : c.muted);
-                    end -= 28;
+                    if(available){
+                        pill(g,end-34,cy,on);
+                        end-=42;
+                    }else{
+                        center(g,disabled,end-12,cy,c.muted);
+                        end-=30;
+                    }
                 } else {
                     box(g,end - 59,y + (a - 18) / 2,59,18,c.hover);
                     if (option.position()) {
@@ -147,6 +150,7 @@ public final class VelowScreen extends Workspace {
                 }
                 texts(g,name,desc,x,y,end - x,a);
             },() -> { if (available) { SETTINGS.step(option,hasShiftDown() ? -1 : 1); changed(); } });
+            if(option.toggle())action.narration(()->name+" · "+(available && SETTINGS.enabled(option)?enabled:disabled));
         }
     }
 
@@ -178,19 +182,21 @@ public final class VelowScreen extends Workspace {
                 if (selected) icon(g,13,x + b - 24,y + (a - 12) / 2,12);
             },() -> { LOOK.theme(theme); saved = VelowClient.saveAppearance(); });
         }
-        row(tr("animations"),tr("animations.desc"),i,(g,x,y,b,a,over) -> {
+        String animations=tr("animations"),animationHint=tr("animations.desc"),enabled=tr("on"),disabled=tr("off");
+        row(animations,animationHint,i,(g,x,y,b,a,over) -> {
             surface(g,x,y,b,a,over,false);
-            texts(g,tr("animations"),tr("animations.desc"),x,y,b - 76,a);
+            texts(g,animations,animationHint,x,y,b-48,a);
             pill(g,x+b-40,y+a/2,!LOOK.reducedMotion());
-            center(g,tr(LOOK.reducedMotion() ? "off" : "on"),x+b-60,y+a/2,LOOK.reducedMotion()?palette().muted:palette().accent);
-        },() -> { LOOK.toggleMotion(); saved = VelowClient.saveAppearance(); });
+        },() -> { LOOK.toggleMotion(); saved = VelowClient.saveAppearance(); })
+                .narration(()->animations+" · "+(LOOK.reducedMotion()?disabled:enabled));
     }
 
-    private void row(String name,String desc,int i,Painter painter,Runnable click) {
+    private Action row(String name,String desc,int i,Painter painter,Runnable click) {
         var action = new Action(layout.body(),layout.rowTop() + i * stride,layout.content(),layout.rowHeight(stride),name,painter,
                 () -> { if (!motion.closing()) click.run(); });
         descriptions.add(desc);
         rows.add(action); addDrawableChild(action);
+        return action;
     }
     private void texts(DrawContext g,String name,String desc,int x,int y,int available,int h) {
         int pad = 12;

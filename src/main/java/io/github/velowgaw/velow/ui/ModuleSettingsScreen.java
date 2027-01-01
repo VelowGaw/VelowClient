@@ -90,14 +90,12 @@ public final class ModuleSettingsScreen extends ScreenBase {
     }
     private void switchControl(int x,int y,int width,int height,String name,String accessible,boolean enabled,Runnable change){
         String state=tr(enabled?"on":"off");
-        boolean showLabel=titleWidth(name)+labelWidth(state)+62<=width;
         var toggle=new Action(x,y,width,height,accessible,(g,px,py,b,h,over)->{
             var c=palette();int cy=py+h/2;
             rounded(g,px,py,b,h,over?c.hover:c.background);
-            fitHeading(g,name,px+8,cy-4,b-(showLabel?79:52),c.text);
-            if(showLabel)center(g,state,px+b-56,cy,enabled?c.accent:c.muted);
-            pill(g,px+b-36,cy,enabled);
-        },()->change(change));
+            fitHeading(g,name,px+8,cy-4,b-52,c.text);
+            pill(g,px+b-40,cy,enabled);
+        },()->change(change)).narration(()->name+" · "+state);
         controls.add(toggle);addDrawableChild(toggle);
     }
     private void resetHud(Runnable action){

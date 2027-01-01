@@ -10,6 +10,10 @@
 - Release blockers: unfinished modules/settings, newer-engine terrain and independent badge discovery coverage, physical Android and desktop/laptop measurements. Native 26.3 debris now has a [production particle-queue check](debris/world-check.txt).
 - Optimization details, measured results and honest regressions: [PERFORMANCE.md](PERFORMANCE.md) (Indonesian).
 
+## Jakarta interface continuation
+
+The current revision changes the menu typography, icons, card/switch dimensions and navigation together. See [its dedicated checkpoint](jakarta/README.md) for the exact CI status and the separately verified five-engine baseline. Two-client TAB/nametag production checks now cover all five engines at `b3014c6`; group/cross-version/cosmetic behavior, newer-engine terrain, menu blur and physical-device measurements remain open. Baseline results do not validate the new UI code.
+
 ## Configurable zoom continuation
 
 - Module-local settings now store a **1.5–10×** factor (0.5× steps), hold/toggle activation and optional **180 ms** ease-out transitions. Existing files keep instant 3× hold zoom. Editing or resetting this page does not opt users in or alter saved Minecraft FOV.
@@ -63,3 +67,4 @@ On both an Android Java launcher and a physical PC/laptop:
 Linux software-rendering CI cannot supply these physical-device observations. No FPS multiplier or zero-crash guarantee is claimed.
 
 Before any public tag/release, run `python3 tools/release_readiness.py`. It rejects an incomplete parity inventory, missing independent peers/scenes, missing physical-device versions, different JAR checksums, missing raw intervals and reported regressions. It cannot certify the accuracy of submitted measurements; manual review remains required. A `release-candidate` build artifact is automated test output, **not release permission**.
+

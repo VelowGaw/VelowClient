@@ -14,7 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
-      - run: python3 -m unittest discover -s tools/tests -v
+      - name: Install pinned offline-atlas rasterizers
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
+          echo "PYTHONPATH=$RUNNER_TEMP/velow-art" >> "$GITHUB_ENV"
+      - run: |
+          python3 -m unittest discover -s tools/tests -v
+          python3 -O -m unittest discover -s tools/tests -v
   compile:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

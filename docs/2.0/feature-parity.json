@@ -31,7 +31,7 @@
     {"source":"FullbrightModule","status":"pending"},
     {"source":"HitboxModule","status":"pending"},
     {"source":"MotionBlurModule","status":"pending","gap":"Must stay opt-in and pass additional GPU/Android overhead tests"},
-    {"source":"NametagIconModule","replacement":"Settings.BADGES","status":"partial","gap":"Velow UUID relay/direct discovery, not FastClient remote membership; newer-engine peer/pixel tests pending"},
+    {"source":"NametagIconModule","replacement":"Settings.BADGES","status":"partial","gap":"Velow UUID relay/direct discovery; two actual clients passed TAB/nametag pixel checks on all five engines in run 52907004050. Group, late-join, cross-version, cosmetic synchronization and physical-server behavior remain unverified; no external membership service used"},
     {"source":"NoBossBar","replacement":"NO_BOSS_BAR","status":"implemented"},
     {"source":"NoHurtCam","replacement":"NO_HURT_CAM","status":"implemented"},
     {"source":"Particles","replacement":"Settings.PARTICLES","status":"partial","gap":"Velow ambient budgets; per-particle visual settings pending"},
@@ -46,3 +46,4 @@
     {"source":"ZoomModule","replacement":"ZOOM","status":"partial","gap":"All three audited module-local controls added; Velow intentionally keeps its existing 3x default versus reference 4x and uses time-based transitions. Rebound-mouse production checks, complete input/lifecycle parity and physical-device behavior remain unverified (reference-settings.json)"}
   ]
 }
+

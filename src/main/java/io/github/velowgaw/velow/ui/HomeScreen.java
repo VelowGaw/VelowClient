@@ -26,7 +26,7 @@ public final class HomeScreen extends ScreenBase {
         view=MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
         int w=view.width(),h=view.height();
         unit=Math.min(43,Math.max(22,(h-36)/11));
-        int bw=Math.max(186,unit*5),x=(w-bw)/2,step=unit-Math.max(3,unit/10);
+        int bw=Math.max(1,Math.min(260,w-32)),x=(w-bw)/2,step=unit-Math.max(3,unit/10);
         int y=Math.min(h-6*unit-unit/2-22,h*38/100);
         brandY=y-Math.round(unit*1.1f);
         version="VelowClient 2.0   ·   Minecraft "+gameVersion();

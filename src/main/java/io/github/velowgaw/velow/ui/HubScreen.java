@@ -61,7 +61,7 @@ public final class HubScreen extends Workspace {
         int hw=compact?space/2:Math.min(space/2,titleWidth(homeName)+81);
         add(new Action(left,bar,hw,20,tr("home.menu")+" · "+state,(g,px,py,b,h,over)->{
             var c=palette();if(over)rounded(g,px,py,b,h,c.hover);
-            fit(g,homeName,px+3,py+6,b-40,c.muted);pill(g,px+b-32,py+10,home);
+            fit(g,homeName,px+3,py+6,b-48,c.muted);pill(g,px+b-38,py+10,home);
         },()->{ClientTools.OPTIONS.toggleHome();saved=ClientTools.save();clearAndInit();}));
         String disable=tr(compact?"disable.short":"disable.modules");
         control(left+hw+3,bar,space-hw-3,disable,()->{ClientTools.OPTIONS.disableAll();saved=ClientTools.save();});
@@ -82,8 +82,8 @@ public final class HubScreen extends Workspace {
             for(int i=0;i<Math.min(2,lines.size());i++)g.drawText(textRenderer,lines.get(i),px+PAD,py+32+i*12,c.muted,false);
             int cy=py+h-18;
             pill(g,px+PAD,cy,on);
-            fit(g,on?enabled:disabled,px+PAD+35,cy-4,b-85,on?c.accent:c.muted);
         },()->{focus=0;ClientTools.OPTIONS.toggle(f);saved=ClientTools.save();});
+        tile.narration(()->name+" · "+(ClientTools.OPTIONS.enabled(f)?enabled:disabled));
         cards.add(tile);addDrawableChild(tile);
         if(ModuleSettingsScreen.supports(f)){
             var settings=new Action(x+width-34,y+stride-GAP-30,26,24,tr("module.configure")+" · "+name,

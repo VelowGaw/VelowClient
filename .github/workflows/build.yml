@@ -112,6 +112,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Install pinned offline-atlas rasterizers
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
+          echo "PYTHONPATH=$RUNNER_TEMP/velow-art" >> "$GITHUB_ENV"
       - name: Test the release contract (also with Python assertions disabled)
         run: |
           python3 -m unittest discover -s tools/tests -v
@@ -188,7 +192,8 @@ jobs:
           VERSIONS: ${{ needs.targets.outputs.versions }}
         run: |
           python3 tools/capes.py
-          python3 tools/ui_art.py
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
+          PYTHONPATH="$RUNNER_TEMP/velow-art" python3 tools/ui_art.py
           python3 tools/universal.py "$VERSIONS"
           bash tools/verify-release.sh dist $(jq -r '.[]' <<< "$VERSIONS")
           cd dist

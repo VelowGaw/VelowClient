@@ -4,11 +4,11 @@
 
 VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimizer, HUD kustom dan utilitas opsional. Versi 2.0 memakai implementasi sendiri serta identitas visual Velow; tidak memakai layanan akun/telemetri FastClient.
 
-Menu memakai [Inter](src/main/resources/assets/velowclient/font/inter-ofl.txt): Regular untuk deskripsi, Medium untuk angka dan SemiBold untuk judul. **Modul**, **Optimizer** dan **Preset** memakai satu sidebar. Tab di Modul menyaring daftar modul. [Foto tag dari kedua pemain dan hasil FPS Boost](docs/2.0/peers/README.md) · [Tampilan sebelumnya](docs/2.0/boost-240/README.md).
+Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt) untuk deskripsi/judul dan [JetBrains Mono](src/main/resources/assets/velowclient/font/jetbrains-ofl.txt) untuk angka, dengan ikon Lucide offline. **Modul**, **Optimizer** dan **Preset** memakai satu sidebar. Filter Modul berada di atas kisi responsif maksimal tiga kolom. [Revisi terbaru dan status pengujian](docs/2.0/jakarta/README.md) · [Bukti tag dua pemain dan FPS Boost sebelumnya](docs/2.0/peers/README.md).
 
 **Right Shift** → **Modul** membuka daftar fitur. **HUD** membuka editor dengan kisi, garis bantu, snap dan ukuran tiap panel. Menu utama juga menyediakan daftar mod Fabric dan empat jubah yang hanya terlihat di perangkat sendiri.
 
-![Menu utama Minecraft 26.3 dari uji produksi 809b5b5](docs/2.0/boost-240/home.png)
+![Menu utama 26.3 sebelumnya, sebelum revisi Jakarta](docs/2.0/boost-240/home.png)
 
 ## Fokus optimasi 2.0
 
@@ -38,6 +38,7 @@ Menu memakai [Inter](src/main/resources/assets/velowclient/font/inter-ofl.txt): 
 
 ## Status yang sebenarnya
 
+- [Checkpoint `b3014c6` lulus produksi pada lima engine](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 eksekusi tes Java, 83 tes Python normal dan `-O`, 232 foto wajib dan dua klien nyata per versi. Perbandingan HUD Full HD mencakup 50/75/100%. Hasil ini mendahului revisi Jakarta; CI revisi baru dicatat [terpisah](docs/2.0/jakarta/README.md).
 - **Belum rilis dan belum lengkap:** [inventaris 41 modul](docs/2.0/feature-parity.json) mencatat fitur/pengaturan yang masih kurang. Bukan penggabungan penuh.
 - Pengaturan zoom dan koreksi input engine lama lulus [semua lima launch produksi serta candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Bukti zoom terpisah](docs/2.0/zoom/README.md); bukan klaim FPS naik atau parity penuh.
 - Build dan uji JAR dijalankan di GitHub Actions. Pengujian partikel baru menyimpan sampel durasi/alokasi mentah, memeriksa **64 permintaan identik → satu partikel**, dan mempertahankan efek dekat/pertarungan. Itu uji skenario khusus, **bukan kenaikan FPS 64×**.
@@ -45,3 +46,4 @@ Menu memakai [Inter](src/main/resources/assets/velowclient/font/inter-ofl.txt): 
 - CI Linux software-rendering tidak membuktikan performa HP atau GPU PC. Rilis tetap menunggu kelengkapan fitur, validasi gameplay/tag dan benchmark fisik yang sebanding. [Bukti dan kekurangan terbaru](docs/2.0/README.md).
 
 [Changelog](CHANGELOG.md) · [Catatan sesi berikutnya](docs/2.0/SESSION-HANDOFF.md) · [PR pengembangan 2.0](https://github.com/VelowGaw/VelowClient/pull/3) · Stabil terakhir: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
+

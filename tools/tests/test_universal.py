@@ -74,10 +74,13 @@ class UniversalTest(unittest.TestCase):
         fonts.mkdir()
         for file in ('plex-medium.ttf', 'plex-regular.ttf', 'geist-mono-medium.ttf', 'outfit.ttf',
                      'jakarta-regular.ttf', 'jakarta-semibold.ttf', 'poppins-medium.ttf', 'poppins-ofl.txt',
-                     'inter-medium.ttf', 'inter-ofl.txt'):
+                     'inter-medium.ttf', 'inter-regular.ttf', 'inter-semibold.ttf', 'inter-ofl.txt',
+                     'jakarta-bold.ttf', 'jakarta-ofl.txt', 'jetbrains-mono-medium.ttf', 'jetbrains-ofl.txt'):
             (fonts / file).write_bytes(b'fixture')
         with ZipFile(universal.assemble(self.targets, self.root)) as jar:
-            self.assertEqual({'inter-medium.ttf', 'inter-ofl.txt', 'poppins-ofl.txt'},
+            self.assertEqual({'jakarta-regular.ttf', 'jakarta-semibold.ttf', 'jakarta-bold.ttf',
+                              'jetbrains-mono-medium.ttf', 'jakarta-ofl.txt', 'jetbrains-ofl.txt',
+                              'inter-ofl.txt', 'poppins-ofl.txt'},
                              {Path(p).name for p in jar.namelist() if '/font/' in p and not p.endswith('.png')})
 
     def test_invalid_matrices_are_rejected_before_output(self):

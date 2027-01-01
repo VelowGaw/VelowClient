@@ -3,7 +3,7 @@
 ## Start here in a new session
 
 1. Read [`PROGRESS.md`](PROGRESS.md), [`docs/2.0/SESSION-HANDOFF.md`](docs/2.0/SESSION-HANDOFF.md), then the parity inventory and current PR checks. Do not depend on the previous chat.
-2. Continue **`feat/velowclient-2.0`**, PR **#3**, in `VelowGaw/VelowClient`. Check the remote head and local changes before editing or publishing. Do not overwrite somebody else's work.
+2. Continue **`feat/velowclient-2.0`**, PR **#3**, in `VelowGaw/VelowClient`. Check the remote head before editing or publishing. Preserve the existing local snapshot and do not overwrite somebody else's work.
 3. Keep the handoff current after substantial work: implemented changes, exact verification scope, pending CI, remaining blockers and the next concrete task. Never mark unrun checks as passed.
 
 ## User priorities and release boundaries
@@ -19,8 +19,9 @@
 - `src/shared/java`: Minecraft-independent policy/state and shared tests in `src/test/java`.
 - `src/main/java` + `src/platform/*`: Yarn engines 1.20.1/1.21.1/1.21.4. `late/`: 1.21.11. `next/`: native 26.3.
 - `tools/port-12111.py`, `tools/port-tools26.py`, `tools/port-ui26.py` generate adapters. Edit the source/adapter, **not generated build output**. Source substitutions must handle JVM descriptors before unqualified class names.
-- User request: run **all builds, tests and benchmarks in GitHub Actions**. Keep local work to lightweight editing, Git and evidence review. Persist progress on GitHub. Development compile is not production launch approval. `.github/workflows/build.yml` runs the exact universal JAR using isolated test drivers on five versions; retain this separation.
+- User request (1 January 2027): perform **all creation, editing, builds, tests and benchmarks through GitHub**. Use the GitHub API for repository changes and GitHub Actions for execution. Do not edit, generate, build or test in Termux/the local workspace. Leave pre-existing local changes untouched. Persist progress on GitHub. Development compile is not production launch approval. `.github/workflows/build.yml` runs the exact universal JAR using isolated test drivers on five versions; retain this separation.
 - Java runtimes: 17 for 1.20.1, 21 for 1.21.x, 25 for 26.3. The 1.21.11 build's Gradle runtime uses 25 but the production game must use 21.
 - Run Python contracts normally and with `-O`; shared Java tests; all five production launches; exact-JAR evidence/candidate gate. Before a public release, feature parity, newer-engine peer/scene coverage and physical-device checks must also pass `python3 tools/release_readiness.py`.
 - `particle-benchmark.json` measures render-thread factory calls/allocations, **not FPS/GPU time**. Menu comparison pins published 1.6. Keep unfavorable timings and raw samples instead of presenting only improvements.
-- Temporary investigation files and credentials must not be committed. A Termux snapshot may have no `.git`, broken `git`, and no local Java/Python; do not repair the whole environment or overwrite the snapshot as a shortcut. Prefer normal Git where functional; otherwise use authenticated `gh` with explicit remote-parent checks and non-forced fast-forward updates.
+- Temporary investigation files and credentials must not be committed. A Termux snapshot may have no `.git`, broken `git`, and no local Java/Python; do not repair the whole environment or overwrite the snapshot as a shortcut. Use authenticated GitHub APIs with explicit remote-parent checks and non-forced fast-forward updates for the current GitHub-only workflow.
+

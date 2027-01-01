@@ -4,11 +4,11 @@
 
 VelowClient is a **client-side Fabric mod for Minecraft Java** with performance controls, a customizable HUD and opt-in utilities. Version 2.0 is independently implemented and keeps Velow's visual identity; it does not use FastClient's account/telemetry services.
 
-The menu bundles [Inter](src/main/resources/assets/velowclient/font/inter-ofl.txt): Regular for descriptions, Medium for counters and SemiBold for headings. **Module**, **Optimizer** and **Preset** share one sidebar. The tabs in Module filter the catalog. [Two real clients: badges and FPS Boost results](docs/2.0/peers/README.md) · [Previous interface](docs/2.0/boost-240/README.md).
+The current menu revision bundles [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt) for descriptions/headings and [JetBrains Mono](src/main/resources/assets/velowclient/font/jetbrains-ofl.txt) for counters, with offline Lucide icons. **Module**, **Optimizer** and **Preset** share one sidebar. Module filters stay above a responsive grid of up to three columns. [Current revision and verification status](docs/2.0/jakarta/README.md) · [Earlier two-client badge and FPS Boost evidence](docs/2.0/peers/README.md).
 
 **Right Shift** → **Module** opens the utility list. **HUD** opens the layout editor with a grid, alignment guides, snapping and individual panel sizes. The home screen also offers a Fabric mod browser and four local-only capes.
 
-![Minecraft 26.3 home screen from the 809b5b5 production run](docs/2.0/boost-240/home.png)
+![Earlier 26.3 home screen, before the Jakarta revision](docs/2.0/boost-240/home.png)
 
 ## Optimization focus
 
@@ -36,6 +36,7 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 
 ## Actual status
 
+- [Checkpoint `b3014c6` passed production on all five engines](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 Java test executions, 83 Python tests normally and with `-O`, 232 required captures, and two actual clients per version. Full HD HUD comparisons cover 50/75/100%. This predates the Jakarta revision; its CI status is tracked [separately](docs/2.0/jakarta/README.md).
 - [Five in-world stack comparisons](docs/2.0/stacks/five/README.md) recorded lower median and p95 intervals in each version. The p99 increased on 1.21.1 and 26.3. [Earlier results](docs/2.0/stacks/README.md) include slower chunk, projectile and native menu measurements.
 - **Unreleased and incomplete:** the [41-module inventory](docs/2.0/feature-parity.json) records unfinished features/settings. This is not full feature parity.
 - Configurable zoom and its older-engine input fix passed [all five production launches and the candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Separate zoom evidence](docs/2.0/zoom/README.md); not an FPS or full-parity claim.
@@ -44,3 +45,4 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 - Linux software rendering cannot establish Android or desktop-GPU gains. Release remains blocked on feature parity, gameplay/badge checks and matched physical-device measurements. [Evidence and remaining work](docs/2.0/README.md).
 
 [Changelog](CHANGELOG.md) · [New-session handoff](docs/2.0/SESSION-HANDOFF.md) · [2.0 development PR](https://github.com/VelowGaw/VelowClient/pull/3) · Last stable: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
+

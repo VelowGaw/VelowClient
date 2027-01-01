@@ -18,12 +18,26 @@ done
 contents=$(unzip -Z1 "$outer")
 [[ $(grep -c '\.jar$' <<< "$contents") == "$#" ]]
 if grep -Eq '\.class$' <<< "$contents"; then exit 1; fi
-for resource in ui.json heading.json mono.json inter-ofl.txt inter-regular.ttf inter-medium.ttf inter-semibold.ttf; do
+for resource in ui.json heading.json mono.json page.json jakarta-ofl.txt jakarta-regular.ttf jakarta-semibold.ttf jakarta-bold.ttf jetbrains-ofl.txt jetbrains-mono-medium.ttf; do
   grep -Fxq "assets/velowclient/font/$resource" <<< "$contents"
 done
-if grep -E '^assets/velowclient/font/(plex-|geist-|jakarta-|poppins-|outfit).*\.ttf$' <<< "$contents"; then exit 1; fi
+if grep -E '^assets/velowclient/font/(plex-|geist-|inter-|poppins-|outfit).*\.ttf$' <<< "$contents"; then exit 1; fi
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
-for texture in modules switches; do grep -Fxq "assets/velowclient/$texture.png" <<< "$contents"; done
+for texture in icons modules switches; do grep -Fxq "assets/velowclient/$texture.png" <<< "$contents"; done
+grep -Fxq 'assets/velowclient/lucide-license.txt' <<< "$contents"
+python3 - "$outer" <<'PY'
+from pathlib import PurePosixPath
+import struct
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as jar:
+    for name, expected in {'icons.png': (24*32, 32), 'modules.png': (64*32, 32),
+                           'switches.png': (16*34, 34)}.items():
+        data = jar.read(str(PurePosixPath('assets/velowclient') / name))
+        if data[:8] != b'\x89PNG\r\n\x1a\n' or len(data) < 24 or struct.unpack('>II', data[16:24]) != expected:
+            raise SystemExit(f'Unexpected packaged UI atlas: {name}')
+PY
 for cape in velocity aurora ember lunar preview; do
   grep -Fxq "assets/velowclient/textures/capes/$cape.png" <<< "$contents"
 done

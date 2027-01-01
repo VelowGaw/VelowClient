@@ -1,0 +1,40 @@
+# Revisi antarmuka Jakarta — VelowClient 2.0
+
+**1 Januari 2027 · dalam pengembangan, belum dirilis.** Semua pembuatan/edit melalui GitHub API; build, tes dan benchmark melalui GitHub Actions. Snapshot Termux tidak diubah.
+
+## Perubahan yang dilanjutkan
+
+- Plus Jakarta Sans Regular 11,5 untuk deskripsi, SemiBold 13 untuk label dan Bold 20 untuk judul halaman; JetBrains Mono Medium untuk angka. Font dan lisensi dikemas offline.
+- Ikon Lucide untuk navigasi/modul, sidebar kapsul tanpa garis pemisah, kartu radius 8, kisi responsif maksimal tiga kolom dan sakelar dengan jalur 34×18 tanpa teks status di sebelahnya. Status tetap tersedia untuk pembaca layar.
+- Tombol utama selebar 260 unit menu pada ruang yang cukup, mengecil pada layar sempit; jendela Slate memakai #0D1017 dengan opasitas 88%. Adapter 1.21.11/26.3 diperbarui bersama font dan atlas.
+- Preferensi lama, opt-in modul dan delapan tema dipertahankan. Pengemasan mengecualikan font historis yang tidak dipakai.
+
+**Status revisi ini: menunggu CI untuk commit baru.** Hasil baseline berikut tidak memvalidasi kode UI baru. Screenshot produksi baru akan tersedia pada artifact `game-*` dari run yang ditautkan setelah selesai.
+
+Blur 12 px lintas engine belum diterapkan. Koleksi 32 kosmetik, grup/lintas versi dan pengukuran fisik tetap terbuka; perubahan tampilan bukan klaim peningkatan FPS.
+
+## Baseline yang sudah diperiksa
+
+Kode `b3014c6e51b5b947cf879834aa240a8a75a03c34`, sebelum revisi ini, lulus [produksi 52907004050](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050) dan [development 52906998117](https://github.com/VelowGaw/VelowClient/actions/runs/52906998117). Merge yang diuji: `cda2e362b1ceaf427f84bde7c8b57cf464f81568`.
+
+- 700 eksekusi JUnit (140 per engine), 83 tes Python normal dan `-O`, 232 screenshot wajib.
+- Dua klien sungguhan pada kelima versi: TAB dan nametag saling terlihat tanpa relay pada fixture server yang meneruskan metadata. Ini belum membuktikan grup/lintas versi atau semua server publik.
+- SHA-256 JAR baseline: `3927d71a04a30202b380687796e94d72e154fced6ed49f1dfac611f770a4329b`. Jangan gunakan untuk revisi kode berikutnya.
+- PNG Full HD memeriksa HUD 50/75/100%. Luas tombol terukur pada 1.21.4: 4.624/10.420/18.524 piksel; 1.21.11: 4.624/10.421/18.524; 26.3: 4.625/10.421/18.524. Ini pengukuran ukuran, bukan benchmark FPS.
+- Pada 1.21.11/26.3, driver mencatat `Before active scene: SHORT_AFK / 30` lalu `Active scene: NONE / 260` setelah input. Ini mengidentifikasi pembatas idle Vanilla saat fixture Monitor dibiarkan tanpa input; bukan perbaikan limiter produksi.
+
+[Ringkasan mesin](baseline-verification.json) · [Cuplikan log dan sumber job](baseline-checks.txt).
+
+## Regresi baseline yang tetap disimpan
+
+| Skenario | Engine | Sebelum → sesudah (ms) |
+| --- | --- | --- |
+| CPU menu p95, 1.6 → kandidat | 1.21.1 | 1,309 → 1,357 |
+| CPU menu p95, 1.6 → kandidat | 1.21.4 | 1,140 → 1,320 |
+| Interval menu p95, 1.6 → kandidat | 26.3 | 33,918 → 35,340 |
+| STACKS p95 / p99, mati → aktif | 1.21.4 | 10,500 → 12,790 / 11,307 → 16,285 |
+| STACKS p95 / p99, mati → aktif | 26.3 | 28,792 → 29,975 / 33,855 → 45,181 |
+| STACKS_REPEAT p95 / p99, mati → aktif | 1.21.1 | 10,812 → 11,988 / 11,603 → 14,942 |
+| STACKS_REPEAT p95 / p99, mati → aktif | 1.21.11 | 37,325 → 39,778 / 39,787 → 49,783 |
+
+Fixture BOOST memiliki p95/p99 lebih rendah pada lima engine dalam baseline ini. Semua angka memakai Linux software rendering dan tidak menggantikan pengukuran Android atau GPU PC/laptop fisik. Terrain engine baru tetap belum dicakup. [Progres dan blocker lengkap](../../../PROGRESS.md).
