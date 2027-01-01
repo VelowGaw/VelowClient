@@ -68,6 +68,17 @@ EXTRA_PICTURES = {
     'pair/host': (1280, 720),
     'pair/guest/guest': (1280, 720),
 }
+# Menu previews are separate evidence from actual third-person player rendering.
+WARDROBE_CATEGORIES = (('capes', 'Jubah / Capes'), ('heads', 'Kepala / Heads'),
+                      ('backs', 'Punggung / Backs'), ('wings', 'Sayap / Wings'))
+WARDROBE_VIEWS = ((1080, 1), (720, 1), (720, 3), (1080, 3))
+WARDROBE_PICTURES = {
+    f'cosmetics-{category}-{resolution}-gui{scale}':
+        (1920, 1080) if resolution == 1080 else (1280, 720)
+    for category, _ in WARDROBE_CATEGORIES for resolution, scale in WARDROBE_VIEWS
+} | {'cosmetics-equipped-1080-gui3': (1920, 1080),
+     'cosmetics-save-failed': (1920, 1080)}
+EXTRA_PICTURES |= WARDROBE_PICTURES
 START = '<!-- VELOW_PRODUCTION_UI:START -->'
 END = '<!-- VELOW_PRODUCTION_UI:END -->'
 
@@ -105,6 +116,32 @@ def png_size(data):
     return struct.unpack('>II', data[16:24])
 
 
+def wardrobe_gallery():
+    """Link the unchanged full PNGs while displaying small menu-preview thumbnails."""
+    lines = [f'### Lemari kosmetik lokal / Local wardrobe — Minecraft {REPRESENTATIVE}', '',
+             'Gambar berikut adalah pratinjau **menu** untuk koleksi lokal, bukan bukti render '
+             'kosmetik pada model pemain atau visibilitas ke pemain lain. '
+             'Wardrobe menu previews do not establish actual player-model rendering or peer visibility. '
+             'Klik thumbnail untuk PNG framebuffer asli; ukuran asli dicatat pada tabel arsip di atas.', '',
+             '| Kategori / Category | 1080p · GUI 1 | 720p · GUI 1 | 720p · GUI 3 | 1080p · GUI 3 |',
+             '| --- | --- | --- | --- | --- |']
+    for category, label in WARDROBE_CATEGORIES:
+        cells = []
+        for resolution, scale in WARDROBE_VIEWS:
+            target = f'{REPRESENTATIVE}-cosmetics-{category}-{resolution}-gui{scale}.png'
+            title = f'Pratinjau menu / Menu preview: {label}, {resolution}p, GUI {scale}'
+            cells.append(f'<a href="{target}"><img src="{target}" alt="{title}" width="240"></a>')
+        lines.append('| ' + label + ' | ' + ' | '.join(cells) + ' |')
+    lines += ['', '| Status dipakai / Equipped state | Gagal simpan / Save failed |', '| --- | --- |']
+    states = []
+    for name, label in (('cosmetics-equipped-1080-gui3', 'Status dipakai / Equipped state'),
+                        ('cosmetics-save-failed', 'Gagal simpan / Save failed')):
+        target = f'{REPRESENTATIVE}-{name}.png'
+        states.append(f'<a href="{target}"><img src="{target}" alt="{label}: menu" width="480"></a>')
+    lines += ['| ' + ' | '.join(states) + ' |', '']
+    return lines
+
+
 def gallery(readme, verified):
     """Replace only a marked generated section; preserve the historical baseline."""
     if readme.count(START) != readme.count(END) or readme.count(START) > 1:
@@ -132,7 +169,8 @@ def gallery(readme, verified):
     for name, (width, height) in EXTRA_PICTURES.items():
         target = name.replace('/', '-')
         lines.append(f'| {name} | {width}×{height} | [PNG asli]({REPRESENTATIVE}-{target}.png) |')
-    lines += ['', '![Home produksi asli 1.21.4](1.21.4-home.png)', '',
+    lines += [''] + wardrobe_gallery()
+    lines += ['![Home produksi asli 1.21.4](1.21.4-home.png)', '',
               '![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)', '',
               '![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)', '',
               '![HUD produksi asli 1.21.4](1.21.4-hud-layout.png)', '',
@@ -220,7 +258,8 @@ def prepare_archive(root, info):
                               'screenshots', 'peer_clients', 'terrain_verified')} for row in engines],
                     images=pictures,
                     scope='Exact-JAR production gate and original PNG provenance only; '
-                          'font sharpness has not been visually reviewed. The generated documentation '
+                          'font sharpness has not been visually reviewed. Wardrobe captures are menu previews; '
+                          'actual player rendering and peer visibility require separate evidence. The generated documentation '
                           'commit is not the tested source commit. Physical GPUs remain unverified.')
     files[f'{ARCHIVE}/verification.json'] = (json.dumps(verified, indent=2) + '\n').encode()
     readme = (root / ARCHIVE / 'README.md').read_bytes().decode('utf-8')

@@ -17,6 +17,83 @@ READABILITY_PICTURES = {
     'modules-720': (1280, 720), 'boost-optimizer-720': (1280, 720),
 }
 
+WARDROBE_EVIDENCE = "All 32 local cosmetics previewed without saving at GUI scales 1/3 in 720p/1080p; independent equip/remove and failed-save rollback passed"
+WARDROBE_PICTURES = {
+    "cosmetics-capes-720-gui1": (
+        1280,
+        720
+    ),
+    "cosmetics-heads-720-gui1": (
+        1280,
+        720
+    ),
+    "cosmetics-backs-720-gui1": (
+        1280,
+        720
+    ),
+    "cosmetics-wings-720-gui1": (
+        1280,
+        720
+    ),
+    "cosmetics-capes-720-gui3": (
+        1280,
+        720
+    ),
+    "cosmetics-heads-720-gui3": (
+        1280,
+        720
+    ),
+    "cosmetics-backs-720-gui3": (
+        1280,
+        720
+    ),
+    "cosmetics-wings-720-gui3": (
+        1280,
+        720
+    ),
+    "cosmetics-capes-1080-gui1": (
+        1920,
+        1080
+    ),
+    "cosmetics-heads-1080-gui1": (
+        1920,
+        1080
+    ),
+    "cosmetics-backs-1080-gui1": (
+        1920,
+        1080
+    ),
+    "cosmetics-wings-1080-gui1": (
+        1920,
+        1080
+    ),
+    "cosmetics-capes-1080-gui3": (
+        1920,
+        1080
+    ),
+    "cosmetics-heads-1080-gui3": (
+        1920,
+        1080
+    ),
+    "cosmetics-backs-1080-gui3": (
+        1920,
+        1080
+    ),
+    "cosmetics-wings-1080-gui3": (
+        1920,
+        1080
+    ),
+    "cosmetics-equipped-1080-gui3": (
+        1920,
+        1080
+    ),
+    "cosmetics-save-failed": (
+        1920,
+        1080
+    )
+}
+READABILITY_PICTURES.update(WARDROBE_PICTURES)
+
 CROSSHAIR_PICTURES = tuple('crosshair-' + name for name in (
     'settings', 'background', 'vanilla', 'cross', 'dot', 'circle', 'square', 'color', 'restored', 'third', 'hidden', 'menu'))
 
@@ -43,7 +120,7 @@ def collect(root=Path('.')):
         pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods')
         pictures += ('hud-50', 'hud-75', 'hud-100')
         pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720')
-        pictures += CROSSHAIR_PICTURES
+        pictures += CROSSHAIR_PICTURES + tuple(WARDROBE_PICTURES)
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_text() != checksum:
             raise ValueError(f'{mc}: game job tested a different JAR')
@@ -61,6 +138,8 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing HUD settings and pixel checks')
         if 'Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed' not in world:
             raise ValueError(f'{mc}: missing Boost, sidebar or local cape checks')
+        if WARDROBE_EVIDENCE not in world:
+            raise ValueError(f'{mc}: missing complete wardrobe interaction checks')
         if 'Configurable zoom UI, raw keyboard, render FOV and smooth release passed' not in world:
             raise ValueError(f'{mc}: missing zoom UI/input/renderer checks')
         if 'Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed' not in world:

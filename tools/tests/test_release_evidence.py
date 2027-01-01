@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES
+from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 
@@ -44,6 +44,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'velow-frames/frames-test.json').write_text(json.dumps(frame_export))
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:
+                file.write(WARDROBE_EVIDENCE + '\n')
                 file.write('HUD settings, independent resize, Overworld conversion and graphical keys passed\n')
                 file.write('Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed\n')
                 file.write('Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed\n')
@@ -55,7 +56,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 with (game / (role + '.txt')).open('a') as file:
                     file.write('Rendered two TAB badges and one remote nametag: 142 / 71 pixels\n')
                 (game / (role + '.png')).write_bytes(b'\x89PNG\r\n\x1a\nfixture')
-            for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
+            for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES, *WARDROBE_PICTURES,
                             'hud-layout', 'hud-50', 'hud-75', 'hud-100', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
                             'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
@@ -118,6 +119,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
             with self.subTest(after=after), self.assertRaises(ValueError):
                 path.write_text(original.replace(before, after, 1))
                 collect(self.root)
+
+    def test_wardrobe_interactions_and_each_original_resolution_are_required(self):
+        world = self.game() / 'world-check.txt'
+        original = world.read_text()
+        world.write_text(original.replace(WARDROBE_EVIDENCE + '\n', ''))
+        with self.assertRaisesRegex(ValueError, 'wardrobe interaction'):
+            collect(self.root)
+        world.write_text(original)
+        for picture in WARDROBE_PICTURES:
+            path = self.game() / f'{picture}.png'
+            original_image = path.read_bytes()
+            path.write_bytes(original_image[:16] + (1).to_bytes(4, 'big') + original_image[20:])
+            with self.subTest(picture=picture), self.assertRaisesRegex(ValueError, 'screenshot dimensions'):
+                collect(self.root)
+            path.write_bytes(original_image)
 
     def test_tampered_jar_is_rejected(self):
         (self.root / 'dist/VelowClient-1.6.jar').write_bytes(b'changed-after-testing')

@@ -3,6 +3,8 @@ import json
 import os
 import sys
 import tempfile
+from functools import lru_cache
+from types import MappingProxyType
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
@@ -21,6 +23,46 @@ def engine_contract(mc):
         entrypoints['main'] = ['io.github.velowgaw.velow.BadgeRelay']
     mixin = 'velowclient26.mixins.json' if native else 'velowclient12111.mixins.json' if mc == '1.21.11' else 'velowclient.mixins.json'
     return ('client' if native else '*', entrypoints, [mixin])
+
+
+def cosmetic_classes(mc):
+    classes = ('modules/CosmeticCatalog', 'modules/CosmeticCatalog$Slot', 'modules/CosmeticCatalog$Item',
+               'modules/CosmeticSettings', 'modules/CosmeticGeometry', 'modules/CosmeticGeometry$Box',
+               'modules/CosmeticGeometry$Part', 'cosmetics/CosmeticRenderer',
+               'cosmetics/CosmeticRenderer$Baked', 'cosmetics/CosmeticRenderer$Layer')
+    if mc in ('1.21.11', '26.3'):
+        classes += ('cosmetics/CosmeticRenderer$CosmeticModel',)
+    return tuple('io/github/velowgaw/velow/' + name + '.class' for name in classes)
+
+
+@lru_cache(maxsize=1)
+def cosmetic_assets():
+    """The exact offline-generated resources required by the bundled local collection."""
+    import capes
+    import cosmetics
+    resources = {}
+    with tempfile.TemporaryDirectory(prefix='velow-cosmetic-contract-') as directory:
+        output = Path(directory)
+        capes.bake(output)
+        for file in sorted(output.iterdir()):
+            resources['assets/velowclient/textures/capes/' + file.name] = file.read_bytes()
+    for name, content in cosmetics.assets().items():
+        resources['assets/velowclient/textures/cosmetics/' + name] = content
+    if len(resources) != 34:
+        raise ValueError('Expected 32 cosmetic textures and two preview atlases')
+    return MappingProxyType(resources)
+
+
+def verify_cosmetic_assets(names, read):
+    """Reject absent, stale, duplicate or extra collection resources before they can ship."""
+    expected = cosmetic_assets()
+    prefixes = ('assets/velowclient/textures/capes/', 'assets/velowclient/textures/cosmetics/')
+    actual = [name for name in names if name.startswith(prefixes)]
+    if len(actual) != len(set(actual)) or set(actual) != set(expected):
+        raise ValueError('Packaged cosmetics do not match the 32-item local collection')
+    for name, content in expected.items():
+        if read(name) != content:
+            raise ValueError(f'Packaged cosmetic texture or atlas differs from its baked definition: {name}')
 
 
 def assemble(targets, root=Path('.')):
@@ -45,6 +87,8 @@ def assemble(targets, root=Path('.')):
             names = src.namelist()
             if len(names) != len(set(names)) or src.testzip() is not None:
                 raise ValueError(f'{mc}: corrupt or duplicate engine entries')
+            if not set(cosmetic_classes(mc)).issubset(names):
+                raise ValueError(f'{mc}: missing production cosmetic classes')
             data = json.loads(src.read('fabric.mod.json'))
             java = java_level(mc)
             environment, entrypoints, mixins = engine_contract(mc)
@@ -54,13 +98,15 @@ def assemble(targets, root=Path('.')):
                     or data.get('depends') != expected or data.get('environment') != environment
                     or data.get('entrypoints') != entrypoints or data.get('mixins') != mixins):
                 raise ValueError(f'{mc}: engine metadata does not match the release')
-            if any(path.startswith('assets/') or path.endswith('.jar')
+            if any(path.startswith('assets/') or path.endswith('.jar') or path.endswith('Test.class')
                     or any(name in path for name in ('SmokeClient', 'IntegrationCheck', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics', 'ParticleBenchmark', 'ZoomCheck', 'CrosshairCheck', 'HudCheck'))
                    for path in names):
                 raise ValueError(f'{mc}: engine contains shared resources, nested mods or test drivers')
         path = 'META-INF/jars/' + engine.name
         manifest['jars'].append({'file': path})
         engines.append((path, engine.read_bytes()))
+    verify_cosmetic_assets((file.relative_to(source).as_posix() for file in (source / 'assets').rglob('*')
+                            if file.is_file()), lambda name: (source / name).read_bytes())
     icon = (source / manifest['icon']).read_bytes()
     output = root / 'dist' / f'VelowClient-{version}.jar'
     output.parent.mkdir(exist_ok=True)

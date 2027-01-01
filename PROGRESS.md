@@ -4,6 +4,16 @@
 
 # VelowClient 2.0 — lanjut dari sini
 
+## Integrasi 32 cosmetics lokal — menunggu Actions
+
+Katalog 10 cape, 8 kepala, 8 punggung dan 6 sayap kini disatukan dengan empat slot tersimpan, wardrobe responsif dan renderer untuk lima engine. Ini perubahan source yang belum lolos build/launch; jangan hitung sebagai 32 model terverifikasi. Pilihan lama LOCAL_CAPE dan default opt-in dipertahankan. Preview atlas berasal dari tekstur/geometri yang sama; preview menu bukan bukti model pada pemain.
+
+Driver wardrobe mewajibkan seluruh 32 pilihan pada GUI scale 1/3 di 720p/1080p, 18 PNG asli, preview tanpa save, equip/remove independen, pemulihan kegagalan save dan preferensi lain tetap sama. Pengemasan memeriksa seluruh 34 resource dan kelas renderer; gate produksi menolak bukti wardrobe yang hilang/berukuran salah. Build/test hanya di Actions, seluruh edit lewat GitHub API.
+
+Berikutnya: periksa kompilasi/lima launch; integrasikan fixture model third-person, guard equipment/elytra/invisibility dan JSON per-item dari agent cosmetics_all_renderers. Screenshot 32 item baru belum tersedia. Screenshot lama empat cape sudah ditampilkan ke pengguna dengan label jelas. Black screen Android tetap belum terselesaikan; jangan bagikan varian sebagai fixed sampai retest perangkat memberi bukti. Sinkronisasi grup/lintas versi, fitur lain, blur dan optimasi/perangkat fisik tetap dalam goal penuh.
+
+
+
 Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient/pull/3) · 1 Januari 2027 · **belum dirilis**
 
 1. Baca [AGENTS.md](AGENTS.md), [handoff](docs/2.0/SESSION-HANDOFF.md) dan [inventaris 41 modul](docs/2.0/feature-parity.json). Cocokkan `git status -sb`, SHA remote dan pemeriksaan PR sebelum mengedit. Jangan menimpa pekerjaan lokal.

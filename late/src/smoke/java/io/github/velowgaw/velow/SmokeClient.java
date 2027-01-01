@@ -72,7 +72,9 @@ public final class SmokeClient implements ClientModInitializer {
         }
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         if(!opened && (s instanceof HomeScreen || s instanceof io.github.velowgaw.velow.ui.LibraryScreen)){
-            if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name)))return;
+            if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name),()->c.currentScreen,
+                    size->{int old=c.options.getGuiScale().getValue();c.options.getGuiScale().setValue(size);c.onResolutionChanged();return old;},
+                    ()->resize(c,1280,720),()->resize(c,1920,1080)))return;
             resize(c,1920,1080);
             press(s,"VelowClient");opened=true;
         }else if(s instanceof VelowScreen && !creating){
@@ -162,7 +164,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
             if(captures<18)return;
             if(!stackScene(c))return;
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n");}
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n"+HudCheck.WARDROBE+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
     }

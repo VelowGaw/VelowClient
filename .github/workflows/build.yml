@@ -291,6 +291,7 @@ jobs:
             run/velow-ui.png
             run/home.png
             run/cosmetics.png
+            run/cosmetics-*.png
             run/mods.png
             run/fps-boost.png
             run/adaptive-fps.png

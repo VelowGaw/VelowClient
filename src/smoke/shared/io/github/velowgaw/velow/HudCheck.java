@@ -1,12 +1,25 @@
 package io.github.velowgaw.velow;
 
 import io.github.velowgaw.velow.modules.CoordinateSettings;
+import io.github.velowgaw.velow.modules.CosmeticCatalog;
+import io.github.velowgaw.velow.modules.CosmeticCatalog.Item;
+import io.github.velowgaw.velow.modules.CosmeticCatalog.Slot;
 import io.github.velowgaw.velow.modules.Modules;
 import io.github.velowgaw.velow.modules.Modules.Feature;
 import io.github.velowgaw.velow.modules.Modules.Cape;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 
@@ -14,13 +27,21 @@ import javax.imageio.ImageIO;
 public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
+    public static final String WARDROBE="All 32 local cosmetics previewed without saving at GUI scales 1/3 in 720p/1080p; independent equip/remove and failed-save rollback passed";
     private int ui,world,navigation,recordTick,gallery,moduleGallery;
+    private int wardrobeTick,wardrobePass,wardrobeItem,wardrobePhase,wardrobeWait,wardrobeFrames,wardrobeScale;
+    private String wardrobeCapture,wardrobePendingCapture;
+    private Map<Path,byte[]> wardrobeFiles;
+    private Properties wardrobeUnrelated;
+    private final EnumMap<Slot,String> wardrobeEquipped=new EnumMap<>(Slot.class);
+    private final Set<String> wardrobeVisited=new HashSet<>();
     private boolean coordinates,keys;
     private static Modules saved(){
         try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
         catch(IOException e){throw new UncheckedIOException(e);}
     }
-    public boolean home(int ticks,Consumer<String> click,Consumer<String> capture){
+    public boolean home(int ticks,Consumer<String> click,Consumer<String> capture,Supplier<Object> screen,
+                        IntUnaryOperator guiScale,Runnable narrow,Runnable fullHD){
         switch(ticks){
             case 6 -> capture.accept("home.png");
             case 7 -> click.accept("Cosmetics");
@@ -42,7 +63,159 @@ public final class HudCheck {
             case 21 -> capture.accept("mods.png");
             case 22 -> click.accept("Close");
         }
-        return ticks>=24;
+        return ticks>=24 && wardrobe(click,capture,screen,guiScale,narrow,fullHD);
+    }
+    /** The host supplies real input, GUI-scale changes and framebuffer captures for each engine. */
+    private boolean wardrobe(Consumer<String> click,Consumer<String> capture,Supplier<Object> screen,
+                              IntUnaryOperator guiScale,Runnable narrow,Runnable fullHD){
+        if(++wardrobeTick>600)throw new AssertionError("Wardrobe UI timed out at phase "+wardrobePhase+" pass "+wardrobePass);
+        if(wardrobeWait>0){wardrobeWait--;return false;}
+        if(wardrobePendingCapture!=null){
+            var path=Path.of(wardrobePendingCapture);if(!Files.isRegularFile(path))return false;
+            try{
+                var image=ImageIO.read(path.toFile());if(image==null)throw new AssertionError("Unreadable wardrobe PNG "+path);
+                boolean small=wardrobePendingCapture.contains("-720-");
+                if(image.getWidth()!=(small?1280:1920) || image.getHeight()!=(small?720:1080))
+                    throw new AssertionError("Wardrobe PNG size "+path+" "+image.getWidth()+"x"+image.getHeight());
+            }catch(IOException e){throw new UncheckedIOException(e);}
+            wardrobePendingCapture=null;return false;
+        }
+        if(wardrobeCapture!=null){
+            if((int)field(screen.get(),"paintedFrames")<=wardrobeFrames)return false;
+            try{Files.deleteIfExists(Path.of(wardrobeCapture));}catch(IOException e){throw new UncheckedIOException(e);}
+            capture.accept(wardrobeCapture);wardrobePendingCapture=wardrobeCapture;wardrobeCapture=null;return false;
+        }
+        if(wardrobePhase==0){
+            if(CosmeticCatalog.all().size()!=32)throw new AssertionError("Wardrobe catalog size");
+            wardrobeFiles=preferenceFiles();wardrobeUnrelated=unrelatedModules();
+            checkEquipped();click.accept("Cosmetics");wardrobeScale=guiScale.applyAsInt(1);
+            fullHD.run();wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=7;wardrobePhase=1;
+            return false;
+        }
+        if(wardrobePhase==1){
+            if((int)field(screen.get(),"paintedFrames")<=wardrobeFrames)return false;
+            var item=CosmeticCatalog.all().get(wardrobeItem++);
+            choose(item,click,screen);wardrobeVisited.add(item.id());
+            if(!item.id().equals(((Item)field(screen.get(),"preview")).id()))throw new AssertionError("Wrong preview "+item.id());
+            checkEquipped();checkFiles(wardrobeFiles,false);
+            if(wardrobeItem==CosmeticCatalog.all().size() || CosmeticCatalog.all().get(wardrobeItem).slot()!=item.slot()){
+                String category=switch(item.slot()){case CAPE->"capes";case HEAD->"heads";case BACK->"backs";case WINGS->"wings";};
+                String size=wardrobePass==0 || wardrobePass==3?"1080":"720";
+                wardrobeCapture="cosmetics-"+category+"-"+size+"-gui"+(wardrobePass<2?1:3)+".png";
+                wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=4;
+            }
+            if(wardrobeItem<CosmeticCatalog.all().size())return false;
+            if(wardrobeVisited.size()!=CosmeticCatalog.all().size())throw new AssertionError("Unvisited wardrobe entries");
+            wardrobeItem=0;wardrobeVisited.clear();wardrobePhase=2;return false;
+        }
+        if(wardrobePhase==2){
+            if(++wardrobePass<4){
+                if(wardrobePass==1)narrow.run();
+                if(wardrobePass==2)guiScale.applyAsInt(3);
+                if(wardrobePass==3)fullHD.run();
+                wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=7;wardrobePhase=1;
+            }else{wardrobePass=0;wardrobePhase=3;}
+            return false;
+        }
+        if(wardrobePhase==3){
+            var slot=Slot.values()[wardrobePass++];var items=CosmeticCatalog.items(slot);var item=items.get(items.size()-1);
+            choose(item,click,screen);click.accept("Equip");wardrobeEquipped.put(slot,item.id());checkEquipped();checkUnrelated();
+            if(wardrobePass==Slot.values().length){
+                wardrobeCapture="cosmetics-equipped-1080-gui3.png";wardrobeFrames=(int)field(screen.get(),"paintedFrames");
+                wardrobeWait=4;wardrobePass=0;wardrobePhase=4;
+            }
+            return false;
+        }
+        if(wardrobePhase==4){
+            choose(CosmeticCatalog.items(Slot.HEAD).get(0),click,screen);
+            failSave(()->click.accept("Equip"));checkEquipped();checkUnrelated();
+            if((boolean)field(screen.get(),"saved"))throw new AssertionError("Equip save failure was not shown");
+            choose(CosmeticCatalog.items(Slot.BACK).get(0),click,screen);
+            failSave(()->click.accept("Remove"));checkEquipped();checkUnrelated();
+            if((boolean)field(screen.get(),"saved"))throw new AssertionError("Remove save failure was not shown");
+            wardrobeCapture="cosmetics-save-failed.png";wardrobeFrames=(int)field(screen.get(),"paintedFrames");
+            wardrobeWait=4;wardrobePhase=5;return false;
+        }
+        if(wardrobePhase==5){
+            var slot=Slot.values()[wardrobePass++];click.accept(tab(slot));
+            click.accept(slot==Slot.CAPE?"Restore Minecraft cape":"Remove");
+            wardrobeEquipped.remove(slot);checkEquipped();checkUnrelated();
+            if(wardrobePass==Slot.values().length){
+                click.accept("Close");click.accept("Cosmetics");checkEquipped();
+                wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=4;wardrobePhase=6;
+            }
+            return false;
+        }
+        if(wardrobePhase==6){
+            if((int)field(screen.get(),"paintedFrames")<=wardrobeFrames)return false;
+            guiScale.applyAsInt(wardrobeScale);fullHD.run();
+            wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=7;wardrobePhase=7;return false;
+        }
+        if(wardrobePhase==7){
+            if((int)field(screen.get(),"paintedFrames")<=wardrobeFrames)return false;
+            click.accept("Close");wardrobePhase=8;return false;
+        }
+        return true;
+    }
+    private static String tab(Slot slot){
+        String name=switch(slot){case CAPE->"Capes";case HEAD->"Heads";case BACK->"Backs";case WINGS->"Wings";};
+        return name+" · "+CosmeticCatalog.items(slot).size();
+    }
+    private static void choose(Item item,Consumer<String> click,Supplier<Object> screen){
+        click.accept(tab(item.slot()));
+        int rows=(int)field(screen.get(),"rows"),target=CosmeticCatalog.items(item.slot()).indexOf(item)/rows;
+        int page=((int[])field(screen.get(),"wardrobePages"))[item.slot().ordinal()];
+        while(page<target){click.accept(">");page++;}
+        while(page>target){click.accept("<");page--;}
+        click.accept(item.english());
+    }
+    private static Object field(Object target,String name){
+        try{var field=target.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(target);}
+        catch(ReflectiveOperationException e){throw new AssertionError("Missing wardrobe state "+name,e);}
+    }
+    private void checkEquipped(){
+        var stored=saved();
+        for(var slot:Slot.values()){
+            String expected=wardrobeEquipped.get(slot);var current=ClientTools.OPTIONS.cosmetics().selected(slot);var disk=stored.cosmetics().selected(slot);
+            if(!java.util.Objects.equals(expected,current==null?null:current.id()) || !java.util.Objects.equals(expected,disk==null?null:disk.id()))
+                throw new AssertionError("Independent wardrobe slot "+slot+" expected "+expected);
+        }
+    }
+    private void checkUnrelated(){
+        if(!wardrobeUnrelated.equals(unrelatedModules()))throw new AssertionError("Wardrobe changed unrelated module preferences");
+        checkFiles(wardrobeFiles,true);
+    }
+    private static Properties unrelatedModules(){
+        var values=new Properties();
+        try(var input=Files.newInputStream(Path.of("config/velowclient-modules.properties"))){values.load(input);}
+        catch(IOException e){throw new UncheckedIOException(e);}
+        for(var key:new String[]{"LOCAL_CAPE","LOCAL_HEAD","LOCAL_BACK","LOCAL_WINGS"})values.remove(key);
+        return values;
+    }
+    private static Map<Path,byte[]> preferenceFiles(){
+        var result=new HashMap<Path,byte[]>();
+        try(var paths=Files.list(Path.of("config"))){
+            for(var path:paths.filter(Files::isRegularFile).filter(p->p.getFileName().toString().startsWith("velowclient")).toList())
+                result.put(path,Files.readAllBytes(path));
+        }catch(IOException e){throw new UncheckedIOException(e);}
+        return result;
+    }
+    private static void checkFiles(Map<Path,byte[]> expected,boolean ignoreModules){
+        var actual=preferenceFiles();var before=new HashMap<>(expected);
+        if(ignoreModules){var modules=Path.of("config/velowclient-modules.properties");actual.remove(modules);before.remove(modules);}
+        if(!actual.keySet().equals(before.keySet()))throw new AssertionError("Wardrobe created or removed another preferences file");
+        for(var path:before.keySet())if(!Arrays.equals(before.get(path),actual.get(path)))
+            throw new AssertionError("Preview or wardrobe changed preferences "+path);
+    }
+    /** A nonempty destination directory forces the same save API to fail, including when CI runs as root. */
+    private static void failSave(Runnable action){
+        var path=Path.of("config/velowclient-modules.properties");var backup=path.resolveSibling("velowclient-modules.wardrobe-backup");
+        var blocker=path.resolve("keep");
+        try{
+            Files.move(path,backup);
+            try{Files.createDirectory(path);Files.writeString(blocker,"wardrobe save failure fixture");action.run();}
+            finally{Files.deleteIfExists(blocker);Files.deleteIfExists(path);Files.move(backup,path);}
+        }catch(IOException e){throw new UncheckedIOException(e);}
     }
     public boolean sidebar(Consumer<String> click,Consumer<String> press,Consumer<String> capture,java.util.function.ToIntFunction<String> y,Runnable small,Runnable fullHD){
         switch(++navigation){

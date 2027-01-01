@@ -69,7 +69,9 @@ public final class IntegrationCheck implements ClientModInitializer {
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         var screen = game.gui.screen();
         if (!opened && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen || screen instanceof io.github.velowgaw.velow.ui.LibraryScreen)) {
-            if(!hud.home(++homeTicks,name->clickModuleControl(game,name),name->capture(game,name)))return;
+            if(!hud.home(++homeTicks,name->clickModuleControl(game,name),name->capture(game,name),()->game.gui.screen(),
+                    size->{int old=game.options.guiScale().get();game.options.guiScale().set(size);game.resizeGui();return old;},
+                    ()->game.getWindow().setWindowed(1280,720),()->game.getWindow().setWindowed(1920,1080)))return;
             for (var option : Settings.Option.values()) if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES))
                 throw new AssertionError("Fresh setting: " + option);
             game.getWindow().setWindowed(1920,1080);
@@ -213,7 +215,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             if(!checkedWorld){checkWorld(game);capture(game,"hud.png");checkedWorld=true;return;}
             if (captures < 18) return;
             if(!stackScene(game))return;
-            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+DEBRIS_CHECK+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n"); }
+            try { Files.writeString(Path.of("world-check.txt"),"Java " + Runtime.version().feature() + "\nEngine 26.3\nUI search, reset and tap access passed\nIndependent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\nNative world, item coalescing and particles passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+DEBRIS_CHECK+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n"+HudCheck.WARDROBE+"\n"); }
             catch (IOException e) { throw new UncheckedIOException(e); }
             done = true; game.stop();
         }

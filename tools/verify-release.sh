@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: bash tools/verify-release.sh <directory with the universal JAR> [test targets...]
 set -euo pipefail
+script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 version=$(sed -n 's/^mod_version=//p' "$(dirname "$0")/../gradle.properties")
 loader=$(sed -n 's/^loader_version=//p' "$(dirname "$0")/../gradle.properties")
 tmp=$(mktemp -d)
@@ -25,22 +26,30 @@ if grep -E '^assets/velowclient/font/(plex-|geist-|inter-|poppins-|outfit).*\.tt
 grep -Fxq 'assets/velowclient/font/badge.json' <<< "$contents"
 for texture in icons modules switches; do grep -Fxq "assets/velowclient/$texture.png" <<< "$contents"; done
 grep -Fxq 'assets/velowclient/lucide-license.txt' <<< "$contents"
-python3 - "$outer" <<'PY'
+python3 - "$outer" "$script_dir" <<'PY'
+from io import BytesIO
+import json
 from pathlib import PurePosixPath
 import struct
 import sys
 from zipfile import ZipFile
 
+sys.path.insert(0, sys.argv[2])
+from universal import cosmetic_classes, verify_cosmetic_assets
+
 with ZipFile(sys.argv[1]) as jar:
+    verify_cosmetic_assets(jar.namelist(), jar.read)
+    for entry in json.loads(jar.read('fabric.mod.json'))['jars']:
+        with ZipFile(BytesIO(jar.read(entry['file']))) as engine:
+            mc = json.loads(engine.read('fabric.mod.json'))['depends']['minecraft']
+            if not set(cosmetic_classes(mc)).issubset(engine.namelist()):
+                raise SystemExit(f'{mc}: missing production cosmetic classes')
     for name, expected in {'icons.png': (24*32, 32), 'modules.png': (64*32, 32),
                            'switches.png': (16*34, 34)}.items():
         data = jar.read(str(PurePosixPath('assets/velowclient') / name))
         if data[:8] != b'\x89PNG\r\n\x1a\n' or len(data) < 24 or struct.unpack('>II', data[16:24]) != expected:
             raise SystemExit(f'Unexpected packaged UI atlas: {name}')
 PY
-for cape in velocity aurora ember lunar preview; do
-  grep -Fxq "assets/velowclient/textures/capes/$cape.png" <<< "$contents"
-done
 cmp <(unzip -p "$outer" assets/velowclient/icon.png) <(unzip -p "$outer" assets/velowclient/textures/font/icon.png)
 for mc in "$@"; do
   path="META-INF/jars/VelowClient-${version}+mc${mc}.jar"

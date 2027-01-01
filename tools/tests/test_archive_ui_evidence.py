@@ -176,7 +176,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
 
     def test_original_bytes_and_code_provenance_are_preserved(self):
         files, verified = archive.prepare_archive(self.root, self.info())
-        self.assertEqual(68 + 6, len(files))
+        self.assertEqual(86 + 6, len(files))
         for mc in archive.VERSIONS:
             for name, dimensions in archive.PICTURES.items():
                 original = self.fullhd if dimensions == (1920, 1080) else self.hd
@@ -189,7 +189,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertFalse(verified['visual_reviewed'])
         self.assertFalse(verified['release_ready'])
         self.assertTrue(verified['code_gate_passed'])
-        self.assertEqual(68, len(verified['images']))
+        self.assertEqual(86, len(verified['images']))
         for image in verified['images']:
             original = (self.root / 'evidence' / image['source_artifact'] / image['source_path']).read_bytes()
             self.assertEqual(original, files[image['archive_path']])
@@ -251,6 +251,14 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             'pair/host',
             'pair/guest/guest',
         }
+        wardrobe = {
+            f'cosmetics-{category}-{resolution}-gui{scale}'
+            for category in ('capes', 'heads', 'backs', 'wings')
+            for resolution in (720, 1080) for scale in (1, 3)
+        } | {'cosmetics-equipped-1080-gui3', 'cosmetics-save-failed'}
+        self.assertEqual(18, len(wardrobe))
+        self.assertEqual(wardrobe, set(archive.WARDROBE_PICTURES))
+        expected |= wardrobe
         self.assertEqual('1.21.4', archive.REPRESENTATIVE)
         self.assertEqual(expected, set(archive.EXTRA_PICTURES))
         files, verified = archive.prepare_archive(self.root, self.info())
@@ -287,12 +295,48 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
                     archive.publish(self.root, self.event, self.env, api)
                 self.assertEqual([], api.writes())
 
+    def test_wardrobe_thumbnails_link_originals_and_state_menu_evidence_limits(self):
+        files, verified = archive.prepare_archive(self.root, self.info())
+        readme = files[f'{archive.ARCHIVE}/README.md'].decode()
+        self.assertIn('Lemari kosmetik lokal / Local wardrobe', readme)
+        self.assertIn('Wardrobe menu previews do not establish actual player-model rendering or peer visibility.', readme)
+        self.assertIn('Wardrobe captures are menu previews', verified['scope'])
+        self.assertFalse(verified['visual_reviewed'])
+        self.assertFalse(verified['release_ready'])
+        self.assertEqual(18, readme.count('<img src="'))
+        for name, dimensions in archive.WARDROBE_PICTURES.items():
+            target = f'{archive.REPRESENTATIVE}-{name}.png'
+            self.assertIn(f'href="{target}"', readme)
+            self.assertIn(f'src="{target}"', readme)
+            self.assertEqual(self.images[dimensions], files[f'{archive.ARCHIVE}/{target}'])
+            image = next(row for row in verified['images']
+                         if row['minecraft'] == archive.REPRESENTATIVE and row['source_path'] == name + '.png')
+            self.assertEqual('game-1.21.4', image['source_artifact'])
+            self.assertEqual(dimensions, (image['width'], image['height']))
+        for previous in ('home', 'cosmetics', 'hud-editor', 'hud-layout', 'boost-optimizer', 'modules'):
+            self.assertIn(f'](1.21.4-{previous}.png)', readme)
+
+    def test_every_wardrobe_png_must_have_its_original_framebuffer_size_before_writes(self):
+        game = self.root / 'evidence' / f'game-{archive.REPRESENTATIVE}'
+        for name, dimensions in archive.WARDROBE_PICTURES.items():
+            with self.subTest(name=name):
+                path = game / f'{name}.png'
+                original = path.read_bytes()
+                path.write_bytes(self.hd if dimensions == (1920, 1080) else self.fullhd)
+                api = FakeGitHub()
+                try:
+                    with self.assertRaisesRegex(ValueError, 'expected original'):
+                        archive.publish(self.root, self.event, self.env, api)
+                    self.assertEqual([], api.writes())
+                finally:
+                    path.write_bytes(original)
+
     def test_publication_uses_tested_parent_only_and_nonforced_development_ref(self):
         api = FakeGitHub()
         result = archive.publish(self.root, self.event, self.env, api)
         self.assertIsInstance(result, str)
         blobs = [data for method, path, data in api.writes() if path == 'git/blobs']
-        self.assertEqual(68 + 6, len(blobs))
+        self.assertEqual(86 + 6, len(blobs))
         raw = [base64.b64decode(blob['content']) for blob in blobs]
         self.assertIn(self.fullhd, raw)
         self.assertIn(self.report_bytes, raw)

@@ -198,7 +198,9 @@ public final class IntegrationCheck implements ClientModInitializer {
                 openWorldCreator(client);
             } else if (!creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.LibraryScreen)) {
                 Screen title=client.currentScreen;
-                if(!hud.home(++homeTicks,name->clickModuleControl(client,name),name->capture(client,name)))return;
+                if(!hud.home(++homeTicks,name->clickModuleControl(client,name),name->capture(client,name),()->client.currentScreen,
+                        size->{int old=client.options.getGuiScale().getValue();client.options.getGuiScale().setValue(size);client.onResolutionChanged();return old;},
+                        ()->client.getWindow().setWindowedSize(1280,720),()->client.getWindow().setWindowedSize(1920,1080)))return;
                 for (var option : Settings.Option.values()) {
                     if (VelowClient.SETTINGS.enabled(option) != (option == Settings.Option.BADGES)) throw new AssertionError("Default: " + option);
                 }
@@ -576,6 +578,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         report.append(HudCheck.EVIDENCE).append('\n');
         HudCheck.cape(()->ScenePlayer.cape(client));
         report.append(HudCheck.MENU).append('\n');
+        report.append(HudCheck.WARDROBE).append('\n');
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {
             boolean boost = profile == Settings.Profile.BOOST;

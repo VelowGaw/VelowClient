@@ -3,9 +3,12 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 import warnings
 from zipfile import ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 spec = importlib.util.spec_from_file_location('universal', Path(__file__).resolve().parents[1] / 'universal.py')
 universal = importlib.util.module_from_spec(spec)
@@ -26,11 +29,15 @@ class UniversalTest(unittest.TestCase):
         self.assets = self.source / 'assets/velowclient'
         self.assets.mkdir(parents=True)
         (self.assets / 'icon.png').write_bytes(b'fixture-icon')
+        for name, content in universal.cosmetic_assets().items():
+            file = self.source / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(content)
         (self.root / 'engines').mkdir()
         for mc in self.targets:
             self.engine(mc)
 
-    def engine(self, mc, change=None, extra=None):
+    def engine(self, mc, change=None, extra=None, omit=None):
         environment, entrypoints, mixins = universal.engine_contract(mc)
         manifest = {
             'id': 'velowclient_engine', 'version': f'1.5-mc.{mc}', 'environment': environment,
@@ -43,6 +50,9 @@ class UniversalTest(unittest.TestCase):
         with ZipFile(path, 'w') as jar:
             jar.writestr('fabric.mod.json', json.dumps(manifest))
             jar.writestr('io/github/velowgaw/velow/VelowClient.class', b'fixture-class')
+            for name in universal.cosmetic_classes(mc):
+                if name != omit:
+                    jar.writestr(name, b'fixture-cosmetic-class')
             if extra:
                 jar.writestr(extra, b'fixture-extra')
         return path
@@ -111,6 +121,7 @@ class UniversalTest(unittest.TestCase):
                        'io/github/velowgaw/velow/ZoomCheck$Driver.class',
                        'io/github/velowgaw/velow/CrosshairCheck.class',
                        'io/github/velowgaw/velow/HudCheck.class',
+                       'io/github/velowgaw/velow/modules/CosmeticSettingsTest.class',
                        'io/github/velowgaw/velow/CrosshairCheck$Driver.class',
                       'io/github/velowgaw/velow/PeerCheck$Guest.class'):
             with self.subTest(extra=extra):
@@ -146,6 +157,56 @@ class UniversalTest(unittest.TestCase):
         self.engine('26.3', lambda m: m['depends'].update(java='>=21'))
         with self.assertRaises(ValueError):
             universal.assemble(self.targets, self.root)
+
+    def test_all_thirty_two_textures_and_both_exact_atlases_are_in_the_outer_jar(self):
+        expected = universal.cosmetic_assets()
+        self.assertEqual(34, len(expected))
+        with ZipFile(universal.assemble(self.targets, self.root)) as jar:
+            universal.verify_cosmetic_assets(jar.namelist(), jar.read)
+            for name, content in expected.items():
+                self.assertEqual(content, jar.read(name), name)
+        with self.assertRaises(TypeError):
+            expected['injected'] = b'not-an-asset'
+
+    def test_every_missing_or_changed_collection_resource_rejects_assembly_and_preserves_candidate(self):
+        output = universal.assemble(self.targets, self.root)
+        previous = output.read_bytes()
+        for name, content in universal.cosmetic_assets().items():
+            path = self.source / name
+            with self.subTest(name=name, change='missing'):
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, 'cosmetics'):
+                    universal.assemble(self.targets, self.root)
+                self.assertEqual(previous, output.read_bytes())
+            with self.subTest(name=name, change='stale'):
+                path.write_bytes(content[:-1]+bytes([content[-1]^1]))
+                with self.assertRaisesRegex(ValueError, 'baked definition'):
+                    universal.assemble(self.targets, self.root)
+                self.assertEqual(previous, output.read_bytes())
+            path.write_bytes(content)
+        self.assertEqual([output], list(output.parent.iterdir()))
+
+    def test_extra_and_duplicate_collection_entries_are_rejected(self):
+        names = list(universal.cosmetic_assets())
+        read = universal.cosmetic_assets().__getitem__
+        for changed in (names+[names[0]], names+['assets/velowclient/textures/cosmetics/unlisted.png']):
+            with self.assertRaisesRegex(ValueError, '32-item'):
+                universal.verify_cosmetic_assets(changed, read)
+        extra = self.assets / 'textures/cosmetics/unlisted.png'
+        extra.write_bytes(b'not-a-catalog-item')
+        with self.assertRaisesRegex(ValueError, '32-item'):
+            universal.assemble(self.targets, self.root)
+        self.assertFalse((self.root / 'dist').exists())
+
+    def test_every_engine_must_bundle_the_actual_catalog_models_settings_and_renderer(self):
+        for mc in self.targets:
+            for name in universal.cosmetic_classes(mc):
+                with self.subTest(mc=mc, missing=name):
+                    self.engine(mc, omit=name)
+                    with self.assertRaisesRegex(ValueError, 'missing production cosmetic classes'):
+                        universal.assemble(self.targets, self.root)
+            self.engine(mc)
+        self.assertFalse((self.root / 'dist').exists())
 
     def test_all_five_targets_are_required_including_the_new_engines(self):
         self.assertEqual(['1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3'], self.targets)

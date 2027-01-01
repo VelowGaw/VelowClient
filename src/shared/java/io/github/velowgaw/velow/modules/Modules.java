@@ -14,7 +14,7 @@ import java.util.Properties;
 /** Independent, opt-in client utilities. Performance profiles never change these preferences. */
 public final class Modules {
     public enum Cape {
-        VANILLA, VELOCITY, AURORA, EMBER, LUNAR;
+        VANILLA, VELOCITY, AURORA, EMBER, LUNAR, TIDAL, VERDANT, SOLAR, PRISM, GLACIER, CIRCUIT;
         public final String path="textures/capes/"+name().toLowerCase(Locale.ROOT)+".png";
     }
     public enum Group { HUD, MOVEMENT, COMFORT, UTILITY }
@@ -54,7 +54,7 @@ public final class Modules {
     private int scale = 100;
     private String quickText = "gg";
     private boolean home = true;
-    private Cape cape=Cape.VANILLA;
+    private final CosmeticSettings cosmetics = new CosmeticSettings();
     private int zoomHalfSteps = 6;
     private boolean zoomHold = true, zoomSmooth;
     private final CrosshairSettings crosshair = new CrosshairSettings();
@@ -112,8 +112,17 @@ public final class Modules {
     public String quickText() { return quickText; }
     public void quickText(String text) { quickText = editableMessage(text); }
     public boolean home() { return home; }
-    public Cape cape(){return cape;}
-    public void cape(Cape value){cape=java.util.Objects.requireNonNull(value);}
+    public CosmeticSettings cosmetics(){return cosmetics;}
+    /** Keep the existing cape API and saved enum names backed by the shared wardrobe state. */
+    public Cape cape(){
+        var item=cosmetics.selected(CosmeticCatalog.Slot.CAPE);
+        return item==null?Cape.VANILLA:Cape.valueOf(item.id().toUpperCase(Locale.ROOT));
+    }
+    public void cape(Cape value){
+        java.util.Objects.requireNonNull(value);
+        if(value==Cape.VANILLA)cosmetics.clear(CosmeticCatalog.Slot.CAPE);
+        else cosmetics.select(CosmeticCatalog.Slot.CAPE,value.name().toLowerCase(Locale.ROOT));
+    }
     public void toggleHome() { home = !home; }
     public double zoomFactor() { return zoomHalfSteps / 2.0; }
     public void zoomFactor(double factor) {
@@ -172,8 +181,7 @@ public final class Modules {
         result.guides=!"false".equals(p.getProperty("HUD_GUIDES"));
         result.quickText(p.getProperty("QUICK_MESSAGE","gg"));
         result.home = !"false".equals(p.getProperty("HOME"));
-        try { result.cape=Cape.valueOf(p.getProperty("LOCAL_CAPE","VANILLA")); }
-        catch(IllegalArgumentException unknown){result.cape=Cape.VANILLA;}
+        result.cosmetics.load(p);
         try { result.zoomFactor(Double.parseDouble(p.getProperty("ZOOM_FACTOR","3"))); }
         catch (NumberFormatException ignored) { /* Preserve the previous 3x behavior. */ }
         result.zoomHold = !"false".equals(p.getProperty("ZOOM_HOLD"));
@@ -193,7 +201,7 @@ public final class Modules {
             }
         }
         p.setProperty("HUD_SCALE",""+scale); p.setProperty("QUICK_MESSAGE",quickText); p.setProperty("HOME",""+home);
-        p.setProperty("LOCAL_CAPE",cape.name());
+        cosmetics.store(p);
         p.setProperty("HUD_GRID",""+grid);p.setProperty("HUD_SNAP",""+snap);p.setProperty("HUD_GUIDES",""+guides);
         p.setProperty("ZOOM_FACTOR",""+zoomFactor()); p.setProperty("ZOOM_HOLD",""+zoomHold); p.setProperty("ZOOM_SMOOTH",""+zoomSmooth);
         crosshair.store(p);

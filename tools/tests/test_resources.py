@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import sys
 import unittest
@@ -20,6 +21,28 @@ class ResourcesTest(unittest.TestCase):
             for key, value in language.items():
                 self.assertIsInstance(value, str, key)
                 self.assertTrue(value.strip(), key)
+
+    def test_every_catalog_item_has_its_own_complete_bilingual_ui_label(self):
+        source = (ROOT / 'src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java').read_text()
+        items = re.findall(r'item\("([a-z_]+)",Slot\.[A-Z]+,"([^"]+)","([^"]+)"', source)
+        self.assertEqual(32, len(items))
+        translations = [json.loads((ASSETS / f'velowclient/lang/{language}.json').read_text())
+                        for language in ('en_us', 'id_id')]
+        for name, english, indonesian in items:
+            key = 'velow.cosmetic.' + name
+            self.assertEqual(english, translations[0][key], key)
+            self.assertEqual(indonesian, translations[1][key], key)
+
+    def test_wardrobe_and_engine_texture_paths_share_the_generated_asset_contract(self):
+        from universal import cosmetic_assets
+        generated = cosmetic_assets()
+        self.assertEqual(34, len(generated))
+        expected = {'assets/velowclient/textures/capes/preview.png': (160, 16),
+                    'assets/velowclient/textures/cosmetics/preview.png': (512, 16)}
+        for name, content in generated.items():
+            dimensions = expected.get(name, (64, 32) if '/capes/' in name else (64, 64))
+            self.assertEqual(b'\x89PNG\r\n\x1a\n', content[:8], name)
+            self.assertEqual(dimensions, struct.unpack('>II', content[16:24]), name)
 
     def test_literal_percent_signs_are_escaped_for_minecraft_i18n(self):
         # Labels are passed to I18n.translate/get with no formatting arguments.
