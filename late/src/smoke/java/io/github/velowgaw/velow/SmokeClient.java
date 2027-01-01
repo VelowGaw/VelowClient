@@ -63,7 +63,7 @@ public final class SmokeClient implements ClientModInitializer {
                 });
     }
     private void tick(MinecraftClient c){
-        if(done)return;if(++ticks>4000+CosmeticRenderCheck.ANIMATION_TICK_BUDGET)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
+        if(done)return;if(++ticks>4000+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
         if(!resizeReady(c))return;
         if(hud==null)hud=new HudCheck();
@@ -258,6 +258,7 @@ public final class SmokeClient implements ClientModInitializer {
             });
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                private CosmeticVolumeCheck.Angle volumeAngle;
                 private java.util.concurrent.CompletableFuture<Void> restoration,modeChange;
                 private net.minecraft.world.GameMode requestedMode=mode;
                 private long waitingSince=System.nanoTime();
@@ -276,7 +277,7 @@ public final class SmokeClient implements ClientModInitializer {
                     return true;
                 }
                 public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
-                    guard=next;c.setScreen(null);c.options.hudHidden=true;
+                    volumeAngle=null;guard=next;c.setScreen(null);c.options.hudHidden=true;
                     c.options.setPerspective(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.option.Perspective.FIRST_PERSON:
                             view==CosmeticRenderCheck.View.FRONT?net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT:net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
                     var targetMode=guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.GameMode.SPECTATOR:mode;
@@ -295,14 +296,20 @@ public final class SmokeClient implements ClientModInitializer {
                     c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     c.options.sneakKey.setPressed(guard==CosmeticRenderCheck.Guard.CROUCH);
                 }
+                public void volumeScene(CosmeticVolumeCheck.Angle angle) {
+                    scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
+                    volumeAngle=angle;
+                }
                 public void hold() {
-                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180;
+                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
+                    // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
+                    if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;
                     c.player.setNoGravity(true);c.player.getAbilities().allowFlying=true;c.player.getAbilities().flying=false;
                     c.player.refreshPositionAndAngles(stageX,256,stageZ,180,look);
                     c.player.lastX=c.player.lastRenderX=stageX;c.player.lastY=c.player.lastRenderY=256;c.player.lastZ=c.player.lastRenderZ=stageZ;
                     c.player.lastYaw=180;c.player.lastPitch=look;
                     c.player.age=0;c.player.setVelocity(0,0,0);
-                    c.player.setBodyYaw(body);c.player.lastBodyYaw=body;c.player.setHeadYaw(180);c.player.lastHeadYaw=180;
+                    c.player.setBodyYaw(body);c.player.lastBodyYaw=body;c.player.setHeadYaw(posedHead);c.player.lastHeadYaw=posedHead;
                     c.player.setSneaking(guard==CosmeticRenderCheck.Guard.CROUCH);
                     c.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.entity.EntityPose.CROUCHING:net.minecraft.entity.EntityPose.STANDING);
                     c.player.getState().tick(stagePosition,net.minecraft.util.math.Vec3d.ZERO);

@@ -40,7 +40,7 @@ class ResourcesTest(unittest.TestCase):
         expected = {'assets/velowclient/textures/capes/preview.png': (160, 16),
                     'assets/velowclient/textures/cosmetics/preview.png': (512, 16)}
         for name, content in generated.items():
-            dimensions = expected.get(name, (64, 32) if '/capes/' in name else (64, 64))
+            dimensions = expected.get(name, (64, 32) if '/capes/' in name else (256, 256))
             self.assertEqual(b'\x89PNG\r\n\x1a\n', content[:8], name)
             self.assertEqual(dimensions, struct.unpack('>II', content[16:24]), name)
 

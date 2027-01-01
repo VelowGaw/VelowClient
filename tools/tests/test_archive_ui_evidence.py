@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import archive_ui_evidence as archive
 from test_cosmetic_evidence import write_fixture as write_cosmetic_fixture
 from test_cosmetic_animation_cost import write_fixture as write_cosmetic_cost_fixture
+from test_cosmetic_volume_evidence import write_fixture as write_cosmetic_volume_fixture
 
 SOURCE = '1' * 40
 MERGE = '2' * 40
@@ -108,6 +109,13 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.render_report = write_cosmetic_fixture(self.render_game, archive.REPRESENTATIVE, digest)
         self.render_bytes = (json.dumps(self.render_report, indent=3) + '\n\n').encode()
         (self.render_game / 'cosmetics-render-check.json').write_bytes(self.render_bytes)
+        self.volume_report = write_cosmetic_volume_fixture(self.render_game, archive.REPRESENTATIVE, digest)
+        self.volume_bytes = (json.dumps(self.volume_report, indent=3) + '\n\n').encode()
+        (self.render_game / 'cosmetics-volume-check.json').write_bytes(self.volume_bytes)
+        engine = next(row for row in self.report['engines'] if row['minecraft'] == archive.REPRESENTATIVE)
+        engine['cosmetic_volume'] = archive.cosmetic_volume_measurement(self.render_game, archive.REPRESENTATIVE, digest)
+        self.report_bytes = (json.dumps(self.report, indent=3) + '\n\n').encode()
+        (dist / 'release-evidence.json').write_bytes(self.report_bytes)
 
     def info(self):
         return archive.context(self.event, self.env)
@@ -187,7 +195,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
 
     def test_original_bytes_and_code_provenance_are_preserved(self):
         files, verified = archive.prepare_archive(self.root, self.info())
-        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + 7 + len(archive.VERSIONS), len(files))
+        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + 7 + len(archive.VERSIONS) + 76, len(files))
         for mc in archive.VERSIONS:
             for name, dimensions in archive.PICTURES.items():
                 original = self.fullhd if dimensions == (1920, 1080) else self.hd
@@ -217,7 +225,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertFalse(verified['visual_reviewed'])
         self.assertFalse(verified['release_ready'])
         self.assertTrue(verified['code_gate_passed'])
-        self.assertEqual(141 + len(archive.ANIMATION_PICTURES), len(verified['images']))
+        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + len(archive.VOLUME_PICTURES), len(verified['images']))
         for image in verified['images']:
             original = (self.root / 'evidence' / image['source_artifact'] / image['source_path']).read_bytes()
             self.assertEqual(original, files[image['archive_path']])
@@ -331,7 +339,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertIn('Wardrobe captures are detached 3D menu previews', verified['scope'])
         self.assertFalse(verified['visual_reviewed'])
         self.assertFalse(verified['release_ready'])
-        self.assertEqual(18 + 32, readme.count('<img src="'))
+        self.assertEqual(18 + 32 + 66, readme.count('<img src="'))
         for name, dimensions in archive.WARDROBE_PICTURES.items():
             target = f'{archive.REPRESENTATIVE}-{name}.png'
             self.assertIn(f'href="{target}"', readme)
@@ -367,7 +375,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertTrue(set(archive.RENDER_PICTURES).isdisjoint(archive.EXTRA_PICTURES))
         self.assertEqual(55, sum(row['source_path'].startswith('cosmetic-render-')
                                  for row in verified['images']))
-        self.assertEqual(148 + len(archive.ANIMATION_PICTURES) + len(archive.VERSIONS), len(files))
+        self.assertEqual(148 + len(archive.ANIMATION_PICTURES) + len(archive.VERSIONS) + 76, len(files))
 
     def test_complete_named_gallery_uses_each_real_player_png_at_its_captured_angle(self):
         files, verified = archive.prepare_archive(self.root, self.info())
@@ -551,7 +559,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         result = archive.publish(self.root, self.event, self.env, api)
         self.assertIsInstance(result, str)
         blobs = [data for method, path, data in api.writes() if path == 'git/blobs']
-        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + 7 + len(archive.VERSIONS), len(blobs))
+        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + 7 + len(archive.VERSIONS) + 76, len(blobs))
         raw = [base64.b64decode(blob['content']) for blob in blobs]
         self.assertIn(self.fullhd, raw)
         self.assertIn(self.report_bytes, raw)
@@ -671,6 +679,89 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         section = '\n'.join(archive.policy_cost_gallery(verified))
         self.assertEqual(40, section.count('| unavailable'))
         self.assertIn(section, files[f'{archive.ARCHIVE}/README.md'].decode())
+
+
+    def test_all_three_angles_are_archived_unchanged_with_volume_json_and_honest_gallery(self):
+        files, verified = archive.prepare_archive(self.root, self.info())
+        self.assertEqual(75, len(archive.VOLUME_PICTURES))
+        self.assertTrue(set(archive.VOLUME_PICTURES).isdisjoint(archive.RENDER_PICTURES))
+        volume = verified['cosmetic_volume']
+        self.assertEqual(75, volume['summary']['frames'])
+        self.assertEqual(22, volume['summary']['side_items_visible'])
+        self.assertEqual(self.volume_bytes, files[volume['archive_path']])
+        self.assertEqual(hashlib.sha256(self.volume_bytes).hexdigest(), volume['sha256'])
+        self.assertEqual(verified['jar_sha256'], volume['source_jar_sha256'])
+        section = '\n'.join(archive.volume_gallery(verified))
+        readme = files[f'{archive.ARCHIVE}/README.md'].decode()
+        self.assertIn(section, readme)
+        self.assertEqual(66, section.count('<img src="'))
+        for name in archive.VOLUME_PICTURES:
+            original = (self.render_game / (name+'.png')).read_bytes()
+            target = f'{archive.REPRESENTATIVE}-{name}.png'
+            self.assertIn(target, section)
+            self.assertEqual(original, files[f'{archive.ARCHIVE}/{target}'])
+            image = next(row for row in verified['images'] if row['source_path'] == name+'.png')
+            self.assertEqual(hashlib.sha256(original).hexdigest(), image['sha256'])
+            self.assertEqual((1920, 1080), (image['width'], image['height']))
+        for limit in ('Manual review of volume, shape quality, proportions and texture detail remains pending',
+                      'Visible side pixels alone do not prove mesh topology or visual quality',
+                      'occluded', 'physical-device performance', 'blackscreen fix'):
+            self.assertIn(limit, section)
+        self.assertFalse(verified['visual_reviewed'])
+        self.assertFalse(verified['release_ready'])
+
+    def test_every_volume_original_png_and_report_is_required_before_any_github_mutation(self):
+        for name in archive.VOLUME_PICTURES:
+            path = self.render_game / (name+'.png')
+            original = path.read_bytes()
+            path.unlink()
+            api = FakeGitHub()
+            try:
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'missing original volume screenshot'):
+                    archive.publish(self.root, self.event, self.env, api)
+                self.assertEqual([], api.writes())
+            finally:
+                path.write_bytes(original)
+        path = self.render_game / 'cosmetics-volume-check.json'
+        path.unlink()
+        api = FakeGitHub()
+        try:
+            with self.assertRaisesRegex(ValueError, 'missing cosmetic volume report'):
+                archive.publish(self.root, self.event, self.env, api)
+            self.assertEqual([], api.writes())
+        finally:
+            path.write_bytes(self.volume_bytes)
+
+    def test_volume_png_report_mutation_and_candidate_disagreement_prevent_publication(self):
+        actual = archive.cosmetic_volume_measurement
+        report_path = self.render_game / 'cosmetics-volume-check.json'
+        image_path = self.render_game / 'cosmetic-volume-side-item-crown.png'
+        original = image_path.read_bytes()
+        for change in ('report', 'image'):
+            def mutate(*args):
+                result = actual(*args)
+                if change == 'report':
+                    report_path.write_bytes(self.volume_bytes+b' ')
+                else:
+                    image_path.write_bytes(original+b'changed')
+                return result
+            api = FakeGitHub()
+            try:
+                with self.subTest(change=change), patch.object(archive, 'cosmetic_volume_measurement', side_effect=mutate):
+                    with self.assertRaisesRegex(ValueError, 'changed'):
+                        archive.publish(self.root, self.event, self.env, api)
+                self.assertEqual([], api.writes())
+            finally:
+                report_path.write_bytes(self.volume_bytes)
+                image_path.write_bytes(original)
+        report = copy.deepcopy(self.report)
+        representative = next(row for row in report['engines'] if row['minecraft'] == archive.REPRESENTATIVE)
+        representative['cosmetic_volume']['summary']['frames'] = 74
+        (self.root / 'dist/release-evidence.json').write_text(json.dumps(report))
+        api = FakeGitHub()
+        with self.assertRaisesRegex(ValueError, 'volume differs from candidate'):
+            archive.publish(self.root, self.event, self.env, api)
+        self.assertEqual([], api.writes())
 
 
 if __name__ == '__main__':

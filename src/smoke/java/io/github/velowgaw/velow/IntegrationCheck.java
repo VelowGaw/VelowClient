@@ -78,7 +78,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             game.inGameHud.getPlayerListHud().render(g, game.getWindow().getScaledWidth(), game.world.getScoreboard(), null);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
+            if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000+CosmeticVolumeCheck.TICK_BUDGET)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
             if(StackRenderScene.diagnosticsRequested()){
@@ -448,6 +448,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             });
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                private CosmeticVolumeCheck.Angle volumeAngle;
                 private java.util.concurrent.CompletableFuture<Void> restoration,modeChange;
                 private net.minecraft.world.GameMode requestedMode=mode;
                 private long waitingSince=System.nanoTime();
@@ -466,7 +467,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     return true;
                 }
                 public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
-                    guard=next;c.setScreen(null);c.options.hudHidden=true;
+                    volumeAngle=null;guard=next;c.setScreen(null);c.options.hudHidden=true;
                     c.options.setPerspective(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.option.Perspective.FIRST_PERSON:
                             view==CosmeticRenderCheck.View.FRONT?net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT:net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
                     var targetMode=guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.GameMode.SPECTATOR:mode;
@@ -485,14 +486,20 @@ public final class IntegrationCheck implements ClientModInitializer {
                     c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     c.options.sneakKey.setPressed(guard==CosmeticRenderCheck.Guard.CROUCH);
                 }
+                public void volumeScene(CosmeticVolumeCheck.Angle angle) {
+                    scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
+                    volumeAngle=angle;
+                }
                 public void hold() {
-                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180;
+                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
+                    // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
+                    if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;
                     c.player.setNoGravity(true);c.player.getAbilities().allowFlying=true;c.player.getAbilities().flying=false;
                     c.player.refreshPositionAndAngles(stageX,256,stageZ,180,look);
                     c.player.prevX=c.player.lastRenderX=stageX;c.player.prevY=c.player.lastRenderY=256;c.player.prevZ=c.player.lastRenderZ=stageZ;
                     c.player.prevYaw=180;c.player.prevPitch=look;
                     c.player.age=0;c.player.setVelocity(0,0,0);
-                    c.player.setBodyYaw(body);c.player.prevBodyYaw=body;c.player.setHeadYaw(180);c.player.prevHeadYaw=180;
+                    c.player.setBodyYaw(body);c.player.prevBodyYaw=body;c.player.setHeadYaw(posedHead);c.player.prevHeadYaw=posedHead;
                     c.player.setSneaking(guard==CosmeticRenderCheck.Guard.CROUCH);
                     c.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.entity.EntityPose.CROUCHING:net.minecraft.entity.EntityPose.STANDING);
                     c.player.capeX=c.player.prevCapeX=stageX;c.player.capeY=c.player.prevCapeY=256;c.player.capeZ=c.player.prevCapeZ=stageZ;

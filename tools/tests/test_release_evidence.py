@@ -12,6 +12,8 @@ from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, 
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 import cosmetic_evidence
+import cosmetic_volume_evidence
+from test_cosmetic_volume_evidence import write_fixture as write_cosmetic_volume_fixture
 from test_cosmetic_animation_cost import write_fixture as write_cosmetic_cost_fixture
 from test_cosmetic_evidence import write_fixture as write_cosmetic_fixture, fixture_png
 
@@ -36,6 +38,11 @@ class ReleaseEvidenceTest(unittest.TestCase):
         validator = patch('release_evidence.cosmetic_measurement', return_value=self.cosmetic_result)
         self.cosmetic_validator = validator.start()
         self.addCleanup(validator.stop)
+        self.volume_result = {'raw': {'fixture': 'isolated volume validator boundary'},
+                              'summary': {'accessories': 22, 'frames': 75, 'side_items_visible': 22}}
+        volume_validator = patch('release_evidence.cosmetic_volume_measurement', return_value=self.volume_result)
+        self.volume_validator = volume_validator.start()
+        self.addCleanup(volume_validator.stop)
         (dist / 'jar.sha256').write_text(checksum)
         for mc in RELEASE_TARGETS:
             game = self.game(mc)
@@ -281,7 +288,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES), native['screenshots'])
+        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES) + 75, native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name
@@ -552,6 +559,34 @@ class ReleaseEvidenceTest(unittest.TestCase):
         path.write_text(json.dumps(data))
         with self.assertRaisesRegex(ValueError, 'cosmetic animation cost'):
             collect(self.root)
+
+
+    def test_volume_validator_and_all_three_angles_are_required_at_the_gate(self):
+        digest = hashlib.sha256(b'fixture-jar').hexdigest()
+        report = collect(self.root)
+        for engine in report['engines']:
+            self.assertEqual(self.volume_result, engine['cosmetic_volume'])
+            self.volume_validator.assert_any_call(self.game(engine['minecraft']), engine['minecraft'], digest)
+        first = RELEASE_TARGETS[0]
+        write_cosmetic_volume_fixture(self.game(first), first, digest)
+        def validate(game, minecraft, sha256):
+            return cosmetic_volume_evidence.measurement(game, minecraft, sha256) if minecraft == first else self.volume_result
+        with patch('release_evidence.cosmetic_volume_measurement', side_effect=validate):
+            result = collect(self.root)['engines'][0]['cosmetic_volume']
+            self.assertEqual(75, result['summary']['frames'])
+            self.assertEqual(22, result['summary']['side_items_visible'])
+            side = self.game(first) / 'cosmetic-volume-side-item-crown.png'
+            original = side.read_bytes()
+            side.unlink()
+            with self.assertRaisesRegex(ValueError, 'missing original volume screenshot'):
+                collect(self.root)
+            side.write_bytes(original)
+            path = self.game(first) / 'cosmetics-volume-check.json'
+            data = json.loads(path.read_text())
+            data['sourceJarSha256'] = '0' * 64
+            path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, 'exact production JAR'):
+                collect(self.root)
 
 
 if __name__ == '__main__':

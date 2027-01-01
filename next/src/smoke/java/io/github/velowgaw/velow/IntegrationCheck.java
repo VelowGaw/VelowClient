@@ -66,7 +66,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     }
     private void tick(Minecraft game) {
         if (done) return;
-        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         if (!uiResizeReady(game)) return;
         if(StackRenderScene.diagnosticsRequested()){
@@ -364,6 +364,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             });
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                private CosmeticVolumeCheck.Angle volumeAngle;
                 private java.util.concurrent.CompletableFuture<Void> restoration,modeChange;
                 private net.minecraft.world.level.GameType requestedMode=mode;
                 private long waitingSince=System.nanoTime();
@@ -382,7 +383,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     return true;
                 }
                 public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
-                    guard=next;game.gui.setScreen(null);CrosshairCheck.nativeHidden(game.gui.hud,true);
+                    volumeAngle=null;guard=next;game.gui.setScreen(null);CrosshairCheck.nativeHidden(game.gui.hud,true);
                     game.options.setCameraType(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.CameraType.FIRST_PERSON:
                             view==CosmeticRenderCheck.View.FRONT?net.minecraft.client.CameraType.THIRD_PERSON_FRONT:net.minecraft.client.CameraType.THIRD_PERSON_BACK);
                     var targetMode=guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.level.GameType.SPECTATOR:mode;
@@ -401,12 +402,18 @@ public final class IntegrationCheck implements ClientModInitializer {
                     game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     game.options.keyShift.setDown(guard==CosmeticRenderCheck.Guard.CROUCH);
                 }
+                public void volumeScene(CosmeticVolumeCheck.Angle angle) {
+                    scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
+                    volumeAngle=angle;
+                }
                 public void hold() {
-                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180;
+                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
+                    // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
+                    if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;
                     game.player.setNoGravity(true);game.player.getAbilities().mayfly=true;game.player.getAbilities().flying=false;
                     game.player.setPos(stagePosition);game.player.setYRot(180);game.player.setXRot(look);game.player.setOldPosAndRot();
                     game.player.tickCount=0;game.player.setDeltaMovement(0,0,0);
-                    game.player.setYBodyRot(body);game.player.yBodyRotO=body;game.player.setYHeadRot(180);game.player.yHeadRotO=180;
+                    game.player.setYBodyRot(body);game.player.yBodyRotO=body;game.player.setYHeadRot(posedHead);game.player.yHeadRotO=posedHead;
                     game.player.setShiftKeyDown(guard==CosmeticRenderCheck.Guard.CROUCH);
                     game.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.world.entity.Pose.CROUCHING:net.minecraft.world.entity.Pose.STANDING);
                     game.player.avatarState().tick(stagePosition,net.minecraft.world.phys.Vec3.ZERO);

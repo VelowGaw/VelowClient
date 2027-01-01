@@ -18,6 +18,9 @@ from cosmetic_evidence import (CATALOG as RENDER_CATALOG, DIMENSIONS as RENDER_D
 
 from cosmetic_animation_cost import measurement as cosmetic_cost_measurement
 
+from cosmetic_volume_evidence import (measurement as cosmetic_volume_measurement, PICTURES as VOLUME_FRAMES,
+                                      ACCESSORIES as VOLUME_ACCESSORIES, VIEWS as VOLUME_VIEWS)
+
 REPOSITORY = 'VelowGaw/VelowClient'
 BRANCH = 'feat/velowclient-2.0'
 VERSIONS = ('1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3')
@@ -90,6 +93,7 @@ EXTRA_PICTURES |= WARDROBE_PICTURES
 # Actual player frames remain distinct from wardrobe/menu captures.
 RENDER_PICTURES = dict.fromkeys(RENDER_FRAMES, RENDER_DIMENSIONS)
 ANIMATION_PICTURES = dict.fromkeys(ANIMATION_FRAMES, RENDER_DIMENSIONS)
+VOLUME_PICTURES = dict.fromkeys(VOLUME_FRAMES, RENDER_DIMENSIONS)
 RENDER_LABELS = {
     'crystal': 'Crystal Crest', 'feather': 'Feather Wings', 'dragon': 'Dragon Wings',
     'butterfly': 'Butterfly Wings', 'mechanical': 'Mechanical Wings',
@@ -262,6 +266,40 @@ def policy_cost_gallery(verified):
     return lines
 
 
+
+def volume_gallery(verified):
+    """Display unchanged primary and side angles for every accessory, with honest occlusion limits."""
+    entry = verified['cosmetic_volume']
+    target = Path(entry['archive_path']).name
+    lines = [f'### Bentuk dan volume / Three-angle accessories — Minecraft {REPRESENTATIVE}', '',
+             'Setiap aksesori memiliki gambar depan, samping dan belakang dari JAR serta pose waktu '
+             'yang sama. Semua 22 aksesori wajib terlihat dari samping; tampilan depan kepala dan '
+             'belakang punggung/sayap juga wajib terlihat. Sudut lain dapat tertutup badan pemain '
+             'dan tetap diarsipkan dengan selisih piksel mentah.', '',
+             'Original 1920×1080 front/side/back PNGs, not generated concept art or resized source files. '
+             'The validator checks two controls per angle, all 22 side views, primary views, exact JAR '
+             'and PNG hashes, fixed pixel thresholds and Vanilla restoration. '
+             '**Manual review of volume, shape quality, proportions and texture detail remains pending.** '
+             'Visible side pixels alone do not prove mesh topology or visual quality; geometry tests '
+             'and manual front/side/back inspection remain separate evidence.', '',
+             'These fixed-time local-player CI software-rendering captures do not establish continuous '
+             'animation smoothness, peer cosmetics, FPS, GPU cost, physical-device performance or an '
+             'Android/MobileGlues blackscreen fix.', '',
+             f'[Original volume JSON]({target}) · SHA-256 <code>{entry["sha256"]}</code>.', '',
+             '| Accessory | Slot | Front | Side | Back |', '| --- | --- | --- | --- | --- |']
+    for item, slot in VOLUME_ACCESSORIES:
+        label = RENDER_LABELS.get(item, item.replace('_', ' ').title())
+        cells = []
+        for view in VOLUME_VIEWS:
+            target = f'{REPRESENTATIVE}-cosmetic-volume-{view.lower()}-item-{item}.png'
+            cells.append(f'<a href="{target}"><img src="{target}" alt="{label}: {view}, actual local player, 1920×1080" width="240"></a>')
+        lines.append(f'| {label} | {slot} | ' + ' | '.join(cells) + ' |')
+    lines += ['', 'Kontrol dan pemulihan / Controls and restoration: ' + ' · '.join(
+        f'[{view} {suffix}]({REPRESENTATIVE}-cosmetic-volume-{view.lower()}-{suffix}.png)'
+        for view in VOLUME_VIEWS for suffix in ('vanilla-a', 'vanilla-b', 'restored')), '']
+    return lines
+
+
 def gallery(readme, verified):
     """Replace only a marked generated section; preserve the historical baseline."""
     if readme.count(START) != readme.count(END) or readme.count(START) > 1:
@@ -289,7 +327,7 @@ def gallery(readme, verified):
     for name, (width, height) in EXTRA_PICTURES.items():
         target = name.replace('/', '-')
         lines.append(f'| {name} | {width}×{height} | [PNG asli]({REPRESENTATIVE}-{target}.png) |')
-    lines += [''] + render_gallery(verified) + animation_gallery(verified) + policy_cost_gallery(verified) + wardrobe_gallery()
+    lines += [''] + render_gallery(verified) + animation_gallery(verified) + volume_gallery(verified) + policy_cost_gallery(verified) + wardrobe_gallery()
     lines += ['![Home produksi asli 1.21.4](1.21.4-home.png)', '',
               '![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)', '',
               '![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)', '',
@@ -317,7 +355,8 @@ def checkpoint(text, verified):
                f'{verified["required_captures"]} capture wajib lulus. Dua klien per engine; '
                f'{len(verified["images"])} PNG asli di docs/2.0/jakarta/, termasuk seluruh tampilan '
                f'tambahan {REPRESENTATIVE}, 55 frame pemain lokal, 32 item kosmetik dan '
-               f'{len(ANIMATION_PICTURES)} snapshot fase animasi. '
+               f'{len(ANIMATION_PICTURES)} snapshot fase animasi serta '
+               f'{len(VOLUME_PICTURES)} capture aksesori depan/samping/belakang. '
                'Validasi piksel/hash lulus; review visual manual dan ketajaman font belum dinilai; '
                'rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip '
                f'bukan source kode yang diuji.\n{end}')
@@ -393,12 +432,31 @@ def prepare_archive(root, info):
                          bytes=len(raw_render), summary=measured['summary'])
     render_records = {row['file']: row for row in
                       measured['raw']['frames'] + measured['raw']['animations']['frames']}
+    volume_path = game / 'cosmetics-volume-check.json'
+    try:
+        raw_volume = volume_path.read_bytes()
+    except OSError as failure:
+        raise ValueError(REPRESENTATIVE+': missing cosmetic volume report') from failure
+    volume = cosmetic_volume_measurement(game, REPRESENTATIVE, digest)
+    if volume_path.read_bytes() != raw_volume:
+        raise ValueError('Cosmetic volume report changed during validation')
+    candidate_engine = next(row for row in engines if row['minecraft'] == REPRESENTATIVE)
+    if candidate_engine.get('cosmetic_volume') != volume:
+        raise ValueError('Cosmetic volume differs from candidate evidence')
+    volume_target = f'{ARCHIVE}/{REPRESENTATIVE}-cosmetics-volume-check.json'
+    files[volume_target] = raw_volume
+    volume_report = dict(minecraft=REPRESENTATIVE, java=volume['raw']['java'],
+                         source_artifact=f'game-{REPRESENTATIVE}', source_path=volume_path.name,
+                         archive_path=volume_target, source_jar_sha256=digest,
+                         sha256=hashlib.sha256(raw_volume).hexdigest(), bytes=len(raw_volume),
+                         summary=volume['summary'])
+    volume_records = {row['file']: row for row in volume['raw']['frames']}
     pictures = []
     for mc in VERSIONS:
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_bytes() != checksum:
             raise ValueError(f'{mc}: captures use a different JAR')
-        selected = PICTURES | (EXTRA_PICTURES | RENDER_PICTURES | ANIMATION_PICTURES
+        selected = PICTURES | (EXTRA_PICTURES | RENDER_PICTURES | ANIMATION_PICTURES | VOLUME_PICTURES
                                if mc == REPRESENTATIVE else {})
         for name, dimensions in selected.items():
             path = game / f'{name}.png'
@@ -407,6 +465,9 @@ def prepare_archive(root, info):
                 record = render_records[f'{name}.png']
                 if hashlib.sha256(data).hexdigest() != record['sha256']:
                     raise ValueError('Cosmetic render PNG changed after validation: '+name)
+            if mc == REPRESENTATIVE and name in VOLUME_PICTURES:
+                if hashlib.sha256(data).hexdigest() != volume_records[f'{name}.png']['sha256']:
+                    raise ValueError('Cosmetic volume PNG changed after validation: '+name)
             if png_size(data) != dimensions:
                 raise ValueError(f'{mc}/{name}: expected original {dimensions[0]}x{dimensions[1]} PNG')
             target = f'{ARCHIVE}/{mc}-{name.replace("/", "-")}.png'
@@ -422,7 +483,7 @@ def prepare_archive(root, info):
                     required_captures=sum(row['screenshots'] for row in engines),
                     engines=[{key: row[key] for key in ('minecraft', 'java', 'unit_tests',
                               'screenshots', 'peer_clients', 'terrain_verified')} for row in engines],
-                    images=pictures, cosmetic_render=render_report,
+                    images=pictures, cosmetic_render=render_report, cosmetic_volume=volume_report,
                     cosmetic_animation_policy_cost=policy_costs,
                     scope='Exact-JAR production gate and original PNG provenance only; '
                           'font sharpness has not been visually reviewed. Wardrobe captures are detached 3D menu previews; '
@@ -433,6 +494,9 @@ def prepare_archive(root, info):
                           'Five unchanged pose-policy cost JSONs include raw ABBA/BAAB render-thread '
                           'CPU/allocation samples; baseline and disabled have identical bookkeeping paths. '
                           'Policy batches exclude geometry transforms, draws, GPU time and FPS. '
+                          '75 separate accessory front/side/back frames retain raw occluded views and '
+                          'require every side and primary view to render; volume and shape quality still '
+                          'require manual visual review. '
                           'Peer/group/cross-version cosmetic synchronization is unfinished. '
                           'The generated documentation commit is not the tested source commit. Android/MobileGlues '
                           'compatibility, physical GPUs and physical-device FPS gains remain unverified.')

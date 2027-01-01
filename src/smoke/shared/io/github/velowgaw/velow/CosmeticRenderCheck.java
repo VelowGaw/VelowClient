@@ -31,6 +31,7 @@ public final class CosmeticRenderCheck {
         /** Await the integrated-server placement or restoration before advancing evidence. */
         default boolean ready() { return true; }
         void scene(View view,Guard guard);
+        void volumeScene(CosmeticVolumeCheck.Angle angle);
         void hold();
         void capture(String file,Runnable verify);
         void restore();
@@ -43,6 +44,7 @@ public final class CosmeticRenderCheck {
     private static final String ANIMATION_MEASUREMENT="Fixed-time production-JAR PNGs establish visible model motion and stable reduced-motion poses; they do not measure continuous smoothness, FPS, GPU time or physical-device performance";
     private record Scenario(String name,View view,Guard guard,List<Item> items,String reference,Expect expect) {}
     private final Driver driver;
+    private CosmeticVolumeCheck volume;
     private final List<Scenario> scenarios=new ArrayList<>();
     private final List<AnimationScenario> animationScenarios=new ArrayList<>();
     private final List<Map<String,Object>> animationRecords=new ArrayList<>();
@@ -147,11 +149,13 @@ public final class CosmeticRenderCheck {
         if(restoring) { writeEvidence();done=true;return true; }
         if(captured) {
             captured=false;configured=false;capturing=false;settled=0;phase++;
-            if(phase==scenarios.size()+animationScenarios.size()) {
-                restoreFixture();
-                restoring=true;
-                return false;
-            }
+        }
+        if(phase==scenarios.size()+animationScenarios.size()) {
+            try {
+                if(volume==null) { animationTime(0);volume=new CosmeticVolumeCheck(driver,sourceJarSha256,this::restoreFixture); }
+                if(!volume.tick())return false;
+            } catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+            restoreFixture();restoring=true;return false;
         }
         if(phase>=scenarios.size())return tickAnimation(animationScenarios.get(phase-scenarios.size()));
         Scenario scenario=scenarios.get(phase);
