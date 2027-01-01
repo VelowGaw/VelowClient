@@ -1,0 +1,55 @@
+{
+  "all_other_entry_payloads_identical": true,
+  "android_user_retest": "pending",
+  "changed_entries": [
+    "assets/velowclient/font/heading.json",
+    "assets/velowclient/font/mono.json",
+    "assets/velowclient/font/page.json",
+    "assets/velowclient/font/ui.json"
+  ],
+  "diagnostic_artifact": 18411826739,
+  "diagnostic_run": 53164518256,
+  "diagnostic_run_conclusion": "success",
+  "diagnostic_sha256": "1fc9ac60b18f354e06afa36c8004c0e373a5309857fd36736ecb5ba3609e2a91",
+  "downloaded_jar_bytes": 1545903,
+  "downloaded_jar_sha256": "1fc9ac60b18f354e06afa36c8004c0e373a5309857fd36736ecb5ba3609e2a91",
+  "evidence_artifact": 18412175921,
+  "original_artifact": 18407904160,
+  "original_run": 53156132616,
+  "original_sha256": "3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a",
+  "original_source": "bd2184eed2d66c3dced55892598d34c25a827467",
+  "purpose": "Diagnostic only: isolate custom TTF resource loading; not a release candidate or a confirmed fix",
+  "root_cause": "unconfirmed",
+  "screenshots": [
+    {
+      "blob": "e7f76ddf4ce77ea5d2489fa062ac226cbf7657f2",
+      "height": 1080,
+      "name": "cosmetics.png",
+      "sha256": "a2b61a48780e51f158b8ce9ccc428e9d667b18b00995cfd0c73624581ea8ae04",
+      "size": 288020,
+      "width": 1920
+    },
+    {
+      "blob": "77e735aa8eea61873537b8e47cc0de102dc2fb47",
+      "height": 1080,
+      "name": "home.png",
+      "sha256": "cbf16e02496a5ac8d433d44d2aa01595e3e40a5569ff59898755049eded5d62d",
+      "size": 362842,
+      "width": 1920
+    },
+    {
+      "blob": "2beae47d53836e3048e478856b91dbe9951d3f53",
+      "height": 1080,
+      "name": "modules.png",
+      "sha256": "737d2d40ab1a3898870ff05a7b694b4d4dd7e9f101e3553f079dc0b76697d011",
+      "size": 116296,
+      "width": 1920
+    }
+  ],
+  "validation_environment": "Ubuntu 24.04 software Mesa / Java 21; Android MobileGlues untested",
+  "visual_review": [
+    "home.png",
+    "modules.png"
+  ],
+  "workflow_definition_commit": "fd66e3cdc375b3c24c18797e7fd76b6ea35f758e"
+}
