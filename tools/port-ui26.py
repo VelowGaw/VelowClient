@@ -73,6 +73,9 @@ for name in ('Panel', 'Workspace', 'VelowScreen', 'HubScreen', 'HomeScreen', 'Hu
     }
     for old, new in replacements.items():
         source = source.replace(old,new)
+    if name == 'LibraryScreen':
+        # WardrobePreview is a native helper, not a generated Screen implementation.
+        source = source.replace('modelPreview.extractRenderState(g,', 'modelPreview.render(g,')
     if name == 'Panel':
         source = source.replace('@Override public void onPress() { action.run(); }',
             '@Override public void onPress(net.minecraft.client.input.InputWithModifiers input) { action.run(); }')
@@ -94,3 +97,4 @@ for name in ('Panel', 'Workspace', 'VelowScreen', 'HubScreen', 'HomeScreen', 'Hu
         source = source.replace('super.render(g,mx,my,delta)', 'super.extractRenderState(g,mx,my,delta)')
         source = source.replace('public boolean shouldPause()', 'public boolean isPauseScreen()')
     (output / f'{name}.java').write_text('// Generated from the shared workspace; edit its source, not this file.\n' + source)
+
