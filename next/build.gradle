@@ -48,6 +48,22 @@ tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
     programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
     jvmArgs.addAll('-Xmx2G')
     jvmArgs.add('-Dvelow.testJar='+testedJar)
+    if (project.hasProperty('stackDiagnostics')) {
+        if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
+            throw new GradleException('Stack diagnostics require an isolated game process')
+        def mode = findProperty('stackDiagnostics').toString()
+        def label = (findProperty('diagnosticLabel') ?: 'current').toString()
+        if (!(mode in ['timing', 'profile']) || !(label in ['baseline', 'current']))
+            throw new GradleException('Invalid stack diagnostic mode or label')
+        runDir.set(project.layout.projectDirectory.dir("run/stack-${label}-${mode}"))
+        jvmArgs.addAll('-Dvelow.stackDiagnostics=' + mode, '-Dvelow.diagnosticLabel=' + label)
+        jvmArgs.add('-Dvelow.diagnosticSha256=' + (findProperty('diagnosticSha256') ?: ''))
+        jvmArgs.add('-Dvelow.diagnosticSource=' + (findProperty('diagnosticSource') ?: ''))
+        jvmArgs.add('-Dvelow.expected=' + '26.3')
+        jvmArgs.add('-Xlog:gc*,safepoint:file=stack-gc.log:uptime,level,tags')
+        if (mode == 'profile')
+            jvmArgs.add('-XX:StartFlightRecording=filename=stack-profile.jfr,settings=profile,dumponexit=true,maxsize=128m')
+    }
     if (project.hasProperty('menuBenchmark')) {
         def label = findProperty('benchLabel') ?: 'current'
         runDir.set(project.layout.projectDirectory.dir("run/menu-${label}"))
@@ -77,3 +93,4 @@ processResources {
     inputs.property('version',rootProps.mod_version)
     filesMatching('fabric.mod.json') { expand(version: rootProps.mod_version, loader: rootProps.loader_version) }
 }
+

@@ -72,8 +72,8 @@ jobs:
   candidate:
     name: Automated production candidate (not release approval)
     needs: [targets, universal, game, game12111, game26]
-    permissions:
-      contents: write
+    outputs:
+      artifact_id: ${{ steps.candidate-artifact.outputs.artifact-id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -105,12 +105,6 @@ jobs:
           name: release-candidate
           path: dist/
           if-no-files-found: error
-      - name: Archive unchanged original UI captures for the tested development head
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/velowclient-2.0' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VELOW_CANDIDATE_ARTIFACT_ID: ${{ steps.candidate-artifact.outputs.artifact-id }}
-        run: python3 tools/archive_ui_evidence.py
 
   targets:
     runs-on: ubuntu-24.04
@@ -510,3 +504,132 @@ jobs:
             next/run/menu-*/logs/
             next/run/menu-*/crash-reports/
           if-no-files-found: warn
+
+  stack-diagnostics:
+    name: Stack diagnostics on ${{ matrix.mc }}
+    if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/velowclient-2.0') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/velowclient-2.0') }}
+    needs: universal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.4', '26.3']
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+      SDL_VIDEO_DRIVER: x11
+      SDL_VIDEO_FORCE_EGL: '1'
+      DIAGNOSTIC_MC: ${{ matrix.mc }}
+      SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      BASELINE_SOURCE: d31baaff20530f9cb7671a3ae82572e4bbd3fcba
+      BASELINE_SHA256: c8f209a4e335b494f9499aa3dd068498821730e6f0d330c27009cfbc1c44c178
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21\n25"}
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with: {name: universal, path: dist}
+      - name: Verify the pinned baseline production run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/VelowGaw/VelowClient/actions/runs/53138360936 > baseline-run.json
+          jq -e --arg source "$BASELINE_SOURCE" '.head_sha == $source and .status == "completed" and .conclusion == "success"' baseline-run.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-candidate
+          path: benchmark/baseline
+          github-token: ${{ github.token }}
+          repository: VelowGaw/VelowClient
+          run-id: 53138360936
+      - name: Prepare isolated drivers and verify both JARs
+        run: |
+          (cd dist && sha256sum -c jar.sha256)
+          echo "$BASELINE_SHA256  benchmark/baseline/VelowClient-2.0.jar" | sha256sum -c -
+          if [ "$DIAGNOSTIC_MC" = 26.3 ]; then
+            cd next
+            sh gradlew smokeJar downloadAssets --stacktrace
+          else
+            sh gradlew remapJar downloadAssets -Pmc=1.21.4 -Psmoke --stacktrace
+          fi
+      - name: Measure baseline and current, then profile in a separate game process
+        run: |
+          diagnostic_root="$PWD"
+          for pass in baseline-timing current-timing current-profile; do
+            label=$(printf '%s' "$pass" | cut -d - -f 1)
+            mode=$(printf '%s' "$pass" | cut -d - -f 2)
+            jar="$diagnostic_root/dist/VelowClient-2.0.jar"
+            source="$SOURCE_HEAD"
+            if [ "$label" = baseline ]; then
+              jar="$diagnostic_root/benchmark/baseline/VelowClient-2.0.jar"
+              source="$BASELINE_SOURCE"
+            fi
+            digest=$(sha256sum "$jar" | cut -d ' ' -f 1)
+            project="$diagnostic_root"
+            if [ "$DIAGNOSTIC_MC" = 26.3 ]; then project="$diagnostic_root/next"; fi
+            game_dir="$project/run/stack-$label-$mode"
+            mkdir -p "$game_dir"
+            printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\nenableVsync:false\nmaxFps:260\n' > "$game_dir/options.txt"
+            if [ "$DIAGNOSTIC_MC" = 26.3 ]; then
+              (cd "$project" && timeout --kill-after=20s 17m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew --no-daemon testPort -PstackDiagnostics="$mode" -PdiagnosticLabel="$label" -PdiagnosticSha256="$digest" -PdiagnosticSource="$source" -PtestJar="$jar" --stacktrace)
+            else
+              timeout --kill-after=20s 17m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew --no-daemon testUniversal -Pmc=1.21.4 -Psmoke -PstackDiagnostics="$mode" -PdiagnosticLabel="$label" -PdiagnosticSha256="$digest" -PdiagnosticSource="$source" -PtestJar="$jar" --stacktrace
+            fi
+            mkdir -p "diagnostics/$pass"
+            cp "$game_dir/diagnostic.json" "$game_dir/stack-gc.log" "diagnostics/$pass/"
+            if [ "$mode" = profile ]; then
+              test -s "$game_dir/stack-profile.jfr"
+              cp "$game_dir/stack-profile.jfr" "diagnostics/$pass/"
+              "$JAVA_HOME_25_X64/bin/jfr" summary "$game_dir/stack-profile.jfr" > "diagnostics/$pass/jfr-summary.txt"
+            fi
+            python3 tools/stack_diagnostics.py "diagnostics/$pass/diagnostic.json" --minecraft "$DIAGNOSTIC_MC" --sha256 "$digest" --source-sha "$source" --mode "$mode" --label "$label" --output "diagnostics/$pass/report.md"
+            python3 -O tools/stack_diagnostics.py "diagnostics/$pass/diagnostic.json" --minecraft "$DIAGNOSTIC_MC" --sha256 "$digest" --source-sha "$source" --mode "$mode" --label "$label" > /dev/null
+          done
+          current_digest=$(sha256sum dist/VelowClient-2.0.jar | cut -d ' ' -f 1)
+          python3 tools/stack_diagnostics.py diagnostics/current-timing/diagnostic.json --minecraft "$DIAGNOSTIC_MC" --sha256 "$current_digest" --source-sha "$SOURCE_HEAD" --mode timing --label current --compare diagnostics/baseline-timing/diagnostic.json --output diagnostics/comparison.md
+          cat diagnostics/comparison.md >> "$GITHUB_STEP_SUMMARY"
+          cp baseline-run.json diagnostics/
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: stack-diagnostics-${{ matrix.mc }}
+          path: |
+            diagnostics/
+            run/stack-*/diagnostic.json
+            run/stack-*/stack-*.log
+            run/stack-*/stack-profile.jfr
+            run/stack-*/logs/
+            run/stack-*/crash-reports/
+            next/run/stack-*/diagnostic.json
+            next/run/stack-*/stack-*.log
+            next/run/stack-*/stack-profile.jfr
+            next/run/stack-*/logs/
+            next/run/stack-*/crash-reports/
+          if-no-files-found: error
+
+  archive-ui:
+    name: Archive original production previews after diagnostics
+    needs: [candidate, stack-diagnostics]
+    if: ${{ always() && !cancelled() && needs.candidate.result == 'success' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/velowclient-2.0' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v8
+        with: {name: release-candidate, path: dist}
+      - uses: actions/download-artifact@v8
+        with: {pattern: 'game-*', path: evidence}
+      - name: Archive unchanged original UI captures for the tested development head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VELOW_CANDIDATE_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
+        run: python3 tools/archive_ui_evidence.py

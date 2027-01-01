@@ -14,6 +14,12 @@
 - Do not merge main, create public tags/releases, bypass `release_readiness.py`, remove unfinished inventory entries, or mark 2.0 stable merely because CI passes. Ask for any changed release scope instead of silently weakening the requirements.
 - Preserve Velow branding and saved 1.6 preferences. Gameplay/chat modules stay opt-in; performance profiles must not enable them. Do not contact FastClient's external membership/account/cosmetic services or add a replacement endpoint without approval.
 
+## Session continuity and requested release goal
+
+- User request (1 January 2027): provide real in-game screenshot previews and FPS/frame-time evidence, labeled with source JAR, engine and measurement limits. Repository explanations should cover purpose, features, previews and meaningful results; omit installation walkthroughs.
+- Before a session approaches its response/context limit, persist the exact remote head, uncommitted work, CI run IDs/status, evidence and next concrete task in the handoff. The user requests automatic continuation into a new session around 100 assistant replies. Use the available session-creation tool when a transition is needed and supported; never claim an automatic trigger or scheduled continuation was configured without an actual mechanism.
+- In the next continuation session, create the user-requested tracked goal: "Release VelowClient 2.0 only when all features, cosmetics and UI are complete and stable, with strong evidenced optimization on Android phones and desktop/laptop hardware; explain purpose, features, screenshots, measured performance and important limits in the GitHub repository and final release notes." Keep release readiness and required service approval intact. A new task must read this guidance and current handoff before changing anything.
+
 ## Architecture and verification
 
 - `src/shared/java`: Minecraft-independent policy/state and shared tests in `src/test/java`.
@@ -24,4 +30,5 @@
 - Run Python contracts normally and with `-O`; shared Java tests; all five production launches; exact-JAR evidence/candidate gate. Before a public release, feature parity, newer-engine peer/scene coverage and physical-device checks must also pass `python3 tools/release_readiness.py`.
 - `particle-benchmark.json` measures render-thread factory calls/allocations, **not FPS/GPU time**. Menu comparison pins published 1.6. Keep unfavorable timings and raw samples instead of presenting only improvements.
 - Temporary investigation files and credentials must not be committed. A Termux snapshot may have no `.git`, broken `git`, and no local Java/Python; do not repair the whole environment or overwrite the snapshot as a shortcut. Use authenticated GitHub APIs with explicit remote-parent checks and non-forced fast-forward updates for the current GitHub-only workflow.
+
 

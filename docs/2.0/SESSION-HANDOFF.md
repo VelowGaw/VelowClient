@@ -6,6 +6,12 @@
 
 **Diperbarui: 1 Januari 2027.** Baca `AGENTS.md` dan `PROGRESS.md` di root sebelum melanjutkan. Bukti setiap tahap di bawah terikat pada run yang disebutkan.
 
+## Kelanjutan aktif — diagnostik frame dan target rilis
+
+Pengguna memilih FPS/kestabilan sebagai prioritas, meminta preview screenshot game asli beserta konteks FPS, dan dokumentasi kegunaan/fitur/gambaran/hasil penting tanpa panduan instalasi. Tahap pertama menambahkan diagnostik STACKS/BOOST terpisah pada 1.21.4/26.3: tiga ABBA, 100 frame pemanasan dan 600 sampel per fase; baseline JAR d31baaf dipin, profiling terpisah. CI perubahan ini belum dijalankan; jangan menandainya lulus. [Metode, preview dan baseline](frame-diagnostics/README.md). Snapshot lokal dipertahankan.
+
+Pengguna meminta handoff dan sesi lanjutan otomatis mendekati 100 balasan, lalu goal rilis hanya setelah fitur, kosmetik, UI, stabilitas dan optimasi HP/PC/laptop siap. Simpan SHA/run/bukti/tugas berikutnya sebelum transisi dan gunakan alat sesi baru bila tersedia; pemicu otomatis tepat 100 balasan belum dikonfigurasi. Instruksi goal sesi berikutnya ada di AGENTS.md. Tetap draft dan belum rilis.
+
 ## Arah yang diminta pengguna
 
 - **Keterbacaan font:** pengguna menolak ketajaman font pada `boost-optimizer.png`/`modules.png`. Foto Boost 240 dan Inter sudah dilihat lewat GitHub; deskripsi tampak tipis/bergerigi. Jangan menjawab sudah tajam hanya berdasarkan nama font/oversample/resolusi. Revisi memakai Jakarta dan JetBrains, oversample 4, lalu wajib periksa PNG game asli 1:1. `a17ce90` lulus semua kompilasi tetapi Python menangkap JetBrains master Medium berbobot 436; produksi dilewati. Diganti v2.304 Medium resmi 500 beserta lisensi/hash, tanpa melonggarkan assertion. CI baru masih menunggu.
@@ -120,4 +126,5 @@ Tetap jalankan seluruh matriks; jangan mengubah status menjadi `implemented` han
 - Semua pembuatan/edit melalui GitHub API; build/test penuh di GitHub Actions saja. PR push otomatis menjalankan `develop-2.yml` dan `build.yml`; jangan dispatch full workflow kedua bila PR sudah memulainya.
 - Pantau satu run dengan `gh run watch <id> --exit-status`; perbaiki penyebab gagal, jangan melonggarkan assertion. Jika menunggu secara background, gunakan notifikasi selesai, bukan loop polling manual.
 - Sebelum mengakhiri pekerjaan, perbarui bagian yang sedang dikerjakan, status CI dan tugas selanjutnya di catatan ini, lalu push. Jangan simpan token, isi kredensial atau penalaran privat.
+
 

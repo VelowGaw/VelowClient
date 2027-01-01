@@ -35,6 +35,8 @@ public final class IntegrationCheck implements ClientModInitializer {
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
     private StackRenderScene stacks;
+    private boolean diagnosticPrepared;
+    private int diagnosticReadyTicks;
     private static final String DEBRIS_CHECK = "Native debris UI, queue counts, close range and tick reset passed";
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
@@ -55,7 +57,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     }
     private void tick(Minecraft game) {
         if (done) return;
-        if (++tick > 3600) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         if(hud.recording()){
             hud.record(()->game.gui.setScreen(new VelowScreen(null)),()->game.gui.setScreen(null),
@@ -204,6 +206,19 @@ public final class IntegrationCheck implements ClientModInitializer {
         var limiter=game.getFramerateLimitTracker();
         if(stacks==null)System.out.println("Before active scene: "+limiter.getThrottleReason()+" / "+limiter.getFramerateLimit());
         limiter.onInputReceived();
+        if(StackRenderScene.diagnosticsRequested()&&stacks==null){
+            if(!diagnosticPrepared){
+                game.options.enableVsync().set(false);game.options.framerateLimit().set(260);
+                game.options.renderDistance().set(3);game.options.simulationDistance().set(5);
+                game.options.guiScale().set(2);game.getWindow().setWindowed(1920,1080);game.resizeGui();
+                diagnosticPrepared=true;
+                return false;
+            }
+            if(!diagnosticActive(game)||game.getWindow().getWidth()!=1920||game.getWindow().getHeight()!=1080){
+                diagnosticReadyTicks=0;return false;
+            }
+            if(++diagnosticReadyTicks<20)return false;
+        }
         if(stacks==null) {
             game.options.enableVsync().set(false); game.options.framerateLimit().set(260);
             System.out.println("Active scene: "+limiter.getThrottleReason()+" / "+limiter.getFramerateLimit());
@@ -216,7 +231,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 item.setId(-2000-i); item.setDeltaMovement(0,0,0); item.setOnGround(true);
                 game.level.addEntity(item);
             }
-            stacks=new StackRenderScene();
+            stacks=StackRenderScene.diagnosticsRequested()?new StackRenderScene(false,diagnosticProbe(game)):new StackRenderScene();
             return false;
         }
         if(!stacks.done())return false;
@@ -465,5 +480,35 @@ public final class IntegrationCheck implements ClientModInitializer {
     private static AbstractButton button(Screen screen,String name) {
         return screen.children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(name))
                 .map(c -> (AbstractButton)c).findFirst().orElseThrow(() -> new AssertionError("Missing control: " + name));
+    }
+
+    private boolean diagnosticActive(Minecraft game){
+        return game.level!=null&&game.player!=null&&game.player.isAlive()
+                &&game.gui.screen()==null&&game.gui.overlay()==null&&game.isWindowActive()&&!game.isPaused()
+                &&game.gameRenderer.mainCamera()!=null&&!game.options.enableVsync().get()
+                &&game.options.framerateLimit().get()==260&&game.options.guiScale().get()==2
+                &&game.options.renderDistance().get()==3&&game.options.simulationDistance().get()==5;
+    }
+    private StackRenderScene.Probe diagnosticProbe(Minecraft game){
+        return new StackRenderScene.Probe(){
+            public boolean active(){return diagnosticActive(game);}
+            public int fpsLimit(){return game.getFramerateLimitTracker().getFramerateLimit();}
+            public String limiterReason(){return game.getFramerateLimitTracker().getThrottleReason().name();}
+            public int width(){return game.getWindow().getWidth();}
+            public int height(){return game.getWindow().getHeight();}
+            public void verifyItems(){
+                try{
+                    // The isolated run directory supplies this option before launch; also require actual !isPaused each frame.
+                    if(!Files.readAllLines(Path.of("options.txt")).contains("pauseOnLostFocus:false"))
+                        throw new AssertionError("Diagnostic lost-focus pause configuration changed");
+                }catch(IOException failure){throw new UncheckedIOException(failure);}
+                for(int i=0;i<StackRenderScene.ITEMS;i++){
+                    if(!(game.level.getEntity(-2000-i) instanceof ItemEntity item)
+                            ||item.getItem().getCount()!=64||!item.getItem().is(Items.STONE)
+                            ||!item.onGround()||item.getDeltaMovement().lengthSqr()!=0)
+                        throw new AssertionError("Lost, moved or changed diagnostic stack: "+i);
+                }
+            }
+        };
     }
 }

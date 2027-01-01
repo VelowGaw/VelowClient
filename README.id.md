@@ -36,8 +36,15 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 - Pengaturan crosshair mencakup empat bentuk, ukuran, ketebalan setengah piksel, jarak tengah dan warna RGB/hex dengan pratinjau. [Uji UI, piksel dan pemulihan Vanilla lulus di lima engine](docs/2.0/crosshair/README.md).
 - **Right Shift** / tombol **VelowClient** membuka optimizer; **Modul & HUD** membuka workspace.
 
+## Preview asli dan bukti FPS
+
+![UI modul produksi terbaru, 1.21.4 pada 1080p](docs/2.0/jakarta/1.21.4-modules.png)
+
+[Foto optimizer asli serta hasil FPS dan waktu frame](docs/2.0/frame-diagnostics/README.md). Angka berasal dari fixture Linux software-rendering; performa HP atau GPU PC/laptop fisik belum terbukti. Pengujian berikutnya mengulang STACKS/BOOST lebih panjang, dengan bukti CPU, alokasi dan profil terpisah.
+
 ## Status yang sebenarnya
 
+- Kode teruji terbaru `d31baaf` lulus gate produksi lima engine: 700 eksekusi Java dan 242 capture wajib. [Screenshot asli dan asal source/JAR](docs/2.0/jakarta/README.md). Perubahan diagnostik frame berikutnya memerlukan hasil Actions tersendiri.
 - [Checkpoint `b3014c6` lulus produksi pada lima engine](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 eksekusi tes Java, 83 tes Python normal dan `-O`, 232 foto wajib dan dua klien nyata per versi. Perbandingan HUD Full HD mencakup 50/75/100%. Hasil ini mendahului revisi Jakarta; CI revisi baru dicatat [terpisah](docs/2.0/jakarta/README.md).
 - **Belum rilis dan belum lengkap:** [inventaris 41 modul](docs/2.0/feature-parity.json) mencatat fitur/pengaturan yang masih kurang. Bukan penggabungan penuh.
 - Pengaturan zoom dan koreksi input engine lama lulus [semua lima launch produksi serta candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Bukti zoom terpisah](docs/2.0/zoom/README.md); bukan klaim FPS naik atau parity penuh.
@@ -46,4 +53,5 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 - CI Linux software-rendering tidak membuktikan performa HP atau GPU PC. Rilis tetap menunggu kelengkapan fitur, validasi gameplay/tag dan benchmark fisik yang sebanding. [Bukti dan kekurangan terbaru](docs/2.0/README.md).
 
 [Changelog](CHANGELOG.md) · [Catatan sesi berikutnya](docs/2.0/SESSION-HANDOFF.md) · [PR pengembangan 2.0](https://github.com/VelowGaw/VelowClient/pull/3) · Stabil terakhir: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
+
 

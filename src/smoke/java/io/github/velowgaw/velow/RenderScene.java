@@ -36,6 +36,10 @@ final class RenderScene {
     private int scene, phase, frame, before, drained, traveled;
     private int targetChunk;
     private long previous;
+    private boolean diagnosticPending;
+    private int diagnosticAttempts,diagnosticStable;
+    private Runnable diagnosticInput;
+    private java.util.function.IntSupplier diagnosticLimit;
 
     void register() {
         WorldRenderEvents.START.register(context -> {
@@ -48,6 +52,20 @@ final class RenderScene {
 
     void start(MinecraftClient game) {
         client = game;
+        if(StackRenderScene.diagnosticsRequested()){
+            if(!VelowClient.gameVersion().equals("1.21.4"))throw new AssertionError("Stack diagnostics require 1.21.4 or the native 26.3 driver");
+            game.options.getEnableVsync().setValue(false);game.options.getMaxFps().setValue(260);
+            game.options.getViewDistance().setValue(3);game.options.getSimulationDistance().setValue(5);
+            game.options.getGuiScale().setValue(2);game.options.pauseOnLostFocus=false;
+            game.getWindow().setWindowedSize(1920,1080);game.onResolutionChanged();
+            prepareDiagnosticLimiter();
+            diagnosticInput.run();
+            net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(active->{
+                if(client!=null&&diagnosticInput!=null)diagnosticInput.run();
+            });
+            scene=5;diagnosticPending=true;
+            return;
+        }
         addItems(game,6);
         configure();
     }
@@ -119,11 +137,25 @@ final class RenderScene {
     }
 
     private void recordFrame() {
+        if(diagnosticPending){
+            if(++diagnosticAttempts>1200)throw new AssertionError("Diagnostic scene did not become active at Full HD");
+            if(!diagnosticActive()||client.getWindow().getFramebufferWidth()!=1920||client.getWindow().getFramebufferHeight()!=1080){
+                diagnosticStable=0;return;
+            }
+            if(++diagnosticStable<20)return;
+            addItems(client,8);
+            repeat=new StackRenderScene(false,diagnosticProbe());
+            diagnosticPending=false;
+            return;
+        }
         if (client.player == null || !client.player.isAlive()) throw new AssertionError("Test observer lost: scene=" + scene + ", frame=" + frame);
         if (scene == SCENES.length) { checkDrain(); return; }
         if (repeat!=null) {
             repeat.record();
             if(repeat.done()){
+                if(StackRenderScene.diagnosticsRequested()){
+                    repeat.write();client.scheduleStop();client=null;return;
+                }
                 repeat.appendTo(report);
                 finishStacks();
                 scene++;frame=0;
@@ -242,5 +274,42 @@ final class RenderScene {
         catch (IOException ex) { throw new UncheckedIOException(ex); }
         client.scheduleStop();
         client = null;
+    }
+
+    private void prepareDiagnosticLimiter(){
+        try{
+            // 1.21.4 only. Intermediary names keep the shared driver compilable on older engines.
+            Object limiter=client.getClass().getMethod("method_61964").invoke(client);
+            var lookup=java.lang.invoke.MethodHandles.publicLookup();
+            var input=lookup.unreflect(limiter.getClass().getMethod("method_61939")).bindTo(limiter);
+            var update=lookup.unreflect(limiter.getClass().getMethod("method_61937")).bindTo(limiter);
+            diagnosticInput=()->{try{input.invokeExact();}catch(Throwable failure){throw new AssertionError("Unable to refresh diagnostic input",failure);}};
+            diagnosticLimit=()->{try{return (int)update.invokeExact();}catch(Throwable failure){throw new AssertionError("Unable to read actual diagnostic limiter",failure);}};
+        }catch(ReflectiveOperationException failure){throw new AssertionError("Missing 1.21.4 inactivity limiter probe",failure);}
+    }
+    private boolean diagnosticActive(){
+        return client.world!=null&&client.player!=null&&client.player.isAlive()
+                &&client.currentScreen==null&&client.getOverlay()==null&&client.isWindowFocused()&&!client.isPaused()
+                &&client.gameRenderer.getCamera().isReady()&&!client.options.getEnableVsync().getValue()
+                &&client.options.getMaxFps().getValue()==260&&client.options.getGuiScale().getValue()==2
+                &&client.options.getViewDistance().getValue()==3&&client.options.getSimulationDistance().getValue()==5
+                &&!client.options.pauseOnLostFocus;
+    }
+    private StackRenderScene.Probe diagnosticProbe(){
+        return new StackRenderScene.Probe(){
+            public boolean active(){return diagnosticActive();}
+            public int fpsLimit(){return diagnosticLimit.getAsInt();}
+            public String limiterReason(){return "LEGACY_ACTIVE";}
+            public int width(){return client.getWindow().getFramebufferWidth();}
+            public int height(){return client.getWindow().getFramebufferHeight();}
+            public void verifyItems(){
+                for(int i=0;i<ITEMS;i++){
+                    if(!(client.world.getEntityById(-2000-i) instanceof ItemEntity item)
+                            ||item.getStack().getCount()!=64||!item.getStack().isOf(Items.STONE)
+                            ||!item.isOnGround()||item.getVelocity().lengthSquared()!=0)
+                        throw new AssertionError("Lost, moved or changed diagnostic stack: "+i);
+                }
+            }
+        };
     }
 }

@@ -34,8 +34,15 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 - Crosshair settings include four shapes, size, half-pixel thickness, center gap and RGB/hex color with a preview. [UI, pixel and restoration checks passed across five engines](docs/2.0/crosshair/README.md).
 - **Right Shift** / the **VelowClient** button opens the optimizer; **Modules & HUD** opens the workspace.
 
+## Original previews and FPS evidence
+
+![Current production module UI, 1.21.4 at 1080p](docs/2.0/jakarta/1.21.4-modules.png)
+
+[Original optimizer screenshots and measured FPS/frame-time results](docs/2.0/frame-diagnostics/README.md). The published numbers come from a specific Linux software-rendered fixture; physical Android/desktop results remain unverified. The next investigation repeats longer STACKS/BOOST comparisons and retains CPU, allocation and profile evidence.
+
 ## Actual status
 
+- Latest tested code `d31baaf` passed the five-engine production gate: 700 Java executions and 242 required captures. [Original screenshots and exact source/JAR provenance](docs/2.0/jakarta/README.md). New frame-diagnostic changes require their own Actions results.
 - [Checkpoint `b3014c6` passed production on all five engines](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 Java test executions, 83 Python tests normally and with `-O`, 232 required captures, and two actual clients per version. Full HD HUD comparisons cover 50/75/100%. This predates the Jakarta revision; its CI status is tracked [separately](docs/2.0/jakarta/README.md).
 - [Five in-world stack comparisons](docs/2.0/stacks/five/README.md) recorded lower median and p95 intervals in each version. The p99 increased on 1.21.1 and 26.3. [Earlier results](docs/2.0/stacks/README.md) include slower chunk, projectile and native menu measurements.
 - **Unreleased and incomplete:** the [41-module inventory](docs/2.0/feature-parity.json) records unfinished features/settings. This is not full feature parity.
@@ -45,4 +52,5 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 - Linux software rendering cannot establish Android or desktop-GPU gains. Release remains blocked on feature parity, gameplay/badge checks and matched physical-device measurements. [Evidence and remaining work](docs/2.0/README.md).
 
 [Changelog](CHANGELOG.md) · [New-session handoff](docs/2.0/SESSION-HANDOFF.md) · [2.0 development PR](https://github.com/VelowGaw/VelowClient/pull/3) · Last stable: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
+
 
