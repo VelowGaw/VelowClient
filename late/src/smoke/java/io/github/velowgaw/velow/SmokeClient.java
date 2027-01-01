@@ -4,6 +4,7 @@ import io.github.velowgaw.velow.ui.*;
 import io.github.velowgaw.velow.modules.Modules.Feature;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -32,6 +33,10 @@ public final class SmokeClient implements ClientModInitializer {
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
     private StackRenderScene stacks;
+    private boolean waitingForResize;
+    private int resizeWidth,resizeHeight,resizePaints;
+    private long resizeStarted;
+    private Screen resizePaintScreen;
     @Override public void onInitializeClient(){
         var loader=FabricLoader.getInstance();
         if(loader.isDevelopmentEnvironment() || !"true".equals(System.getenv("GITHUB_ACTIONS")))throw new AssertionError("Production CI only");
@@ -39,6 +44,17 @@ public final class SmokeClient implements ClientModInitializer {
         if(!engine.getMetadata().getVersion().getFriendlyString().equals(root.getMetadata().getVersion().getFriendlyString()+"-mc.1.21.11")
                 || !engine.getContainingMod().orElseThrow().equals(root) || root.getContainedMods().size()!=1)throw new AssertionError("Incorrect universal engine selection");
         if(System.getProperty("velow.peers")!=null){new PeerCheck().start();return;}
+        ScreenEvents.AFTER_INIT.register((client,screen,width,height)->{
+            if(waitingForResize){resizePaintScreen=null;resizePaints=0;}
+            ScreenEvents.afterRender(screen).register((painted,draw,mouseX,mouseY,delta)->{
+                if(waitingForResize && client.currentScreen==painted
+                        && client.getWindow().getFramebufferWidth()==resizeWidth
+                        && client.getWindow().getFramebufferHeight()==resizeHeight){
+                    if(resizePaintScreen!=painted){resizePaintScreen=painted;resizePaints=0;}
+                    if(resizePaints<2)resizePaints++;
+                }
+            });
+        });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.util.Identifier.of("velowtest","stack_scene"), (g,delta)->{
@@ -48,6 +64,7 @@ public final class SmokeClient implements ClientModInitializer {
     private void tick(MinecraftClient c){
         if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
+        if(!resizeReady(c))return;
         if(hud.recording()){
             hud.record(()->c.setScreen(new VelowScreen(null)),()->c.setScreen(null),
                     name->press(c.currentScreen,name),name->clickModuleControl(c,name),name->capture(c,name));
@@ -56,7 +73,7 @@ public final class SmokeClient implements ClientModInitializer {
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
         if(!opened && (s instanceof HomeScreen || s instanceof io.github.velowgaw.velow.ui.LibraryScreen)){
             if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name)))return;
-            c.getWindow().setWindowedSize(1920,1080);
+            resize(c,1920,1080);
             press(s,"VelowClient");opened=true;
         }else if(s instanceof VelowScreen && !creating){
             shown++;
@@ -66,16 +83,16 @@ public final class SmokeClient implements ClientModInitializer {
             if(shown==15)capture(c,"search.png");
             if(shown==20){s.keyPressed(new KeyInput(256,0,0));press(s,"Players");}
             if(shown==25)capture(c,"players.png");
-            if(shown==30)c.getWindow().setWindowedSize(720,480);
+            if(shown==30)resize(c,720,480);
             if(shown==35)capture(c,"players-compact.png");
-            if(shown==40){c.getWindow().setWindowedSize(1920,1080);press(s,"Style");}
+            if(shown==40){resize(c,1920,1080);press(s,"Style");}
             if(shown>=45 && shown<85 && shown%5==0){var theme=Appearance.Theme.values()[(shown-45)/5];press(s,theme.name().substring(0,1)+theme.name().substring(1).toLowerCase(java.util.Locale.ROOT));}
             if(shown>=47 && shown<87 && (shown-47)%5==0)capture(c,"theme-"+VelowClient.LOOK.theme().name().toLowerCase(java.util.Locale.ROOT)+".png");
             if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
             if(shown==90)capture(c,"reset.png");
             if(shown==95 && !hud.sidebar(name->clickModuleControl(c,name),name->press(c.currentScreen,name),
                     name->capture(c,name),name->button(c.currentScreen,name).getY(),
-                    ()->c.getWindow().setWindowedSize(1280,720),()->c.getWindow().setWindowedSize(1920,1080))){shown--;return;}
+                    ()->resize(c,1280,720),()->resize(c,1920,1080))){shown--;return;}
             if(shown==100){creating=true;s.close();}
         }else if(s instanceof HubScreen hub){
             if(++hubTicks==1){
@@ -86,8 +103,8 @@ public final class SmokeClient implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(s);
             }
-            if(hubTicks==5 && !hud.modulesGallery(name->capture(c,name),()->c.getWindow().setWindowedSize(1280,720),
-                    ()->c.getWindow().setWindowedSize(1920,1080))){hubTicks--;return;}
+            if(hubTicks==5 && !hud.modulesGallery(name->capture(c,name),()->resize(c,1280,720),
+                    ()->resize(c,1920,1080))){hubTicks--;return;}
             if(hubTicks==6)clickModuleControl(c,"Settings · Coordinates");
             if(hubTicks==7){clickModuleControl(c,"↓");clickModuleControl(c,"Settings · Keystrokes");}
             if(hubTicks==10){clickModuleControl(c,"Comfort");clickModuleControl(c,"Settings · Zoom");}
@@ -131,7 +148,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(editorTicks++==0){checkHudDrag(c);HudCheck.scaleControls(name->press(editor,name));return;}
             if(editor.paintedFrames()>=4){capture(c,"hud-editor.png");checkedModules=true;s.close();}
         }else if(creating && !worldStarted && s instanceof HomeScreen){
-            c.getWindow().setWindowedSize(1280,720);worldStarted=true;CreateWorldScreen.show(c,()->c.setScreen(s));
+            resize(c,1280,720);worldStarted=true;CreateWorldScreen.show(c,()->c.setScreen(s));
         }else if(s instanceof CreateWorldScreen create){
             createWorld(create);
         }else if(c.world!=null && c.player!=null && s==null){
@@ -139,7 +156,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(worldTicks>=20 && !checkZoom(c))return;
             if(worldTicks>=20 && !checkCrosshair(c))return;
             if(worldTicks<40)return;
-            if(!hud.gallery(name->capture(c,name),()->c.getWindow().setWindowedSize(1920,1080),()->c.getWindow().setWindowedSize(1280,720)))return;
+            if(!hud.gallery(name->capture(c,name),()->resize(c,1920,1080),()->resize(c,1280,720)))return;
             if(!checkedWorld && !hud.gameplay(name->capture(c,name)))return;
             if(!checkedModules || !checkedZoomSettings || !checkedCrosshairSettings)throw new AssertionError("Modules, zoom or crosshair settings untested");
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
@@ -148,6 +165,25 @@ public final class SmokeClient implements ClientModInitializer {
             try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
+    }
+    private void resize(MinecraftClient c,int width,int height){
+        resizeWidth=width;resizeHeight=height;resizePaints=0;resizePaintScreen=null;
+        resizeStarted=System.nanoTime();
+        // In-world HUD scenes retain their existing frame/tick waits; screen events cannot fire there.
+        waitingForResize=c.currentScreen!=null;
+        c.getWindow().setWindowedSize(width,height);
+    }
+    private boolean resizeReady(MinecraftClient c){
+        if(!waitingForResize)return true;
+        if(c.currentScreen==null){waitingForResize=false;return true;}
+        var window=c.getWindow();
+        if(System.nanoTime()-resizeStarted>30_000_000_000L)
+            throw new AssertionError("Menu resize timed out: requested "+resizeWidth+"x"+resizeHeight
+                    +", actual "+window.getFramebufferWidth()+"x"+window.getFramebufferHeight()
+                    +", screen "+c.currentScreen+", paints "+resizePaints);
+        if(window.getFramebufferWidth()!=resizeWidth || window.getFramebufferHeight()!=resizeHeight
+                || resizePaintScreen!=c.currentScreen || resizePaints<2)return false;
+        waitingForResize=false;return true;
     }
     static void createWorld(CreateWorldScreen create){
         var creator=create.getWorldCreator();creator.setWorldName("Velow CI");creator.setSeed("147");creator.setGenerateStructures(false);creator.setDifficulty(Difficulty.PEACEFUL);
@@ -314,3 +350,4 @@ public final class SmokeClient implements ClientModInitializer {
     private static PressableWidget button(Screen s,String text){return s.children().stream().filter(PressableWidget.class::isInstance).map(PressableWidget.class::cast).filter(b->b.getMessage().getString().equals(text)).findFirst().orElseThrow(()->new AssertionError("Missing control: "+text));}
     private static void press(Screen s,String text){button(s,text).onPress(new KeyInput(257,0,0));}
 }
+

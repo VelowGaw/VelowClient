@@ -33,7 +33,7 @@ Perubahan ini mengurangi overhead tertentu, bukan klaim bahwa seluruh frame beba
 
 ### 3. Stabilitas tetap menjadi syarat
 
-Port 1.21.11 memperbaiki descriptor renderer pemain dan memindahkan hook debris ke `ClientWorld`. [Pengujian antrean debris 26.3](debris/world-check.txt) sudah lulus. Pacing chunk dan uji dua pemain serta terrain pada 1.21.11/26.3 masih belum lengkap.
+Port 1.21.11 memperbaiki descriptor renderer pemain dan memindahkan hook debris ke `ClientWorld`. [Pengujian antrean debris 26.3](debris/world-check.txt) sudah lulus. [Checkpoint d31baaf](jakarta/verification.json) membuktikan dua klien nyata untuk TAB/nametag tanpa relay pada kelima engine. Pacing chunk dan cakupan terrain pada 1.21.11/26.3, grup, late-join, lintas versi dan sinkronisasi kosmetik masih belum lengkap.
 
 ## Mengapa efeknya bisa kecil di PC?
 
@@ -94,3 +94,4 @@ Semua angka di atas berasal dari Linux software rendering. Hasil satu run ini me
 Gunakan JAR, dunia/rute, resolusi, renderer, Java, mod, jarak render/simulasi dan HUD yang sama. Lakukan pemanasan, lalu **off → on → on → off**, minimal 60 detik per fase. Untuk throughput gunakan cap/VSync yang sama dan tidak membatasi hasil; ukur mode hemat daya secara terpisah.
 
 Ulangi pada area biasa, banyak partikel, kerumunan/item, dan perjalanan memuat chunk. Catat raw frame intervals, median FPS, p50/p95/p99 frame-time, memori dan kondisi suhu/daya. Jangan membuang stall gameplay atau membandingkan resolusi/cap berbeda. Sertakan perangkat/OS/GPU serta pemeriksaan visual, kontrol dan crash. [Syarat rilis lengkap](README.md#hardware-check-needed-before-release).
+
