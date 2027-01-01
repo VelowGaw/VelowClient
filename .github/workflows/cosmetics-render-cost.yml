@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       universal_run_id:
-        description: 'Successful feature run containing exact universal artifact; 0 compiles only'
+        description: 'Feature run containing exact built universal artifact; 0 compiles only'
         type: string
         default: '0'
       source_sha:
@@ -136,9 +136,11 @@ jobs:
           SDL_VIDEO_DRIVER: x11
           SDL_VIDEO_FORCE_EGL: '1'
           ALSOFT_DRIVERS: 'null'
+          PRODUCTION_SOURCE: ${{ inputs.source_sha }}
         run: |
           if [ "$TARGET_MC" != '26.3' ] && [ "$TARGET_MC" != '1.21.11' ]; then export JAVA_HOME="$JAVA_HOME_21_X64"; fi
           (cd dist && sha256sum -c jar.sha256)
+          export TESTED_JAR_HASH=$(cut -d ' ' -f1 dist/jar.sha256)
           if unzip -Z1 dist/*.jar | grep -E 'CosmeticFrameCost|CosmeticFrameBoundaryMixin|CosmeticMeshDrawMixin'; then exit 1; fi
           if [ "$TARGET_MC" = '26.3' ]; then
             cd next
@@ -153,18 +155,19 @@ jobs:
           printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\nenableVsync:false\nmaxFps:260\n' > run/options.txt
           timeout --kill-after=20s 12m xvfb-run -a -s '-screen 0 2048x1200x24' sh -c "$command"
           test -s run/cosmetics-frame-cost.json
+          python3 "$GITHUB_WORKSPACE/tools/cosmetic_frame_cost_report.py" run/cosmetics-frame-cost.json
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: cosmetic-frame-cost-${{ matrix.mc }}
           path: |
-            run/cosmetics-frame-cost.json
+            run/cosmetics-frame-cost*.json
             run/logs/
             run/crash-reports/
-            late/run/cosmetics-frame-cost.json
+            late/run/cosmetics-frame-cost*.json
             late/run/logs/
             late/run/crash-reports/
-            next/run/cosmetics-frame-cost.json
+            next/run/cosmetics-frame-cost*.json
             next/run/logs/
             next/run/crash-reports/
             dist/jar.sha256
