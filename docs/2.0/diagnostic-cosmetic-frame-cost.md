@@ -25,3 +25,19 @@ The diagnostic mixins now live under the dedicated io.github.velowgaw.velow.cost
 Package correction 0a34a28 ran successfully on all five engines in Actions 53206811712. The strict draw-count sequence completed 3,456 measured frames per engine with the exact e55 universal JAR. Original raw samples are retained. The 1.21.4 wall series developed a roughly 33.39 ms plateau in later phases, consistent with the known Vanilla idle cap; configured maxFps 260 alone is insufficient evidence of the actual active limit. These wall values must not support a throughput/FPS conclusion.
 
 Schema 2 adds test-only input refresh before frame timing on engines with an inactivity tracker, checks the actual limit both before and after the full frame, and retains the actual limit/reason for every raw measured frame. Java 1.21.4 uses the same remapped limiter methods already exercised by stack diagnostics; 1.21.11 and 26.3 use their actual tracker APIs and require NONE/260. Older 1.20.1/1.21.1 retain explicit CONFIGURED_ONLY with null actual limit, alongside existing world/focus/menu/configured-cap checks. This affects the isolated test process only and does not change production frame limiting. All schema-2 changes await Actions; no new performance result is claimed.
+
+## First active-limiter exact-draw result (old e55 mesh only)
+
+Actions 53208423697 completed successfully on all five engines using driver f7e2cdee and the same e55 universal JAR. All 17,280 measured samples passed sequence and exact draw/vertex checks; 1.21.4 recorded ACTIVE_LIMIT_260/260, 1.21.11 and 26.3 NONE/260 for every sample. 1.20.1/1.21.1 retain CONFIGURED_ONLY/null. Complete raw and median/p95/p99 summaries with SHA256 provenance are preserved under frame-diagnostics/cosmetic-cost-e55-active; the preceding uncontrolled run remains preserved separately.
+
+The first loadout is halo + jetpack + dragon (7 mesh sections, 3,312 vertices per enabled frame). This representative OFF/FULL comparison retains the higher enabled CPU and allocation values:
+
+| Engine | Median wall ms OFF / FULL | Median CPU ms OFF / FULL | Median allocated B OFF / FULL |
+| --- | --- | --- | --- |
+| 1.20.1 | 14.615 / 16.088 | 1.015 / 1.603 | 83928 / 91480 |
+| 1.21.1 | 14.209 / 15.280 | 1.514 / 1.967 | 82632 / 90304 |
+| 1.21.4 | 18.012 / 19.141 | 1.773 / 2.215 | 84080 / 91704 |
+| 1.21.11 | 27.554 / 28.922 | 8.666 / 9.185 | 144312 / 155596 |
+| 26.3 | 25.831 / 28.370 | 9.678 / 10.483 | 166320 / 175440 |
+
+These values describe this CI software-rendered scene, not device FPS, GPU duration or optimization speedup. The measured interval includes whole Minecraft frame work and instrumentation. FULL/REDUCED results and all unfavorable tails are retained in raw files. New production mesh or animation revisions must be benchmarked from their own exact universal JAR.

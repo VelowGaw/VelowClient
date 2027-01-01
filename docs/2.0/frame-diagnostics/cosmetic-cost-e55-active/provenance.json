@@ -1,0 +1,144 @@
+{
+  "schema": 2,
+  "source": "e55f65c35404bb3f9a176148ac0414fcae9dc02f",
+  "driver": "f7e2cdee30bd9c52156e1028eb6b56e588ae232b",
+  "run": 53208423697,
+  "limitations": "All exact-draw and schema2 inactivity controls passed. Software CI whole-frame loop includes ticks/rendering/display waits/test instrumentation. Older 1.20.1/1.21.1 actual limit unprobed and explicit null. Not physical-device FPS/GPU duration or speedup evidence. Later source/mesh changes require new measurements.",
+  "artifacts": [
+    {
+      "artifact": 18429542004,
+      "engine": "1.20.1",
+      "java": 17,
+      "schema": 2,
+      "samples": 3456,
+      "limiterStates": [
+        [
+          null,
+          "CONFIGURED_ONLY"
+        ]
+      ],
+      "sourceJarSha256": "5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199",
+      "rawSha256": "c65a72b53364a5e4c260870b3468e4fe0944ac7628aa8be4b7352d168299234f",
+      "records": [
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.20.1/cosmetics-frame-cost.json",
+          "sha256": "c65a72b53364a5e4c260870b3468e4fe0944ac7628aa8be4b7352d168299234f",
+          "bytes": 1247592
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.20.1/cosmetics-frame-cost-summary.json",
+          "sha256": "84ff24440d4daa1267ca3b4dfd172456a51f5459bcfda4d7c605ff8efb03df8f",
+          "bytes": 8903
+        }
+      ]
+    },
+    {
+      "artifact": 18429426677,
+      "engine": "1.21.1",
+      "java": 21,
+      "schema": 2,
+      "samples": 3456,
+      "limiterStates": [
+        [
+          null,
+          "CONFIGURED_ONLY"
+        ]
+      ],
+      "sourceJarSha256": "5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199",
+      "rawSha256": "a6fd6652e797a5ac29fc27c74ab4abdd368170f47370cb64000429c5a44f134c",
+      "records": [
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.21.1/cosmetics-frame-cost.json",
+          "sha256": "a6fd6652e797a5ac29fc27c74ab4abdd368170f47370cb64000429c5a44f134c",
+          "bytes": 1248342
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.21.1/cosmetics-frame-cost-summary.json",
+          "sha256": "db85aaafecbacc00fc0dd4a19c5f5131f62485a2fcf233094ab6eb39d4cff9e7",
+          "bytes": 8907
+        }
+      ]
+    },
+    {
+      "artifact": 18428538092,
+      "engine": "1.21.4",
+      "java": 21,
+      "schema": 2,
+      "samples": 3456,
+      "limiterStates": [
+        [
+          260,
+          "ACTIVE_LIMIT_260"
+        ]
+      ],
+      "sourceJarSha256": "5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199",
+      "rawSha256": "f2f278ceef8a5dc2dd7b4e5533e2a242232f8dd4108313810ba049f7d364214c",
+      "records": [
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.21.4/cosmetics-frame-cost.json",
+          "sha256": "f2f278ceef8a5dc2dd7b4e5533e2a242232f8dd4108313810ba049f7d364214c",
+          "bytes": 1248574
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.21.4/cosmetics-frame-cost-summary.json",
+          "sha256": "2667251cf149913f96446305b58e65869e673bf00438b61445751cb3da992f74",
+          "bytes": 8907
+        }
+      ]
+    },
+    {
+      "artifact": 18428742765,
+      "engine": "1.21.11",
+      "java": 21,
+      "schema": 2,
+      "samples": 3456,
+      "limiterStates": [
+        [
+          260,
+          "NONE"
+        ]
+      ],
+      "sourceJarSha256": "5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199",
+      "rawSha256": "dfa9c21bdb5aa92e04ca0521cdb8813826edf964ebb41635e783abf31ddb74fe",
+      "records": [
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.21.11/cosmetics-frame-cost.json",
+          "sha256": "dfa9c21bdb5aa92e04ca0521cdb8813826edf964ebb41635e783abf31ddb74fe",
+          "bytes": 1207804
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/1.21.11/cosmetics-frame-cost-summary.json",
+          "sha256": "e38fef9227e8fecf985dff26c41e76554ad34d5b2075602f1213d90f23203001",
+          "bytes": 8941
+        }
+      ]
+    },
+    {
+      "artifact": 18428902351,
+      "engine": "26.3",
+      "java": 25,
+      "schema": 2,
+      "samples": 3456,
+      "limiterStates": [
+        [
+          260,
+          "NONE"
+        ]
+      ],
+      "sourceJarSha256": "5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199",
+      "rawSha256": "f7c32bbf4cc27acc543ea2eb9bc81b8f37f1e467237babba40ce9361b0591c42",
+      "records": [
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/26.3/cosmetics-frame-cost.json",
+          "sha256": "f7c32bbf4cc27acc543ea2eb9bc81b8f37f1e467237babba40ce9361b0591c42",
+          "bytes": 1208531
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/cosmetic-cost-e55-active/26.3/cosmetics-frame-cost-summary.json",
+          "sha256": "211d13cbd6445089c6c2f81fdd3716160f8998ac9292a6a349fc4ea0f043fcea",
+          "bytes": 8952
+        }
+      ]
+    }
+  ]
+}
