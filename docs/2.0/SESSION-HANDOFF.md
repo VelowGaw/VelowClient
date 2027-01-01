@@ -1,5 +1,5 @@
 <!-- VELOW_PRODUCTION_CHECKPOINT:START -->
-**Checkpoint produksi terbaru:** source 15912d46ff840738d7216b8a5881c75f28a2f86c; merge diuji 996881d60bc45baeec859da4be2091c561e64736; [run 53149786237](https://github.com/VelowGaw/VelowClient/actions/runs/53149786237). Gate JAR produksi, 700 eksekusi Java dan 242 capture wajib lulus. Dua klien per engine; 20 PNG asli 1080p/720p di docs/2.0/jakarta/. Ketajaman font belum dinilai visual; rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip bukan source kode yang diuji.
+**Checkpoint produksi terbaru:** source bd2184eed2d66c3dced55892598d34c25a827467; merge diuji 6130c8c30134ec527ade308ffeeb54711bc7a17a; [run 53156132616](https://github.com/VelowGaw/VelowClient/actions/runs/53156132616). Gate JAR produksi, 700 eksekusi Java dan 242 capture wajib lulus. Dua klien per engine; 68 PNG asli di docs/2.0/jakarta/, termasuk seluruh tampilan tambahan 1.21.4. Ketajaman font belum dinilai visual; rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip bukan source kode yang diuji.
 <!-- VELOW_PRODUCTION_CHECKPOINT:END -->
 
 # VelowClient 2.0 — ingatan proyek untuk sesi berikutnya

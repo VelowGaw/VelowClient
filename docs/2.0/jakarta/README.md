@@ -48,13 +48,13 @@ Fixture BOOST memiliki p95/p99 lebih rendah pada lima engine dalam baseline ini.
 <!-- VELOW_PRODUCTION_UI:START -->
 ## PNG produksi asli — arsip otomatis
 
-Gate kode produksi lulus untuk source `15912d46ff840738d7216b8a5881c75f28a2f86c`; merge yang diuji `996881d60bc45baeec859da4be2091c561e64736`.
+Gate kode produksi lulus untuk source `bd2184eed2d66c3dced55892598d34c25a827467`; merge yang diuji `6130c8c30134ec527ade308ffeeb54711bc7a17a`.
 
-[Run 53149786237](https://github.com/VelowGaw/VelowClient/actions/runs/53149786237) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
+[Run 53156132616](https://github.com/VelowGaw/VelowClient/actions/runs/53156132616) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
 
-SHA-256 JAR: `c8f209a4e335b494f9499aa3dd068498821730e6f0d330c27009cfbc1c44c178`.
+SHA-256 JAR: `3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a`.
 
-PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; resolusi asli 1920×1080 dan 1280×720. Tidak dipotong, dibesarkan atau dikompresi ulang. **Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. Commit dokumentasi arsip ini bukan commit kode yang diuji.
+PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; resolusi framebuffer asli setiap PNG dicatat dalam verifikasi arsip. Tidak dipotong, dibesarkan atau dikompresi ulang. **Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. Commit dokumentasi arsip ini bukan commit kode yang diuji.
 
 | Minecraft | Optimizer 1080p | Modul 1080p | Optimizer 720p | Modul 720p |
 | --- | --- | --- | --- | --- |
@@ -63,6 +63,69 @@ PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; resol
 | 1.21.4 | [PNG asli](1.21.4-boost-optimizer.png) | [PNG asli](1.21.4-modules.png) | [PNG asli](1.21.4-boost-optimizer-720.png) | [PNG asli](1.21.4-modules-720.png) |
 | 1.21.11 | [PNG asli](1.21.11-boost-optimizer.png) | [PNG asli](1.21.11-modules.png) | [PNG asli](1.21.11-boost-optimizer-720.png) | [PNG asli](1.21.11-modules-720.png) |
 | 26.3 | [PNG asli](26.3-boost-optimizer.png) | [PNG asli](26.3-modules.png) | [PNG asli](26.3-boost-optimizer-720.png) | [PNG asli](26.3-modules-720.png) |
+
+### Seluruh tampilan tambahan — Minecraft 1.21.4
+
+Tangkapan berikut memakai JAR produksi yang sama. HUD dan pilihan modul sengaja diatur driver untuk pengujian; gambar bukan layout default yang disarankan.
+
+| Tampilan | Resolusi asli | PNG |
+| --- | --- | --- |
+| home | 1920×1080 | [PNG asli](1.21.4-home.png) |
+| cosmetics | 1920×1080 | [PNG asli](1.21.4-cosmetics.png) |
+| mods | 1920×1080 | [PNG asli](1.21.4-mods.png) |
+| fps-boost | 1920×1080 | [PNG asli](1.21.4-fps-boost.png) |
+| adaptive-fps | 1920×1080 | [PNG asli](1.21.4-adaptive-fps.png) |
+| velow-ui | 1920×1080 | [PNG asli](1.21.4-velow-ui.png) |
+| hud-editor | 1920×1080 | [PNG asli](1.21.4-hud-editor.png) |
+| hud-100 | 1920×1080 | [PNG asli](1.21.4-hud-100.png) |
+| hud-75 | 1920×1080 | [PNG asli](1.21.4-hud-75.png) |
+| hud-50 | 1920×1080 | [PNG asli](1.21.4-hud-50.png) |
+| coordinates-settings | 1920×1080 | [PNG asli](1.21.4-coordinates-settings.png) |
+| keys-settings | 1920×1080 | [PNG asli](1.21.4-keys-settings.png) |
+| zoom-settings | 1920×1080 | [PNG asli](1.21.4-zoom-settings.png) |
+| crosshair-settings | 1920×1080 | [PNG asli](1.21.4-crosshair-settings.png) |
+| search | 1920×1080 | [PNG asli](1.21.4-search.png) |
+| reset | 1920×1080 | [PNG asli](1.21.4-reset.png) |
+| ui-gui-1 | 1920×1080 | [PNG asli](1.21.4-ui-gui-1.png) |
+| ui-gui-3 | 1920×1080 | [PNG asli](1.21.4-ui-gui-3.png) |
+| players | 1920×1080 | [PNG asli](1.21.4-players.png) |
+| theme-slate | 1920×1080 | [PNG asli](1.21.4-theme-slate.png) |
+| theme-mist | 1920×1080 | [PNG asli](1.21.4-theme-mist.png) |
+| theme-ocean | 1920×1080 | [PNG asli](1.21.4-theme-ocean.png) |
+| theme-iris | 1920×1080 | [PNG asli](1.21.4-theme-iris.png) |
+| theme-rose | 1920×1080 | [PNG asli](1.21.4-theme-rose.png) |
+| theme-sage | 1920×1080 | [PNG asli](1.21.4-theme-sage.png) |
+| theme-clay | 1920×1080 | [PNG asli](1.21.4-theme-clay.png) |
+| theme-graphite | 1920×1080 | [PNG asli](1.21.4-theme-graphite.png) |
+| hud-layout | 720×480 | [PNG asli](1.21.4-hud-layout.png) |
+| hud | 720×480 | [PNG asli](1.21.4-hud.png) |
+| monitor-ready | 720×480 | [PNG asli](1.21.4-monitor-ready.png) |
+| players-compact | 720×480 | [PNG asli](1.21.4-players-compact.png) |
+| badges | 720×480 | [PNG asli](1.21.4-badges.png) |
+| both-left | 720×480 | [PNG asli](1.21.4-both-left.png) |
+| nametag-left | 720×480 | [PNG asli](1.21.4-nametag-left.png) |
+| tab-left | 720×480 | [PNG asli](1.21.4-tab-left.png) |
+| crosshair-background | 720×480 | [PNG asli](1.21.4-crosshair-background.png) |
+| crosshair-vanilla | 720×480 | [PNG asli](1.21.4-crosshair-vanilla.png) |
+| crosshair-cross | 720×480 | [PNG asli](1.21.4-crosshair-cross.png) |
+| crosshair-dot | 720×480 | [PNG asli](1.21.4-crosshair-dot.png) |
+| crosshair-circle | 720×480 | [PNG asli](1.21.4-crosshair-circle.png) |
+| crosshair-square | 720×480 | [PNG asli](1.21.4-crosshair-square.png) |
+| crosshair-color | 720×480 | [PNG asli](1.21.4-crosshair-color.png) |
+| crosshair-restored | 720×480 | [PNG asli](1.21.4-crosshair-restored.png) |
+| crosshair-third | 720×480 | [PNG asli](1.21.4-crosshair-third.png) |
+| crosshair-hidden | 720×480 | [PNG asli](1.21.4-crosshair-hidden.png) |
+| crosshair-menu | 720×480 | [PNG asli](1.21.4-crosshair-menu.png) |
+| pair/host | 1280×720 | [PNG asli](1.21.4-pair-host.png) |
+| pair/guest/guest | 1280×720 | [PNG asli](1.21.4-pair-guest-guest.png) |
+
+![Home produksi asli 1.21.4](1.21.4-home.png)
+
+![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)
+
+![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)
+
+![HUD produksi asli 1.21.4](1.21.4-hud-layout.png)
 
 ![Optimizer produksi asli 1.21.4](1.21.4-boost-optimizer.png)
 
