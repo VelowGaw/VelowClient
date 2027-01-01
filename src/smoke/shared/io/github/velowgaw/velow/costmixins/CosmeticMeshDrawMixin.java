@@ -1,4 +1,5 @@
-package io.github.velowgaw.velow;
+package io.github.velowgaw.velow.costmixins;
+import io.github.velowgaw.velow.CosmeticFrameCost;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Final;

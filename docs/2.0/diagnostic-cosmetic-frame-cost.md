@@ -13,3 +13,9 @@ The diagnostic workflow requires the source run ID and full production source SH
 Verified compilation: run 53200603242, driver commit c3172c4bbf6727e64a9ff137b16a2b9fc8d87343, all five engines passed. Later workflow/report-only revisions have their own Actions runs; no actual benchmark runtime or performance result is claimed until a valid production universal artifact is supplied and every draw assertion passes.
 
 Next: dispatch cosmetics-render-cost.yml on this branch with universal_run_id and source_sha from a feature run that produced the universal artifact. Inspect all five cosmetic-frame-cost artifacts, cosmetics-frame-cost.json, cosmetics-frame-cost-summary.json and full logs. Fix real fixture/mapping failures without weakening draw counts or runtime/source identity. Before transferring to feature, isolate the implementation from this diagnostic replacement path and add permanent contract coverage.
+
+## First runtime failure and isolated-package correction
+
+Run 53201589067 compiled all five drivers, but every game failed before measurement. Fabric Mixin rejected ordinary classes such as BadgeRelay and SmokeClient because velow-cosmetic-cost.mixins.json claimed the entire io.github.velowgaw.velow package as a mixin package. No frame-cost report, draw-count result or performance conclusion exists from this run.
+
+The diagnostic mixins now live under the dedicated io.github.velowgaw.velow.costmixins package. The collector remains an ordinary class outside that package. All frame-boundary injections, exact draw/vertex assertions, production source comparison, runtime checks and universal JAR identity remain unchanged. Rerun using source e55f65c35404bb3f9a176148ac0414fcae9dc02f and universal run 53200233329; its JAR SHA256 is 5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199. The correction itself awaits Actions/runtime verification.
