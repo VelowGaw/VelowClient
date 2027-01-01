@@ -91,3 +91,6 @@ Setelah `028faf4`: menu utama terpusat tanpa Store, daftar mod Fabric, empat jub
 - Masih perlu pengukuran pada Android dan PC/laptop fisik dengan JAR, rute, pengaturan dan kondisi yang sama per perbandingan. Simpan hasil mentah off → on → on → off, minimal 60 detik per fase, termasuk stall gameplay. Belum ada hasil perangkat tersebut di repo.
 
 
+
+
+Checkpoint Actions source da22b638da3e31ce902d9209058aad1c96e00a21: development53168646705 dan production53168651918 gagal. Tiga build/unit-test engine 1.20.1/1.21.1/1.21.4 lulus; 1.21.11/26.3 gagal pada nama factory render material. Suite Python normal menjalankan124tes: satu assertion hitungan screenshot lama46 vs64 gagal; -O belum dijalankan. Perbaikan berikut mengganti nama factory pada dua renderer dan menghitung18capture wardrobe tambahan; belum ada launch/screenshot baru. Jangan menandai normal/-O atau lima launch lulus dari checkpoint ini.

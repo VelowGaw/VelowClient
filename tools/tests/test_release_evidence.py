@@ -220,7 +220,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(46, native['screenshots'])
+        self.assertEqual(46 + len(WARDROBE_PICTURES), native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name

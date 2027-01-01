@@ -171,3 +171,6 @@ Driver wardrobe mewajibkan seluruh 32 pilihan pada GUI scale 1/3 di 720p/1080p, 
 Berikutnya: periksa kompilasi/lima launch; integrasikan fixture model third-person, guard equipment/elytra/invisibility dan JSON per-item dari agent cosmetics_all_renderers. Screenshot 32 item baru belum tersedia. Screenshot lama empat cape sudah ditampilkan ke pengguna dengan label jelas. Black screen Android tetap belum terselesaikan; jangan bagikan varian sebagai fixed sampai retest perangkat memberi bukti. Sinkronisasi grup/lintas versi, fitur lain, blur dan optimasi/perangkat fisik tetap dalam goal penuh.
 
 Pending-blob section above is superseded for files included in this source integration; actual renderer fixture remains separate and unverified. CI run IDs must be recorded after push. No release/tag/main merge.
+
+
+Checkpoint Actions source da22b638da3e31ce902d9209058aad1c96e00a21: development53168646705 dan production53168651918 gagal. Tiga build/unit-test engine 1.20.1/1.21.1/1.21.4 lulus; 1.21.11/26.3 gagal pada nama factory render material. Suite Python normal menjalankan124tes: satu assertion hitungan screenshot lama46 vs64 gagal; -O belum dijalankan. Perbaikan berikut mengganti nama factory pada dua renderer dan menghitung18capture wardrobe tambahan; belum ada launch/screenshot baru. Jangan menandai normal/-O atau lima launch lulus dari checkpoint ini.

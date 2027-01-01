@@ -74,7 +74,7 @@ public final class CosmeticRenderer {
     private static Map<String,Baked> bakeAll(PlayerModel pose) {
         var result=new HashMap<String,Baked>();
         for(Item item:CosmeticCatalog.all())if(item.slot()!=Slot.CAPE)
-            result.put(item.id(),new Baked(new CosmeticModel(item,bake(item),pose),RenderTypes.entityCutoutNoCull(Identifier.fromNamespaceAndPath("velowclient",item.texturePath()))));
+            result.put(item.id(),new Baked(new CosmeticModel(item,bake(item),pose),RenderTypes.armorCutoutNoCull(Identifier.fromNamespaceAndPath("velowclient",item.texturePath()))));
         return Map.copyOf(result);
     }
 

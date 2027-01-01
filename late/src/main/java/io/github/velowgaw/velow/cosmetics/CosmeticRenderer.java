@@ -15,6 +15,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -71,7 +72,7 @@ public final class CosmeticRenderer {
     private static Map<String,Baked> bakeAll() {
         var result=new HashMap<String,Baked>();
         for(Item item:CosmeticCatalog.all())if(item.slot()!=Slot.CAPE)
-            result.put(item.id(),new Baked(new CosmeticModel(item,bake(item)),RenderLayer.getEntityCutoutNoCull(Identifier.of("velowclient",item.texturePath()))));
+            result.put(item.id(),new Baked(new CosmeticModel(item,bake(item)),RenderLayers.entityCutoutNoCull(Identifier.of("velowclient",item.texturePath()))));
         return Map.copyOf(result);
     }
 
