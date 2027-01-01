@@ -1,8 +1,19 @@
 # Loading blackscreen: investigation, not a confirmed fix
 
-Reported on 1 January 2027 while testing Minecraft **1.21.4**, **Mojo Extended**, **MobileGlues**: black screen during startup/loading. Exact launcher/renderer versions, other mods, startup logs and a same-profile comparison without Velow have not been supplied. The user wants broad Android/PC/laptop compatibility; do not dismiss the failure as a device limitation or claim support for every CPU/GPU.
+Reported on 1 January 2027 while testing Minecraft **1.21.4**, **Mojo Extended**, **MobileGlues**: black screen during startup/loading. Exact launcher/renderer versions, other mods, a same-profile comparison without Velow have not been supplied. A user log has now been read; see below. The user wants broad Android/PC/laptop compatibility; do not dismiss the failure as a device limitation or claim support for every CPU/GPU.
 
 Original production source: bd2184eed2d66c3dced55892598d34c25a827467. Tested merge: 6130c8c30134ec527ade308ffeeb54711bc7a17a. Original run: [53156132616](https://github.com/VelowGaw/VelowClient/actions/runs/53156132616), now **completed/success**, including both long diagnostics. Original test JAR SHA-256: **3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a**. Development head c109965 changes documentation/evidence only. A passing Ubuntu/Xvfb/software-Mesa launch is not Android/MobileGlues evidence.
+
+## User log received — 1 January 2027
+
+Read-only local evidence: latest.log, 65,776 bytes; SHA-256 990313f6100c8954058a01812d3cfad8fcf0a87afb11af3f8796aa8916984908. Only this sanitized summary is published; the raw user log is not committed. It identifies Minecraft 1.21.4, Java 21, Fabric Loader 0.20.1, VelowClient 2.0 and engine 2.0-mc.1.21.4. It does not identify the exact Velow JAR checksum or MobileGlues plugin version.
+
+- Lines 2–4 explicitly warn that ImmediatelyFast 1.8.9+1.21.4 conflicts with installed VulkanMod 0.5.6. The pack also loads VulkanMod Android 0.2.0 and VulkanMod Extra 0.2.0-beta7. This is an evidenced incompatible combination, not proof of the sole blackscreen cause.
+- Lines 438–452 report unsupported external defines for multiple render shaders. VulkanMod shader paths also produce resource warnings. Selecting MobileGlues in the launcher does not remove the installed VulkanMod replacements from the game.
+- Resource atlases and the sound engine subsequently initialize. At 22:29:17 the log says the game took 180.514 seconds to start. No fatal Velow stacktrace, OutOfMemoryError or FreeType exception appears in this file. Completion of startup does not prove that the frame was displayed correctly or that gameplay is stable.
+- Additional warnings/errors concern voice-chat native codecs, narrator/flite, account/Realms authentication and ReplayMod cache attributes. The log continues after those events; do not label them the blackscreen root cause from their presence alone.
+
+Next controlled comparison: preserve the existing profile/configuration and disable ImmediatelyFast in a copy while retaining the same Velow JAR and remaining settings. If the blackscreen persists, compare a separate minimal Fabric API + Velow profile with the same launcher/runtime/renderer. Capture the log of each attempt before another launch replaces it. Do not delete worlds, change several variables at once, or claim the issue fixed before a successful rendered user retest. The font-only diagnostic remains optional; this log does not establish custom fonts as the cause.
 
 ## What the source establishes
 

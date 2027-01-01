@@ -6,11 +6,13 @@
 
 **Diperbarui: 1 Januari 2027.** Baca `AGENTS.md` dan `PROGRESS.md` di root sebelum melanjutkan. Bukti setiap tahap di bawah terikat pada run yang disebutkan.
 
+**Log pengguna sudah diterima dan dibaca:** 134 mod; ImmediatelyFast 1.8.9 berkonflik eksplisit dengan VulkanMod 0.5.6, beberapa shader gagal external defines; startup tercatat 180.514 detik. Belum ada error fatal Velow/FreeType atau OOM pada file ini. Konflik grafis perlu uji pembanding, bukan kesimpulan bahwa Velow pasti bebas bug. Ringkasan log yang disanitasi ada di MOBILEGLUES-LOADING.md; raw log tidak dipublikasikan.
+
 ## Prioritas aktif — blackscreen loading Android
 
 **Permintaan terbaru pengguna:** bagikan link build testing setelah masalah blackscreen terverifikasi beres; pengembangan 2.0 utama tetap berjalan. Jangan menawarkan varian font diagnosis yang hanya lulus CI sebagai build yang sudah bebas blackscreen pada Mojo/MobileGlues. Langkah berikutnya ialah membaca log percobaan gagal. Artefak diagnosis tersedia untuk uji pembanding yang dijelaskan dengan jujur.
 
-**1 Januari 2027:** pengguna melaporkan JAR uji source bd2184e / SHA-256 3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a blackscreen saat loading Minecraft **1.21.4**, **Mojo Extended + MobileGlues**. Penyebab belum diketahui; log belum diterima. Jangan menuduh perangkat/GPU, menandai kasus selesai dari CI, atau mengklaim semua CPU/GPU sudah didukung. Ini blocker kompatibilitas/stabilitas rilis. [Laporan](MOBILEGLUES-LOADING.md) dan [preview diagnosis](mobileglues-diagnostic/README.md).
+**1 Januari 2027:** pengguna melaporkan JAR uji source bd2184e / SHA-256 3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a blackscreen saat loading Minecraft **1.21.4**, **Mojo Extended + MobileGlues**. Penyebab belum dipastikan; log pertama sudah dibaca, uji pembanding belum tersedia. Jangan menuduh perangkat/GPU, menandai kasus selesai dari CI, atau mengklaim semua CPU/GPU sudah didukung. Ini blocker kompatibilitas/stabilitas rilis. [Laporan](MOBILEGLUES-LOADING.md) dan [preview diagnosis](mobileglues-diagnostic/README.md).
 
 Run produksi **53156132616 completed/success**, termasuk kedua diagnostik panjang, lima launch/peer, 700 eksekusi Java, 242 capture wajib dan gate JAR. Arsip c109965 dan catatan berikutnya hanya docs/evidence; kode teruji tetap bd2184e. CI memakai Ubuntu/Xvfb/Mesa software, bukan Android/MobileGlues.
 
@@ -146,3 +148,15 @@ Tetap jalankan seluruh matriks; jangan mengubah status menjadi `implemented` han
 - Sebelum mengakhiri pekerjaan, perbarui bagian yang sedang dikerjakan, status CI dan tugas selanjutnya di catatan ini, lalu push. Jangan simpan token, isi kredensial atau penalaran privat.
 
 
+
+## Pending local cosmetics work — not integrated or verified
+
+The active goal still includes all32localcosmetics, UI, features and optimization. Root assigned independent GitHub-only source work based on development head088b1c0abe7919e0d28f927026cb670b1e4a80a0. No source ref updated and no build/test run for these new blobs yet. Do not count these as implemented or renderer-proven.
+
+- Catalog/geometry/settings blobs under src/shared/java/io/github/velowgaw/velow/modules/: CosmeticGeometry.java b3bc5351edb6107ef2329e6dbe88ce5ba97c878f; CosmeticCatalog.java 27b2fad5135c1ca6e9b9967238860ff5ab766c6f; CosmeticSettings.java dc6110a9eb764aaf0786f4528db4bd4d8e53c759. Asset sources tools/capes.py c9c044251b202b09aa75e498e06c2c4c37e8789e and tools/cosmetics.py aff79461a1f35e83cfee658e1a199eca90ef8dce. Tests pending agent cosmetics_catalog_assets.
+- Wardrobe source src/main/java/io/github/velowgaw/velow/ui/LibraryScreen.java blob3f262ca2c9788f288eb18aa5eec13e2a95809c56; localization additions and HudCheck coverage pending cosmetics_wardrobe_ui. Preserve Mods mode and exact Aurora/Equip/Restore Minecraft cape smoke targets.
+- Five-engine renderer sources pending cosmetics_all_renderers. Registration contract CosmeticRenderer.init() from ClientTools.init(); root must add CosmeticRenderer basename exclusion to port-12111.py. Standard Fabric living-feature/layer callback; late/native deferred models pose private vanilla helper before copying head/body transform. Root must review compile APIs and actual production player-render captures, including head/body poses, equipment/elytra/invisibility/first-person guards and removal.
+- Root has not edited Modules integration. Add Modules.cosmetics() source of truth, delegate legacy cape()/cape(Cape), preserve LOCAL_CAPE and expand Cape with TIDAL,VERDANT,SOLAR,PRISM,GLACIER,CIRCUIT. Call CosmeticSettings load/store in existing atomic persistence. Settings selected(Slot)->Item/null, select(Slot,id)/select(Item) boolean, clear(Slot), all defaults NONE. New slots LOCAL_HEAD/BACK/WINGS. No external service.
+- Catalog: ten capes incl four original, eight heads, eight backs, six wings;32distinct definitions. Preview atlas textures/cosmetics/preview.png512x16. Actual renderer evidence and group/cross-version synchronization remain separate unfinished requirements.
+
+Before integration: retrieve current head again, inspect every blob, combine source changes atomically with localization/asset-contract/packaging changes and meaningful tests; run Actions normal/-O Python, shared Java and all five exact universal-JAR launches. Do not weaken existing checks for cosmetic fixtures. Keep Android startup failure unresolved and withhold a claimed fixed testing link until rendered-device evidence supports it. Recorder recommendation requested by user is unrelated to launcher/project.
