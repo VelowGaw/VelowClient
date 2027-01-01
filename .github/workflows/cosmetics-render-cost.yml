@@ -1,0 +1,55 @@
+name: Inspect cosmetic whole frame APIs
+on:
+  push:
+    branches: [diagnostic/cosmetics-render-cost]
+    paths: ['.github/workflows/cosmetics-render-cost.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1','1.21.4','1.21.11','26.3']
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ (matrix.mc == '26.3' || matrix.mc == '1.21.11') && '25' || '21' }}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Inspect frame boundaries and actual mesh submit APIs
+        env:
+          TARGET_MC: ${{ matrix.mc }}
+        run: |
+          cat > "$RUNNER_TEMP/inspect-frame.gradle" <<'GROOVY'
+          gradle.projectsEvaluated {
+            rootProject.tasks.register('inspectCosmeticFrame') {
+              doLast {
+                def cp=rootProject.sourceSets.main.compileClasspath.asPath
+                def nativeEngine=System.getenv('TARGET_MC')=='26.3'
+                def names=nativeEngine?['net.minecraft.client.Minecraft','net.minecraft.client.renderer.GameRenderer']:['net.minecraft.client.MinecraftClient','net.minecraft.client.render.GameRenderer']
+                def javap=new File(System.getProperty('java.home'),'bin/javap').absolutePath
+                names.each { name ->
+                  println('EXACT FRAME API '+name)
+                  def proc=new ProcessBuilder([javap,'-p','-c','-classpath',cp,name]).redirectErrorStream(true).start()
+                  proc.inputStream.transferTo(System.out)
+                  if(proc.waitFor()!=0)throw new GradleException('Missing API '+name)
+                }
+              }
+            }
+          }
+          GROOVY
+          if [ "$TARGET_MC" = '26.3' ]; then
+            cd next
+            sh gradlew -I "$RUNNER_TEMP/inspect-frame.gradle" inspectCosmeticFrame --console=plain
+          elif [ "$TARGET_MC" = '1.21.11' ]; then
+            cd late
+            sh gradlew -I "$RUNNER_TEMP/inspect-frame.gradle" inspectCosmeticFrame --console=plain
+          else
+            sh gradlew -I "$RUNNER_TEMP/inspect-frame.gradle" inspectCosmeticFrame -Pmc="$TARGET_MC" --console=plain
+          fi
