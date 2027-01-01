@@ -1,0 +1,132 @@
+name: MobileGlues loading diagnosis
+on:
+  push:
+    branches: [diagnostic/mobileglues-loading]
+    paths: ['.github/workflows/mobileglues-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mobileglues-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fonts:
+    name: Isolate custom font loading on 1.21.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: bd2184eed2d66c3dced55892598d34c25a827467
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Derive one controlled diagnostic from the exact user test JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api repos/VelowGaw/VelowClient/actions/runs/53156132616 > "$RUNNER_TEMP/original-run.json"
+          jq -e '.status == "completed" and .conclusion == "success" and .head_sha == "bd2184eed2d66c3dced55892598d34c25a827467"' "$RUNNER_TEMP/original-run.json"
+          gh api repos/VelowGaw/VelowClient/actions/artifacts/18407904160/zip > "$RUNNER_TEMP/original-candidate.zip"
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          import re
+          import zipfile
+          from pathlib import Path
+          expected = '3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a'
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP']) / 'original-candidate.zip') as archive:
+              original = archive.read('VelowClient-2.0.jar')
+          if hashlib.sha256(original).hexdigest() != expected:
+              raise ValueError('Original tested JAR checksum mismatch')
+          output = Path('diagnostic')
+          output.mkdir()
+          target = output / 'VelowClient-2.0-font-diagnostic.jar'
+          changed = {f'assets/velowclient/font/{name}.json' for name in ('ui', 'heading', 'page', 'mono')}
+          replacement = (json.dumps({'providers': [{'type': 'reference', 'id': 'minecraft:default'}]}, indent=2) + '\n').encode()
+          with zipfile.ZipFile(io.BytesIO(original)) as source:
+              names = source.namelist()
+              if len(names) != len(set(names)) or not changed.issubset(names):
+                  raise ValueError('Unexpected original entry set')
+              if any(re.fullmatch(r'META-INF/.*\.(SF|RSA|DSA|EC)', name, re.I) for name in names):
+                  raise ValueError('Cannot rewrite a signed archive')
+              with zipfile.ZipFile(target, 'w') as result:
+                  for item in source.infolist():
+                      result.writestr(item, replacement if item.filename in changed else source.read(item))
+              with zipfile.ZipFile(target) as result:
+                  if result.namelist() != names:
+                      raise ValueError('Entry set or order changed')
+                  actual = {name for name in names if result.read(name) != source.read(name)}
+                  if actual != changed:
+                      raise ValueError(f'Unexpected changes: {actual}')
+                  for name in changed:
+                      if json.loads(result.read(name)) != {'providers': [{'type': 'reference', 'id': 'minecraft:default'}]}:
+                          raise ValueError('Invalid diagnostic font definition')
+                  for name in names:
+                      if name.startswith('assets/velowclient/font/') and name.endswith('.json'):
+                          if any(p.get('type') == 'ttf' for p in json.loads(result.read(name))['providers']):
+                              raise ValueError('TTF provider remains in diagnostic')
+          digest = hashlib.sha256(target.read_bytes()).hexdigest()
+          manifest = {'purpose': 'Diagnostic only: isolate custom TTF resource loading; not a release candidate or a confirmed fix',
+                      'original_source': 'bd2184eed2d66c3dced55892598d34c25a827467',
+                      'original_run': 53156132616, 'original_artifact': 18407904160,
+                      'original_sha256': expected, 'diagnostic_sha256': digest,
+                      'changed_entries': sorted(changed), 'all_other_entry_payloads_identical': True,
+                      'validation_environment': 'Ubuntu 24.04 software Mesa / Java 21; Android MobileGlues untested'}
+          (output / 'provenance.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          (output / 'jar.sha256').write_text(digest + '  ' + target.name + '\n')
+          (output / 'DIAGNOSTIC.md').write_text(
+              '# Uji loading font — bukan rilis/fix terkonfirmasi\n\n'
+              'JAR ini hanya mengganti empat definisi font Velow menjadi font bawaan Minecraft. '
+              'Semua kelas, nested engine, fitur, UI flow dan entry lain identik dengan JAR yang dilaporkan blackscreen. '
+              'Tampilan/huruf dapat berubah. Dukungan MobileGlues belum terbukti.\n\n'
+              'Pakai satu JAR Velow saja; jangan menumpuk versi diagnosis dengan JAR asli. '
+              'Pertahankan launcher, renderer, profil dan mod lain saat membandingkan. '
+              'Catat apakah loading mencapai menu, lalu simpan Bagikan file log dari Mojo setelah setiap percobaan. '
+              'Jangan hapus world atau konfigurasi. Jika diagnosis berhasil masuk, itu mempersempit penyebab ke jalur font; '
+              'belum membuktikan FreeType/renderer tertentu rusak.\n')
+          print(json.dumps(manifest, indent=2))
+          PY
+      - name: Prepare the existing isolated game driver
+        shell: bash
+        run: |
+          ./gradlew remapJar downloadAssets -Pmc=1.21.4 -Psmoke --stacktrace
+          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/(SmokeClient|IntegrationCheck|RenderScene|StackRenderScene|ScenePlayer|PeerCheck|PeerCheckSession|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|HudCheck)(\$.*)?\.class$'; then exit 1; fi
+      - name: Launch the diagnostic JAR with the production game and capture actual UI
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        shell: bash
+        run: |
+          mkdir -p run
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
+          timeout --kill-after=20s 8m xvfb-run -a -s '-screen 0 2048x1200x24' ./gradlew testUniversal -Pmc=1.21.4 -Psmoke -PtestJar="$PWD/diagnostic/VelowClient-2.0-font-diagnostic.jar" --stacktrace
+          grep -Fx 'Java 21' run/world-check.txt
+          grep -Fx 'Engine 1.21.4' run/world-check.txt
+          test -s run/scene.txt
+          test -s run/home.png
+          test -s run/modules.png
+          test -s run/cosmetics.png
+          (cd diagnostic && sha256sum -c jar.sha256)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mobileglues-font-diagnostic
+          path: diagnostic/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: mobileglues-font-diagnostic-evidence
+          path: |
+            run/*.png
+            run/world-check.txt
+            run/scene.txt
+            run/logs/
+            run/crash-reports/
+            diagnostic/provenance.json
+          if-no-files-found: warn
