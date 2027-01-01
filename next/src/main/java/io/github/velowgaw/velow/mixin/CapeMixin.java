@@ -20,7 +20,11 @@ abstract class CapeMixin {
     @ModifyReturnValue(method="getSkin",at=@At("RETURN"))
     private PlayerSkin velow$cape(PlayerSkin original){
         Cape choice=ClientTools.OPTIONS.cape();
-        if(choice==Cape.VANILLA || (Object)this!=Minecraft.getInstance().player)return original;
+        var player=Minecraft.getInstance().player;
+        if(choice==Cape.VANILLA || (Object)this!=player)return original;
+        // Vanilla can use the cape as an elytra fallback even when its explicit elytra texture is null.
+        // Keep the original skin descriptor while elytra is equipped, restoring its exact appearance.
+        if(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.ELYTRA))return original;
         if(choice!=velow$choice || original!=velow$source){
             var texture=Identifier.fromNamespaceAndPath("velowclient",choice.path);
             velow$appearance=new PlayerSkin(original.body(),new ClientAsset.ResourceTexture(texture,texture),original.elytra(),original.model(),original.secure());

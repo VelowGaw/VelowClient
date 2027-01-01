@@ -8,9 +8,11 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE
+from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE, COSMETIC_EVIDENCE, COSMETIC_PICTURES
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
+import cosmetic_evidence
+from test_cosmetic_evidence import write_fixture as write_cosmetic_fixture, fixture_png
 
 
 class ReleaseEvidenceTest(unittest.TestCase):
@@ -28,6 +30,11 @@ class ReleaseEvidenceTest(unittest.TestCase):
         (dist / 'VelowClient-1.6.jar').write_bytes(b'fixture-jar')
         digest = hashlib.sha256(b'fixture-jar').hexdigest()
         checksum = digest + '  VelowClient-1.6.jar\n'
+        self.cosmetic_result = {'raw': {'fixture': 'isolated validator boundary'},
+                                'summary': {'catalog_items': 32, 'frames': 55, 'local_player_only': True}}
+        validator = patch('release_evidence.cosmetic_measurement', return_value=self.cosmetic_result)
+        self.cosmetic_validator = validator.start()
+        self.addCleanup(validator.stop)
         (dist / 'jar.sha256').write_text(checksum)
         for mc in RELEASE_TARGETS:
             game = self.game(mc)
@@ -45,6 +52,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:
                 file.write(WARDROBE_EVIDENCE + '\n')
+                file.write(COSMETIC_EVIDENCE + '\n')
                 file.write('HUD settings, independent resize, Overworld conversion and graphical keys passed\n')
                 file.write('Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed\n')
                 file.write('Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed\n')
@@ -110,6 +118,40 @@ class ReleaseEvidenceTest(unittest.TestCase):
         for engine in report['engines']:
             self.assertEqual(95, engine['scenes']['STACKS=1']['p99_ms'])
             self.assertEqual(engine['minecraft'] not in ('1.21.11', '26.3'), engine['terrain_verified'])
+
+    def test_cosmetic_render_marker_and_verified_exact_jar_measurement_are_required(self):
+        digest = hashlib.sha256(b'fixture-jar').hexdigest()
+        report = collect(self.root)
+        self.assertEqual(55, len(COSMETIC_PICTURES))
+        for engine in report['engines']:
+            self.assertEqual(self.cosmetic_result, engine['cosmetic_render'])
+            self.cosmetic_validator.assert_any_call(self.game(engine['minecraft']), engine['minecraft'], digest)
+        world = self.game()/ 'world-check.txt'
+        original = world.read_text()
+        world.write_text(original.replace(COSMETIC_EVIDENCE+'\n', ''))
+        with self.assertRaisesRegex(ValueError, 'actual player cosmetic render'):
+            collect(self.root)
+        world.write_text(original)
+        with patch('release_evidence.cosmetic_measurement', side_effect=ValueError('missing actual cosmetic PNG')):
+            with self.assertRaisesRegex(ValueError, 'actual cosmetic PNG'):
+                collect(self.root)
+
+    def test_real_cosmetic_validator_is_used_at_the_production_gate(self):
+        digest = hashlib.sha256(b'fixture-jar').hexdigest()
+        first = RELEASE_TARGETS[0]
+        write_cosmetic_fixture(self.game(first), first, digest)
+        mocked = self.cosmetic_result
+        def validate(game, minecraft, sha256):
+            if minecraft == first:
+                return cosmetic_evidence.measurement(game, minecraft, sha256)
+            return mocked
+        with patch('release_evidence.cosmetic_measurement', side_effect=validate):
+            result = collect(self.root)['engines'][0]['cosmetic_render']
+            self.assertEqual(32, result['summary']['catalog_items'])
+            path = self.game(first)/'cosmetic-render-item-crown.png'
+            path.write_bytes(fixture_png())
+            with self.assertRaisesRegex(ValueError, 'screenshot hash differs'):
+                collect(self.root)
 
     def test_raw_scene_evidence_must_match_timings_and_stack_model_counts(self):
         path = self.game() / 'scene.txt'
@@ -220,7 +262,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(46 + len(WARDROBE_PICTURES), native['screenshots'])
+        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES), native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name

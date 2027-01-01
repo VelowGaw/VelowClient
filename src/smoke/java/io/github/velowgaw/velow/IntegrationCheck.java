@@ -46,10 +46,11 @@ import java.nio.file.Files;
 /** Separate test mod: run against the public artifact in a production Fabric launch. */
 public final class IntegrationCheck implements ClientModInitializer {
     private int ticks, shown, worldTicks, homeTicks, moduleTicks, editorTicks, zoomSettingsTicks, crosshairSettingsTicks;
-    private final HudCheck hud=new HudCheck();
+    private HudCheck hud;
     private boolean checkedModules, checkedZoomSettings, checkedCrosshairSettings;
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
+    private CosmeticRenderCheck cosmetics;
     private boolean creating, started, done, closingTitle;
     private int stage;
     private Screen pause;
@@ -80,12 +81,18 @@ public final class IntegrationCheck implements ClientModInitializer {
             if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
+            if(StackRenderScene.diagnosticsRequested()){
+                diagnosticTick(client,scene);
+                return;
+            }
+            if(hud==null)hud=new HudCheck();
             if(hud.recording()){
                 hud.record(()->client.setScreen(new VelowScreen(null)),()->client.setScreen(null),
                         name->press(client.currentScreen,name),name->clickModuleControl(client,name),name->capture(client,name));
                 return;
             }
             if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
+            if(cosmetics!=null && !cosmetics.done()){cosmetics.tick();return;}
             // Move before the preceding UI frame, not only after it has already been captured.
             if (client.currentScreen instanceof VelowScreen)
                 GLFW.glfwSetCursorPos(client.getWindow().getHandle(), 2, 2);
@@ -100,6 +107,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                         if (worldTicks < 30) return;
                         if (!checkZoom(client)) return;
                         if (!checkCrosshair(client)) return;
+                        if (!checkCosmeticRender(client)) return;
                         if (!hud.gallery(name->capture(client,name),()->client.getWindow().setWindowedSize(1920,1080),()->client.getWindow().setWindowedSize(720,480)))return;
                         if (!hud.gameplay(name->capture(client,name))) return;
                         checkWorld(client);
@@ -387,6 +395,71 @@ public final class IntegrationCheck implements ClientModInitializer {
         });
     }
 
+    /** Baseline and current diagnostics share the same world/scene without requiring new UI APIs. */
+    private void diagnosticTick(MinecraftClient client,RenderScene scene){
+        if(client.world!=null && client.player!=null && client.currentScreen==null && client.gameRenderer.getCamera().isReady()){
+            if(++worldTicks<30)return;
+            done=true;
+            scene.start(client);
+            return;
+        }
+        if(!creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)){
+            creating=true;
+            client.getWindow().setWindowedSize(720,480);
+            client.options.getViewDistance().setValue(3);
+            client.options.getSimulationDistance().setValue(5);
+            client.options.tutorialStep=net.minecraft.client.tutorial.TutorialStep.NONE;
+            openWorldCreator(client);
+        }else if(client.currentScreen instanceof CreateWorldScreen create)createWorld(create);
+    }
+
+    private boolean checkCosmeticRender(MinecraftClient c) {
+        if(cosmetics==null) {
+            var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;
+            int captureWidth=c.getWindow().getWidth(),captureHeight=c.getWindow().getHeight();
+            c.getWindow().setWindowedSize(1920,1080);
+            float yaw=c.player.getYaw(),pitch=c.player.getPitch();int age=c.player.age;
+            boolean invisible=c.player.isInvisible(),sneak=c.options.sneakKey.isPressed();
+            var mode=c.interactionManager.getCurrentGameMode();
+            var head=c.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).copy();
+            var chest=c.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).copy();
+            cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
+                private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
+                    guard=next;c.setScreen(null);c.options.hudHidden=true;
+                    c.options.setPerspective(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.option.Perspective.FIRST_PERSON:
+                            view==CosmeticRenderCheck.View.FRONT?net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT:net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+                    c.interactionManager.setGameMode(guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.GameMode.SPECTATOR:mode);
+                    c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,guard==CosmeticRenderCheck.Guard.HELMET?new ItemStack(Items.DIAMOND_HELMET):ItemStack.EMPTY);
+                    c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,guard==CosmeticRenderCheck.Guard.CHEST?new ItemStack(Items.DIAMOND_CHESTPLATE):
+                            guard==CosmeticRenderCheck.Guard.ELYTRA?new ItemStack(Items.ELYTRA):ItemStack.EMPTY);
+                    c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
+                    c.options.sneakKey.setPressed(guard==CosmeticRenderCheck.Guard.CROUCH);
+                    if(c.player.isSpectator()!=(guard==CosmeticRenderCheck.Guard.SPECTATOR))throw new AssertionError("Spectator fixture did not apply");
+                }
+                public void hold() {
+                    c.player.age=0;c.player.setVelocity(0,0,0);c.player.setYaw(180);
+                    c.player.setPitch(guard==CosmeticRenderCheck.Guard.LOOK?-20:0);
+                    c.player.setBodyYaw(guard==CosmeticRenderCheck.Guard.LOOK?140:180);c.player.setHeadYaw(180);
+                    c.player.setSneaking(guard==CosmeticRenderCheck.Guard.CROUCH);
+                    c.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.entity.EntityPose.CROUCHING:net.minecraft.entity.EntityPose.STANDING);
+                }
+                public void capture(String name,Runnable verify) { IntegrationCheck.capture(c,name);verify.run(); }
+                public String engine() { return System.getProperty("velow.expected","1.21.11"); }
+                public void restore() {
+                    c.interactionManager.setGameMode(mode);
+                    c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,head);c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,chest);
+                    c.player.setInvisible(invisible);c.options.sneakKey.setPressed(sneak);c.player.setSneaking(sneak);
+                    c.player.setPose(net.minecraft.entity.EntityPose.STANDING);c.player.age=age;
+                    c.player.setYaw(yaw);c.player.setPitch(pitch);c.player.setBodyYaw(yaw);c.player.setHeadYaw(yaw);
+                    c.options.setPerspective(perspective);c.options.hudHidden=hidden;
+                    c.getWindow().setWindowedSize(captureWidth,captureHeight);
+                }
+            });
+        }
+        return cosmetics.tick();
+    }
+
     private boolean checkCrosshair(MinecraftClient c) {
         if(crosshair==null) {
             var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;float pitch=c.player.getPitch();
@@ -578,6 +651,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         report.append(HudCheck.EVIDENCE).append('\n');
         HudCheck.cape(()->ScenePlayer.cape(client));
         report.append(HudCheck.MENU).append('\n');
+        report.append(CosmeticRenderCheck.EVIDENCE).append(System.lineSeparator());
         report.append(HudCheck.WARDROBE).append('\n');
         report.append("Independent UI size, persisted resize/reset and GUI-scale 1/3 click mapping passed\n");
         for (var profile : new Settings.Profile[]{Settings.Profile.VANILLA, Settings.Profile.BOOST}) {

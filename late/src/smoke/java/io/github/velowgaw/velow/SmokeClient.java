@@ -28,10 +28,11 @@ import java.io.UncheckedIOException;
 /** Production-only 1.21.11 smoke driver. Not included in the release engine. */
 public final class SmokeClient implements ClientModInitializer {
     private int ticks,home,shown,hubTicks,editorTicks,worldTicks,captures,zoomSettingsTicks,crosshairSettingsTicks;
-    private final HudCheck hud=new HudCheck();
+    private HudCheck hud;
     private boolean opened,creating,worldStarted,checkedModules,checkedZoomSettings,checkedCrosshairSettings,checkedWorld,done;
     private ZoomCheck zoom;
     private CrosshairCheck crosshair;
+    private CosmeticRenderCheck cosmetics;
     private StackRenderScene stacks;
     private boolean waitingForResize;
     private int resizeWidth,resizeHeight,resizePaints;
@@ -65,12 +66,14 @@ public final class SmokeClient implements ClientModInitializer {
         if(done)return;if(++ticks>4000)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
         if(!resizeReady(c))return;
+        if(hud==null)hud=new HudCheck();
         if(hud.recording()){
             hud.record(()->c.setScreen(new VelowScreen(null)),()->c.setScreen(null),
                     name->press(c.currentScreen,name),name->clickModuleControl(c,name),name->capture(c,name));
             return;
         }
         if(crosshair!=null && !crosshair.done()){crosshair.tick();return;}
+        if(cosmetics!=null && !cosmetics.done()){cosmetics.tick();return;}
         if(!opened && (s instanceof HomeScreen || s instanceof io.github.velowgaw.velow.ui.LibraryScreen)){
             if(!hud.home(++home,name->clickModuleControl(c,name),name->capture(c,name),()->c.currentScreen,
                     size->{int old=c.options.getGuiScale().getValue();c.options.getGuiScale().setValue(size);c.onResolutionChanged();return old;},
@@ -157,6 +160,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(++worldTicks==5)for(var feature:Feature.values())if(feature.hud())ClientTools.OPTIONS.set(feature,true);
             if(worldTicks>=20 && !checkZoom(c))return;
             if(worldTicks>=20 && !checkCrosshair(c))return;
+            if(worldTicks>=20 && !checkCosmeticRender(c))return;
             if(worldTicks<40)return;
             if(!hud.gallery(name->capture(c,name),()->resize(c,1920,1080),()->resize(c,1280,720)))return;
             if(!checkedWorld && !hud.gameplay(name->capture(c,name)))return;
@@ -164,7 +168,7 @@ public final class SmokeClient implements ClientModInitializer {
             if(!checkedWorld){checkWorld(c);capture(c,"hud.png");checkedWorld=true;return;}
             if(captures<18)return;
             if(!stackScene(c))return;
-            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n"+HudCheck.WARDROBE+"\n");}
+            try{Files.writeString(Path.of("world-check.txt"),"Java "+Runtime.version().feature()+"\nEngine 1.21.11\nUI search, reset and tap access passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\n"+ZoomCheck.EVIDENCE+"\n"+CrosshairCheck.EVIDENCE+"\n"+HudCheck.EVIDENCE+"\n"+HudCheck.MENU+"\n"+CosmeticRenderCheck.EVIDENCE+"\n"+HudCheck.WARDROBE+"\n");}
             catch(IOException e){throw new UncheckedIOException(e);}done=true;c.scheduleStop();
         }
     }
@@ -220,6 +224,53 @@ public final class SmokeClient implements ClientModInitializer {
         stacks.write();
         return true;
     }
+    private boolean checkCosmeticRender(MinecraftClient c) {
+        if(cosmetics==null) {
+            var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;
+            int captureWidth=c.getWindow().getWidth(),captureHeight=c.getWindow().getHeight();
+            c.getWindow().setWindowedSize(1920,1080);
+            float yaw=c.player.getYaw(),pitch=c.player.getPitch();int age=c.player.age;
+            boolean invisible=c.player.isInvisible(),sneak=c.options.sneakKey.isPressed();
+            var mode=c.interactionManager.getCurrentGameMode();
+            var head=c.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).copy();
+            var chest=c.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).copy();
+            cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
+                private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
+                    guard=next;c.setScreen(null);c.options.hudHidden=true;
+                    c.options.setPerspective(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.option.Perspective.FIRST_PERSON:
+                            view==CosmeticRenderCheck.View.FRONT?net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT:net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+                    c.interactionManager.setGameMode(guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.GameMode.SPECTATOR:mode);
+                    c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,guard==CosmeticRenderCheck.Guard.HELMET?new ItemStack(Items.DIAMOND_HELMET):ItemStack.EMPTY);
+                    c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,guard==CosmeticRenderCheck.Guard.CHEST?new ItemStack(Items.DIAMOND_CHESTPLATE):
+                            guard==CosmeticRenderCheck.Guard.ELYTRA?new ItemStack(Items.ELYTRA):ItemStack.EMPTY);
+                    c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
+                    c.options.sneakKey.setPressed(guard==CosmeticRenderCheck.Guard.CROUCH);
+                    if(c.player.isSpectator()!=(guard==CosmeticRenderCheck.Guard.SPECTATOR))throw new AssertionError("Spectator fixture did not apply");
+                }
+                public void hold() {
+                    c.player.age=0;c.player.setVelocity(0,0,0);c.player.setYaw(180);
+                    c.player.setPitch(guard==CosmeticRenderCheck.Guard.LOOK?-20:0);
+                    c.player.setBodyYaw(guard==CosmeticRenderCheck.Guard.LOOK?140:180);c.player.setHeadYaw(180);
+                    c.player.setSneaking(guard==CosmeticRenderCheck.Guard.CROUCH);
+                    c.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.entity.EntityPose.CROUCHING:net.minecraft.entity.EntityPose.STANDING);
+                }
+                public void capture(String name,Runnable verify) { ScreenshotRecorder.takeScreenshot(c.getFramebuffer(),image->{try(image){image.writeTo(Path.of(name));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();}); }
+                public String engine() { return System.getProperty("velow.expected","1.21.11"); }
+                public void restore() {
+                    c.interactionManager.setGameMode(mode);
+                    c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,head);c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,chest);
+                    c.player.setInvisible(invisible);c.options.sneakKey.setPressed(sneak);c.player.setSneaking(sneak);
+                    c.player.setPose(net.minecraft.entity.EntityPose.STANDING);c.player.age=age;
+                    c.player.setYaw(yaw);c.player.setPitch(pitch);c.player.setBodyYaw(yaw);c.player.setHeadYaw(yaw);
+                    c.options.setPerspective(perspective);c.options.hudHidden=hidden;
+                    c.getWindow().setWindowedSize(captureWidth,captureHeight);
+                }
+            });
+        }
+        return cosmetics.tick();
+    }
+
     private boolean checkCrosshair(MinecraftClient c){
         if(crosshair==null){
             var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;float pitch=c.player.getPitch();

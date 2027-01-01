@@ -80,6 +80,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Install pinned PNG evidence reader
+        run: python3 -m pip install Pillow==11.3.0
       - uses: actions/download-artifact@v8
         with:
           name: universal
@@ -318,6 +320,8 @@ jobs:
             run/players-compact.png
             run/badges.png
             run/*-left.png
+            run/cosmetics-render-check.json
+            run/cosmetic-render-*.png
             run/world-check.txt
             run/scene.txt
             run/particle-benchmark.json
@@ -390,6 +394,8 @@ jobs:
             late/run/pair/guest/guest.*
             late/run/velow-frames/*.json
             late/run/jar.sha256
+            late/run/cosmetics-render-check.json
+            late/run/cosmetic-render-*.png
             late/run/world-check.txt
             late/run/scene.txt
             late/run/particle-benchmark.json
@@ -487,6 +493,8 @@ jobs:
             next/run/pair/guest/guest.*
             next/run/velow-frames/*.json
             next/run/jar.sha256
+            next/run/cosmetics-render-check.json
+            next/run/cosmetic-render-*.png
             next/run/world-check.txt
             next/run/scene.txt
             next/run/particle-benchmark.json
@@ -632,6 +640,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
+      - name: Install pinned PNG evidence reader
+        run: python3 -m pip install Pillow==11.3.0
       - uses: actions/download-artifact@v8
         with: {name: release-candidate, path: dist}
       - uses: actions/download-artifact@v8

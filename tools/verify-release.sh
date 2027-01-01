@@ -69,7 +69,7 @@ for mc in "$@"; do
     grep -Fq "$field" <<< "$engine" || { echo "$mc: missing $field" >&2; exit 1; }
   done
   contents=$(unzip -Z1 "$jar")
-  if grep -Eiq 'SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|HudCheck|Test.class|astralite|oneclient|fastclient|\.jar$|^assets/' <<< "$contents"; then
+  if grep -Eiq 'SmokeClient|IntegrationCheck|RenderScene|ScenePlayer|PeerCheck|MenuBenchmark|MenuMetrics|ParticleBenchmark|ZoomCheck|CrosshairCheck|HudCheck|CosmeticRenderCheck|Test.class|astralite|oneclient|fastclient|\.jar$|^assets/' <<< "$contents"; then
     echo "Unexpected files in $jar" >&2
     exit 1
   fi

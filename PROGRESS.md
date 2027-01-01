@@ -94,3 +94,14 @@ Setelah `028faf4`: menu utama terpusat tanpa Store, daftar mod Fabric, empat jub
 
 
 Checkpoint Actions source da22b638da3e31ce902d9209058aad1c96e00a21: development53168646705 dan production53168651918 gagal. Tiga build/unit-test engine 1.20.1/1.21.1/1.21.4 lulus; 1.21.11/26.3 gagal pada nama factory render material. Suite Python normal menjalankan124tes: satu assertion hitungan screenshot lama46 vs64 gagal; -O belum dijalankan. Perbaikan berikut mengganti nama factory pada dua renderer dan menghitung18capture wardrobe tambahan; belum ada launch/screenshot baru. Jangan menandai normal/-O atau lima launch lulus dari checkpoint ini.
+
+
+## 2 Januari 2027 — wardrobe lulus lima launch, model actual belum diverifikasi
+
+Source1b32a859be217a2be3dd53e93816328c63f1b10c: development53169047993 success, Python124tesnormal/-O dan lima build/unit-test lulus. Production53169054449: kelima game/peer jobs success, tetapi candidate gagal karena26.3boost-optimizer-720.png1920x1080bukannya1280x720. Diagnostik baseline1.21.4/26.3 gagal karena HudCheck baru menginisialisasi CosmeticCatalog yang tidak ada pada baseline d31. JAR runiniSHA256ff90e71cfb2f7a51c9c97d3bad063735b29820dea6842911f78585535eb26fbf; bukan rilis/gatepass.
+
+Screenshot menu wardrobe1.21.1cosmetics-heads-1080-gui3.png sudah ditampilkan langsung kepada pengguna, artifact18413462897, checksumPNGab366071a912926c75181d66e64de13789ef2ac3aeedbe2e32d26e6fa8ec406c. Ini menu asli, bukan bukti modelterpasang. Pengguna menegaskan: kirim preview **semua32cosmetics** ketika tersedia, bukan hanya beberapa cape.
+
+Revisi berikut menambahkan55capture pemain aktual perengine (32item, gabungan slot, dua pose, enam safeguard dan restoration), JSON dengan hashJAR/PNG/dimensi/pixel, validator yang menghitungulangROI, proteksi elytra asli, dan helper testtidakbolehbocorkeJARproduksi. NativeUI menunggu dua readback pada dimensi yangdiminta. Diagnostik baseline/current masuk langsung keduniaflat dan sceneABBA yang sama tanpa menjalankan UI fiturbaru; pengukuran/warmup/pinnedbaseline tetap. Normalproduction tetapmengujiseluruhUI. Semua perubahan baru ini **belum diuji** sampai Actions selesai.
+
+Lanjutkan: pantau CI headbaru, perbaiki compile/runtimefixture tanpa melonggarkan pixelnoise/dimensi, arsipkan55PNG+JSON dan galeri32item dari exactJAR, cek visual tiapitem. Archive saatini masih86UIcapture; perlu perluasan rendergallery. Wings masihpose statis; sinkronisasi peer/grup/lintasversi belum selesai. Androidblack screen tetapunresolved/perlu uji pembanding; optimasiHP/PCfisik belumterbukti. Goalreleasepenuh tetapaktif.

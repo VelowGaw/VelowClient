@@ -11,6 +11,7 @@ from universal import RELEASE_TARGETS, java_level
 from menu_evidence import compare
 from frame_evidence import monitor_sample
 from particle_evidence import measurement as particle_measurement
+from cosmetic_evidence import EVIDENCE as COSMETIC_EVIDENCE, PICTURES as COSMETIC_PICTURES, measurement as cosmetic_measurement
 
 READABILITY_PICTURES = {
     'modules': (1920, 1080), 'boost-optimizer': (1920, 1080),
@@ -146,6 +147,9 @@ def collect(root=Path('.')):
             raise ValueError(f'{mc}: missing crosshair UI/pixel/restoration checks')
         if 'Ambient particle density and close/combat safeguards passed' not in world:
             raise ValueError(f'{mc}: missing ambient particle safeguards')
+        if COSMETIC_EVIDENCE not in world:
+            raise ValueError(f'{mc}: missing actual player cosmetic render checks')
+        cosmetics = cosmetic_measurement(game, mc, digest)
         particles = particle_measurement(game, mc, props['mod_version'], digest)
         peers = (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
@@ -235,10 +239,10 @@ def collect(root=Path('.')):
             row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
             if key in allocations:
                 row.update(allocated_p95_bytes=sorted(allocations[key])[113], raw_bytes=allocations[key])
-        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes),
+        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
-                  'monitor_export': monitor_sample(game, mc, java)}
+                  'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics}
         if not legacy:
             engine['coverage'] = 'Two independent clients; STACKS, STACKS_REPEAT and BOOST via HUD callbacks; terrain pacing pending'
         report['engines'].append(engine)

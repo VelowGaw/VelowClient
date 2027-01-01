@@ -60,7 +60,7 @@ if (smoke) {
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false

@@ -121,6 +121,8 @@ class UniversalTest(unittest.TestCase):
                        'io/github/velowgaw/velow/ZoomCheck$Driver.class',
                        'io/github/velowgaw/velow/CrosshairCheck.class',
                        'io/github/velowgaw/velow/HudCheck.class',
+                       'io/github/velowgaw/velow/CosmeticRenderCheck.class',
+                       'io/github/velowgaw/velow/CosmeticRenderCheck$Driver.class',
                        'io/github/velowgaw/velow/modules/CosmeticSettingsTest.class',
                        'io/github/velowgaw/velow/CrosshairCheck$Driver.class',
                       'io/github/velowgaw/velow/PeerCheck$Guest.class'):
