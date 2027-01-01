@@ -1,6 +1,7 @@
 """Bake original local model textures and geometry-derived wardrobe icons. Run by GitHub Actions."""
 from pathlib import Path
 import re
+import math
 
 from capes import ART, png
 
@@ -35,12 +36,12 @@ MATERIALS = {
 
 
 def models(source=None):
-    """Read the same bounded box definitions consumed by the five in-game renderers."""
+    """Read bounds of the same solids consumed by the cached runtime mesh. Icons are small silhouettes."""
     source = GEOMETRY.read_text() if source is None else source
     result = {}
     for kind, name, body in re.findall(r'(define|wings)\(models,"([a-z_]+)",\s*(.*?)\);', source, re.S):
         boxes = []
-        for numbers in re.findall(r'b\(([-0-9, ]+)\)', body):
+        for numbers in re.findall(r'(?:b|e|cy|cx|cz|ry|rz|g|ear|hl|hr|f|bl|br)\(([-0-9, ]+)\)', body):
             x, y, z, width, height, depth = map(int, numbers.split(','))
             if kind == 'wings':
                 boxes.append((x+2, y+2, z+3, width, height, depth))
@@ -55,19 +56,30 @@ def models(source=None):
     return result
 
 
+TEXTURE_SIZE = 256
+
+
 def material(name):
-    palette = [bytes.fromhex(color + 'ff') for color in MATERIALS[name]]
-    index = tuple(MATERIALS).index(name)
+    """Opaque, continuous gradients: no random pixels, checkerboard noise or one-pixel highlights."""
+    base, light, shadow, detail = [tuple(bytes.fromhex(color)) for color in MATERIALS[name]]
+    metal = name in {'crown', 'halo', 'crossed_blades', 'jetpack', 'clockwork', 'mechanical'}
+    crystal = name in {'crystal', 'crystal_wings', 'dragon', 'phoenix'}
     pixels = {}
-    for y in range(64):
-        for x in range(64):
-            # Thin highlights follow cube edges; alternating motifs remain visible on narrow parts.
-            ink = 2 if x % 8 == 0 or y % 8 == 0 else 0
-            if (x + y + index) % 11 == 0:
-                ink = 1
-            if (x * (index % 3 + 1) - y + index) % 17 < 2:
-                ink = 3
-            pixels[x, y] = palette[ink]
+    horizontal = [math.exp(-((x/(TEXTURE_SIZE-1)-.30)/.32)**2) for x in range(TEXTURE_SIZE)]
+    for y in range(TEXTURE_SIZE):
+        v = y/(TEXTURE_SIZE-1)
+        fold = math.sin(v*math.pi*3)*(.025 if metal or crystal else .045)
+        stripe = .52+.12*math.sin(v*math.pi)
+        for x in range(TEXTURE_SIZE):
+            u = x/(TEXTURE_SIZE-1)
+            brightness = min(1, max(0, .17+.40*(1-v)+.25*horizontal[x]+fold))
+            if brightness < .5:
+                color = [shadow[c]+(base[c]-shadow[c])*brightness*2 for c in range(3)]
+            else:
+                color = [base[c]+(light[c]-base[c])*(brightness-.5)*2 for c in range(3)]
+            # A broad material accent remains smooth across adjacent texels at native resolution.
+            accent = math.exp(-((u-stripe)/(.09 if metal else .16))**2)*(.28 if crystal else .13)
+            pixels[x, y] = bytes(round(color[c]*(1-accent)+detail[c]*accent) for c in range(3))+b'\xff'
     return pixels
 
 
@@ -80,7 +92,7 @@ def model_icon(boxes, pixels):
     left = (16 - (max_x-min_x)*scale) / 2
     top = (16 - (max_y-min_y)*scale) / 2
     icon = {}
-    # The back/front orthographic footprint comes directly from actual cuboids, without a stock icon.
+    # The tiny atlas cell uses the bounded front/back footprint; the wardrobe mannequin renders the full mesh.
     for x, y, z, width, height, depth in sorted(boxes, key=lambda b: b[2]):
         for py in range(16):
             my = min_y + (py+.5-top) / scale
@@ -89,7 +101,8 @@ def model_icon(boxes, pixels):
             for px in range(16):
                 mx = min_x + (px+.5-left) / scale
                 if x <= mx < x+width:
-                    u, v = int(mx-x+depth) % 64, int(my-y+depth) % 64
+                    u = min(TEXTURE_SIZE-1, int((mx-x)/width*(TEXTURE_SIZE-1)))
+                    v = min(TEXTURE_SIZE-1, int((my-y)/height*(TEXTURE_SIZE-1)))
                     icon[px, py] = pixels[u, v]
     return icon
 
@@ -106,7 +119,7 @@ def assets():
     baked_models = models()
     for index, name in enumerate(MATERIALS, start=len(ART)):
         pixels = material(name)
-        output[name + '.png'] = png(64, 64, pixels)
+        output[name + '.png'] = png(TEXTURE_SIZE, TEXTURE_SIZE, pixels)
         for (x, y), pixel in model_icon(baked_models[name], pixels).items():
             atlas[index*16+x, y] = pixel
     output['preview.png'] = png(512, 16, atlas)

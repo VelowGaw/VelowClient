@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Preserve long diagnostic samples while the next source revision queues.
+  cancel-in-progress: false
 
 jobs:
   port12111:
@@ -323,6 +324,7 @@ jobs:
             run/cosmetics-render-check.json
             run/cosmetic-render-*.png
             run/cosmetic-animation-*.png
+            run/cosmetics-animation-cost.json
             run/world-check.txt
             run/scene.txt
             run/particle-benchmark.json
@@ -398,6 +400,7 @@ jobs:
             late/run/cosmetics-render-check.json
             late/run/cosmetic-render-*.png
             late/run/cosmetic-animation-*.png
+            late/run/cosmetics-animation-cost.json
             late/run/world-check.txt
             late/run/scene.txt
             late/run/particle-benchmark.json
@@ -498,6 +501,7 @@ jobs:
             next/run/cosmetics-render-check.json
             next/run/cosmetic-render-*.png
             next/run/cosmetic-animation-*.png
+            next/run/cosmetics-animation-cost.json
             next/run/world-check.txt
             next/run/scene.txt
             next/run/particle-benchmark.json
@@ -654,3 +658,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VELOW_CANDIDATE_ARTIFACT_ID: ${{ needs.candidate.outputs.artifact_id }}
         run: python3 tools/archive_ui_evidence.py
+

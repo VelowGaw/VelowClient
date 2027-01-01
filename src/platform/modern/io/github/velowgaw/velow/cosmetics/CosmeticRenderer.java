@@ -10,11 +10,7 @@ import io.github.velowgaw.velow.modules.CosmeticPreviewState;
 import io.github.velowgaw.velow.modules.CosmeticPlayers;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -88,28 +84,7 @@ public final class CosmeticRenderer {
         return Map.copyOf(result);
     }
 
-    private static ModelPart bake(Item item) {
-        var data=new ModelData();
-        var builders=new java.util.EnumMap<CosmeticGeometry.Part,ModelPartBuilder>(CosmeticGeometry.Part.class);
-        for(var part:CosmeticGeometry.Part.values())builders.put(part,ModelPartBuilder.create());
-        float movingY=CosmeticGeometry.movingY(item.id()),movingZ=CosmeticGeometry.movingZ(item.id());
-        float tipY=CosmeticGeometry.movingTipY(item.id());
-        for(var box:item.boxes()) {
-            float y=box.y(),z=box.z();
-            if(box.part()==CosmeticGeometry.Part.MOVING){y-=movingY;z-=movingZ;}
-            if(box.part()==CosmeticGeometry.Part.MOVING_TIP){y-=movingY+tipY;z-=movingZ;}
-            builders.get(box.part()).uv(box.textureU(),box.textureV()).cuboid(box.x(),y,z,box.width(),box.height(),box.depth());
-        }
-        var root=data.getRoot();
-        root.addChild("fixed",builders.get(CosmeticGeometry.Part.FIXED),ModelTransform.NONE);
-        var left=root.addChild("left_wing",builders.get(CosmeticGeometry.Part.LEFT_WING),ModelTransform.of(2,2,3,0,-.22f,0));
-        var right=root.addChild("right_wing",builders.get(CosmeticGeometry.Part.RIGHT_WING),ModelTransform.of(-2,2,3,0,.22f,0));
-        left.addChild("left_tip",builders.get(CosmeticGeometry.Part.LEFT_TIP),ModelTransform.of(6,0,0,0,0,0));
-        right.addChild("right_tip",builders.get(CosmeticGeometry.Part.RIGHT_TIP),ModelTransform.of(-6,0,0,0,0,0));
-        var moving=root.addChild("moving",builders.get(CosmeticGeometry.Part.MOVING),ModelTransform.of(0,movingY,movingZ,0,0,0));
-        moving.addChild("moving_tip",builders.get(CosmeticGeometry.Part.MOVING_TIP),ModelTransform.of(0,tipY,0,0,0,0));
-        return TexturedModelData.of(data,64,64).createModel();
-    }
+    private static ModelPart bake(Item item) { return CosmeticMeshPart.bake(item); }
     /** Cached references and scratch pose are used only while this model executes its draw. */
     private static final class Rig {
         final ModelPart root,left,right,leftTip,rightTip,moving,movingTip;

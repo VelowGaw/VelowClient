@@ -258,27 +258,42 @@ public final class SmokeClient implements ClientModInitializer {
             });
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
-                private java.util.concurrent.CompletableFuture<Void> restoration;
+                private java.util.concurrent.CompletableFuture<Void> restoration,modeChange;
+                private net.minecraft.world.GameMode requestedMode=mode;
                 private long waitingSince=System.nanoTime();
                 public boolean ready() {
-                    var task=restoration==null?placement:restoration;
+                    var task=restoration!=null?restoration:modeChange!=null?modeChange:placement;
                     if(!task.isDone()) {
                         if(System.nanoTime()-waitingSince>30_000_000_000L)throw new AssertionError("Cosmetic server fixture timed out");
                         return false;
                     }
-                    task.join();return true;
+                    task.join();
+                    // A server task may complete before its game-mode packets reach the real player.
+                    if(c.interactionManager.getCurrentGameMode()!=requestedMode || c.player.isSpectator()!=(requestedMode==net.minecraft.world.GameMode.SPECTATOR)) {
+                        if(System.nanoTime()-waitingSince>30_000_000_000L)throw new AssertionError("Cosmetic game-mode acknowledgement timed out: "+requestedMode);
+                        return false;
+                    }
+                    return true;
                 }
                 public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
                     guard=next;c.setScreen(null);c.options.hudHidden=true;
                     c.options.setPerspective(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.option.Perspective.FIRST_PERSON:
                             view==CosmeticRenderCheck.View.FRONT?net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT:net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
-                    c.interactionManager.setGameMode(guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.GameMode.SPECTATOR:mode);
+                    var targetMode=guard==CosmeticRenderCheck.Guard.SPECTATOR?net.minecraft.world.GameMode.SPECTATOR:mode;
+                    if(requestedMode!=targetMode) {
+                        requestedMode=targetMode;waitingSince=System.nanoTime();
+                        final var nextMode=targetMode;
+                        modeChange=server.submit(()->{
+                            var p=server.getPlayerManager().getPlayer(playerId);
+                            if(p==null)throw new AssertionError("Cosmetic game-mode server player missing");
+                            p.changeGameMode(nextMode);
+                        });
+                    }
                     c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,guard==CosmeticRenderCheck.Guard.HELMET?new ItemStack(Items.DIAMOND_HELMET):ItemStack.EMPTY);
                     c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,guard==CosmeticRenderCheck.Guard.CHEST?new ItemStack(Items.DIAMOND_CHESTPLATE):
                             guard==CosmeticRenderCheck.Guard.ELYTRA?new ItemStack(Items.ELYTRA):ItemStack.EMPTY);
                     c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     c.options.sneakKey.setPressed(guard==CosmeticRenderCheck.Guard.CROUCH);
-                    if(c.player.isSpectator()!=(guard==CosmeticRenderCheck.Guard.SPECTATOR))throw new AssertionError("Spectator fixture did not apply");
                 }
                 public void hold() {
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180;
@@ -296,15 +311,15 @@ public final class SmokeClient implements ClientModInitializer {
                 public void capture(String name,Runnable verify) { ScreenshotRecorder.takeScreenshot(c.getFramebuffer(),image->{try(image){image.writeTo(Path.of(name));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();}); }
                 public String engine() { return System.getProperty("velow.expected","1.21.11"); }
                 public void restore() {
-                    var saved=placement.join();waitingSince=System.nanoTime();
+                    var saved=placement.join();requestedMode=mode;waitingSince=System.nanoTime();
                     restoration=server.submit(()->{
                         var p=server.getPlayerManager().getPlayer(playerId);
                         if(p==null)throw new AssertionError("Cosmetic fixture server player lost during restoration");
+                        p.changeGameMode(mode);
                         p.setNoGravity(saved.noGravity());p.getAbilities().allowFlying=saved.allowFlying();p.getAbilities().flying=saved.flying();
                         p.requestTeleport(saved.position().x,saved.position().y,saved.position().z);
                         p.setYaw(saved.yaw());p.setPitch(saved.pitch());p.setVelocity(saved.velocity());
                     });
-                    c.interactionManager.setGameMode(mode);
                     c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,head);c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,chest);
                     c.player.setInvisible(invisible);c.options.sneakKey.setPressed(sneak);c.player.setSneaking(sneak);
                     c.player.setPose(pose);c.player.age=age;c.player.setNoGravity(noGravity);

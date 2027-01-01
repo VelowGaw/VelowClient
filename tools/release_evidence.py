@@ -11,6 +11,7 @@ from universal import RELEASE_TARGETS, java_level
 from menu_evidence import compare
 from frame_evidence import monitor_sample
 from particle_evidence import measurement as particle_measurement
+from cosmetic_animation_cost import measurement as cosmetic_cost_measurement
 from cosmetic_evidence import (EVIDENCE as COSMETIC_EVIDENCE, PICTURES as COSMETIC_PICTURES,
                                ANIMATION_PICTURES as COSMETIC_ANIMATION_PICTURES, measurement as cosmetic_measurement)
 
@@ -151,6 +152,7 @@ def collect(root=Path('.')):
         if COSMETIC_EVIDENCE not in world:
             raise ValueError(f'{mc}: missing actual player cosmetic render checks')
         cosmetics = cosmetic_measurement(game, mc, digest)
+        cosmetic_cost = cosmetic_cost_measurement(game, mc, digest)
         particles = particle_measurement(game, mc, props['mod_version'], digest)
         peers = (
                 ('pair/host.txt', 'host saw VelowGuest in TAB and nametag without relay'),
@@ -243,7 +245,8 @@ def collect(root=Path('.')):
         engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
-                  'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics}
+                  'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics,
+                  'cosmetic_animation_policy_cost': cosmetic_cost}
         if not legacy:
             engine['coverage'] = 'Two independent clients; STACKS, STACKS_REPEAT and BOOST via HUD callbacks; terrain pacing pending'
         report['engines'].append(engine)

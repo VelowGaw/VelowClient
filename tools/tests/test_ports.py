@@ -63,16 +63,17 @@ class PortsTest(unittest.TestCase):
             self.assertNotIn('client/network/PlayerLikeEntity', source)
 
     def test_late_adapter_removes_only_its_own_obsolete_generated_overrides(self):
-        with tempfile.TemporaryDirectory() as output:
-            old = Path(output) / 'io/github/velowgaw/velow/mixin/PlayerPartsAccess.java'
-            old.parent.mkdir(parents=True)
-            old.write_text('// Generated from shared sources; edit the source or adapter.\nold output')
-            subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], check=True)
-            self.assertFalse(old.exists())
-            old.write_text('// user-owned file')
-            result = subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], capture_output=True)
-            self.assertNotEqual(0, result.returncode)
-            self.assertEqual('// user-owned file', old.read_text())
+        for relative in ('mixin/PlayerPartsAccess.java', 'cosmetics/CosmeticMeshPart.java'):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as output:
+                old = Path(output) / ('io/github/velowgaw/velow/' + relative)
+                old.parent.mkdir(parents=True)
+                old.write_text('// Generated from shared sources; edit the source or adapter.\nold output')
+                subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], check=True)
+                self.assertFalse(old.exists())
+                old.write_text('// user-owned file')
+                result = subprocess.run([sys.executable, str(ROOT / 'tools/port-12111.py'), output], capture_output=True)
+                self.assertNotEqual(0, result.returncode)
+                self.assertEqual('// user-owned file', old.read_text())
 
     def test_late_adapter_is_repeatable_without_rewriting_unrelated_files(self):
         with tempfile.TemporaryDirectory() as output:

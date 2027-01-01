@@ -16,6 +16,8 @@ from cosmetic_evidence import (CATALOG as RENDER_CATALOG, DIMENSIONS as RENDER_D
                                ANIMATION_PICTURES as ANIMATION_FRAMES,
                                ANIMATION_IDS, PHASE_SECONDS, REDUCED_PHASE_SECONDS)
 
+from cosmetic_animation_cost import measurement as cosmetic_cost_measurement
+
 REPOSITORY = 'VelowGaw/VelowClient'
 BRANCH = 'feat/velowclient-2.0'
 VERSIONS = ('1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3')
@@ -228,6 +230,38 @@ def animation_gallery(verified):
     return lines
 
 
+
+def policy_cost_gallery(verified):
+    """Report policy batches with original data links; no draw/GPU/FPS inference."""
+    lines = ['### Biaya kebijakan pose / Pose-policy cost', '',
+             'Pengukuran ini hanya loop kebijakan pose dengan objek Pose yang dicache. '
+             'Baseline dan disabled menjalankan jalur loop/checksum yang sama; disabled bukan '
+             'pengukuran total biaya cosmetics ketika dimatikan. Full dan reduced menambahkan '
+             'pemanggilan kebijakan pose. Seluruh hasil, termasuk regresi, dipertahankan.', '',
+             'Render-thread policy microbenchmark only: four rounds with alternating ABBA/BAAB, '
+             '8 raw samples per phase, 128 logical frames × 13 profiles × 3 locomotion cases per sample. '
+             'The table shows p95 per batch, not per rendered frame, paired overhead or FPS. '
+             'Baseline and disabled intentionally use identical loop/checksum paths. '
+             'Timer and counter-read overhead is retained. Unsupported counters are shown as unavailable.', '',
+             '**Excludes geometry transforms, draw submission, GPU time, FPS and physical-device performance.** '
+             'This benchmark does not establish animation smoothness, renderer optimization or an Android blackscreen fix.', '',
+             '| Minecraft | Mode | Raw samples | Elapsed p95 (µs/batch) | Thread CPU p95 (µs/batch) | Allocation p95 (bytes/batch) | Original JSON |',
+             '| --- | --- | --- | --- | --- | --- | --- |']
+    for entry in verified['cosmetic_animation_policy_cost']:
+        target = Path(entry['archive_path']).name
+        for mode in ('baseline', 'disabled', 'full', 'reduced'):
+            metrics = entry['summary'][mode]
+            elapsed = f'{metrics["elapsed_ns"]["p95"] / 1000:.3f}'
+            cpu = 'unavailable' if metrics['cpu_ns'] is None else f'{metrics["cpu_ns"]["p95"] / 1000:.3f}'
+            allocated = 'unavailable' if metrics['allocated_bytes'] is None else str(metrics['allocated_bytes']['p95'])
+            lines.append(f'| {entry["minecraft"]} | {mode} | {metrics["samples"]} | '
+                         f'{elapsed} | {cpu} | {allocated} | [raw JSON]({target}) |')
+    lines += ['', 'Every linked JSON is copied unchanged from the same run and exact production JAR. '
+              'Engine, Java/runtime, render-thread provenance, workload, raw sample order and escaped '
+              'checksums are revalidated before archival; verification.json records each file hash.', '']
+    return lines
+
+
 def gallery(readme, verified):
     """Replace only a marked generated section; preserve the historical baseline."""
     if readme.count(START) != readme.count(END) or readme.count(START) > 1:
@@ -255,7 +289,7 @@ def gallery(readme, verified):
     for name, (width, height) in EXTRA_PICTURES.items():
         target = name.replace('/', '-')
         lines.append(f'| {name} | {width}×{height} | [PNG asli]({REPRESENTATIVE}-{target}.png) |')
-    lines += [''] + render_gallery(verified) + animation_gallery(verified) + wardrobe_gallery()
+    lines += [''] + render_gallery(verified) + animation_gallery(verified) + policy_cost_gallery(verified) + wardrobe_gallery()
     lines += ['![Home produksi asli 1.21.4](1.21.4-home.png)', '',
               '![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)', '',
               '![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)', '',
@@ -320,6 +354,27 @@ def prepare_archive(root, info):
         raise ValueError('Incomplete five-engine candidate evidence')
     files = {f'{ARCHIVE}/release-evidence.json': raw_report,
              f'{ARCHIVE}/jar.sha256': checksum}
+    policy_costs = []
+    for mc in VERSIONS:
+        cost_game = root / 'evidence' / f'game-{mc}'
+        cost_path = cost_game / 'cosmetics-animation-cost.json'
+        try:
+            raw_cost = cost_path.read_bytes()
+        except OSError as failure:
+            raise ValueError(mc+': missing cosmetic pose-policy cost report') from failure
+        cost = cosmetic_cost_measurement(cost_game, mc, digest)
+        if cost_path.read_bytes() != raw_cost:
+            raise ValueError('Cosmetic pose-policy cost report changed during validation: '+mc)
+        engine = next(row for row in engines if row['minecraft'] == mc)
+        if engine.get('cosmetic_animation_policy_cost') != cost:
+            raise ValueError('Archived cosmetic policy cost differs from candidate evidence: '+mc)
+        target = f'{ARCHIVE}/{mc}-cosmetics-animation-cost.json'
+        files[target] = raw_cost
+        policy_costs.append(dict(minecraft=mc, java=cost['raw']['java'],
+                                 source_artifact=f'game-{mc}', source_path=cost_path.name,
+                                 archive_path=target, source_jar_sha256=digest,
+                                 sha256=hashlib.sha256(raw_cost).hexdigest(), bytes=len(raw_cost),
+                                 summary=cost['summary'], scope=cost['scope']))
     game = root / 'evidence' / f'game-{REPRESENTATIVE}'
     render_path = game / 'cosmetics-render-check.json'
     try:
@@ -368,12 +423,16 @@ def prepare_archive(root, info):
                     engines=[{key: row[key] for key in ('minecraft', 'java', 'unit_tests',
                               'screenshots', 'peer_clients', 'terrain_verified')} for row in engines],
                     images=pictures, cosmetic_render=render_report,
+                    cosmetic_animation_policy_cost=policy_costs,
                     scope='Exact-JAR production gate and original PNG provenance only; '
                           'font sharpness has not been visually reviewed. Wardrobe captures are detached 3D menu previews; '
                           'all 32 actual local-player models, 55 original frames, 76 animation phase snapshots and '
                           'the raw render JSON were validated against the exact production JAR with recomputed '
                           'pixels and hashes. Temporal snapshots establish visible motion and stable reduced-motion '
-                          'poses, not continuous smoothness or measured overhead. '
+                          'poses, not continuous smoothness or measured rendering overhead. '
+                          'Five unchanged pose-policy cost JSONs include raw ABBA/BAAB render-thread '
+                          'CPU/allocation samples; baseline and disabled have identical bookkeeping paths. '
+                          'Policy batches exclude geometry transforms, draws, GPU time and FPS. '
                           'Peer/group/cross-version cosmetic synchronization is unfinished. '
                           'The generated documentation commit is not the tested source commit. Android/MobileGlues '
                           'compatibility, physical GPUs and physical-device FPS gains remain unverified.')

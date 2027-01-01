@@ -165,6 +165,7 @@ public final class CosmeticRenderCheck {
             driver.scene(scenario.view,scenario.guard);
             configured=true;
         }
+        if(!driver.ready())return false;
         driver.hold();
         if(!capturing && ++settled>=20) {
             capturing=true;
@@ -198,6 +199,7 @@ public final class CosmeticRenderCheck {
             driver.scene(scenario.view,Guard.NORMAL);
             configured=true;
         }
+        if(!driver.ready())return false;
         driver.hold();
         if(!capturing && ++settled>=20) {
             capturing=true;
@@ -291,6 +293,7 @@ public final class CosmeticRenderCheck {
         return changed;
     }
     private void writeEvidence() {
+        writeAnimationCost();
         long rendered=records.stream().filter(record->record.get("name").toString().startsWith("item-")).count();
         if(rendered!=32)throw new AssertionError("Incomplete actual cosmetic catalog evidence: "+rendered);
         var report=new LinkedHashMap<String,Object>();
@@ -309,6 +312,102 @@ public final class CosmeticRenderCheck {
         try { Files.writeString(Path.of("cosmetics-render-check.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report)+System.lineSeparator()); }
         catch(IOException failure) { throw new UncheckedIOException(failure); }
     }
+
+    private static final int COST_ROUNDS=4,COST_SAMPLES=8,COST_WARMUP=4,COST_FRAMES=128;
+    private static final String COST_SCOPE="Cached cosmetic pose-policy batches on the render thread; excludes geometry transforms, draw submission, GPU time, FPS and physical-device performance";
+    private static volatile double policySink;
+    private static final io.github.velowgaw.velow.modules.CosmeticAnimation.Profile[] COST_PROFILES=
+            io.github.velowgaw.velow.modules.CosmeticAnimation.Profile.values();
+    private static final String[] COST_MODES={"baseline","disabled","full","reduced"};
+    private static final float[] COST_MOVEMENT={0,.65f,1};
+    private static final String[] COST_EXCLUDES={"geometry transforms","draw submission","GPU time","FPS","physical-device performance"};
+
+    /** Isolated policy microbenchmark: raw unfavorable results are retained, never treated as frame times. */
+    private void writeAnimationCost() {
+        if(!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread())
+            throw new AssertionError("Cosmetic policy benchmark must run on the render thread");
+        var bean=java.lang.management.ManagementFactory.getThreadMXBean();
+        boolean cpu=bean.isCurrentThreadCpuTimeSupported();
+        if(cpu&&!bean.isThreadCpuTimeEnabled()) {
+            try { bean.setThreadCpuTimeEnabled(true); }
+            catch(UnsupportedOperationException|SecurityException unsupported) { cpu=false; }
+        }
+        cpu=cpu&&bean.isThreadCpuTimeEnabled();
+        com.sun.management.ThreadMXBean allocations=bean instanceof com.sun.management.ThreadMXBean b
+                &&b.isThreadAllocatedMemorySupported()?b:null;
+        if(allocations!=null&&!allocations.isThreadAllocatedMemoryEnabled()) {
+            try { allocations.setThreadAllocatedMemoryEnabled(true); }
+            catch(UnsupportedOperationException|SecurityException unsupported) { allocations=null; }
+        }
+        if(allocations!=null&&!allocations.isThreadAllocatedMemoryEnabled())allocations=null;
+        long thread=Thread.currentThread().getId();
+        if(cpu&&bean.getCurrentThreadCpuTime()<0)cpu=false;
+        if(allocations!=null&&allocations.getThreadAllocatedBytes(thread)<0)allocations=null;
+        var poses=new io.github.velowgaw.velow.modules.CosmeticAnimation.Pose[COST_PROFILES.length];
+        for(int i=0;i<poses.length;i++) {
+            poses[i]=new io.github.velowgaw.velow.modules.CosmeticAnimation.Pose();poses[i].reset();
+        }
+        var samples=new ArrayList<Map<String,Object>>();
+        for(int round=0;round<COST_ROUNDS;round++)for(int comparison=0;comparison<3;comparison++) {
+            int compared=1+(comparison+round)%3;
+            for(int phase=0;phase<4;phase++) {
+                boolean middle=phase==1||phase==2;
+                int mode=(middle==(round%2==0))?compared:0;
+                for(int warmup=0;warmup<COST_WARMUP;warmup++)policySink=costBatch(mode,poses);
+                for(int sample=0;sample<COST_SAMPLES;sample++) {
+                    long beforeBytes=allocations==null?0:allocations.getThreadAllocatedBytes(thread);
+                    long beforeCpu=cpu?bean.getCurrentThreadCpuTime():0;
+                    long start=System.nanoTime();
+                    double checksum=costBatch(mode,poses);
+                    long elapsed=System.nanoTime()-start;
+                    long usedCpu=cpu?bean.getCurrentThreadCpuTime()-beforeCpu:0;
+                    long usedBytes=allocations==null?0:allocations.getThreadAllocatedBytes(thread)-beforeBytes;
+                    policySink=checksum;
+                    if(!Double.isFinite(checksum)||elapsed<=0||usedCpu<0||usedBytes<0)
+                        throw new AssertionError("Invalid cosmetic policy benchmark counter");
+                    var row=new LinkedHashMap<String,Object>();
+                    row.put("round",round);row.put("comparison",COST_MODES[compared]);
+                    row.put("phase",phase);row.put("mode",COST_MODES[mode]);row.put("sample",sample);
+                    row.put("elapsed_ns",elapsed);row.put("cpu_ns",cpu?Long.valueOf(usedCpu):null);
+                    row.put("allocated_bytes",allocations==null?null:Long.valueOf(usedBytes));
+                    row.put("checksum",checksum);samples.add(row);
+                }
+            }
+        }
+        var report=new LinkedHashMap<String,Object>();
+        report.put("schema",1);report.put("engine",driver.engine());report.put("sourceJarSha256",sourceJarSha256);
+        report.put("java",Runtime.version().feature());report.put("javaRuntimeVersion",System.getProperty("java.runtime.version"));
+        report.put("vmName",System.getProperty("java.vm.name"));report.put("scope",COST_SCOPE);report.put("excludes",COST_EXCLUDES);
+        report.put("thread",Map.of("id",thread,"name",Thread.currentThread().getName(),"renderThread",true));
+        report.put("rounds",COST_ROUNDS);report.put("samplesPerPhase",COST_SAMPLES);report.put("warmupPerPhase",COST_WARMUP);
+        report.put("logicalFramesPerSample",COST_FRAMES);report.put("policyVisitsPerSample",COST_FRAMES*COST_PROFILES.length*3);
+        report.put("profiles",java.util.Arrays.stream(COST_PROFILES).map(Enum::name).toList());
+        report.put("locomotionCases",List.of(Map.of("movement",0,"flying",false),Map.of("movement",.65,"flying",false),Map.of("movement",1,"flying",true)));
+        report.put("capabilities",Map.of("threadCpuTime",cpu,"threadAllocatedBytes",allocations!=null));
+        report.put("samples",samples);
+        try { Files.writeString(Path.of("cosmetics-animation-cost.json"),new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(report)+System.lineSeparator()); }
+        catch(IOException failure) { throw new UncheckedIOException(failure); }
+    }
+    /** Cached poses and all allocation bookkeeping are outside this timed loop. */
+    private static double costBatch(int mode,io.github.velowgaw.velow.modules.CosmeticAnimation.Pose[] poses) {
+        double checksum=0;
+        for(int frame=0;frame<COST_FRAMES;frame++) {
+            double seconds=frame/60.0;
+            for(int profile=0;profile<COST_PROFILES.length;profile++)for(int motion=0;motion<3;motion++) {
+                checksum+=seconds+profile*.007+COST_MOVEMENT[motion];
+                if(mode==2||mode==3) {
+                    var pose=poses[profile];
+                    io.github.velowgaw.velow.modules.CosmeticAnimation.sample(COST_PROFILES[profile],seconds,
+                            COST_MOVEMENT[motion],motion==2,mode==3,pose);
+                    checksum+=pose.rootY+pose.rootPitch+pose.rootYaw+pose.rootRoll
+                            +pose.wingPitch+pose.wingYaw+pose.wingRoll+pose.tipPitch+pose.tipYaw+pose.tipRoll
+                            +pose.movingPitch+pose.movingYaw+pose.movingRoll+pose.movingScaleY+pose.movingTipPitch+pose.movingTipRoll;
+                }
+            }
+        }
+        return checksum;
+    }
+
     /** Reflective fixture control stays in the isolated test mod, outside the public JAR. */
     private static double animationTime(double seconds) {
         try {

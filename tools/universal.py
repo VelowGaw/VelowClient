@@ -30,7 +30,11 @@ def cosmetic_classes(mc):
                'modules/CosmeticSettings', 'modules/CosmeticPlayers', 'modules/CosmeticPreviewState',
                'modules/CosmeticAnimation', 'modules/CosmeticAnimation$Profile', 'modules/CosmeticAnimation$Pose',
                'ui/WardrobePreview', 'modules/CosmeticGeometry', 'modules/CosmeticGeometry$Box',
-               'modules/CosmeticGeometry$Part', 'cosmetics/CosmeticRenderer',
+               'modules/CosmeticGeometry$Part', 'modules/CosmeticGeometry$Shape',
+               'modules/CosmeticMesh', 'modules/CosmeticMesh$Vertex', 'modules/CosmeticMesh$Surface',
+               'cosmetics/CosmeticMeshPart', 'cosmetics/CosmeticMeshPart$MeshCuboid',
+               'cosmetics/CosmeticMeshPart$Section', 'cosmetics/CosmeticMeshPart$Bounds',
+               'cosmetics/CosmeticRenderer',
                'cosmetics/CosmeticRenderer$Baked', 'cosmetics/CosmeticRenderer$Layer')
     if mc in ('1.21.11', '26.3'):
         classes += ('cosmetics/CosmeticRenderer$CosmeticModel',)

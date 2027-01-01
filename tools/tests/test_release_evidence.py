@@ -12,6 +12,7 @@ from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, 
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 import cosmetic_evidence
+from test_cosmetic_animation_cost import write_fixture as write_cosmetic_cost_fixture
 from test_cosmetic_evidence import write_fixture as write_cosmetic_fixture, fixture_png
 
 
@@ -40,6 +41,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
             game = self.game(mc)
             (game / 'pair/guest').mkdir(parents=True)
             (game / 'jar.sha256').write_text(checksum)
+            write_cosmetic_cost_fixture(game, mc, digest)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
             (game / 'velow-frames').mkdir()
             frame_export = dict(schema=1, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
@@ -525,6 +527,31 @@ class ReleaseEvidenceTest(unittest.TestCase):
         data['menu']['allocated_bytes'] = data['blank']['allocated_bytes'] = None
         file.write_text(json.dumps(data))
         collect(self.root)
+
+
+    def test_cosmetic_policy_cost_gate_requires_real_raw_data_and_exact_jar(self):
+        report = collect(self.root)
+        for engine in report['engines']:
+            cost = engine['cosmetic_animation_policy_cost']
+            self.assertEqual(384, len(cost['raw']['samples']))
+            self.assertIn('excludes geometry transforms', cost['scope'])
+            self.assertEqual(400, cost['summary']['full']['elapsed_ns']['p95'])
+        path = self.game() / 'cosmetics-animation-cost.json'
+        clean = path.read_text()
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'missing raw pose-policy'):
+            collect(self.root)
+        data = json.loads(clean)
+        data['sourceJarSha256'] = 'a' * 64
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'cosmetic animation cost'):
+            collect(self.root)
+        path.write_text(clean)
+        data = json.loads(clean)
+        data['samples'][-1]['elapsed_ns'] = 0
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'cosmetic animation cost'):
+            collect(self.root)
 
 
 if __name__ == '__main__':

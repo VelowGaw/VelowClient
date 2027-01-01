@@ -49,16 +49,29 @@ class CosmeticsTest(unittest.TestCase):
                                        for wanted in ('CAPE', 'HEAD', 'BACK', 'WINGS')])
         self.assertEqual(('velocity', 'aurora', 'ember', 'lunar'), tuple(capes.ART)[:4])
 
-    def test_all_twenty_two_model_textures_are_distinct_opaque_and_cube_uv_sized(self):
+    def test_all_twenty_two_model_textures_are_distinct_opaque_and_mesh_sized(self):
         generated = cosmetics.assets()
         self.assertEqual({name+'.png' for name in cosmetics.MATERIALS} | {'preview.png'}, set(generated))
         hashes = set()
         for name in cosmetics.MATERIALS:
             width, height, pixels = rgba(generated[name+'.png'])
-            self.assertEqual((64, 64), (width, height), name)
+            self.assertEqual((256, 256), (width, height), name)
             self.assertEqual({255}, set(pixels[3::4]), name)
             self.assertNotIn(hashlib.sha256(pixels).digest(), hashes, name)
             hashes.add(hashlib.sha256(pixels).digest())
+
+    def test_material_gradients_have_many_colors_without_single_pixel_noise(self):
+        for name, data in cosmetics.assets().items():
+            if name == 'preview.png':
+                continue
+            width, height, pixels = rgba(data)
+            colors = {pixels[i:i+3] for i in range(0, len(pixels), 4)}
+            self.assertGreater(len(colors), 256, name)
+            for y in range(height):
+                for x in range(width):
+                    current = (y*width+x)*4
+                    for other in ((current+4,) if x+1 < width else ()) + ((current+width*4,) if y+1 < height else ()):
+                        self.assertLessEqual(max(abs(pixels[current+c]-pixels[other+c]) for c in range(3)), 5, name)
 
     def test_all_thirty_two_atlas_cells_are_nonempty_distinct_and_inside_the_atlas(self):
         width, height, pixels = rgba(cosmetics.assets()['preview.png'])
