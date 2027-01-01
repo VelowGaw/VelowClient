@@ -1,3 +1,7 @@
+<!-- VELOW_PRODUCTION_CHECKPOINT:START -->
+**Checkpoint produksi terbaru:** source d31baaff20530f9cb7671a3ae82572e4bbd3fcba; merge diuji 6d78e15c09b1c253291ac1442e11353f32f02489; [run 53138360936](https://github.com/VelowGaw/VelowClient/actions/runs/53138360936). Gate JAR produksi, 700 eksekusi Java dan 242 capture wajib lulus. Dua klien per engine; 20 PNG asli 1080p/720p di docs/2.0/jakarta/. Ketajaman font belum dinilai visual; rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip bukan source kode yang diuji.
+<!-- VELOW_PRODUCTION_CHECKPOINT:END -->
+
 # VelowClient 2.0 — lanjut dari sini
 
 Branch `feat/velowclient-2.0` · [PR #3](https://github.com/VelowGaw/VelowClient/pull/3) · 1 Januari 2027 · **belum dirilis**

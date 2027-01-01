@@ -9,7 +9,7 @@
 - Tombol utama selebar 260 unit menu pada ruang yang cukup, mengecil pada layar sempit; jendela Slate memakai #0D1017 dengan opasitas 88%. Adapter 1.21.11/26.3 diperbarui bersama font dan atlas.
 - Preferensi lama, opt-in modul dan delapan tema dipertahankan. Pengemasan mengecualikan font historis yang tidak dipakai.
 
-**Status revisi ini: menunggu CI untuk commit baru.** Hasil baseline berikut tidak memvalidasi kode UI baru. Screenshot produksi baru memakai PNG asli 1920×1080 dan 1280×720 untuk kedua halaman pada lima engine. Setelah gate lulus, Actions mengarsipkannya bersama checksum dan bukti mentah ke folder ini; belum berarti font sudah ditinjau secara visual.
+**Status revisi ini: gate produksi lulus; pemeriksaan visual font menunggu.** Hasil baseline berikut tidak memvalidasi kode UI baru. Screenshot produksi baru memakai PNG asli 1920×1080 dan 1280×720 untuk kedua halaman pada lima engine. Setelah gate lulus, Actions mengarsipkannya bersama checksum dan bukti mentah ke folder ini; belum berarti font sudah ditinjau secara visual.
 
 Blur 12 px lintas engine belum diterapkan. Koleksi 32 kosmetik, grup/lintas versi dan pengukuran fisik tetap terbuka; perubahan tampilan bukan klaim peningkatan FPS.
 
@@ -17,7 +17,7 @@ Blur 12 px lintas engine belum diterapkan. Koleksi 32 kosmetik, grup/lintas vers
 
 Foto lama `boost-optimizer.png` dan `modules.png` pada galeri Boost 240/Inter sudah ditinjau: teks deskripsi tampak tipis dan bergerigi. Revisi ini menaikkan raster font ke oversample 4; ukuran logis dan keluarga font tetap. Nama font atau resolusi PNG saja tidak membuktikan keterbacaan. Periksa PNG produksi asli pada ukuran 1:1 sebelum mengklaim sudah tajam.
 
-Percobaan `a17ce90` lulus lima kompilasi, tetapi kontrak font menangkap metadata JetBrains master Medium yang bernilai 436, bukan 500. Karena itu produksi tidak dirakit/dijalankan pada percobaan tersebut. Sumber diganti ke Medium resmi v2.304 (bobot 500), lisensi/hash diperbarui dan assertion bobot tetap dipertahankan. Pengujian baru masih menunggu.
+Percobaan `a17ce90` lulus lima kompilasi, tetapi kontrak font menangkap metadata JetBrains master Medium yang bernilai 436, bukan 500. Karena itu produksi tidak dirakit/dijalankan pada percobaan tersebut. Sumber diganti ke Medium resmi v2.304 (bobot 500), lisensi/hash diperbarui dan assertion bobot tetap dipertahankan. Pengujian kode baru lulus pada run 53138360936.
 
 ## Baseline yang sudah diperiksa
 
@@ -44,3 +44,29 @@ Kode `b3014c6e51b5b947cf879834aa240a8a75a03c34`, sebelum revisi ini, lulus [prod
 | STACKS_REPEAT p95 / p99, mati → aktif | 1.21.11 | 37,325 → 39,778 / 39,787 → 49,783 |
 
 Fixture BOOST memiliki p95/p99 lebih rendah pada lima engine dalam baseline ini. Semua angka memakai Linux software rendering dan tidak menggantikan pengukuran Android atau GPU PC/laptop fisik. Terrain engine baru tetap belum dicakup. [Progres dan blocker lengkap](../../../PROGRESS.md).
+
+<!-- VELOW_PRODUCTION_UI:START -->
+## PNG produksi asli — arsip otomatis
+
+Gate kode produksi lulus untuk source `d31baaff20530f9cb7671a3ae82572e4bbd3fcba`; merge yang diuji `6d78e15c09b1c253291ac1442e11353f32f02489`.
+
+[Run 53138360936](https://github.com/VelowGaw/VelowClient/actions/runs/53138360936) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
+
+SHA-256 JAR: `c8f209a4e335b494f9499aa3dd068498821730e6f0d330c27009cfbc1c44c178`.
+
+PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; resolusi asli 1920×1080 dan 1280×720. Tidak dipotong, dibesarkan atau dikompresi ulang. **Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. Commit dokumentasi arsip ini bukan commit kode yang diuji.
+
+| Minecraft | Optimizer 1080p | Modul 1080p | Optimizer 720p | Modul 720p |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | [PNG asli](1.20.1-boost-optimizer.png) | [PNG asli](1.20.1-modules.png) | [PNG asli](1.20.1-boost-optimizer-720.png) | [PNG asli](1.20.1-modules-720.png) |
+| 1.21.1 | [PNG asli](1.21.1-boost-optimizer.png) | [PNG asli](1.21.1-modules.png) | [PNG asli](1.21.1-boost-optimizer-720.png) | [PNG asli](1.21.1-modules-720.png) |
+| 1.21.4 | [PNG asli](1.21.4-boost-optimizer.png) | [PNG asli](1.21.4-modules.png) | [PNG asli](1.21.4-boost-optimizer-720.png) | [PNG asli](1.21.4-modules-720.png) |
+| 1.21.11 | [PNG asli](1.21.11-boost-optimizer.png) | [PNG asli](1.21.11-modules.png) | [PNG asli](1.21.11-boost-optimizer-720.png) | [PNG asli](1.21.11-modules-720.png) |
+| 26.3 | [PNG asli](26.3-boost-optimizer.png) | [PNG asli](26.3-modules.png) | [PNG asli](26.3-boost-optimizer-720.png) | [PNG asli](26.3-modules-720.png) |
+
+![Optimizer produksi asli 1.21.4](1.21.4-boost-optimizer.png)
+
+![Modul produksi asli 1.21.4](1.21.4-modules.png)
+
+Arsip otomatis ini tidak menyatakan 2.0 stabil atau membuktikan FPS perangkat fisik. Pengujian terrain engine baru dan blocker rilis tetap berlaku.
+<!-- VELOW_PRODUCTION_UI:END -->
