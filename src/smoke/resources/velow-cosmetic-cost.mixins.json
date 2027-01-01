@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "io.github.velowgaw.velow",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "CosmeticFrameBoundaryMixin",
+    "CosmeticMeshDrawMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

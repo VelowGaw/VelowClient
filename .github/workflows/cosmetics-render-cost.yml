@@ -4,8 +4,18 @@ on:
     branches: [diagnostic/cosmetics-render-cost]
     paths: ['.github/workflows/cosmetics-render-cost.yml']
   workflow_dispatch:
+    inputs:
+      universal_run_id:
+        description: 'Successful feature run containing exact universal artifact; 0 compiles only'
+        type: string
+        default: '0'
+      source_sha:
+        description: 'Full source SHA of the tested universal artifact'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 jobs:
   inspect:
     runs-on: ubuntu-24.04
@@ -53,3 +63,107 @@ jobs:
           else
             sh gradlew -I "$RUNNER_TEMP/inspect-frame.gradle" inspectCosmeticFrame -Pmc="$TARGET_MC" --console=plain
           fi
+
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1','1.21.1','1.21.4','1.21.11','26.3']
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17\n21\n25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile isolated frame hooks and benchmark helper
+        env:
+          TARGET_MC: ${{ matrix.mc }}
+        run: |
+          if [ "$TARGET_MC" = '26.3' ]; then
+            cd next
+            sh gradlew smokeJar --stacktrace
+          elif [ "$TARGET_MC" = '1.21.11' ]; then
+            cd late
+            sh gradlew remapSmokeJar --stacktrace
+          else
+            sh gradlew remapJar -Pmc="$TARGET_MC" -Psmoke --stacktrace
+          fi
+  benchmark:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.universal_run_id != '0' }}
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1','1.21.1','1.21.4','1.21.11','26.3']
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - name: Require exact source run identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.universal_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "${#SOURCE_SHA}" = 40
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          jq -e --arg source "$SOURCE_SHA" '.head_sha == $source and .head_repository.full_name == "VelowGaw/VelowClient"' "$RUNNER_TEMP/source-run.json"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17\n21\n25"
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: universal
+          path: dist
+          run-id: ${{ inputs.universal_run_id }}
+          github-token: ${{ github.token }}
+      - name: Software graphics libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
+      - name: Measure whole frames and assert actual cosmetic draw work
+        env:
+          TARGET_MC: ${{ matrix.mc }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          SDL_VIDEO_DRIVER: x11
+          SDL_VIDEO_FORCE_EGL: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          (cd dist && sha256sum -c jar.sha256)
+          if unzip -Z1 dist/*.jar | grep -E 'CosmeticFrameCost|CosmeticFrameBoundaryMixin|CosmeticMeshDrawMixin'; then exit 1; fi
+          if [ "$TARGET_MC" = '26.3' ]; then
+            cd next
+            command='sh gradlew testPort -PcosmeticFrameCost --stacktrace'
+          elif [ "$TARGET_MC" = '1.21.11' ]; then
+            cd late
+            command='sh gradlew testPort -PcosmeticFrameCost --stacktrace'
+          else
+            command="sh gradlew testUniversal -Pmc=$TARGET_MC -Psmoke -PcosmeticFrameCost --stacktrace"
+          fi
+          mkdir -p run
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\nenableVsync:false\nmaxFps:260\n' > run/options.txt
+          timeout --kill-after=20s 12m xvfb-run -a -s '-screen 0 2048x1200x24' sh -c "$command"
+          test -s run/cosmetics-frame-cost.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: cosmetic-frame-cost-${{ matrix.mc }}
+          path: |
+            run/cosmetics-frame-cost.json
+            run/logs/
+            run/crash-reports/
+            late/run/cosmetics-frame-cost.json
+            late/run/logs/
+            late/run/crash-reports/
+            next/run/cosmetics-frame-cost.json
+            next/run/logs/
+            next/run/crash-reports/
+            dist/jar.sha256
+          if-no-files-found: error

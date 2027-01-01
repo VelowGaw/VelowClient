@@ -333,6 +333,7 @@ public final class IntegrationCheck implements ClientModInitializer {
 
     private boolean checkCosmeticRender(Minecraft game) {
         if(cosmetics==null) {
+            var expectedPlayer=game.player;var expectedWorld=game.level;
             var camera=game.options.getCameraType();boolean hidden=game.gui.hud.isHidden();
             int captureWidth=game.getWindow().getWidth(),captureHeight=game.getWindow().getHeight();
             game.getWindow().setWindowed(1920,1080);
@@ -406,6 +407,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     scene(angle==CosmeticVolumeCheck.Angle.FRONT?CosmeticRenderCheck.View.FRONT:CosmeticRenderCheck.View.BACK,CosmeticRenderCheck.Guard.NORMAL);
                     volumeAngle=angle;
                 }
+                public boolean frameActive() { return game.player==expectedPlayer&&game.level==expectedWorld&&game.player.isAlive()&&game.gui.screen()==null&&game.gui.overlay()==null&&game.isWindowActive()&&!game.isPaused()&&game.options.getCameraType()==net.minecraft.client.CameraType.THIRD_PERSON_BACK&&!game.options.enableVsync().get()&&game.options.framerateLimit().get()==260&&game.getWindow().getWidth()==1920&&game.getWindow().getHeight()==1080; }
                 public void hold() {
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
                     // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.

@@ -48,6 +48,7 @@ tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
     programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
     jvmArgs.addAll('-Xmx2G')
     jvmArgs.add('-Dvelow.testJar='+testedJar)
+    if(project.hasProperty('cosmeticFrameCost'))jvmArgs.add('-Dvelow.cosmeticFrameCost=true')
     if (project.hasProperty('stackDiagnostics')) {
         if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
             throw new GradleException('Stack diagnostics require an isolated game process')

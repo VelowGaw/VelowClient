@@ -60,7 +60,7 @@ if (smoke) {
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class', '**/CosmeticVolumeCheck*.class', '**/CosmeticFrameCost*.class', '**/CosmeticFrameBoundaryMixin*.class', '**/CosmeticMeshDrawMixin*.class', 'velow-cosmetic-cost.mixins.json'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
@@ -72,6 +72,7 @@ if (smoke) {
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
         jvmArgs.add('-Dvelow.testJar='+testedJar)
+        if(project.hasProperty('cosmeticFrameCost'))jvmArgs.add('-Dvelow.cosmeticFrameCost=true')
         if (project.hasProperty('stackDiagnostics')) {
             if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
                 throw new GradleException('Stack diagnostics require an isolated game process')

@@ -22,7 +22,7 @@ import javax.imageio.ImageIO;
 
 /** Test mod only: actual production player frames, including queued native renderer paths. */
 public final class CosmeticRenderCheck {
-    public static final String EVIDENCE="All 32 local cosmetics rendered in third person; independent slots, poses, equipment/visibility guards and Vanilla restoration passed";
+    public static final String EVIDENCE=CosmeticFrameCost.requested()?"Isolated cosmetic frame-cost diagnostic only; visual checks not run in this process":"All 32 local cosmetics rendered in third person; independent slots, poses, equipment/visibility guards and Vanilla restoration passed";
     /** Added temporal frames retain 20 settle ticks and four ticks of readback allowance each. */
     public static final int ANIMATION_TICK_BUDGET=76*24;
     public enum View { FRONT,BACK }
@@ -32,6 +32,7 @@ public final class CosmeticRenderCheck {
         default boolean ready() { return true; }
         void scene(View view,Guard guard);
         void volumeScene(CosmeticVolumeCheck.Angle angle);
+        boolean frameActive();
         void hold();
         void capture(String file,Runnable verify);
         void restore();
@@ -45,6 +46,7 @@ public final class CosmeticRenderCheck {
     private record Scenario(String name,View view,Guard guard,List<Item> items,String reference,Expect expect) {}
     private final Driver driver;
     private CosmeticVolumeCheck volume;
+    private CosmeticFrameCost frameCost;
     private final List<Scenario> scenarios=new ArrayList<>();
     private final List<AnimationScenario> animationScenarios=new ArrayList<>();
     private final List<Map<String,Object>> animationRecords=new ArrayList<>();
@@ -146,7 +148,12 @@ public final class CosmeticRenderCheck {
     public boolean tick() {
         if(done)return true;
         if(!driver.ready())return false;
-        if(restoring) { writeEvidence();done=true;return true; }
+        if(restoring) { if(!CosmeticFrameCost.requested())writeEvidence();done=true;return true; }
+        if(CosmeticFrameCost.requested()) {
+            if(frameCost==null)frameCost=new CosmeticFrameCost(driver,sourceJarSha256);
+            if(!frameCost.done()){frameCost.hold();return false;}
+            restoreFixture();restoring=true;return false;
+        }
         if(captured) {
             captured=false;configured=false;capturing=false;settled=0;phase++;
         }
@@ -413,7 +420,7 @@ public final class CosmeticRenderCheck {
     }
 
     /** Reflective fixture control stays in the isolated test mod, outside the public JAR. */
-    private static double animationTime(double seconds) {
+    static double animationTime(double seconds) {
         try {
             var field=Class.forName("io.github.velowgaw.velow.modules.CosmeticAnimation").getDeclaredField("captureTime");
             field.setAccessible(true);

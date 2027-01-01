@@ -4,6 +4,18 @@
   "version": "2.0-test",
   "name": "VelowClient production test driver",
   "environment": "client",
-  "entrypoints": {"client": ["io.github.velowgaw.velow.SmokeClient"]},
-  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "velowclient": "2.0", "minecraft": "1.21.11"}
+  "entrypoints": {
+    "client": [
+      "io.github.velowgaw.velow.SmokeClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "velowclient": "2.0",
+    "minecraft": "1.21.11"
+  },
+  "mixins": [
+    "velow-cosmetic-cost.mixins.json"
+  ]
 }
