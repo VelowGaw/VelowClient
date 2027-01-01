@@ -1,0 +1,185 @@
+name: Inspect recorded optimizer JFR hotspots
+on:
+  push:
+    branches: [diagnostic/optimizer-jfr-hotspots]
+    paths: [".github/workflows/inspect-optimizer-jfr.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify pinned diagnostic artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p analysis
+          gh api repos/VelowGaw/VelowClient/actions/artifacts/18416063365 > analysis/artifact.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          record = json.loads(Path('analysis/artifact.json').read_text())
+          expected = {
+              'id': 18416063365, 'name': 'stack-diagnostics-26.3', 'expired': False,
+              'digest': 'sha256:e3da4f1417f76452b2681ed1af0cd99d2dac9c4fa362bab435b23abbec5da994',
+          }
+          for key, value in expected.items():
+              if record.get(key) != value:
+                  raise ValueError(f'Diagnostic artifact changed: {key}')
+          run = record.get('workflow_run', {})
+          if run.get('id') != 53170740066 or run.get('head_sha') != '0a4835337f28740ac1e508306c42edaa0ab4eccb':
+              raise ValueError('Unexpected diagnostic source run or SHA')
+          PY
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: '18416063365'
+          run-id: '53170740066'
+          github-token: ${{ github.token }}
+          path: recorded
+          merge-multiple: true
+      - name: Export original sampled events
+        run: |
+          test -s recorded/diagnostics/current-profile/stack-profile.jfr
+          sha256sum recorded/diagnostics/current-profile/stack-profile.jfr > analysis/jfr.sha256
+          jfr summary recorded/diagnostics/current-profile/stack-profile.jfr > analysis/jfr-summary.txt
+          jfr print --json --events jdk.ExecutionSample,jdk.ObjectAllocationSample --stack-depth 64 recorded/diagnostics/current-profile/stack-profile.jfr > analysis/events.json
+      - name: Aggregate sampled stacks and allocation weights
+        run: |
+          python3 - <<'PY'
+          import collections
+          import json
+          from pathlib import Path
+
+          output = Path('analysis')
+          document = json.loads((output / 'events.json').read_text())
+          events = document.get('recording', {}).get('events')
+          if not isinstance(events, list) or not events:
+              raise ValueError('JFR export contains no recorded events')
+          execution_threads = collections.Counter()
+          allocation_threads = collections.Counter()
+          execution_inclusive = collections.Counter()
+          execution_nearest = collections.Counter()
+          execution_paths = collections.Counter()
+          allocation_classes = collections.Counter()
+          allocation_nearest = collections.Counter()
+          allocation_paths = collections.Counter()
+          execution_total = allocation_total = allocation_unknown_weight = 0
+          execution_velow = allocation_velow = allocation_weight = 0
+
+          def method_name(frame):
+              method = frame.get('method') or {}
+              owner = (method.get('type') or {}).get('name', '<unknown>').replace('/', '.')
+              return owner + '.' + method.get('name', '<unknown>')
+
+          def thread_name(values, key):
+              thread = values.get(key) or values.get('eventThread') or {}
+              return thread.get('javaName') or thread.get('osName') or '<unknown>'
+
+          for event in events:
+              kind = event.get('type')
+              values = event.get('values') or {}
+              stack = values.get('stackTrace') or {}
+              frames = stack.get('frames') or []
+              methods = [method_name(frame) for frame in frames]
+              velow = [method for method in methods if method.startswith('io.github.velowgaw.velow.')]
+              if kind == 'jdk.ExecutionSample':
+                  execution_total += 1
+                  thread = thread_name(values, 'sampledThread')
+                  execution_threads[thread] += 1
+                  if velow and thread == 'Render thread':
+                      execution_velow += 1
+                      execution_nearest[velow[0]] += 1
+                      execution_inclusive.update(set(velow))
+                      execution_paths[' <- '.join(methods[:20])] += 1
+              elif kind == 'jdk.ObjectAllocationSample':
+                  allocation_total += 1
+                  thread = thread_name(values, 'eventThread')
+                  allocation_threads[thread] += 1
+                  weight = values.get('weight')
+                  if type(weight) is not int or weight < 0:
+                      allocation_unknown_weight += 1
+                      continue
+                  if thread == 'Render thread':
+                      allocation_weight += weight
+                      klass = (values.get('objectClass') or {}).get('name', '<unknown>').replace('/', '.')
+                      allocation_classes[klass] += weight
+                      if velow:
+                          allocation_velow += weight
+                          allocation_nearest[velow[0]] += weight
+                          allocation_paths[' <- '.join(methods[:20])] += weight
+          if execution_total == 0 or allocation_total == 0:
+              raise ValueError('Expected both execution and allocation sample events')
+
+          def rows(counter):
+              return [{'name': name, 'value': value} for name, value in counter.most_common()]
+
+          report = {
+              'schema': 1,
+              'source_run': 53170740066,
+              'source_head': '0a4835337f28740ac1e508306c42edaa0ab4eccb',
+              'artifact_id': 18416063365,
+              'engine': '26.3',
+              'measurement': 'sampled-profile-hotspots-only',
+              'execution_samples': execution_total,
+              'allocation_samples': allocation_total,
+              'allocation_events_without_supported_weight': allocation_unknown_weight,
+              'execution_threads': rows(execution_threads),
+              'allocation_threads': rows(allocation_threads),
+              'render_thread': {
+                  'execution_samples_with_velow_frame': execution_velow,
+                  'nearest_velow_frame_by_execution_samples': rows(execution_nearest),
+                  'inclusive_velow_frames_by_execution_samples': rows(execution_inclusive),
+                  'velow_call_paths_by_execution_samples': rows(execution_paths),
+                  'sampled_allocation_weight_bytes': allocation_weight,
+                  'sampled_allocation_weight_with_velow_frame_bytes': allocation_velow,
+                  'allocation_classes_by_weight_bytes': rows(allocation_classes),
+                  'nearest_velow_frame_by_allocation_weight_bytes': rows(allocation_nearest),
+                  'velow_call_paths_by_allocation_weight_bytes': rows(allocation_paths),
+              },
+              'limits': [
+                  'Profiling changes runtime behavior; these samples are separate from baseline/current uninstrumented ABBA timings.',
+                  'Execution samples are counts, not measured method duration, FPS or frame-time improvements.',
+                  'ObjectAllocationSample weights estimate sampled allocated bytes, not exact allocation counts, live memory or retained heap.',
+                  'A method appearing in a sampled stack is not sufficient evidence that changing it improves performance.',
+                  'Minecraft software rendering in CI does not establish Android, MobileGlues, laptop or desktop hardware performance.',
+                  'Call paths are truncated to the first 20 exported frames, leaf first; nearest Velow frame may be an inclusive caller.',
+              ],
+          }
+          (output / 'hotspots.json').write_text(json.dumps(report, indent=2) + '\n')
+          lines = [
+              '# Recorded optimizer profile hotspots', '',
+              'Source run: 53170740066; source head: 0a4835337f28740ac1e508306c42edaa0ab4eccb.',
+              'Artifact: 18416063365; engine: 26.3. Analysis uses the original current-profile JFR.', '',
+              f'Execution sample events: {execution_total}; allocation sample events: {allocation_total}.',
+              f'Render-thread execution samples containing Velow: {execution_velow}.',
+              f'Render-thread sampled allocation weight: {allocation_weight} bytes; weight with a Velow frame: {allocation_velow} bytes.', '',
+          ]
+          for title, counter, unit in (
+              ('Nearest Velow caller in render-thread execution samples', execution_nearest, 'samples'),
+              ('Inclusive Velow render-thread execution stacks', execution_inclusive, 'samples'),
+              ('Render-thread allocated classes', allocation_classes, 'sampled weight bytes'),
+              ('Nearest Velow caller in render-thread allocation samples', allocation_nearest, 'sampled weight bytes'),
+          ):
+              lines.extend(['## ' + title, '', '| Frame or class | ' + unit + ' |', '|---|---:|'])
+              lines.extend(f'| \x60{name}\x60 | {value} |' for name, value in counter.most_common(25))
+              if not counter:
+                  lines.append('| No matching sampled stacks | 0 |')
+              lines.append('')
+          lines.extend(['## Interpretation limits', '', *('- ' + limit for limit in report['limits']), ''])
+          (output / 'summary.md').write_text('\n'.join(lines))
+          print('\n'.join(lines))
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: optimizer-jfr-hotspots-26.3
+          path: analysis/
+          if-no-files-found: error
+          retention-days: 30
