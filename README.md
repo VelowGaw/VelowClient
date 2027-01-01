@@ -8,7 +8,7 @@ The current menu revision bundles [Plus Jakarta Sans](src/main/resources/assets/
 
 **Right Shift** → **Module** opens the utility list. **HUD** opens the layout editor with a grid, alignment guides, snapping and individual panel sizes. The home screen also offers a Fabric mod browser and four local-only capes.
 
-![Earlier 26.3 home screen, before the Jakarta revision](docs/2.0/boost-240/home.png)
+![Original 1.21.4 home screen](docs/2.0/ui/1.21.4/home.png)
 
 ## Optimization focus
 
@@ -36,13 +36,15 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 
 ## Original previews and FPS evidence
 
+[All 52 original captures: Home, Cosmetics, HUD, settings, Players and eight themes](docs/2.0/ui/README.md). Cosmetics currently has four local capes; the 32-item collection and synchronization remain unfinished.
+
 ![Current production module UI, 1.21.4 at 1080p](docs/2.0/jakarta/1.21.4-modules.png)
 
 [Original optimizer screenshots and measured FPS/frame-time results](docs/2.0/frame-diagnostics/README.md). The published numbers come from a specific Linux software-rendered fixture; physical Android/desktop results remain unverified. The next investigation repeats longer STACKS/BOOST comparisons and retains CPU, allocation and profile evidence.
 
 ## Actual status
 
-- Latest tested code `d31baaf` passed the five-engine production gate: 700 Java executions and 242 required captures. [Original screenshots and exact source/JAR provenance](docs/2.0/jakarta/README.md). New frame-diagnostic changes require their own Actions results.
+- Checkpoint `15912d4`: five launches, two peers per engine, 700 Java executions, 242 required captures and the candidate gate passed. Extended 26.3 diagnostics passed; 1.21.4 hit a driver timeout, so the full workflow failed. The timeout/HUD-label/full-gallery revision needs its own Actions results. [Screenshots and source/JAR provenance](docs/2.0/jakarta/README.md).
 - [Checkpoint `b3014c6` passed production on all five engines](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 Java test executions, 83 Python tests normally and with `-O`, 232 required captures, and two actual clients per version. Full HD HUD comparisons cover 50/75/100%. This predates the Jakarta revision; its CI status is tracked [separately](docs/2.0/jakarta/README.md).
 - [Five in-world stack comparisons](docs/2.0/stacks/five/README.md) recorded lower median and p95 intervals in each version. The p99 increased on 1.21.1 and 26.3. [Earlier results](docs/2.0/stacks/README.md) include slower chunk, projectile and native menu measurements.
 - **Unreleased and incomplete:** the [41-module inventory](docs/2.0/feature-parity.json) records unfinished features/settings. This is not full feature parity.

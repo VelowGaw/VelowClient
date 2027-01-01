@@ -12,7 +12,7 @@ These original production PNGs show the Jakarta sidebar, module grid, switches a
 
 ![Original 1.21.4 optimizer at 1920×1080](../jakarta/1.21.4-boost-optimizer.png)
 
-[All five engines and original 720p/1080p PNGs](../jakarta/README.md).
+[Complete gallery: Home, Cosmetics, HUD, settings, eight themes and all52 captured states](../ui/README.md) · [Five engines and original720p/1080p PNGs](../jakarta/README.md).
 
 ## Measured baseline / Baseline terukur
 
@@ -32,7 +32,7 @@ Unfavorable results remain visible. STACKS_REPEAT on 1.21.4 increased p95 12.546
 
 ## Current investigation / Pengujian lanjutan
 
-Status: implementation prepared; new Actions results are pending. This baseline does not validate subsequent commits.
+Status at source `15912d4`: all five production launches and the exact-JAR candidate gate passed, while the legacy long diagnostic hit the smoke driver’s 6000-tick guard at stage 9. The next driver change grants opt-in diagnostics 60000 ticks, preserving the normal 6000-tick guard and 17-minute process / 60-minute job deadlines. The 26.3 diagnostic passed all three processes in run 53149786237 (artifact 18408011126); the full workflow failed only at legacy diagnostics. New-run results must be read separately. Baseline/current production JARs are currently byte-identical; their comparison is a runner/control measurement, not evidence of a new optimization.
 
 - Target 1.21.4 (Java 21) and 26.3 (Java 25); fixed 1920×1080, GUI scale 2, view distance 3, simulation distance 5, VSync off and Minecraft maximum 260 FPS.
 - STACKS and BOOST each run three complete OFF → ON → ON → OFF repetitions. Each phase discards 100 warmup frames and retains 600 measured frames. Each repetition keeps 1200 OFF and 1200 ON samples.

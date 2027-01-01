@@ -39,7 +39,11 @@ public final class HudEditorScreen extends ScreenBase {
                 compactTitle(g,choose,x+w/2,y+h/2,w-12,palette().text);
             },()->client.setScreen(HubScreen.hud(this)))));
         }
-        int button=Math.min(90,(width-12)/3),x=(width-3*button-6)/2;
+        int button=90;
+        for(String key:new String[]{"grid","snap","guides"})
+            button=Math.max(button,titleWidth(tr(key))+48);
+        button=Math.min(button,(width-12)/3);
+        int x=(width-3*button-6)/2;
         toggle(x,button,"grid",options::grid,options::toggleGrid);
         toggle(x+button+3,button,"snap",options::snap,options::toggleSnap);
         toggle(x+2*(button+3),button,"guides",options::guides,options::toggleGuides);
@@ -49,7 +53,9 @@ public final class HudEditorScreen extends ScreenBase {
         controls.add(addDrawableChild(new Action(left,height-43,w,20,name,(g,x,y,b,h,over)->{
             var c=palette();boolean on=state.getAsBoolean();
             rounded(g,x,y,b,h,over?c.hover:c.sidebar);
-            fitHeading(g,name,x+6,y+6,b-48,on?c.text:c.muted);
+            int available=Math.max(1,b-48);
+            compactTitle(g,name,x+6+Math.min(titleWidth(name),available)/2,
+                    y+h/2,available,on?c.text:c.muted);
             pill(g,x+b-38,y+h/2,on);
         },()->{change.run();ClientTools.save();}).narration(()->name+" · "+(state.getAsBoolean()?enabled:disabled))));
     }

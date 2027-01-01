@@ -8,7 +8,7 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 
 **Right Shift** → **Modul** membuka daftar fitur. **HUD** membuka editor dengan kisi, garis bantu, snap dan ukuran tiap panel. Menu utama juga menyediakan daftar mod Fabric dan empat jubah yang hanya terlihat di perangkat sendiri.
 
-![Menu utama 26.3 sebelumnya, sebelum revisi Jakarta](docs/2.0/boost-240/home.png)
+![Menu utama asli 1.21.4](docs/2.0/ui/1.21.4/home.png)
 
 ## Fokus optimasi 2.0
 
@@ -38,13 +38,15 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 
 ## Preview asli dan bukti FPS
 
+[Seluruh 52 screenshot asli: menu utama, Cosmetics, HUD, settings, pemain dan delapan tema](docs/2.0/ui/README.md). Cosmetics saat ini baru empat cape lokal; target 32 dan sinkronisasi belum selesai.
+
 ![UI modul produksi terbaru, 1.21.4 pada 1080p](docs/2.0/jakarta/1.21.4-modules.png)
 
 [Foto optimizer asli serta hasil FPS dan waktu frame](docs/2.0/frame-diagnostics/README.md). Angka berasal dari fixture Linux software-rendering; performa HP atau GPU PC/laptop fisik belum terbukti. Pengujian berikutnya mengulang STACKS/BOOST lebih panjang, dengan bukti CPU, alokasi dan profil terpisah.
 
 ## Status yang sebenarnya
 
-- Kode teruji terbaru `d31baaf` lulus gate produksi lima engine: 700 eksekusi Java dan 242 capture wajib. [Screenshot asli dan asal source/JAR](docs/2.0/jakarta/README.md). Perubahan diagnostik frame berikutnya memerlukan hasil Actions tersendiri.
+- Checkpoint `15912d4`: lima launch, peer dua klien per engine, 700 eksekusi Java, 242 capture wajib dan gate kandidat lulus. Diagnostik panjang 26.3 lulus; 1.21.4 gagal pada guard waktu driver sehingga workflow keseluruhan gagal. Revisi timeout/label HUD dan arsip lengkap memerlukan hasil Actions sendiri. [Screenshot dan asal source/JAR](docs/2.0/jakarta/README.md).
 - [Checkpoint `b3014c6` lulus produksi pada lima engine](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 eksekusi tes Java, 83 tes Python normal dan `-O`, 232 foto wajib dan dua klien nyata per versi. Perbandingan HUD Full HD mencakup 50/75/100%. Hasil ini mendahului revisi Jakarta; CI revisi baru dicatat [terpisah](docs/2.0/jakarta/README.md).
 - **Belum rilis dan belum lengkap:** [inventaris 41 modul](docs/2.0/feature-parity.json) mencatat fitur/pengaturan yang masih kurang. Bukan penggabungan penuh.
 - Pengaturan zoom dan koreksi input engine lama lulus [semua lima launch produksi serta candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Bukti zoom terpisah](docs/2.0/zoom/README.md); bukan klaim FPS naik atau parity penuh.

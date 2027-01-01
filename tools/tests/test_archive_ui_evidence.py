@@ -55,6 +55,9 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         cls.fullhd = png(1920, 1080)
         cls.hd = png(1280, 720)
         cls.small = png(960, 540)
+        cls.images = {(1920, 1080): cls.fullhd, (1280, 720): cls.hd}
+        for dimensions in set(archive.EXTRA_PICTURES.values()):
+            cls.images.setdefault(dimensions, png(*dimensions))
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -89,8 +92,11 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             game = self.root / 'evidence' / f'game-{mc}'
             game.mkdir(parents=True)
             (game / 'jar.sha256').write_bytes(self.checksum)
-            for name, dimensions in archive.PICTURES.items():
-                (game / f'{name}.png').write_bytes(self.fullhd if dimensions == (1920, 1080) else self.hd)
+            selected = archive.PICTURES | (archive.EXTRA_PICTURES if mc == archive.REPRESENTATIVE else {})
+            for name, dimensions in selected.items():
+                image = game / f'{name}.png'
+                image.parent.mkdir(parents=True, exist_ok=True)
+                image.write_bytes(self.images[dimensions])
 
     def info(self):
         return archive.context(self.event, self.env)
@@ -170,7 +176,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
 
     def test_original_bytes_and_code_provenance_are_preserved(self):
         files, verified = archive.prepare_archive(self.root, self.info())
-        self.assertEqual(26, len(files))
+        self.assertEqual(68 + 6, len(files))
         for mc in archive.VERSIONS:
             for name, dimensions in archive.PICTURES.items():
                 original = self.fullhd if dimensions == (1920, 1080) else self.hd
@@ -183,21 +189,110 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertFalse(verified['visual_reviewed'])
         self.assertFalse(verified['release_ready'])
         self.assertTrue(verified['code_gate_passed'])
-        self.assertEqual(20, len(verified['images']))
+        self.assertEqual(68, len(verified['images']))
         for image in verified['images']:
-            original = self.fullhd if image['width'] == 1920 else self.hd
+            original = (self.root / 'evidence' / image['source_artifact'] / image['source_path']).read_bytes()
+            self.assertEqual(original, files[image['archive_path']])
             self.assertEqual(hashlib.sha256(original).hexdigest(), image['sha256'])
+            self.assertEqual((image['width'], image['height']), archive.png_size(original))
         text = files[f'{archive.ARCHIVE}/README.md'].decode()
         self.assertIn('Keep the previous evidence.', text)
         self.assertIn('Belum dinilai secara visual', text)
         self.assertEqual(text, archive.gallery(text, verified))
+
+    def test_complete_representative_interface_uses_real_capture_names(self):
+        expected = {
+            'home',
+            'cosmetics',
+            'mods',
+            'fps-boost',
+            'adaptive-fps',
+            'velow-ui',
+            'hud-editor',
+            'hud-100',
+            'hud-75',
+            'hud-50',
+            'coordinates-settings',
+            'keys-settings',
+            'zoom-settings',
+            'crosshair-settings',
+            'search',
+            'reset',
+            'ui-gui-1',
+            'ui-gui-3',
+            'players',
+            'theme-slate',
+            'theme-mist',
+            'theme-ocean',
+            'theme-iris',
+            'theme-rose',
+            'theme-sage',
+            'theme-clay',
+            'theme-graphite',
+            'hud-layout',
+            'hud',
+            'monitor-ready',
+            'players-compact',
+            'badges',
+            'both-left',
+            'nametag-left',
+            'tab-left',
+            'crosshair-background',
+            'crosshair-vanilla',
+            'crosshair-cross',
+            'crosshair-dot',
+            'crosshair-circle',
+            'crosshair-square',
+            'crosshair-color',
+            'crosshair-restored',
+            'crosshair-third',
+            'crosshair-hidden',
+            'crosshair-menu',
+            'pair/host',
+            'pair/guest/guest',
+        }
+        self.assertEqual('1.21.4', archive.REPRESENTATIVE)
+        self.assertEqual(expected, set(archive.EXTRA_PICTURES))
+        files, verified = archive.prepare_archive(self.root, self.info())
+        readme = files[f'{archive.ARCHIVE}/README.md'].decode()
+        for name in expected:
+            target = f'{archive.REPRESENTATIVE}-{name.replace("/", "-")}.png'
+            self.assertIn(f'({target})', readme)
+            image = next(row for row in verified['images']
+                         if row['minecraft'] == archive.REPRESENTATIVE
+                         and row['source_path'] == name + '.png')
+            self.assertEqual(f'{archive.ARCHIVE}/{target}', image['archive_path'])
+        checkpoint = files['PROGRESS.md'].decode()
+        self.assertIn(f'{len(verified["images"])} PNG asli', checkpoint)
+        self.assertNotIn('20 PNG asli', checkpoint)
+
+    def test_every_representative_capture_is_required_before_any_mutation(self):
+        game = self.root / 'evidence' / f'game-{archive.REPRESENTATIVE}'
+        for name in archive.EXTRA_PICTURES:
+            with self.subTest(name=name):
+                path = game / f'{name}.png'
+                original = path.read_bytes()
+                path.unlink()
+                api = FakeGitHub()
+                with self.assertRaises(FileNotFoundError):
+                    archive.publish(self.root, self.event, self.env, api)
+                self.assertEqual([], api.writes())
+                path.write_bytes(original)
+        path = game / 'home.png'
+        for invalid in (self.small, b'not-a-png'):
+            with self.subTest(invalid_size_or_header=len(invalid)):
+                path.write_bytes(invalid)
+                api = FakeGitHub()
+                with self.assertRaises(ValueError):
+                    archive.publish(self.root, self.event, self.env, api)
+                self.assertEqual([], api.writes())
 
     def test_publication_uses_tested_parent_only_and_nonforced_development_ref(self):
         api = FakeGitHub()
         result = archive.publish(self.root, self.event, self.env, api)
         self.assertIsInstance(result, str)
         blobs = [data for method, path, data in api.writes() if path == 'git/blobs']
-        self.assertEqual(26, len(blobs))
+        self.assertEqual(68 + 6, len(blobs))
         raw = [base64.b64decode(blob['content']) for blob in blobs]
         self.assertIn(self.fullhd, raw)
         self.assertIn(self.report_bytes, raw)
@@ -224,3 +319,4 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

@@ -77,7 +77,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             game.inGameHud.getPlayerListHud().render(g, game.getWindow().getScaledWidth(), game.world.getScoreboard(), null);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (++ticks > 6000) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
+            if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
             if(hud.recording()){
@@ -765,3 +765,4 @@ public final class IntegrationCheck implements ClientModInitializer {
                 .orElseThrow(() -> new AssertionError("Missing button: " + name));
     }
 }
+

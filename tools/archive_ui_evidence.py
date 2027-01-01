@@ -16,6 +16,58 @@ VERSIONS = ('1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3')
 ARCHIVE = 'docs/2.0/jakarta'
 PICTURES = {'boost-optimizer': (1920, 1080), 'modules': (1920, 1080),
             'boost-optimizer-720': (1280, 720), 'modules-720': (1280, 720)}
+REPRESENTATIVE = '1.21.4'
+# Original framebuffer sizes are pinned to the production smoke fixtures.
+EXTRA_PICTURES = {
+    'home': (1920, 1080),
+    'cosmetics': (1920, 1080),
+    'mods': (1920, 1080),
+    'fps-boost': (1920, 1080),
+    'adaptive-fps': (1920, 1080),
+    'velow-ui': (1920, 1080),
+    'hud-editor': (1920, 1080),
+    'hud-100': (1920, 1080),
+    'hud-75': (1920, 1080),
+    'hud-50': (1920, 1080),
+    'coordinates-settings': (1920, 1080),
+    'keys-settings': (1920, 1080),
+    'zoom-settings': (1920, 1080),
+    'crosshair-settings': (1920, 1080),
+    'search': (1920, 1080),
+    'reset': (1920, 1080),
+    'ui-gui-1': (1920, 1080),
+    'ui-gui-3': (1920, 1080),
+    'players': (1920, 1080),
+    'theme-slate': (1920, 1080),
+    'theme-mist': (1920, 1080),
+    'theme-ocean': (1920, 1080),
+    'theme-iris': (1920, 1080),
+    'theme-rose': (1920, 1080),
+    'theme-sage': (1920, 1080),
+    'theme-clay': (1920, 1080),
+    'theme-graphite': (1920, 1080),
+    'hud-layout': (720, 480),
+    'hud': (720, 480),
+    'monitor-ready': (720, 480),
+    'players-compact': (720, 480),
+    'badges': (720, 480),
+    'both-left': (720, 480),
+    'nametag-left': (720, 480),
+    'tab-left': (720, 480),
+    'crosshair-background': (720, 480),
+    'crosshair-vanilla': (720, 480),
+    'crosshair-cross': (720, 480),
+    'crosshair-dot': (720, 480),
+    'crosshair-circle': (720, 480),
+    'crosshair-square': (720, 480),
+    'crosshair-color': (720, 480),
+    'crosshair-restored': (720, 480),
+    'crosshair-third': (720, 480),
+    'crosshair-hidden': (720, 480),
+    'crosshair-menu': (720, 480),
+    'pair/host': (1280, 720),
+    'pair/guest/guest': (1280, 720),
+}
 START = '<!-- VELOW_PRODUCTION_UI:START -->'
 END = '<!-- VELOW_PRODUCTION_UI:END -->'
 
@@ -64,7 +116,8 @@ def gallery(readme, verified):
              '[Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)', '',
              f'SHA-256 JAR: `{verified["jar_sha256"]}`.', '',
              'PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; '
-             'resolusi asli 1920×1080 dan 1280×720. Tidak dipotong, dibesarkan atau dikompresi ulang. '
+             'resolusi framebuffer asli setiap PNG dicatat dalam verifikasi arsip. '
+             'Tidak dipotong, dibesarkan atau dikompresi ulang. '
              '**Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. '
              'Commit dokumentasi arsip ini bukan commit kode yang diuji.', '',
              '| Minecraft | Optimizer 1080p | Modul 1080p | Optimizer 720p | Modul 720p |',
@@ -72,7 +125,18 @@ def gallery(readme, verified):
     for mc in VERSIONS:
         lines.append(f'| {mc} | [PNG asli]({mc}-boost-optimizer.png) | [PNG asli]({mc}-modules.png) '
                      f'| [PNG asli]({mc}-boost-optimizer-720.png) | [PNG asli]({mc}-modules-720.png) |')
-    lines += ['', '![Optimizer produksi asli 1.21.4](1.21.4-boost-optimizer.png)', '',
+    lines += ['', f'### Seluruh tampilan tambahan — Minecraft {REPRESENTATIVE}', '',
+              'Tangkapan berikut memakai JAR produksi yang sama. HUD dan pilihan modul '
+              'sengaja diatur driver untuk pengujian; gambar bukan layout default yang disarankan.', '',
+              '| Tampilan | Resolusi asli | PNG |', '| --- | --- | --- |']
+    for name, (width, height) in EXTRA_PICTURES.items():
+        target = name.replace('/', '-')
+        lines.append(f'| {name} | {width}×{height} | [PNG asli]({REPRESENTATIVE}-{target}.png) |')
+    lines += ['', '![Home produksi asli 1.21.4](1.21.4-home.png)', '',
+              '![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)', '',
+              '![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)', '',
+              '![HUD produksi asli 1.21.4](1.21.4-hud-layout.png)', '',
+              '![Optimizer produksi asli 1.21.4](1.21.4-boost-optimizer.png)', '',
               '![Modul produksi asli 1.21.4](1.21.4-modules.png)', '',
               'Arsip otomatis ini tidak menyatakan 2.0 stabil atau membuktikan FPS perangkat fisik. '
               'Pengujian terrain engine baru dan blocker rilis tetap berlaku.', END]
@@ -93,7 +157,8 @@ def checkpoint(text, verified):
                f'merge diuji {verified["tested_merge"]}; [run {verified["run_id"]}]({verified["run"]}). '
                f'Gate JAR produksi, {verified["unit_test_executions"]} eksekusi Java dan '
                f'{verified["required_captures"]} capture wajib lulus. Dua klien per engine; '
-               '20 PNG asli 1080p/720p di docs/2.0/jakarta/. Ketajaman font belum dinilai visual; '
+               f'{len(verified["images"])} PNG asli di docs/2.0/jakarta/, termasuk seluruh tampilan '
+               f'tambahan {REPRESENTATIVE}. Ketajaman font belum dinilai visual; '
                'rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip '
                f'bukan source kode yang diuji.\n{end}')
     if start in text:
@@ -134,12 +199,13 @@ def prepare_archive(root, info):
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_bytes() != checksum:
             raise ValueError(f'{mc}: captures use a different JAR')
-        for name, dimensions in PICTURES.items():
+        selected = PICTURES | (EXTRA_PICTURES if mc == REPRESENTATIVE else {})
+        for name, dimensions in selected.items():
             path = game / f'{name}.png'
             data = path.read_bytes()
             if png_size(data) != dimensions:
                 raise ValueError(f'{mc}/{name}: expected original {dimensions[0]}x{dimensions[1]} PNG')
-            target = f'{ARCHIVE}/{mc}-{name}.png'
+            target = f'{ARCHIVE}/{mc}-{name.replace("/", "-")}.png'
             files[target] = data
             pictures.append({'minecraft': mc, 'source_artifact': f'game-{mc}',
                              'source_path': f'{name}.png', 'archive_path': target,
@@ -231,7 +297,7 @@ def publish(root, event, env, api):
     summary = env.get('GITHUB_STEP_SUMMARY')
     if summary:
         with Path(summary).open('a') as output:
-            output.write(f'\nOriginal 1080p/720p UI PNGs archived in documentation commit '
+            output.write(f'\nOriginal production UI PNGs archived in documentation commit '
                          f'[{commit["sha"][:12]}](https://github.com/{REPOSITORY}/commit/{commit["sha"]}). '
                          f'Tested source: {expected}; visual font review remains pending.\n')
     return commit['sha']
@@ -249,3 +315,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
