@@ -362,6 +362,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                 p.teleportTo(stageX,256,stageZ);p.setDeltaMovement(0,0,0);
                 return saved;
             });
+            var expectedPlayer=game.player;var expectedWorld=game.level;
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
                 private CosmeticVolumeCheck.Angle volumeAngle;

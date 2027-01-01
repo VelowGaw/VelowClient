@@ -436,7 +436,7 @@ public final class CosmeticRenderCheck {
     }
 
     /** Reflective fixture control stays in the isolated test mod, outside the public JAR. */
-    private static double animationTime(double seconds) {
+    static double animationTime(double seconds) {
         try {
             var field=Class.forName("io.github.velowgaw.velow.modules.CosmeticAnimation").getDeclaredField("captureTime");
             field.setAccessible(true);

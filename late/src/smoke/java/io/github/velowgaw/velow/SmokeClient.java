@@ -256,6 +256,7 @@ public final class SmokeClient implements ClientModInitializer {
                 p.requestTeleport(stageX,256,stageZ);p.setVelocity(0,0,0);
                 return saved;
             });
+            var expectedPlayer=c.player;var expectedWorld=c.world;
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
                 private CosmeticVolumeCheck.Angle volumeAngle;
