@@ -1,3 +1,13 @@
+## 2 Januari 2027 — koreksi bentuk cosmetics dari uji pengguna
+
+Pengguna sudah mencoba JAR ff90 dan menolak cosmetics yang terlihat kecil, gepeng, terlalu pixel dan kurang3D. Permintaan aktif: perbaiki volume/siluet/ukuran serta kualitas tampilannya, pertahankan bagianUI lain yang disukai, dan lanjutkan optimasi tanpa klaimFPS palsu. Preview3D baru belum ada pada JAR yang dicoba. Mengganti ukuran preview saja tidak memenuhi permintaan bentukmodel; geometri, tekstur dan rendererperlu ditinjau pada screenshot aktual depan/samping/belakang. Redesign source sedang dikerjakan melalui API; belum diverifikasi.
+
+Head sebelum perbaikan ini d748c086af8cc79cead27632a38c64bc568955a7: development53178804990 gagal hanya pada kompilasi26.3; Python145normal/-O dan empat build/unit-test1.x lulus. Production53178811736 gagal, tidak ada kandidat baru. Online53178615138 success:8tesstubOIDC,Java17compatibility,container; belum layananpublik/UIlogin/remoteappearance.
+
+Inspeksi API native terisolasi di diagnostic/native-preview-api, commit845d6af128c2a1e92031a552398aedaf7b731b5e/run53179474647/job164679652622 success. Javap membuktikan EntityTypes.PLAYER dan mainArm pada26.3. Revisi helpernative ini menggunakan nama tersebut; masih perlu Actions build/launch baru. Cabangdiagnosis tidak di-merge. Screenshot32model/animasi/preview3D masih belumterkumpul.
+
+Linktest lama sudah dibagikan https://github.com/VelowGaw/VelowClient/actions/runs/53169054449/artifacts/18413971679, source1b32a85,JAR1697094byte SHA256ff90e71cfb2f7a51c9c97d3bad063735b29820dea6842911f78585535eb26fbf (hashZIPdicekulang). Dijelaskan belumanimasi/preview3Dbaru, belumfixblackscreenMojo/MobileGlues terkonfirmasi, belumFPSHPfisik. Font buildtest: PlusJakartaSans,angkaJetBrainsMono,ikonLucide. Goalrilispenuh tetapaktif dan draftPR3 tetapdipertahankan.
+
 ## 2 Januari 2027 — animasi dan preview karakter 3D, belum diverifikasi
 
 Prioritas pengguna sekarang: selesaikan seluruh 32 cosmetics, animasi yang halus dan UI preview asli; kemudian visibilitas antar pengguna pada server umum, termasuk akun resmi/offline dan Minecraft berbeda versi dengan versi Velow yang sama. Pengguna menyetujui rencana layanan Velow sendiri. Satu akun Velow untuk keduanya menjadi rancangan default; belum ada endpoint/domain/hosting yang diberikan atau diterapkan. Jangan gunakan layanan FastClient. Versi Minecraft berbeda tetap memerlukan server/proxy yang kompatibel. Server yang membuang metadata tidak boleh dijanjikan sinkronisasi universal.
@@ -197,4 +207,5 @@ Screenshot menu wardrobe1.21.1cosmetics-heads-1080-gui3.png sudah ditampilkan la
 Revisi berikut menambahkan55capture pemain aktual perengine (32item, gabungan slot, dua pose, enam safeguard dan restoration), JSON dengan hashJAR/PNG/dimensi/pixel, validator yang menghitungulangROI, proteksi elytra asli, dan helper testtidakbolehbocorkeJARproduksi. NativeUI menunggu dua readback pada dimensi yangdiminta. Diagnostik baseline/current masuk langsung keduniaflat dan sceneABBA yang sama tanpa menjalankan UI fiturbaru; pengukuran/warmup/pinnedbaseline tetap. Normalproduction tetapmengujiseluruhUI. Semua perubahan baru ini **belum diuji** sampai Actions selesai.
 
 Lanjutkan: pantau CI headbaru, perbaiki compile/runtimefixture tanpa melonggarkan pixelnoise/dimensi, arsipkan55PNG+JSON dan galeri32item dari exactJAR, cek visual tiapitem. Archive saatini masih86UIcapture; perlu perluasan rendergallery. Wings masihpose statis; sinkronisasi peer/grup/lintasversi belum selesai. Androidblack screen tetapunresolved/perlu uji pembanding; optimasiHP/PCfisik belumterbukti. Goalreleasepenuh tetapaktif.
+
 

@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -34,9 +34,9 @@ final class WardrobePreview {
             capeId=selected;
         }
         var state=new AvatarRenderState();
-        state.entityType=EntityType.PLAYER;state.id=actorId;state.ageInTicks=age;state.lightCoords=0xf000f0;
+        state.entityType=EntityTypes.PLAYER;state.id=actorId;state.ageInTicks=age;state.lightCoords=0xf000f0;
         state.boundingBoxWidth=.6f;state.boundingBoxHeight=1.8f;state.eyeHeight=1.62f;
-        state.scale=1;state.ageScale=1;state.pose=Pose.STANDING;state.attackArm=HumanoidArm.RIGHT;
+        state.scale=1;state.ageScale=1;state.pose=Pose.STANDING;state.mainArm=HumanoidArm.RIGHT;
         state.bodyRot=180-yaw;state.yRot=0;state.xRot=0;
         state.showHat=true;state.showJacket=true;state.showLeftSleeve=true;state.showRightSleeve=true;
         state.showLeftPants=true;state.showRightPants=true;state.showCape=cape!=null;state.skin=skin;
