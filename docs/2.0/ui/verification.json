@@ -1,0 +1,486 @@
+{
+  "schema": 1,
+  "source_head": "15912d46ff840738d7216b8a5881c75f28a2f86c",
+  "tested_merge": "996881d60bc45baeec859da4be2091c561e64736",
+  "run": "https://github.com/VelowGaw/VelowClient/actions/runs/53149786237",
+  "run_id": 53149786237,
+  "minecraft": "1.21.4",
+  "source_artifact": "game-1.21.4",
+  "artifact_id": 18405878669,
+  "jar_sha256": "c8f209a4e335b494f9499aa3dd068498821730e6f0d330c27009cfbc1c44c178",
+  "production_candidate_gate": "passed",
+  "workflow_status_at_archive": "in_progress; legacy diagnostic failed, native diagnostic pending",
+  "visual_reviewed": false,
+  "release_ready": false,
+  "scope": "Original captured UI states, not completion of all target features; no cropping, scaling or recompression. Physical-device performance remains unverified.",
+  "images": [
+    {
+      "height": 1080,
+      "sha256": "3c0b207babd16950d85d96e9c78fe8dc23e19f60c65143dcbea0ceff692faba0",
+      "size": 168029,
+      "width": 1920,
+      "source_path": "adaptive-fps.png",
+      "archive_path": "docs/2.0/ui/1.21.4/adaptive-fps.png",
+      "git_blob_sha": "7427beea64c2eea4e1180007953ac89e2dbf273d"
+    },
+    {
+      "height": 480,
+      "sha256": "e2dfe310c02cd7dfe834157cc8161ccb0add9c266b37661beaa6721e07c88b4c",
+      "size": 88187,
+      "width": 720,
+      "source_path": "badges.png",
+      "archive_path": "docs/2.0/ui/1.21.4/badges.png",
+      "git_blob_sha": "74fa513e4d048da514366bf269f8dff6cedc756b"
+    },
+    {
+      "height": 720,
+      "sha256": "822ab18f8ebf0a0e4ebd025e757c620f94de96109994583d96f12cb4818ccfa4",
+      "size": 101765,
+      "width": 1280,
+      "source_path": "boost-optimizer-720.png",
+      "archive_path": "docs/2.0/ui/1.21.4/boost-optimizer-720.png",
+      "git_blob_sha": "7cb6ea4f619ac6849925af361f939dc108e68442"
+    },
+    {
+      "height": 1080,
+      "sha256": "f5036196a82189616da8f2f2b9a0b54bc3357f6671ac55ed03d481b9730642ae",
+      "size": 198341,
+      "width": 1920,
+      "source_path": "boost-optimizer.png",
+      "archive_path": "docs/2.0/ui/1.21.4/boost-optimizer.png",
+      "git_blob_sha": "25ac0ff91a065d56a36c1d5fd97c04c5fba7e509"
+    },
+    {
+      "height": 480,
+      "sha256": "aac7a04e61644f7418e39770ae046915ab3827bd59a1cf48772148d43d4af457",
+      "size": 87713,
+      "width": 720,
+      "source_path": "both-left.png",
+      "archive_path": "docs/2.0/ui/1.21.4/both-left.png",
+      "git_blob_sha": "69bb830639fd51a06b57f535cf5eab2e31f29039"
+    },
+    {
+      "height": 1080,
+      "sha256": "d5cfab8d3107ba696d58a94429fde34099b3eda6cb7ce4a337393b7f774d178e",
+      "size": 122424,
+      "width": 1920,
+      "source_path": "coordinates-settings.png",
+      "archive_path": "docs/2.0/ui/1.21.4/coordinates-settings.png",
+      "git_blob_sha": "fa71fcca39d13287a36009f47ea3cc41b6b03f30"
+    },
+    {
+      "height": 1080,
+      "sha256": "9b51d0b1409e73c471362a5e194de6a6e3de2fb023bc8574b3daa537f4f5b9c0",
+      "size": 310133,
+      "width": 1920,
+      "source_path": "cosmetics.png",
+      "archive_path": "docs/2.0/ui/1.21.4/cosmetics.png",
+      "git_blob_sha": "97b7ada85233419232fea7a9d4c91cb36ad107a5"
+    },
+    {
+      "height": 480,
+      "sha256": "ccd838e6860e5399cb96d0a34ee3b2fab7e14cc5fdd544c5f1f5af11350542d1",
+      "size": 53158,
+      "width": 720,
+      "source_path": "crosshair-background.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-background.png",
+      "git_blob_sha": "c51987b305f49bc386c17f7788c3bd48d369c0e8"
+    },
+    {
+      "height": 480,
+      "sha256": "732cb193c923e1800db0e27a8e9d506e8d1f9c246b4c7dcea18f440082daf742",
+      "size": 131840,
+      "width": 720,
+      "source_path": "crosshair-circle.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-circle.png",
+      "git_blob_sha": "4e38cc4a6ba9b010d2c03ac660d95747803af4a8"
+    },
+    {
+      "height": 480,
+      "sha256": "1c1f00966c4abfb92241b423aeba87fe20c6e93188b0752c6ba464c5b713b550",
+      "size": 124832,
+      "width": 720,
+      "source_path": "crosshair-color.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-color.png",
+      "git_blob_sha": "561f7d8a49e4ffdc00c34a36a429036e6ca5cae0"
+    },
+    {
+      "height": 480,
+      "sha256": "221ab550a706bad32c44050326d4301c333261272dc79c851671dec5aa9506c9",
+      "size": 139883,
+      "width": 720,
+      "source_path": "crosshair-cross.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-cross.png",
+      "git_blob_sha": "fdb7337d7be8d995bd17d09f2f905703e32d5dd7"
+    },
+    {
+      "height": 480,
+      "sha256": "35c359763ff5c39e5062d69da1d8c8c6250baed7fff1888831cdd8313b144bbf",
+      "size": 134966,
+      "width": 720,
+      "source_path": "crosshair-dot.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-dot.png",
+      "git_blob_sha": "5efc10d413b12b7c61a5146c709e4ac35b328e5e"
+    },
+    {
+      "height": 480,
+      "sha256": "2601ccf61426a3e623a9e885e1fe40d3acea712bae4fe17e2a2bcf9429d8a144",
+      "size": 53494,
+      "width": 720,
+      "source_path": "crosshair-hidden.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-hidden.png",
+      "git_blob_sha": "c8bb5fe63f9ebed50ba84260393585f0dac17665"
+    },
+    {
+      "height": 480,
+      "sha256": "a9d26dede52fcab6eece2377987d30b237c889f3d5987070e260b2e254dfeb27",
+      "size": 76946,
+      "width": 720,
+      "source_path": "crosshair-menu.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-menu.png",
+      "git_blob_sha": "8e7feb4f40f8af7472a2df49295030bc9e2f096f"
+    },
+    {
+      "height": 480,
+      "sha256": "9496c7fdaf1398ac0df08b13d5713565f7e143ece00a731b540441407a2e46c0",
+      "size": 119109,
+      "width": 720,
+      "source_path": "crosshair-restored.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-restored.png",
+      "git_blob_sha": "2b3f0d878b5af060122557a7a3105321323cbd8d"
+    },
+    {
+      "height": 480,
+      "sha256": "7561afc550371da9b1e10c8cc06c93e0a6709adb9f669b1506fc924a40c346d4",
+      "size": 49342,
+      "width": 720,
+      "source_path": "crosshair-third.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-third.png",
+      "git_blob_sha": "1b15ebc74ac775ccefebbb49144a67504264dd0e"
+    },
+    {
+      "height": 480,
+      "sha256": "e15413004a2d4af81f6e0c3be24030d83914f2f9e7f22fcd0f1359eb6665bd5d",
+      "size": 143027,
+      "width": 720,
+      "source_path": "crosshair-vanilla.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-vanilla.png",
+      "git_blob_sha": "f87675831157c5e6bb85a86d692872795d9db1f4"
+    },
+    {
+      "height": 1080,
+      "sha256": "cb66b23be31800920635ff95b23fe4e276b31166bafa71ecab750fb0aade2b89",
+      "size": 114185,
+      "width": 1920,
+      "source_path": "crosshair-settings.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-settings.png",
+      "git_blob_sha": "e2f937e99de475e49ec67d870f9fc868988f7885"
+    },
+    {
+      "height": 480,
+      "sha256": "03d612eeb68a5e0adf5368e6283375dc2b8605730ca2e371c6631a9fcd29057d",
+      "size": 128011,
+      "width": 720,
+      "source_path": "crosshair-square.png",
+      "archive_path": "docs/2.0/ui/1.21.4/crosshair-square.png",
+      "git_blob_sha": "ec760ada41be7ba45a13c7c10cf00749a6b31e76"
+    },
+    {
+      "height": 1080,
+      "sha256": "4d31727d7c0df19b4e72733d101eae27910642a06270b3f95b2fc5535d4d97f6",
+      "size": 167920,
+      "width": 1920,
+      "source_path": "fps-boost.png",
+      "archive_path": "docs/2.0/ui/1.21.4/fps-boost.png",
+      "git_blob_sha": "d45b7cfd4bc3b16f6e9cfeed43412079e139fcbe"
+    },
+    {
+      "height": 1080,
+      "sha256": "019eb6c1bae57de942184cb6d8e856e0ce5ca8fa397bfd97e2fa2e23b9d30b93",
+      "size": 390354,
+      "width": 1920,
+      "source_path": "home.png",
+      "archive_path": "docs/2.0/ui/1.21.4/home.png",
+      "git_blob_sha": "ad385e78b66947ac01473029c4b55489886e5a4e"
+    },
+    {
+      "height": 1080,
+      "sha256": "f6a4e012706f631450deb21fc9ba907c9966aac78fb528e4ce66f8800fbb7c37",
+      "size": 415344,
+      "width": 1920,
+      "source_path": "hud-100.png",
+      "archive_path": "docs/2.0/ui/1.21.4/hud-100.png",
+      "git_blob_sha": "361db0e3771a63ad0d60a47013a12243829f0042"
+    },
+    {
+      "height": 1080,
+      "sha256": "8e81654f6b6631e9a48641b8774af2ed5ad3f146ed3a71d45631aac0e1d5451f",
+      "size": 380020,
+      "width": 1920,
+      "source_path": "hud-50.png",
+      "archive_path": "docs/2.0/ui/1.21.4/hud-50.png",
+      "git_blob_sha": "97e428456e8b79745da44971684c71110ea4ab7c"
+    },
+    {
+      "height": 1080,
+      "sha256": "b737df0374b17f8a31191288e1163588bddf73916bd95df456ec981277920db4",
+      "size": 126798,
+      "width": 1920,
+      "source_path": "hud-editor.png",
+      "archive_path": "docs/2.0/ui/1.21.4/hud-editor.png",
+      "git_blob_sha": "172fdf10a232e7cf65046bdee0695dce6a6b00df"
+    },
+    {
+      "height": 1080,
+      "sha256": "8c08033707daba6a44f5ab5a0b358534de45d2dc9d52c2ae78036387a9b1c9f8",
+      "size": 397121,
+      "width": 1920,
+      "source_path": "hud-75.png",
+      "archive_path": "docs/2.0/ui/1.21.4/hud-75.png",
+      "git_blob_sha": "a0216e889e3448b042b4b724751914d5cd04ad2b"
+    },
+    {
+      "height": 480,
+      "sha256": "61d6d3d24ff11fb025a46b0e0d0f099668c6053b7c547a34edc29cb992e902c4",
+      "size": 122585,
+      "width": 720,
+      "source_path": "hud-layout.png",
+      "archive_path": "docs/2.0/ui/1.21.4/hud-layout.png",
+      "git_blob_sha": "68b3382a8c904c4c738218157edcb86966181f33"
+    },
+    {
+      "height": 480,
+      "sha256": "3742ba10f9f71839dfbc16818d4afb1f49a710c9b0776307c5caa81483688c17",
+      "size": 140648,
+      "width": 720,
+      "source_path": "hud.png",
+      "archive_path": "docs/2.0/ui/1.21.4/hud.png",
+      "git_blob_sha": "d6baae4de6eb344b7a82df9957c7fdbd73a01763"
+    },
+    {
+      "height": 1080,
+      "sha256": "fd65283e8767e8177e0a356ce0277ddb65ccc4f0e11dcb91ce7aff98272747d8",
+      "size": 121392,
+      "width": 1920,
+      "source_path": "keys-settings.png",
+      "archive_path": "docs/2.0/ui/1.21.4/keys-settings.png",
+      "git_blob_sha": "2a15c6bde2288e049f3bb651836a3e46723c4e8c"
+    },
+    {
+      "height": 1080,
+      "sha256": "1f9e68a019b8ca9891a37a0833ff62a1b5e42b82b1f7c732304c3be112577999",
+      "size": 329971,
+      "width": 1920,
+      "source_path": "mods.png",
+      "archive_path": "docs/2.0/ui/1.21.4/mods.png",
+      "git_blob_sha": "83dc25eadc181a188e0f6857f8ec9d8a20eab97f"
+    },
+    {
+      "height": 720,
+      "sha256": "afbc1ffd4a06ce902c29dcfc0f5f1ed273ecb18cba8bb7097d090f6fcb1a1578",
+      "size": 90540,
+      "width": 1280,
+      "source_path": "modules-720.png",
+      "archive_path": "docs/2.0/ui/1.21.4/modules-720.png",
+      "git_blob_sha": "53fc67e4d66d8b80b430073ada6bebddc9c1d98c"
+    },
+    {
+      "height": 1080,
+      "sha256": "7d85ed8baae4c7c275fa603abd49988309383f9fe3ad3e4db8936d0edf75365a",
+      "size": 175395,
+      "width": 1920,
+      "source_path": "modules.png",
+      "archive_path": "docs/2.0/ui/1.21.4/modules.png",
+      "git_blob_sha": "5c27c9b1526b6c64973632c7895b4f36d89d6de1"
+    },
+    {
+      "height": 480,
+      "sha256": "19cb40b81ddbdfd1738d3868a935385997d84cd76c7264f84cdf76b4a64e7f26",
+      "size": 69841,
+      "width": 720,
+      "source_path": "monitor-ready.png",
+      "archive_path": "docs/2.0/ui/1.21.4/monitor-ready.png",
+      "git_blob_sha": "11f6dcf579842fefb21411598033d1d618290caf"
+    },
+    {
+      "height": 480,
+      "sha256": "7a1403fec5405083293691069d95d8005941948e3b00fcc6f1700763e8a73887",
+      "size": 88064,
+      "width": 720,
+      "source_path": "nametag-left.png",
+      "archive_path": "docs/2.0/ui/1.21.4/nametag-left.png",
+      "git_blob_sha": "346608f70c91caf6d9c0bb99e03fba815002c8fe"
+    },
+    {
+      "height": 720,
+      "sha256": "4fd74be104cdb2aef8a366995d2168d16cbadb6f3d2610707ea16b9ea3bdbd19",
+      "size": 169364,
+      "width": 1280,
+      "source_path": "pair/guest/guest.png",
+      "archive_path": "docs/2.0/ui/1.21.4/pair/guest/guest.png",
+      "git_blob_sha": "f8ec2477de7213d5ee106e6792f7dfa3a29fdfdb"
+    },
+    {
+      "height": 720,
+      "sha256": "6f2f166b5cf1d8f558ceea68fb8c53cd27280f133f6cab1a3d1e2bbcb81e337f",
+      "size": 169873,
+      "width": 1280,
+      "source_path": "pair/host.png",
+      "archive_path": "docs/2.0/ui/1.21.4/pair/host.png",
+      "git_blob_sha": "6d443555f24e0c05a8d53922361939c3ad961735"
+    },
+    {
+      "height": 480,
+      "sha256": "fe9f2461565a5684ef2ede19fee649e4d0f7d944609ed4d0293ecba77f5d154f",
+      "size": 86208,
+      "width": 720,
+      "source_path": "players-compact.png",
+      "archive_path": "docs/2.0/ui/1.21.4/players-compact.png",
+      "git_blob_sha": "4f4035de7e8be113eff3e009e29a6f9820d4b3ed"
+    },
+    {
+      "height": 1080,
+      "sha256": "5d7de788c2e3e18f2b88648723915920ead3e467e15b5a3435bef39ad3a858ef",
+      "size": 189099,
+      "width": 1920,
+      "source_path": "players.png",
+      "archive_path": "docs/2.0/ui/1.21.4/players.png",
+      "git_blob_sha": "13020c7c2e490f10bef5927a731d346c3503af3d"
+    },
+    {
+      "height": 1080,
+      "sha256": "a0b4d82defd318507ec72fe19b630de15184504e232c4e887e644cd5145a8f88",
+      "size": 153808,
+      "width": 1920,
+      "source_path": "reset.png",
+      "archive_path": "docs/2.0/ui/1.21.4/reset.png",
+      "git_blob_sha": "e72536474febc28b9542377c13dc8b5cd0692b19"
+    },
+    {
+      "height": 1080,
+      "sha256": "68032266ae6394b1bbc4f7838e2989895893f4fa8533dcbbefa8aca4ffedef0e",
+      "size": 148865,
+      "width": 1920,
+      "source_path": "search.png",
+      "archive_path": "docs/2.0/ui/1.21.4/search.png",
+      "git_blob_sha": "cb93d211d8d5e1ef5b7f623f97563714b406cb2a"
+    },
+    {
+      "height": 480,
+      "sha256": "018e02d48a4ecb6febd04205aae46a3ab92b6e5fca78c69226fcbfa811efc642",
+      "size": 87665,
+      "width": 720,
+      "source_path": "tab-left.png",
+      "archive_path": "docs/2.0/ui/1.21.4/tab-left.png",
+      "git_blob_sha": "4305105502e808fa01669d2ecca61eaf98e500e7"
+    },
+    {
+      "height": 1080,
+      "sha256": "5f6cc06888897b3b41a800f58b07a092ba83b2d11203e151b169e148b9790fba",
+      "size": 146631,
+      "width": 1920,
+      "source_path": "theme-clay.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-clay.png",
+      "git_blob_sha": "80391e37900353dfbe7d94515ec3e46dcf760798"
+    },
+    {
+      "height": 1080,
+      "sha256": "30719be577d1c66ef3a3d2fe0c952d2f0080956af5d8113086bc237d2068e69e",
+      "size": 146310,
+      "width": 1920,
+      "source_path": "theme-graphite.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-graphite.png",
+      "git_blob_sha": "b28af8dfd8850f5701f2ee5e2e0d176f0138e4af"
+    },
+    {
+      "height": 1080,
+      "sha256": "6c0ee3e47508e75e3ecb9a6d6b317595baa174b00512121684dd15691449eadf",
+      "size": 146964,
+      "width": 1920,
+      "source_path": "theme-iris.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-iris.png",
+      "git_blob_sha": "141a06a6bf64cd21fcfbe22f65694a394a97ab2a"
+    },
+    {
+      "height": 1080,
+      "sha256": "96764b46e1b281534999e0596b5d167c131aece8200497f34627a0ffd254e65f",
+      "size": 146622,
+      "width": 1920,
+      "source_path": "theme-mist.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-mist.png",
+      "git_blob_sha": "9a3f293f0fdeb396a31975e9713de5c0d2ce736c"
+    },
+    {
+      "height": 1080,
+      "sha256": "ac3d2ba7433fa21200d8350c99a0ff765cba747cf64dfb393d2f2c0f128c7d99",
+      "size": 146665,
+      "width": 1920,
+      "source_path": "theme-ocean.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-ocean.png",
+      "git_blob_sha": "f105b05bc8fce5f9c59f473738db9ea120d7aa56"
+    },
+    {
+      "height": 1080,
+      "sha256": "d5aa64f1e08a750bf5a98e0c57326860350f9b64a6c3cde1a5377c393f811b85",
+      "size": 146638,
+      "width": 1920,
+      "source_path": "theme-rose.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-rose.png",
+      "git_blob_sha": "dbae60ed9d6ec87dc4ef8bdad4b0cb1ca2167842"
+    },
+    {
+      "height": 1080,
+      "sha256": "858751206b4948fe4a79c0f95a1ecab6da821a026eaf05929fb9dd6e5ffddb28",
+      "size": 146749,
+      "width": 1920,
+      "source_path": "theme-sage.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-sage.png",
+      "git_blob_sha": "51ca6292bac9200a2c35bc38337b8873565e23f6"
+    },
+    {
+      "height": 1080,
+      "sha256": "0fae11f6a8e978b0c522ca76b716a7d4d0ad7f2c8bae00d2d38821c0eb49eff2",
+      "size": 146297,
+      "width": 1920,
+      "source_path": "theme-slate.png",
+      "archive_path": "docs/2.0/ui/1.21.4/theme-slate.png",
+      "git_blob_sha": "a0680f0f890544b2f532e1a13a55e763a2232770"
+    },
+    {
+      "height": 1080,
+      "sha256": "66d5556fdef75455ae8f7240a02ca03667459942e738fbd3058b8fb381458ab2",
+      "size": 192948,
+      "width": 1920,
+      "source_path": "ui-gui-1.png",
+      "archive_path": "docs/2.0/ui/1.21.4/ui-gui-1.png",
+      "git_blob_sha": "d8a540de9871a7fa89e1fdc539fa2c257eb483eb"
+    },
+    {
+      "height": 1080,
+      "sha256": "adc17284051f11c6c381940c1d10f038049c5d1611dfcf5c966d2a39ee47588b",
+      "size": 192916,
+      "width": 1920,
+      "source_path": "ui-gui-3.png",
+      "archive_path": "docs/2.0/ui/1.21.4/ui-gui-3.png",
+      "git_blob_sha": "2238d3f80408aa8344d33a83dbcc9c9dffc9cb3f"
+    },
+    {
+      "height": 1080,
+      "sha256": "5c2b1a7c6527622d4a3b574bc2e73908fa243129375c9375d66d2235b341248e",
+      "size": 197751,
+      "width": 1920,
+      "source_path": "velow-ui.png",
+      "archive_path": "docs/2.0/ui/1.21.4/velow-ui.png",
+      "git_blob_sha": "240a385bd434bfc387596492fa913127d1dc2c90"
+    },
+    {
+      "height": 1080,
+      "sha256": "39250bd1f136c26f7a7f41bb734a8c42099e2c90883cff32679e8f60cd1788e0",
+      "size": 106864,
+      "width": 1920,
+      "source_path": "zoom-settings.png",
+      "archive_path": "docs/2.0/ui/1.21.4/zoom-settings.png",
+      "git_blob_sha": "6ed686c9a8969841b80397a6c88222271ecf6f5f"
+    }
+  ]
+}
