@@ -82,6 +82,7 @@ public final class HudCheck {
         }
         if(wardrobeCapture!=null){
             if((int)field(screen.get(),"paintedFrames")<=wardrobeFrames)return false;
+            checkPreview(screen.get());
             try{Files.deleteIfExists(Path.of(wardrobeCapture));}catch(IOException e){throw new UncheckedIOException(e);}
             capture.accept(wardrobeCapture);wardrobePendingCapture=wardrobeCapture;wardrobeCapture=null;return false;
         }
@@ -118,6 +119,7 @@ public final class HudCheck {
             return false;
         }
         if(wardrobePhase==3){
+            if(wardrobePass==0){checkPreviewControls(screen.get(),click);checkEquipped();checkFiles(wardrobeFiles,false);}
             var slot=Slot.values()[wardrobePass++];var items=CosmeticCatalog.items(slot);var item=items.get(items.size()-1);
             choose(item,click,screen);click.accept("Equip");wardrobeEquipped.put(slot,item.id());checkEquipped();checkUnrelated();
             if(wardrobePass==Slot.values().length){
@@ -127,6 +129,7 @@ public final class HudCheck {
             return false;
         }
         if(wardrobePhase==4){
+            checkReducedMotion(screen.get(),click);checkEquipped();checkUnrelated();
             choose(CosmeticCatalog.items(Slot.HEAD).get(0),click,screen);
             failSave(()->click.accept("Equip"));checkEquipped();checkUnrelated();
             if((boolean)field(screen.get(),"saved"))throw new AssertionError("Equip save failure was not shown");
@@ -141,7 +144,12 @@ public final class HudCheck {
             click.accept(slot==Slot.CAPE?"Restore Minecraft cape":"Remove");
             wardrobeEquipped.remove(slot);checkEquipped();checkUnrelated();
             if(wardrobePass==Slot.values().length){
-                click.accept("Close");click.accept("Cosmetics");checkEquipped();
+                int previous=(int)call(screen.get(),"previewActorId");
+                click.accept("Close");
+                if(io.github.velowgaw.velow.modules.CosmeticPreviewState.matches(previous))
+                    throw new AssertionError("Closed wardrobe retained its preview actor");
+                click.accept("Cosmetics");checkEquipped();
+                if(previous==(int)call(screen.get(),"previewActorId"))throw new AssertionError("Reopened wardrobe reused detached actor");
                 wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=4;wardrobePhase=6;
             }
             return false;
@@ -153,9 +161,74 @@ public final class HudCheck {
         }
         if(wardrobePhase==7){
             if((int)field(screen.get(),"paintedFrames")<=wardrobeFrames)return false;
-            click.accept("Close");wardrobePhase=8;return false;
+            int previous=(int)call(screen.get(),"previewActorId");
+            click.accept("Close");
+            if(io.github.velowgaw.velow.modules.CosmeticPreviewState.matches(previous))
+                throw new AssertionError("Preview state survived wardrobe removal");
+            wardrobePhase=8;return false;
         }
         return true;
+    }
+    /** Check actual menu renderer submission after a framebuffer has been painted. */
+    private static void checkPreview(Object screen){
+        if((int)call(screen,"previewFrames")<=0 || (boolean)call(screen,"previewUsingWorld"))
+            throw new AssertionError("Wardrobe did not submit a detached 3D preview");
+        int actor=(int)call(screen,"previewActorId");
+        if(actor>=0 || !io.github.velowgaw.velow.modules.CosmeticPreviewState.matches(actor))
+            throw new AssertionError("Wardrobe preview actor was not registered");
+        @SuppressWarnings("unchecked") var choices=(Map<Slot,String>)field(screen,"previewIds");
+        for(var slot:Slot.values()){
+            String wanted=choices.get(slot);
+            var submitted=io.github.velowgaw.velow.modules.CosmeticPreviewState.selected(slot);
+            if(!java.util.Objects.equals(wanted,submitted==null?null:submitted.id()))
+                throw new AssertionError("3D preview submitted another selection for "+slot);
+        }
+        if((boolean)call(screen,"previewReducedMotion")!=ClientTools.OPTIONS.cosmetics().reducedMotion())
+            throw new AssertionError("3D preview ignored reduced motion");
+    }
+    /** Drive the same menu-local hit handler used by real mouse/touch event adapters. */
+    private static void checkPreviewControls(Object screen,Consumer<String> click){
+        checkPreview(screen);click.accept("Front");
+        if((float)call(screen,"previewYaw")!=0)throw new AssertionError("Front preview control");
+        click.accept("Back");
+        if((float)call(screen,"previewYaw")!=180)throw new AssertionError("Back preview control");
+        double x=(int)field(screen,"previewLeft")+(int)field(screen,"previewWidth")/2.0;
+        double y=(int)field(screen,"contentTop")+(int)field(screen,"previewHeight")/2.0;
+        var types=new Class<?>[]{double.class,double.class,int.class};
+        if((boolean)invoke(screen,"beginRotation",types,x,y,1)
+                || (boolean)invoke(screen,"beginRotation",types,-1.0,-1.0,0)
+                || (boolean)invoke(screen,"drag",types,x,y,0))
+            throw new AssertionError("Preview rotation accepted an invalid pointer start");
+        if(!(boolean)invoke(screen,"beginRotation",types,x,y,0))throw new AssertionError("Preview pointer start");
+        var view=field(screen,"view");double sx=(double)call(view,"scaleX"),sy=(double)call(view,"scaleY");
+        if(!(boolean)invoke(screen,"drag",types,(x+24)*sx,y*sy,0)
+                || Math.abs((float)call(screen,"previewYaw")-208.8f)>.001f)
+            throw new AssertionError("Preview drag did not respect menu scaling");
+        if(!(boolean)invoke(screen,"release",types,(x+24)*sx,y*sy,0)
+                || (boolean)invoke(screen,"drag",types,(x+48)*sx,y*sy,0))
+            throw new AssertionError("Preview drag continued after release");
+        click.accept("Back");
+    }
+    private static void checkReducedMotion(Object screen,Consumer<String> click){
+        boolean previous=ClientTools.OPTIONS.cosmetics().reducedMotion();
+        click.accept("Reduced motion: "+(previous?"On":"Off"));
+        if(ClientTools.OPTIONS.cosmetics().reducedMotion()==previous || saved().cosmetics().reducedMotion()==previous
+                || (boolean)call(screen,"previewReducedMotion")==previous)
+            throw new AssertionError("Reduced motion did not persist through production save");
+        var files=preferenceFiles();
+        failSave(()->click.accept("Reduced motion: "+(previous?"Off":"On")));
+        if(ClientTools.OPTIONS.cosmetics().reducedMotion()==previous || saved().cosmetics().reducedMotion()==previous
+                || (boolean)field(screen,"saved"))
+            throw new AssertionError("Reduced motion failed-save rollback");
+        checkFiles(files,false);
+        click.accept("Reduced motion: "+(previous?"Off":"On"));
+        if(ClientTools.OPTIONS.cosmetics().reducedMotion()!=previous || saved().cosmetics().reducedMotion()!=previous)
+            throw new AssertionError("Reduced motion was not restored");
+    }
+    private static Object call(Object target,String name){return invoke(target,name,new Class<?>[0]);}
+    private static Object invoke(Object target,String name,Class<?>[] types,Object... arguments){
+        try{var method=target.getClass().getDeclaredMethod(name,types);method.setAccessible(true);return method.invoke(target,arguments);}
+        catch(ReflectiveOperationException e){throw new AssertionError("Missing wardrobe control "+name,e);}
     }
     private static String tab(Slot slot){
         String name=switch(slot){case CAPE->"Capes";case HEAD->"Heads";case BACK->"Backs";case WINGS->"Wings";};
@@ -189,7 +262,7 @@ public final class HudCheck {
         var values=new Properties();
         try(var input=Files.newInputStream(Path.of("config/velowclient-modules.properties"))){values.load(input);}
         catch(IOException e){throw new UncheckedIOException(e);}
-        for(var key:new String[]{"LOCAL_CAPE","LOCAL_HEAD","LOCAL_BACK","LOCAL_WINGS"})values.remove(key);
+        for(var key:new String[]{"LOCAL_CAPE","LOCAL_HEAD","LOCAL_BACK","LOCAL_WINGS","COSMETIC_REDUCED_MOTION"})values.remove(key);
         return values;
     }
     private static Map<Path,byte[]> preferenceFiles(){
@@ -413,3 +486,4 @@ public final class HudCheck {
         }catch(IOException e){throw new UncheckedIOException(e);}
     }
 }
+

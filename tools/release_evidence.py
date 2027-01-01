@@ -11,7 +11,8 @@ from universal import RELEASE_TARGETS, java_level
 from menu_evidence import compare
 from frame_evidence import monitor_sample
 from particle_evidence import measurement as particle_measurement
-from cosmetic_evidence import EVIDENCE as COSMETIC_EVIDENCE, PICTURES as COSMETIC_PICTURES, measurement as cosmetic_measurement
+from cosmetic_evidence import (EVIDENCE as COSMETIC_EVIDENCE, PICTURES as COSMETIC_PICTURES,
+                               ANIMATION_PICTURES as COSMETIC_ANIMATION_PICTURES, measurement as cosmetic_measurement)
 
 READABILITY_PICTURES = {
     'modules': (1920, 1080), 'boost-optimizer': (1920, 1080),
@@ -239,7 +240,7 @@ def collect(root=Path('.')):
             row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
             if key in allocations:
                 row.update(allocated_p95_bytes=sorted(allocations[key])[113], raw_bytes=allocations[key])
-        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES),
+        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
                   'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics}
@@ -300,3 +301,4 @@ if __name__ == '__main__':
     print(text)
     with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as file:
         file.write(text)
+

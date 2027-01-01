@@ -8,9 +8,9 @@ import java.util.Objects;
 
 /** Original bounded models, baked once in model pixels; renderers cache their engine model parts. */
 public final class CosmeticGeometry {
-    public enum Part { FIXED, LEFT_WING, RIGHT_WING }
+    public enum Part { FIXED, LEFT_WING, RIGHT_WING, LEFT_TIP, RIGHT_TIP, MOVING, MOVING_TIP }
     /** HEAD uses the head origin; BACK uses the body origin. Positive Z points behind the player.
-     * Wing boxes are relative to pivots (+/-2,2,3) on the body, rather than the body origin. */
+     * Wing boxes are relative to pivots (+/-2,2,3) on the body, rather than the body origin; outer wing boxes use a second hinge six pixels from that pivot. */
     public record Box(float x,float y,float z,float width,float height,float depth,
                       int textureU,int textureV,Part part) {
         public Box {
@@ -29,6 +29,20 @@ public final class CosmeticGeometry {
     private static Box b(int x,int y,int z,int w,int h,int d) {
         return new Box(x,y,z,w,h,d,0,0,Part.FIXED);
     }
+    private static Box moving(Box box) { return part(box,Part.MOVING); }
+    private static Box tip(Box box) { return part(box,Part.MOVING_TIP); }
+    private static Box part(Box box,Part part) {
+        return new Box(box.x,box.y,box.z,box.width,box.height,box.depth,box.textureU,box.textureV,part);
+    }
+    /** Decorative hinges are local to the same head/body anchor as their rigid supports. */
+    public static float movingY(String id) {
+        return switch(id) { case "antennae" -> -12; case "crystal" -> -10; case "jetpack" -> 10;
+            case "clockwork" -> 6; case "banner" -> -1; default -> 0; };
+    }
+    public static float movingZ(String id) {
+        return switch(id) { case "jetpack" -> 4; case "clockwork","banner" -> 3; default -> 0; };
+    }
+    public static float movingTipY(String id) { return id.equals("banner")?5:0; }
     private static void define(Map<String,List<Box>> models,String id,Box... boxes) {
         if (boxes.length==0 || boxes.length>32 || models.put(id,List.of(boxes))!=null)
             throw new IllegalStateException("Invalid cosmetic model: "+id);
@@ -36,8 +50,9 @@ public final class CosmeticGeometry {
     private static void wings(Map<String,List<Box>> models,String id,Box... boxes) {
         List<Box> pair = new ArrayList<>(boxes.length*2);
         for(Box b:boxes) {
-            pair.add(new Box(b.x,b.y,b.z,b.width,b.height,b.depth,0,0,Part.LEFT_WING));
-            pair.add(new Box(-b.x-b.width,b.y,b.z,b.width,b.height,b.depth,0,0,Part.RIGHT_WING));
+            boolean outer=b.x>=6;float hinge=outer?6:0;
+            pair.add(new Box(b.x-hinge,b.y,b.z,b.width,b.height,b.depth,0,0,outer?Part.LEFT_TIP:Part.LEFT_WING));
+            pair.add(new Box(-b.x-b.width+hinge,b.y,b.z,b.width,b.height,b.depth,0,0,outer?Part.RIGHT_TIP:Part.RIGHT_WING));
         }
         if (pair.size()>32 || models.put(id,List.copyOf(pair))!=null)
             throw new IllegalStateException("Invalid wing model: "+id);
@@ -55,9 +70,9 @@ public final class CosmeticGeometry {
         define(models,"top_hat",
                 b(-6,-9,-6,12,1,12), b(-4,-14,-4,8,5,8), b(-4,-11,-4,8,1,8));
         define(models,"antennae",
-                b(-4,-12,-1,1,4,1), b(3,-12,-1,1,4,1), b(-5,-14,-2,3,2,3), b(2,-14,-2,3,2,3));
+                b(-4,-12,-1,1,4,1), b(3,-12,-1,1,4,1), moving(b(-5,-14,-2,3,2,3)), moving(b(2,-14,-2,3,2,3)));
         define(models,"crystal",
-                b(-3,-10,-3,6,2,6), b(-2,-13,-2,4,3,4), b(-1,-15,-1,2,2,2));
+                b(-3,-10,-3,6,2,6), moving(b(-2,-13,-2,4,3,4)), moving(b(-1,-15,-1,2,2,2)));
         define(models,"horns",
                 b(-6,-9,-2,2,3,3), b(-7,-12,-2,2,3,2), b(-6,-14,-2,1,2,2),
                 b(4,-9,-2,2,3,3), b(5,-12,-2,2,3,2), b(5,-14,-2,1,2,2));
@@ -79,13 +94,13 @@ public final class CosmeticGeometry {
                 b(3,0,2,1,3,1), b(1,2,2,2,2,1), b(-1,3,2,2,2,1), b(-3,4,2,2,2,1));
         define(models,"jetpack",
                 b(-4,2,2,3,8,4), b(1,2,2,3,8,4), b(-1,3,2,2,5,3),
-                b(-4,1,3,3,1,2), b(1,1,3,3,1,2), b(-3,10,3,1,3,2), b(2,10,3,1,3,2));
+                b(-4,1,3,3,1,2), b(1,1,3,3,1,2), moving(b(-3,10,3,1,3,2)), moving(b(2,10,3,1,3,2)));
         define(models,"clockwork",
-                b(-4,2,2,8,2,3), b(-4,8,2,8,2,3), b(-4,4,2,2,4,3), b(2,4,2,2,4,3),
-                b(-1,0,2,2,2,3), b(-1,10,2,2,2,3), b(-6,5,2,2,2,3), b(4,5,2,2,2,3),
+                moving(b(-4,2,2,8,2,3)), moving(b(-4,8,2,8,2,3)), moving(b(-4,4,2,2,4,3)), moving(b(2,4,2,2,4,3)),
+                moving(b(-1,0,2,2,2,3)), moving(b(-1,10,2,2,2,3)), moving(b(-6,5,2,2,2,3)), moving(b(4,5,2,2,2,3)),
                 b(-1,4,4,2,4,2), b(-2,5,4,4,2,2));
         define(models,"banner",
-                b(-5,-2,3,10,1,1), b(-1,-2,2,1,15,1), b(-4,-1,3,8,10,1), b(-3,9,3,6,2,1), b(-2,11,3,4,1,1));
+                b(-5,-2,3,10,1,1), b(-1,-2,2,1,15,1), moving(b(-4,-1,3,8,5,1)), tip(b(-4,4,3,8,5,1)), tip(b(-3,9,3,6,2,1)), tip(b(-2,11,3,4,1,1)));
         define(models,"turtle_shell",
                 b(-4,2,2,8,8,2), b(-3,3,4,6,6,2), b(-2,4,6,4,4,1),
                 b(-5,3,2,1,6,1), b(4,3,2,1,6,1), b(-3,1,2,6,1,1), b(-3,10,2,6,1,1));

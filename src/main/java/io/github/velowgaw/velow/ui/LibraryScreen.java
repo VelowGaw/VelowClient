@@ -2,6 +2,7 @@ package io.github.velowgaw.velow.ui;
 
 import io.github.velowgaw.velow.ClientTools;
 import io.github.velowgaw.velow.modules.CosmeticCatalog;
+import io.github.velowgaw.velow.modules.CosmeticPreviewState;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Item;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Slot;
 import net.fabricmc.loader.api.FabricLoader;
@@ -32,6 +33,12 @@ public final class LibraryScreen extends ScreenBase {
     private final int[] wardrobePages=new int[Slot.values().length];
     private Slot slot=Slot.CAPE;
     private Item preview;
+    private final WardrobePreview modelPreview=new WardrobePreview();
+    private final long previewStarted=System.nanoTime();
+    private float previewYaw=180;
+    private boolean rotating;
+    private double dragX;
+    private int modelFrames;
     private String title,note,query="",pageLabel,selected,previewLabel,previewState,applicability;
     private boolean editing,saved=true;
     private int left,top,w,h,page,rows,pages,paintedFrames;
@@ -44,7 +51,7 @@ public final class LibraryScreen extends ScreenBase {
             var current=ClientTools.OPTIONS.cosmetics().selected(category);
             var items=CosmeticCatalog.items(category);
             if(current!=null)previewIds.put(category,current.id());
-            else if(!items.isEmpty())previewIds.put(category,items.get(0).id());
+
         }
         if(!wardrobe){
             for(var container:FabricLoader.getInstance().getAllMods()){
@@ -96,10 +103,17 @@ public final class LibraryScreen extends ScreenBase {
             int x=left+12+category.ordinal()*(tabWidth+4);
             int tabSize=category.ordinal()+1==Slot.values().length?left+w-12-x:tabWidth;
             String text=tr("cosmetics.slot."+category.name().toLowerCase(Locale.ROOT))+" · "+CosmeticCatalog.items(category).size();
-            button(x,top+42,tabSize,26,text,slot==category,true,()->{slot=category;clearAndInit();});
+            button(x,top+42,tabSize,26,text,slot==category,true,()->{slot=category;previewYaw=category==Slot.HEAD?0:180;rotating=false;clearAndInit();});
         }
         listWidth=(w-36)/2;contentTop=top+76;actionTop=top+h-55;
         previewLeft=left+24+listWidth;previewWidth=w-36-listWidth;previewHeight=actionTop-contentTop-7;
+        int rotationTop=contentTop+24;
+        int half=(previewWidth-12)/2;
+        button(previewLeft+4,rotationTop,half,20,tr("cosmetics.front"),false,true,()->{previewYaw=0;rotating=false;});
+        button(previewLeft+8+half,rotationTop,half,20,tr("cosmetics.back"),false,true,()->{previewYaw=180;rotating=false;});
+        button(previewLeft+4,contentTop+previewHeight-50,previewWidth-8,18,
+                tr("cosmetics.reduced_motion")+": "+tr(ClientTools.OPTIONS.cosmetics().reducedMotion()?"on":"off"),
+                false,true,this::reducedMotion);
         int pagerTop=actionTop-29,listHeight=pagerTop-contentTop-6;
         rows=Math.max(1,(listHeight+4)/34);pages=Math.max(1,(items.size()+rows-1)/rows);
         int currentPage=Math.min(wardrobePages[slot.ordinal()],pages-1);wardrobePages[slot.ordinal()]=currentPage;
@@ -129,6 +143,18 @@ public final class LibraryScreen extends ScreenBase {
         if(!saved){if(old==null)cosmetics.clear(slot);else cosmetics.select(old);}
         clearAndInit();
     }
+    private void reducedMotion(){
+        var cosmetics=ClientTools.OPTIONS.cosmetics();boolean previous=cosmetics.reducedMotion();
+        cosmetics.reducedMotion(!previous);saved=ClientTools.save();
+        if(!saved)cosmetics.reducedMotion(previous);
+        clearAndInit();
+    }
+    public float previewYaw(){return previewYaw;}
+    public int previewFrames(){return modelFrames;}
+    public int previewActorId(){return modelPreview.actorId();}
+    public String previewSelection(Slot wanted){return previewIds.get(wanted);}
+    public boolean previewReducedMotion(){return ClientTools.OPTIONS.cosmetics().reducedMotion();}
+    public boolean previewUsingWorld(){return false;}
     private void browser(){
         matches=query.isBlank()?mods:mods.stream().filter(m->SettingsSearch.matches(query,m.name(),m.id())).toList();
         rows=(h-114)/32;pages=Math.max(1,(matches.size()+rows-1)/rows);page=Math.min(page,pages-1);
@@ -172,8 +198,10 @@ public final class LibraryScreen extends ScreenBase {
             rounded(g,previewLeft,contentTop,previewWidth,previewHeight,blend(c.sidebar,c.accent,.08f));
             compactTitle(g,previewLabel,previewLeft+previewWidth/2,contentTop+11,previewWidth-12,c.muted);
             if(preview!=null){
-                int size=Math.min(128,previewHeight-58);
-                cosmetic(g,preview,previewLeft+(previewWidth-size)/2,contentTop+22+(previewHeight-58-size)/2,size);
+                float age=(System.nanoTime()-previewStarted)/50_000_000f;
+                modelPreview.render(g,previewLeft+4,contentTop+48,previewWidth-8,Math.max(24,previewHeight-104),
+                        previewYaw,previewIds,ClientTools.OPTIONS.cosmetics().reducedMotion(),age);
+                modelFrames++;
                 compactTitle(g,selected,previewLeft+previewWidth/2,contentTop+previewHeight-23,previewWidth-12,c.text);
                 center(g,previewState,previewLeft+previewWidth/2,contentTop+previewHeight-10,c.muted);
             }
@@ -196,8 +224,24 @@ public final class LibraryScreen extends ScreenBase {
     @Override public boolean mouseClicked(double x,double y,int button){
         x=view.localX(x);y=view.localY(y);
         for(var b:controls)if(b.mouseClicked(x,y,button))return true;
+        return beginRotation(x,y,button);
+    }
+    /** Menu-local input shared by the engine event adapters. */
+    private boolean beginRotation(double x,double y,int button){
+        if(wardrobe && button==0 && x>=previewLeft && x<previewLeft+previewWidth
+                && y>=contentTop+46 && y<contentTop+previewHeight-52){rotating=true;dragX=x;return true;}
         return false;
     }
+    @Override protected boolean drag(double x,double y,int button){
+        if(!rotating || button!=0)return false;
+        double local=view.localX(x);previewYaw=(float)((previewYaw+(local-dragX)*1.2)%360);
+        if(previewYaw<0)previewYaw+=360;dragX=local;return true;
+    }
+    @Override protected boolean release(double x,double y,int button){
+        if(button!=0 || !rotating)return false;rotating=false;return true;
+    }
+    @Override public void removed(){rotating=false;modelPreview.close();super.removed();}
     @Override public void close(){client.setScreen(parent);}
     @Override public boolean shouldPause(){return false;}
 }
+

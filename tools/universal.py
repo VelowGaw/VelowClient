@@ -27,7 +27,9 @@ def engine_contract(mc):
 
 def cosmetic_classes(mc):
     classes = ('modules/CosmeticCatalog', 'modules/CosmeticCatalog$Slot', 'modules/CosmeticCatalog$Item',
-               'modules/CosmeticSettings', 'modules/CosmeticGeometry', 'modules/CosmeticGeometry$Box',
+               'modules/CosmeticSettings', 'modules/CosmeticPlayers', 'modules/CosmeticPreviewState',
+               'modules/CosmeticAnimation', 'modules/CosmeticAnimation$Profile', 'modules/CosmeticAnimation$Pose',
+               'ui/WardrobePreview', 'modules/CosmeticGeometry', 'modules/CosmeticGeometry$Box',
                'modules/CosmeticGeometry$Part', 'cosmetics/CosmeticRenderer',
                'cosmetics/CosmeticRenderer$Baked', 'cosmetics/CosmeticRenderer$Layer')
     if mc in ('1.21.11', '26.3'):
@@ -144,3 +146,4 @@ if __name__ == '__main__':
     else:
         output = assemble(json.loads(sys.argv[1]))
         print(f'{output}: {len(RELEASE_TARGETS)} engines, {output.stat().st_size} bytes')
+

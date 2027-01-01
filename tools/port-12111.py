@@ -8,7 +8,7 @@ sources={}
 for directory in ('src/main/java','src/platform/components','src/platform/modern','src/platform/newsign'):
     for file in (root/directory).rglob('*.java'):
         sources[file.relative_to(root/directory)]=file.read_text()
-excluded={'FrameMixin','UploadAccess','SpawnerMixin','WeatherMixin','ShadowMixin','SignMixin','BlockDetailMixin','KeyboardMixin','MouseInputMixin','PlayerPartsAccess','SoundMixin','ScreenBase','Textures','CosmeticRenderer'}
+excluded={'FrameMixin','UploadAccess','SpawnerMixin','WeatherMixin','ShadowMixin','SignMixin','BlockDetailMixin','KeyboardMixin','MouseInputMixin','PlayerPartsAccess','SoundMixin','ScreenBase','Textures','CosmeticRenderer','WardrobePreview'}
 for path,source in sources.items():
     name=path.stem
     if name in excluded:
@@ -51,6 +51,8 @@ for path,source in sources.items():
             'public static boolean supports(Settings.Option option) { return option != Settings.Option.CHUNKS; }',
         '"category.velowclient"':'category',
     }
+    if name=='PlayerPreviewAccess':
+        replacements['@Accessor("modelRenderers")']='@Accessor("playerRenderers")'
     if name=='CapeMixin':
         replacements.update({
             'net.minecraft.client.util.SkinTextures':'net.minecraft.entity.player.SkinTextures',

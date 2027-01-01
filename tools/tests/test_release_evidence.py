@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE, COSMETIC_EVIDENCE, COSMETIC_PICTURES
+from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE, COSMETIC_EVIDENCE, COSMETIC_PICTURES, COSMETIC_ANIMATION_PICTURES
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 import cosmetic_evidence
@@ -153,6 +153,23 @@ class ReleaseEvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'screenshot hash differs'):
                 collect(self.root)
 
+    def test_original_55_frames_cannot_replace_required_temporal_animation_evidence(self):
+        self.assertEqual(55, len(COSMETIC_PICTURES))
+        self.assertEqual(76, len(COSMETIC_ANIMATION_PICTURES))
+        digest = hashlib.sha256(b'fixture-jar').hexdigest()
+        first = RELEASE_TARGETS[0]
+        write_cosmetic_fixture(self.game(first), first, digest)
+        def validate(game, minecraft, sha256):
+            return cosmetic_evidence.measurement(game, minecraft, sha256) if minecraft == first else self.cosmetic_result
+        with patch('release_evidence.cosmetic_measurement', side_effect=validate):
+            result = collect(self.root)['engines'][0]['cosmetic_render']['summary']
+            self.assertEqual(12, result['animation_items'])
+            self.assertEqual(76, result['animation_frames'])
+            self.assertTrue(result['reduced_motion_stable'])
+            (self.game(first)/(COSMETIC_ANIMATION_PICTURES[-1]+'.png')).unlink()
+            with self.assertRaisesRegex(ValueError, 'missing original temporal screenshot'):
+                collect(self.root)
+
     def test_raw_scene_evidence_must_match_timings_and_stack_model_counts(self):
         path = self.game() / 'scene.txt'
         original = path.read_text()
@@ -262,7 +279,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES), native['screenshots'])
+        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES), native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name
@@ -512,3 +529,4 @@ class ReleaseEvidenceTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

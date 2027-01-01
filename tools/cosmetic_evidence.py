@@ -87,6 +87,110 @@ FRAME_NAMES = tuple(row['name'] for row in SCENARIOS)
 PICTURES = tuple('cosmetic-render-'+name.lower() for name in FRAME_NAMES)
 
 
+
+ANIMATION_IDS = ('halo', 'antennae', 'crystal', 'jetpack', 'clockwork', 'banner',
+                 'feather', 'dragon', 'butterfly', 'mechanical', 'crystal_wings', 'phoenix')
+PHASE_SECONDS = (0, .55, 1.65, 2.5)
+REDUCED_PHASE_SECONDS = (0, 2.5)
+ANIMATION_MEASUREMENT = 'Fixed-time production-JAR PNGs establish visible model motion and stable reduced-motion poses; they do not measure continuous smoothness, FPS, GPU time or physical-device performance'
+
+
+def _animation_scenarios():
+    rows = []
+    def add(name, view, item, seconds, reduced, reference, expect):
+        rows.append(dict(name=name, view=view, itemId=item, seconds=seconds,
+                         reducedMotion=reduced, reference=reference, expect=expect))
+    for view in ('FRONT', 'BACK'):
+        base = 'control-'+view.lower()
+        add(base+'-a', view, None, 0, False, None, 'CONTROL')
+        add(base+'-b', view, None, 2.5, False, base+'-a', 'CONTROL')
+    slots = dict(CATALOG)
+    for item in ANIMATION_IDS:
+        view = 'FRONT' if slots[item] == 'HEAD' else 'BACK'
+        base = 'item-'+item
+        for i, seconds in enumerate(PHASE_SECONDS):
+            add(base+'-full-'+str(i), view, item, seconds, False, None if i == 0 else base+'-full-0', 'SAMPLE')
+        for i, seconds in enumerate(REDUCED_PHASE_SECONDS):
+            add(base+'-reduced-'+str(i), view, item, seconds, True, None if i == 0 else base+'-reduced-0', 'REDUCED')
+    return tuple(rows)
+
+
+ANIMATION_SCENARIOS = _animation_scenarios()
+ANIMATION_PICTURES = tuple('cosmetic-animation-'+row['name'] for row in ANIMATION_SCENARIOS)
+
+
+def _verify_animations(report, game, sha256, prefix):
+    expected_keys = {'schema', 'sourceJarSha256', 'phaseSeconds', 'reducedPhaseSeconds',
+                     'itemIds', 'measurement', 'frames', 'passed'}
+    if type(report) is not dict or set(report) != expected_keys:
+        raise ValueError(prefix+'invalid temporal animation schema')
+    if type(report['schema']) is not int or report['schema'] != 1 or report['passed'] is not True:
+        raise ValueError(prefix+'temporal animation did not pass')
+    if report['sourceJarSha256'] != sha256 or report['measurement'] != ANIMATION_MEASUREMENT:
+        raise ValueError(prefix+'wrong temporal JAR or measurement scope')
+    for key, expected in (('phaseSeconds', PHASE_SECONDS), ('reducedPhaseSeconds', REDUCED_PHASE_SECONDS)):
+        values = report[key]
+        if type(values) is not list or len(values) != len(expected) or any(type(v) not in (float, int) for v in values) or tuple(values) != expected:
+            raise ValueError(prefix+'wrong animation phases')
+    if report['itemIds'] != list(ANIMATION_IDS):
+        raise ValueError(prefix+'wrong animated catalog')
+    frames = report['frames']
+    if type(frames) is not list or len(frames) != len(ANIMATION_SCENARIOS):
+        raise ValueError(prefix+'need all 76 temporal animation frames')
+    references, controls, noise, motion = {}, {}, {}, {}
+    for record, expected, picture in zip(frames, ANIMATION_SCENARIOS, ANIMATION_PICTURES):
+        if type(record) is not dict:
+            raise ValueError(prefix+'invalid animation frame')
+        required = set(expected)-{'reference', 'itemId'} | {'file', 'sha256', 'width', 'height', 'changedPixels', 'noiseThreshold', 'visiblePixels', 'passed'}
+        if not required.issubset(record) or set(record)-required-{'reference', 'itemId'}:
+            raise ValueError(prefix+'wrong animation frame fields')
+        if any(record.get(key) != value for key, value in expected.items()) or type(record['seconds']) not in (float, int) or type(record['reducedMotion']) is not bool:
+            raise ValueError(prefix+'wrong animation model, phase, mode or reference')
+        if record['file'] != picture+'.png' or record['passed'] is not True:
+            raise ValueError(prefix+'wrong temporal screenshot path or failed frame')
+        if any(type(record[key]) is not int for key in ('width', 'height', 'changedPixels', 'noiseThreshold', 'visiblePixels')) or (record['width'], record['height']) != DIMENSIONS:
+            raise ValueError(prefix+'wrong temporal dimensions or pixel types')
+        try:
+            data = (Path(game)/record['file']).read_bytes()
+        except OSError as failure:
+            raise ValueError(prefix+'missing original temporal screenshot: '+record['file']) from failure
+        if record['sha256'] != hashlib.sha256(data).hexdigest():
+            raise ValueError(prefix+'temporal screenshot hash differs')
+        image, _ = _frame(data)
+        reference, view, item = expected['reference'], expected['view'], expected['itemId']
+        difference = _different(image, references[reference]) if reference is not None else 0
+        threshold = max(12, noise.get(view, 0)*3) if reference is not None else 0
+        visible = _different(image, controls[view]) if item is not None else 0
+        if (record['changedPixels'], record['noiseThreshold'], record['visiblePixels']) != (difference, threshold, visible):
+            raise ValueError(prefix+'recomputed temporal pixels or threshold differ: '+expected['name'])
+        if item is not None and visible <= max(12, noise.get(view, 0)*3):
+            raise ValueError(prefix+'animated or reduced-motion model disappeared')
+        if expected['expect'] == 'CONTROL':
+            if difference > 96:
+                raise ValueError(prefix+'temporal control scene is moving')
+            if reference is None:
+                references[expected['name']] = image
+                controls[view] = image
+            else:
+                noise[view] = difference
+                del references[reference]
+        else:
+            if reference is None:
+                references[expected['name']] = image
+            if expected['expect'] == 'REDUCED' and difference > max(64, threshold):
+                raise ValueError(prefix+'reduced-motion pose moved')
+            if not expected['reducedMotion']:
+                motion[item] = max(motion.get(item, 0), difference)
+            if expected['name'].endswith('-full-3'):
+                if motion.get(item, 0) <= threshold:
+                    raise ValueError(prefix+'no visible temporal model motion: '+item)
+                del references['item-'+item+'-full-0']
+            if expected['name'].endswith('-reduced-1'):
+                del references[reference]
+    return {'animation_items': len(ANIMATION_IDS), 'animation_frames': len(frames),
+            'temporal_snapshots_only': True, 'reduced_motion_stable': True}
+
+
 def _unique(pairs):
     result = {}
     for key, value in pairs:
@@ -154,7 +258,7 @@ def _different(image, baseline):
 def verify(report, game, minecraft, sha256):
     prefix = minecraft+': cosmetic render evidence: '
     expected_top = {'schema', 'engine', 'sourceJarSha256', 'java', 'catalogCount', 'renderedItemCount',
-                    'independentSlots', 'restoredVanilla', 'passed', 'measurement', 'peerCosmetics', 'frames'}
+                    'independentSlots', 'restoredVanilla', 'passed', 'measurement', 'peerCosmetics', 'frames', 'animations'}
     if type(report) is not dict or set(report) != expected_top or minecraft not in RELEASE_TARGETS:
         raise ValueError(prefix+'invalid report schema')
     for key, expected in (('schema', 1), ('java', java_level(minecraft)), ('catalogCount', 32), ('renderedItemCount', 32)):
@@ -210,8 +314,10 @@ def verify(report, game, minecraft, sha256):
             if region_hash in item_images:
                 raise ValueError(prefix+'duplicate player image for distinct catalog items')
             item_images.add(region_hash)
+    animation_summary = _verify_animations(report['animations'], game, sha256, prefix)
     return {'raw': report, 'summary': {'catalog_items': 32, 'frames': 55, 'guards': 6, 'poses': 2,
-                                     'independent_slots': True, 'restored_vanilla': True, 'local_player_only': True}}
+                                     'independent_slots': True, 'restored_vanilla': True, 'local_player_only': True,
+                                     **animation_summary}}
 
 
 def measurement(game, minecraft, sha256):
@@ -224,3 +330,4 @@ def measurement(game, minecraft, sha256):
     except (ValueError, TypeError) as failure:
         raise ValueError(minecraft+': invalid cosmetic render evidence JSON') from failure
     return verify(report, game, minecraft, sha256)
+

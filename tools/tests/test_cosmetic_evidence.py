@@ -31,6 +31,43 @@ def fixture_png(variant=0):
     return output.getvalue()
 
 
+
+@lru_cache(maxsize=128)
+def animation_png(item_index, phase=0):
+    image = Image.new('RGB', evidence.DIMENSIONS, (10, 20, 30))
+    x = 800+(item_index % 6)*45+phase*15
+    y = 450+(item_index // 6)*40
+    ImageDraw.Draw(image).rectangle((x, y, x+9, y+9), fill=(230, 120, 60))
+    output = BytesIO()
+    image.save(output, format='PNG')
+    return output.getvalue()
+
+
+def write_animation_fixture(game, digest):
+    rows = []
+    for expected, picture in zip(evidence.ANIMATION_SCENARIOS, evidence.ANIMATION_PICTURES):
+        row = copy.deepcopy(expected)
+        item = row['itemId']
+        if item is None:
+            data, changed, visible = fixture_png(), 0, 0
+        else:
+            index = evidence.ANIMATION_IDS.index(item)
+            phase = int(row['name'].rsplit('-', 1)[1]) if not row['reducedMotion'] else 0
+            data = animation_png(index, phase)
+            changed, visible = (200 if phase else 0), 100
+        row.update(file=picture+'.png', sha256=hashlib.sha256(data).hexdigest(), width=1920, height=1080,
+                   changedPixels=changed, visiblePixels=visible,
+                   noiseThreshold=12 if row['reference'] is not None else 0, passed=True)
+        for key in ('itemId', 'reference'):
+            if row[key] is None:
+                del row[key]
+        (Path(game)/row['file']).write_bytes(data)
+        rows.append(row)
+    return dict(schema=1, sourceJarSha256=digest, phaseSeconds=list(evidence.PHASE_SECONDS),
+                reducedPhaseSeconds=list(evidence.REDUCED_PHASE_SECONDS), itemIds=list(evidence.ANIMATION_IDS),
+                measurement=evidence.ANIMATION_MEASUREMENT, frames=rows, passed=True)
+
+
 def write_fixture(game, minecraft, digest=DIGEST):
     game = Path(game)
     game.mkdir(parents=True, exist_ok=True)
@@ -51,7 +88,8 @@ def write_fixture(game, minecraft, digest=DIGEST):
         frames.append(row)
     report = dict(schema=1, engine=minecraft, sourceJarSha256=digest, java=java_level(minecraft),
                   catalogCount=32, renderedItemCount=32, independentSlots=True, restoredVanilla=True,
-                  passed=True, measurement=evidence.MEASUREMENT, peerCosmetics=evidence.PEER_SCOPE, frames=frames)
+                  passed=True, measurement=evidence.MEASUREMENT, peerCosmetics=evidence.PEER_SCOPE, frames=frames,
+                  animations=write_animation_fixture(game, digest))
     (game/'cosmetics-render-check.json').write_text(json.dumps(report))
     return report
 
@@ -86,6 +124,10 @@ class CosmeticEvidenceTest(unittest.TestCase):
             self.assertEqual(report, measured['raw'])
             self.assertEqual(55, measured['summary']['frames'])
             self.assertTrue(measured['summary']['local_player_only'])
+            self.assertEqual(76, measured['summary']['animation_frames'])
+            self.assertEqual(12, measured['summary']['animation_items'])
+            self.assertTrue(measured['summary']['reduced_motion_stable'])
+            self.assertTrue(measured['summary']['temporal_snapshots_only'])
 
     def test_wrong_jar_engine_runtime_scope_counts_and_nonboolean_passes_are_rejected(self):
         for key, value in (('engine', '26.3'), ('sourceJarSha256', '0'*64), ('java', 25),
@@ -178,5 +220,83 @@ class CosmeticEvidenceTest(unittest.TestCase):
             evidence.measurement(self.game, '1.21.4', DIGEST)
 
 
+    def animation_row(self, report, name):
+        return next(row for row in report['animations']['frames'] if row['name'] == name)
+
+    def test_animation_schema_provenance_phases_modes_counts_and_paths_are_strict(self):
+        self.assertEqual(76, len(evidence.ANIMATION_PICTURES))
+        for change in ('missing-object', 'jar', 'scope', 'phase', 'bool-phase', 'catalog', 'missing-frame',
+                       'duplicate-frame', 'extra-field', 'path', 'mode', 'seconds', 'bool-seconds', 'passed'):
+            report = copy.deepcopy(self.report)
+            obj = report['animations']
+            row = self.animation_row(report, 'item-halo-full-1')
+            if change == 'missing-object': del report['animations']
+            if change == 'jar': obj['sourceJarSha256'] = '0'*64
+            if change == 'scope': obj['measurement'] = '60 FPS on all phones'
+            if change == 'phase': obj['phaseSeconds'][1] = .56
+            if change == 'bool-phase': obj['phaseSeconds'][0] = False
+            if change == 'catalog': obj['itemIds'][0] = 'horns'
+            if change == 'missing-frame': obj['frames'].pop()
+            if change == 'duplicate-frame': obj['frames'][-1] = copy.deepcopy(obj['frames'][-2])
+            if change == 'extra-field': row['unchecked'] = True
+            if change == 'path': row['file'] = '../frame.png'
+            if change == 'mode': row['reducedMotion'] = True
+            if change == 'seconds': row['seconds'] = .56
+            if change == 'bool-seconds': self.animation_row(report, 'item-halo-full-0')['seconds'] = False
+            if change == 'passed': obj['passed'] = 1
+            self.save(report)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                evidence.measurement(self.game, '1.21.4', DIGEST)
+
+    def test_temporal_pixels_require_model_motion_and_visible_stable_reduced_motion(self):
+        for change, message in (('frozen', 'no visible temporal model motion'),
+                                ('reduced-moving', 'reduced-motion pose moved'),
+                                ('reduced-hidden', 'model disappeared'),
+                                ('control-moving', 'temporal control scene is moving'),
+                                ('changed-count', 'recomputed temporal pixels'),
+                                ('visible-count', 'recomputed temporal pixels'),
+                                ('threshold', 'recomputed temporal pixels')):
+            report = copy.deepcopy(self.report)
+            if change == 'frozen':
+                for phase in (1, 2, 3):
+                    row = self.animation_row(report, 'item-halo-full-'+str(phase))
+                    self.replace_image(row, animation_png(0)); row['changedPixels'] = 0
+            if change == 'reduced-moving':
+                row = self.animation_row(report, 'item-halo-reduced-1')
+                self.replace_image(row, animation_png(0, 1)); row['changedPixels'] = 200
+            if change == 'reduced-hidden':
+                for phase in (0, 1):
+                    row = self.animation_row(report, 'item-halo-reduced-'+str(phase))
+                    self.replace_image(row, fixture_png()); row['visiblePixels'] = 0
+            if change == 'control-moving':
+                row = self.animation_row(report, 'control-front-b')
+                self.replace_image(row, fixture_png(1)); row['changedPixels'] = 100
+            row = self.animation_row(report, 'item-halo-full-1')
+            if change == 'changed-count': row['changedPixels'] = 201
+            if change == 'visible-count': row['visiblePixels'] = 101
+            if change == 'threshold': row['noiseThreshold'] = 13
+            self.save(report)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, message):
+                evidence.measurement(self.game, '1.21.4', DIGEST)
+            write_fixture(self.game, '1.21.4')
+
+    def test_each_temporal_png_hash_crc_dimensions_and_presence_are_checked(self):
+        for change in ('missing', 'hash', 'crc', 'dimensions'):
+            report = copy.deepcopy(self.report)
+            row = self.animation_row(report, 'item-halo-full-1')
+            original = animation_png(0, 1)
+            if change == 'missing': (self.game/row['file']).unlink()
+            if change == 'hash': (self.game/row['file']).write_bytes(original+b'changed')
+            if change == 'crc': self.replace_image(row, original[:-1]+bytes([original[-1]^1]))
+            if change == 'dimensions':
+                image = Image.new('RGB', (1280, 720)); output = BytesIO(); image.save(output, format='PNG')
+                self.replace_image(row, output.getvalue())
+            self.save(report)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                evidence.measurement(self.game, '1.21.4', DIGEST)
+            write_fixture(self.game, '1.21.4')
+
+
 if __name__ == '__main__':
     unittest.main()
+

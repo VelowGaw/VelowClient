@@ -10,6 +10,12 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import zlib
 
+from cosmetic_evidence import (CATALOG as RENDER_CATALOG, DIMENSIONS as RENDER_DIMENSIONS,
+                               PICTURES as RENDER_FRAMES, SCENARIOS as RENDER_SCENARIOS,
+                               measurement as cosmetic_measurement,
+                               ANIMATION_PICTURES as ANIMATION_FRAMES,
+                               ANIMATION_IDS, PHASE_SECONDS, REDUCED_PHASE_SECONDS)
+
 REPOSITORY = 'VelowGaw/VelowClient'
 BRANCH = 'feat/velowclient-2.0'
 VERSIONS = ('1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3')
@@ -79,6 +85,14 @@ WARDROBE_PICTURES = {
 } | {'cosmetics-equipped-1080-gui3': (1920, 1080),
      'cosmetics-save-failed': (1920, 1080)}
 EXTRA_PICTURES |= WARDROBE_PICTURES
+# Actual player frames remain distinct from wardrobe/menu captures.
+RENDER_PICTURES = dict.fromkeys(RENDER_FRAMES, RENDER_DIMENSIONS)
+ANIMATION_PICTURES = dict.fromkeys(ANIMATION_FRAMES, RENDER_DIMENSIONS)
+RENDER_LABELS = {
+    'crystal': 'Crystal Crest', 'feather': 'Feather Wings', 'dragon': 'Dragon Wings',
+    'butterfly': 'Butterfly Wings', 'mechanical': 'Mechanical Wings',
+    'crystal_wings': 'Crystal Wings', 'phoenix': 'Phoenix Wings',
+}
 START = '<!-- VELOW_PRODUCTION_UI:START -->'
 END = '<!-- VELOW_PRODUCTION_UI:END -->'
 
@@ -119,9 +133,9 @@ def png_size(data):
 def wardrobe_gallery():
     """Link the unchanged full PNGs while displaying small menu-preview thumbnails."""
     lines = [f'### Lemari kosmetik lokal / Local wardrobe — Minecraft {REPRESENTATIVE}', '',
-             'Gambar berikut adalah pratinjau **menu** untuk koleksi lokal, bukan bukti render '
-             'kosmetik pada model pemain atau visibilitas ke pemain lain. '
-             'Wardrobe menu previews do not establish actual player-model rendering or peer visibility. '
+             'Gambar berikut adalah pratinjau **menu 3D** memakai mannequin terpisah; '
+             'bukti model pemain di dunia ada pada galeri terpisah. '
+             'Wardrobe captures show a detached 3D mannequin, not an in-world player or peer visibility. '
              'Klik thumbnail untuk PNG framebuffer asli; ukuran asli dicatat pada tabel arsip di atas.', '',
              '| Kategori / Category | 1080p · GUI 1 | 720p · GUI 1 | 720p · GUI 3 | 1080p · GUI 3 |',
              '| --- | --- | --- | --- | --- |']
@@ -139,6 +153,78 @@ def wardrobe_gallery():
         target = f'{REPRESENTATIVE}-{name}.png'
         states.append(f'<a href="{target}"><img src="{target}" alt="{label}: menu" width="480"></a>')
     lines += ['| ' + ' | '.join(states) + ' |', '']
+    return lines
+
+
+def render_gallery(verified):
+    """Display every verified catalog item, using the fixture's single captured angle."""
+    report = verified['cosmetic_render']
+    lines = [f'### 32 model pemain lokal / Local player models — Minecraft {REPRESENTATIVE}', '',
+             'Seluruh 32 gambar di bawah adalah capture **model pemain third person** dari JAR produksi '
+             'yang sama, bukan atlas atau menu wardrobe. Aksesori kepala difoto dari depan; '
+             'cape, punggung dan sayap dari belakang sesuai fixture. Setiap item hanya mempunyai '
+             'satu sudut capture; gambar tidak membuktikan kedua sudut.', '',
+             'All 32 thumbnails link unchanged 1920×1080 framebuffer PNGs. Head accessories use the '
+             'front view; capes, back accessories and wings use the back view. The exact-JAR validator '
+             'recomputes player-region pixels, PNG hashes, equipment/visibility guards and Vanilla '
+             'restoration; manual visual review remains pending.', '',
+             f'[JSON render asli / Original render JSON]({Path(report["archive_path"]).name}) · '
+             f'SHA-256 JSON: `{report["sha256"]}`.', '',
+             '**Limits / Batas:** local-player CI software rendering only. Single-timestamp PNGs do not '
+             'establish animation quality; the separate phase snapshots below test visible motion and '
+             'stable reduced-motion poses. Peer, group and cross-version cosmetic synchronization '
+             'are not implemented or claimed. These PNGs establish no Android/MobileGlues fix, '
+             'physical-device compatibility, GPU performance or device FPS gain. '
+             'Hasil ini bukan bukti FPS HP/PC fisik; blackscreen Android tetap belum terselesaikan.', '',
+             '| Item | Slot | Sudut / View | Model pemain / Player model |',
+             '| --- | --- | --- | --- |']
+    by_name = {row['name']: row for row in RENDER_SCENARIOS}
+    for item, slot in RENDER_CATALOG:
+        scenario = by_name['item-'+item]
+        label = RENDER_LABELS.get(item, item.replace('_', ' ').title())
+        view = scenario['view']
+        target = f'{REPRESENTATIVE}-cosmetic-render-item-{item}.png'
+        title = f'{label}: actual local player, {view}, 1920×1080'
+        lines.append(f'| {label} | {slot} | {view} | '
+                     f'<a href="{target}"><img src="{target}" alt="{title}" width="320"></a> |')
+    lines += ['', '#### 23 frame pembanding, safeguard dan pemulihan / Reference and guard frames', '',
+              'Frame asli berikut mencakup baseline Vanilla, gabungan empat slot, dua pose, '
+              'enam safeguard perlengkapan/visibilitas beserta pembanding, dan pemulihan Vanilla.', '',
+              '| Skenario / Scenario | Sudut / View | Guard | Harapan / Expected | PNG asli |',
+              '| --- | --- | --- | --- | --- |']
+    for scenario, picture in zip(RENDER_SCENARIOS, RENDER_FRAMES):
+        if scenario['name'].startswith('item-'):
+            continue
+        target = f'{REPRESENTATIVE}-{picture}.png'
+        lines.append(f'| {scenario["name"]} | {scenario["view"]} | {scenario["guard"]} | '
+                     f'{scenario["expect"]} | [1920×1080 PNG]({target}) |')
+    return lines + ['']
+
+
+def animation_gallery(verified):
+    """Expose each unmodified phase image; discrete snapshots are not a real-time animation benchmark."""
+    summary = verified['cosmetic_render']['summary']
+    lines = [f'### Fase animasi / Animation phases — Minecraft {REPRESENTATIVE}', '',
+             f'{summary["animation_items"]} model bergerak, {summary["animation_frames"]} PNG asli: '
+             'empat fase waktu untuk gerakan penuh, dua fase untuk pose reduced motion, '
+             'serta empat kontrol Vanilla. Klik waktu untuk gambar framebuffer penuh.', '',
+             'The validator recomputes temporal pixels and requires visible model motion, visible '
+             'stable reduced-motion poses and unchanged control scenes from the same production JAR. '
+             'Discrete phase snapshots do not establish continuous smoothness, animation overhead, '
+             'FPS, GPU time or physical-device performance. Manual visual review remains pending.', '',
+             '| Item | Gerakan penuh / Full motion (seconds) | Reduced motion (seconds) |',
+             '| --- | --- | --- |']
+    for item in ANIMATION_IDS:
+        label = RENDER_LABELS.get(item, item.replace('_', ' ').title())
+        samples = []
+        for mode, phases in (('full', PHASE_SECONDS), ('reduced', REDUCED_PHASE_SECONDS)):
+            samples.append(' · '.join(
+                f'[{seconds:g}s]({REPRESENTATIVE}-cosmetic-animation-item-{item}-{mode}-{index}.png)'
+                for index, seconds in enumerate(phases)))
+        lines.append(f'| {label} | {samples[0]} | {samples[1]} |')
+    lines += ['', 'Kontrol Vanilla / Vanilla controls: ' + ' · '.join(
+        f'[{view.upper()} {sample}]({REPRESENTATIVE}-cosmetic-animation-control-{view}-{sample}.png)'
+        for view in ('front', 'back') for sample in ('a', 'b')), '']
     return lines
 
 
@@ -169,7 +255,7 @@ def gallery(readme, verified):
     for name, (width, height) in EXTRA_PICTURES.items():
         target = name.replace('/', '-')
         lines.append(f'| {name} | {width}×{height} | [PNG asli]({REPRESENTATIVE}-{target}.png) |')
-    lines += [''] + wardrobe_gallery()
+    lines += [''] + render_gallery(verified) + animation_gallery(verified) + wardrobe_gallery()
     lines += ['![Home produksi asli 1.21.4](1.21.4-home.png)', '',
               '![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)', '',
               '![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)', '',
@@ -196,7 +282,9 @@ def checkpoint(text, verified):
                f'Gate JAR produksi, {verified["unit_test_executions"]} eksekusi Java dan '
                f'{verified["required_captures"]} capture wajib lulus. Dua klien per engine; '
                f'{len(verified["images"])} PNG asli di docs/2.0/jakarta/, termasuk seluruh tampilan '
-               f'tambahan {REPRESENTATIVE}. Ketajaman font belum dinilai visual; '
+               f'tambahan {REPRESENTATIVE}, 55 frame pemain lokal, 32 item kosmetik dan '
+               f'{len(ANIMATION_PICTURES)} snapshot fase animasi. '
+               'Validasi piksel/hash lulus; review visual manual dan ketajaman font belum dinilai; '
                'rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip '
                f'bukan source kode yang diuji.\n{end}')
     if start in text:
@@ -232,15 +320,38 @@ def prepare_archive(root, info):
         raise ValueError('Incomplete five-engine candidate evidence')
     files = {f'{ARCHIVE}/release-evidence.json': raw_report,
              f'{ARCHIVE}/jar.sha256': checksum}
+    game = root / 'evidence' / f'game-{REPRESENTATIVE}'
+    render_path = game / 'cosmetics-render-check.json'
+    try:
+        raw_render = render_path.read_bytes()
+    except OSError as failure:
+        raise ValueError(REPRESENTATIVE+': missing cosmetic render evidence report') from failure
+    measured = cosmetic_measurement(game, REPRESENTATIVE, digest)
+    if render_path.read_bytes() != raw_render:
+        raise ValueError('Cosmetic render report changed during validation')
+    render_target = f'{ARCHIVE}/{REPRESENTATIVE}-cosmetics-render-check.json'
+    files[render_target] = raw_render
+    render_report = dict(minecraft=REPRESENTATIVE, java=measured['raw']['java'],
+                         source_artifact=f'game-{REPRESENTATIVE}',
+                         source_path=render_path.name, archive_path=render_target,
+                         source_jar_sha256=digest, sha256=hashlib.sha256(raw_render).hexdigest(),
+                         bytes=len(raw_render), summary=measured['summary'])
+    render_records = {row['file']: row for row in
+                      measured['raw']['frames'] + measured['raw']['animations']['frames']}
     pictures = []
     for mc in VERSIONS:
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_bytes() != checksum:
             raise ValueError(f'{mc}: captures use a different JAR')
-        selected = PICTURES | (EXTRA_PICTURES if mc == REPRESENTATIVE else {})
+        selected = PICTURES | (EXTRA_PICTURES | RENDER_PICTURES | ANIMATION_PICTURES
+                               if mc == REPRESENTATIVE else {})
         for name, dimensions in selected.items():
             path = game / f'{name}.png'
             data = path.read_bytes()
+            if mc == REPRESENTATIVE and name in RENDER_PICTURES | ANIMATION_PICTURES:
+                record = render_records[f'{name}.png']
+                if hashlib.sha256(data).hexdigest() != record['sha256']:
+                    raise ValueError('Cosmetic render PNG changed after validation: '+name)
             if png_size(data) != dimensions:
                 raise ValueError(f'{mc}/{name}: expected original {dimensions[0]}x{dimensions[1]} PNG')
             target = f'{ARCHIVE}/{mc}-{name.replace("/", "-")}.png'
@@ -256,11 +367,16 @@ def prepare_archive(root, info):
                     required_captures=sum(row['screenshots'] for row in engines),
                     engines=[{key: row[key] for key in ('minecraft', 'java', 'unit_tests',
                               'screenshots', 'peer_clients', 'terrain_verified')} for row in engines],
-                    images=pictures,
+                    images=pictures, cosmetic_render=render_report,
                     scope='Exact-JAR production gate and original PNG provenance only; '
-                          'font sharpness has not been visually reviewed. Wardrobe captures are menu previews; '
-                          'actual player rendering and peer visibility require separate evidence. The generated documentation '
-                          'commit is not the tested source commit. Physical GPUs remain unverified.')
+                          'font sharpness has not been visually reviewed. Wardrobe captures are detached 3D menu previews; '
+                          'all 32 actual local-player models, 55 original frames, 76 animation phase snapshots and '
+                          'the raw render JSON were validated against the exact production JAR with recomputed '
+                          'pixels and hashes. Temporal snapshots establish visible motion and stable reduced-motion '
+                          'poses, not continuous smoothness or measured overhead. '
+                          'Peer/group/cross-version cosmetic synchronization is unfinished. '
+                          'The generated documentation commit is not the tested source commit. Android/MobileGlues '
+                          'compatibility, physical GPUs and physical-device FPS gains remain unverified.')
     files[f'{ARCHIVE}/verification.json'] = (json.dumps(verified, indent=2) + '\n').encode()
     readme = (root / ARCHIVE / 'README.md').read_bytes().decode('utf-8')
     readme = readme.replace('**Status revisi ini: menunggu CI untuk commit baru.**',
@@ -354,4 +470,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 

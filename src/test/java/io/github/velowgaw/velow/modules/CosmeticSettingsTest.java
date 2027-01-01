@@ -14,6 +14,21 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CosmeticSettingsTest {
+    @Test void reducedMotionMigratesAndPersistsWithoutTouchingSelections() throws Exception {
+        var settings=new CosmeticSettings();assertFalse(settings.reducedMotion());
+        settings.select(Slot.WINGS,"phoenix");settings.reducedMotion(true);
+        var p=new Properties();p.setProperty("UNRELATED","keep");settings.store(p);
+        var loaded=new CosmeticSettings();loaded.load(p);
+        assertTrue(loaded.reducedMotion());assertEquals("phoenix",loaded.selected(Slot.WINGS).id());
+        assertEquals("keep",p.getProperty("UNRELATED"));
+        loaded.load(new Properties());assertFalse(loaded.reducedMotion());
+        p.setProperty("COSMETIC_REDUCED_MOTION","malformed");loaded.load(p);assertFalse(loaded.reducedMotion());
+        Path file=temp.resolve("reduced-motion");var modules=new Modules();
+        modules.cosmetics().reducedMotion(true);modules.cosmetics().select(Slot.HEAD,"halo");
+        modules.save(file);var roundTrip=Modules.load(file);
+        assertTrue(roundTrip.cosmetics().reducedMotion());assertEquals("halo",roundTrip.cosmetics().selected(Slot.HEAD).id());
+        assertFalse(roundTrip.anyEnabled());
+    }
     @TempDir Path temp;
     @Test void everySlotStartsOffAndReadsReuseTheSameDefinitions() {
         var m=new Modules();var c=m.cosmetics();assertSame(c,m.cosmetics());
@@ -89,7 +104,8 @@ class CosmeticSettingsTest {
                 assertTrue(box.x()+box.width()<=24 && box.y()+box.height()<=24 && box.z()+box.depth()<=24);
                 assertTrue(box.textureU()+2*(box.width()+box.depth())<=64);
                 assertTrue(box.textureV()+box.height()+box.depth()<=64);
-                assertEquals(item.slot()==Slot.WINGS,box.part()!=Part.FIXED);
+                boolean wingPart=box.part()==Part.LEFT_WING||box.part()==Part.RIGHT_WING||box.part()==Part.LEFT_TIP||box.part()==Part.RIGHT_TIP;
+                assertEquals(item.slot()==Slot.WINGS,wingPart);
             }
         }
         assertThrows(IllegalArgumentException.class,()->new Box(Float.NaN,0,0,1,1,1,0,0,Part.FIXED));
@@ -100,7 +116,8 @@ class CosmeticSettingsTest {
         for(var item:CosmeticCatalog.items(Slot.WINGS)) {
             var boxes=item.boxes();assertEquals(0,boxes.size()%2);
             for(int i=0;i<boxes.size();i+=2) {
-                Box left=boxes.get(i),right=boxes.get(i+1);assertEquals(Part.LEFT_WING,left.part());assertEquals(Part.RIGHT_WING,right.part());
+                Box left=boxes.get(i),right=boxes.get(i+1);assertTrue(left.part()==Part.LEFT_WING||left.part()==Part.LEFT_TIP);
+                assertEquals(left.part()==Part.LEFT_TIP?Part.RIGHT_TIP:Part.RIGHT_WING,right.part());
                 assertEquals(-left.x()-left.width(),right.x());assertEquals(left.y(),right.y());assertEquals(left.z(),right.z());
                 assertEquals(left.width(),right.width());assertEquals(left.height(),right.height());assertEquals(left.depth(),right.depth());
             }

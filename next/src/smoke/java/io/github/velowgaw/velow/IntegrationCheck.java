@@ -66,7 +66,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     }
     private void tick(Minecraft game) {
         if (done) return;
-        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         if (!uiResizeReady(game)) return;
         if(StackRenderScene.diagnosticsRequested()){
@@ -336,13 +336,44 @@ public final class IntegrationCheck implements ClientModInitializer {
             var camera=game.options.getCameraType();boolean hidden=game.gui.hud.isHidden();
             int captureWidth=game.getWindow().getWidth(),captureHeight=game.getWindow().getHeight();
             game.getWindow().setWindowed(1920,1080);
-            float yaw=game.player.getYRot(),pitch=game.player.getXRot();int age=game.player.tickCount;
-            boolean invisible=game.player.isInvisible(),sneak=game.options.keyShift.isDown();
+            var position=game.player.position();var velocity=game.player.getDeltaMovement();var pose=game.player.getPose();
+            float yaw=game.player.getYRot(),pitch=game.player.getXRot(),bodyYaw=game.player.yBodyRot,headYaw=game.player.yHeadRot;int age=game.player.tickCount;
+            boolean invisible=game.player.isInvisible(),sneak=game.options.keyShift.isDown(),noGravity=game.player.isNoGravity();
+            boolean allowFlying=game.player.getAbilities().mayfly,flying=game.player.getAbilities().flying;
             var mode=game.gameMode.getPlayerMode();
             var head=game.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).copy();
             var chest=game.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).copy();
+            var movementKeys=java.util.List.of(game.options.keyUp,game.options.keyDown,game.options.keyLeft,game.options.keyRight,game.options.keyJump,game.options.keySprint);
+            boolean[] movementDown=new boolean[movementKeys.size()];
+            for(int i=0;i<movementKeys.size();i++){movementDown[i]=movementKeys.get(i).isDown();movementKeys.get(i).setDown(false);}
+            var server=game.getSingleplayerServer();var playerId=game.player.getUUID();
+            if(server==null)throw new AssertionError("Cosmetic fixture requires its isolated integrated server");
+            double stageX=position.x,stageZ=position.z;
+            var stagePosition=new net.minecraft.world.phys.Vec3(stageX,256,stageZ);
+            record ServerState(net.minecraft.world.phys.Vec3 position,net.minecraft.world.phys.Vec3 velocity,
+                               float yaw,float pitch,boolean noGravity,boolean allowFlying,boolean flying) {}
+            // Keep the real production player above terrain, mobs and animated block/chunk content.
+            var placement=server.submit(()->{
+                var p=server.getPlayerList().getPlayer(playerId);
+                if(p==null)throw new AssertionError("Cosmetic fixture server player missing");
+                var saved=new ServerState(p.position(),p.getDeltaMovement(),p.getYRot(),p.getXRot(),
+                        p.isNoGravity(),p.getAbilities().mayfly,p.getAbilities().flying);
+                p.setNoGravity(true);p.getAbilities().mayfly=true;p.getAbilities().flying=false;
+                p.teleportTo(stageX,256,stageZ);p.setDeltaMovement(0,0,0);
+                return saved;
+            });
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                private java.util.concurrent.CompletableFuture<Void> restoration;
+                private long waitingSince=System.nanoTime();
+                public boolean ready() {
+                    var task=restoration==null?placement:restoration;
+                    if(!task.isDone()) {
+                        if(System.nanoTime()-waitingSince>30_000_000_000L)throw new AssertionError("Cosmetic server fixture timed out");
+                        return false;
+                    }
+                    task.join();return true;
+                }
                 public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
                     guard=next;game.gui.setScreen(null);CrosshairCheck.nativeHidden(game.gui.hud,true);
                     game.options.setCameraType(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.CameraType.FIRST_PERSON:
@@ -356,22 +387,38 @@ public final class IntegrationCheck implements ClientModInitializer {
                     if(game.player.isSpectator()!=(guard==CosmeticRenderCheck.Guard.SPECTATOR))throw new AssertionError("Spectator fixture did not apply");
                 }
                 public void hold() {
-                    game.player.tickCount=0;game.player.setDeltaMovement(0,0,0);game.player.setYRot(180);
-                    game.player.setXRot(guard==CosmeticRenderCheck.Guard.LOOK?-20:0);
-                    game.player.setYBodyRot(guard==CosmeticRenderCheck.Guard.LOOK?140:180);game.player.setYHeadRot(180);
+                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180;
+                    game.player.setNoGravity(true);game.player.getAbilities().mayfly=true;game.player.getAbilities().flying=false;
+                    game.player.setPos(stagePosition);game.player.setYRot(180);game.player.setXRot(look);game.player.setOldPosAndRot();
+                    game.player.tickCount=0;game.player.setDeltaMovement(0,0,0);
+                    game.player.setYBodyRot(body);game.player.yBodyRotO=body;game.player.setYHeadRot(180);game.player.yHeadRotO=180;
                     game.player.setShiftKeyDown(guard==CosmeticRenderCheck.Guard.CROUCH);
                     game.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.world.entity.Pose.CROUCHING:net.minecraft.world.entity.Pose.STANDING);
+                    game.player.avatarState().tick(stagePosition,net.minecraft.world.phys.Vec3.ZERO);
+                    game.player.avatarState().resetBob();game.player.avatarState().resetBob();game.player.walkAnimation.stop();
                 }
                 public void capture(String name,Runnable verify) {
                     Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(),image->{try(image){image.writeToFile(Path.of(name));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();});
                 }
                 public String engine() { return "26.3"; }
                 public void restore() {
+                    var saved=placement.join();waitingSince=System.nanoTime();
+                    restoration=server.submit(()->{
+                        var p=server.getPlayerList().getPlayer(playerId);
+                        if(p==null)throw new AssertionError("Cosmetic fixture server player lost during restoration");
+                        p.setNoGravity(saved.noGravity());p.getAbilities().mayfly=saved.allowFlying();p.getAbilities().flying=saved.flying();
+                        p.teleportTo(saved.position().x,saved.position().y,saved.position().z);
+                        p.setYRot(saved.yaw());p.setXRot(saved.pitch());p.setDeltaMovement(saved.velocity());
+                    });
                     game.gameMode.setLocalMode(mode);
                     game.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,head);game.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,chest);
                     game.player.setInvisible(invisible);game.options.keyShift.setDown(sneak);game.player.setShiftKeyDown(sneak);
-                    game.player.setPose(net.minecraft.world.entity.Pose.STANDING);game.player.tickCount=age;
-                    game.player.setYRot(yaw);game.player.setXRot(pitch);game.player.setYBodyRot(yaw);game.player.setYHeadRot(yaw);
+                    game.player.setPose(pose);game.player.tickCount=age;game.player.setNoGravity(noGravity);
+                    game.player.getAbilities().mayfly=allowFlying;game.player.getAbilities().flying=flying;
+                    game.player.setPos(position);game.player.setYRot(yaw);game.player.setXRot(pitch);game.player.setOldPosAndRot();
+                    game.player.setYBodyRot(bodyYaw);game.player.yBodyRotO=bodyYaw;game.player.setYHeadRot(headYaw);game.player.yHeadRotO=headYaw;game.player.setDeltaMovement(velocity);
+                    game.player.avatarState().tick(position,velocity);
+                    for(int i=0;i<movementKeys.size();i++)movementKeys.get(i).setDown(movementDown[i]);
                     game.options.setCameraType(camera);CrosshairCheck.nativeHidden(game.gui.hud,hidden);
                     game.getWindow().setWindowed(captureWidth,captureHeight);
                 }
@@ -649,3 +696,4 @@ public final class IntegrationCheck implements ClientModInitializer {
         };
     }
 }
+

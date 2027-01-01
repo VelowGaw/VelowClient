@@ -361,5 +361,8 @@
   "velow.cosmetic.butterfly": "Butterfly Wings",
   "velow.cosmetic.mechanical": "Mechanical Wings",
   "velow.cosmetic.crystal_wings": "Crystal Wings",
-  "velow.cosmetic.phoenix": "Phoenix Wings"
+  "velow.cosmetic.phoenix": "Phoenix Wings",
+  "velow.cosmetics.front": "Front",
+  "velow.cosmetics.back": "Back",
+  "velow.cosmetics.reduced_motion": "Reduced motion"
 }

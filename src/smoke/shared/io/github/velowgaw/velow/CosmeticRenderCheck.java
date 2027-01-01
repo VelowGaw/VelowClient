@@ -23,9 +23,13 @@ import javax.imageio.ImageIO;
 /** Test mod only: actual production player frames, including queued native renderer paths. */
 public final class CosmeticRenderCheck {
     public static final String EVIDENCE="All 32 local cosmetics rendered in third person; independent slots, poses, equipment/visibility guards and Vanilla restoration passed";
+    /** Added temporal frames retain 20 settle ticks and four ticks of readback allowance each. */
+    public static final int ANIMATION_TICK_BUDGET=76*24;
     public enum View { FRONT,BACK }
     public enum Guard { NORMAL,HELMET,CHEST,ELYTRA,INVISIBLE,SPECTATOR,FIRST_PERSON,CROUCH,LOOK }
     public interface Driver {
+        /** Await the integrated-server placement or restoration before advancing evidence. */
+        default boolean ready() { return true; }
         void scene(View view,Guard guard);
         void hold();
         void capture(String file,Runnable verify);
@@ -33,22 +37,37 @@ public final class CosmeticRenderCheck {
         String engine();
     }
     private enum Expect { BASELINE,VISIBLE,HIDDEN }
+    private record AnimationScenario(String name,View view,Item item,double seconds,boolean reduced,String reference,String expect) {}
+    private static final double[] PHASE_SECONDS={0,.55,1.65,2.5};
+    private static final String[] ANIMATED_IDS={"halo","antennae","crystal","jetpack","clockwork","banner","feather","dragon","butterfly","mechanical","crystal_wings","phoenix"};
+    private static final String ANIMATION_MEASUREMENT="Fixed-time production-JAR PNGs establish visible model motion and stable reduced-motion poses; they do not measure continuous smoothness, FPS, GPU time or physical-device performance";
     private record Scenario(String name,View view,Guard guard,List<Item> items,String reference,Expect expect) {}
     private final Driver driver;
     private final List<Scenario> scenarios=new ArrayList<>();
+    private final List<AnimationScenario> animationScenarios=new ArrayList<>();
+    private final List<Map<String,Object>> animationRecords=new ArrayList<>();
+    private final Map<String,BufferedImage> animationReferences=new HashMap<>();
+    private final Map<View,Integer> animationNoise=new EnumMap<>(View.class);
+    private final Map<View,BufferedImage> animationControls=new EnumMap<>(View.class);
+    private final Map<String,Integer> maximumMotion=new HashMap<>();
+    private final boolean savedReducedMotion=ClientTools.OPTIONS.cosmetics().reducedMotion();
+    private boolean fixtureRestored;
     private final Map<String,BufferedImage> baselines=new HashMap<>();
     private final Map<String,Integer> noise=new HashMap<>();
     private final List<Map<String,Object>> records=new ArrayList<>();
     private final EnumMap<Slot,String> saved=new EnumMap<>(Slot.class);
     private final List<io.github.velowgaw.velow.modules.Modules.Feature> active=ClientTools.OPTIONS.active();
     private final String sourceJarSha256;
+    private final double savedAnimationTime;
     private final boolean clouds=VelowClient.SETTINGS.enabled(Settings.Option.CLOUDS);
     private int phase,settled;
-    private boolean configured,capturing,done;
+    private boolean configured,capturing,restoring,done;
     private volatile boolean captured;
 
     public CosmeticRenderCheck(Driver driver) {
         this.driver=driver;
+        savedAnimationTime=animationTime(0);
+        ClientTools.OPTIONS.cosmetics().reducedMotion(false);
         if(CosmeticCatalog.all().size()!=32)throw new AssertionError("Expected exactly 32 original catalog items");
         for(Slot slot:Slot.values()) {
             Item item=ClientTools.OPTIONS.cosmetics().selected(slot);
@@ -87,6 +106,21 @@ public final class CosmeticRenderCheck {
             add("guard-"+guard,view,guard,items,reference,Expect.HIDDEN);
         }
         for(View view:View.values())add("restored-"+view,view,Guard.NORMAL,List.of(),"vanilla-"+view,Expect.HIDDEN);
+        for(View view:View.values()) {
+            String base="control-"+view.toString().toLowerCase(java.util.Locale.ROOT);
+            animationScenarios.add(new AnimationScenario(base+"-a",view,null,0,false,null,"CONTROL"));
+            animationScenarios.add(new AnimationScenario(base+"-b",view,null,2.5,false,base+"-a","CONTROL"));
+        }
+        for(String id:ANIMATED_IDS) {
+            Item item=CosmeticCatalog.find(id);
+            if(item==null)throw new AssertionError("Missing animated catalog item: "+id);
+            View view=item.slot()==Slot.HEAD?View.FRONT:View.BACK;
+            String base="item-"+id;
+            for(int i=0;i<PHASE_SECONDS.length;i++)
+                animationScenarios.add(new AnimationScenario(base+"-full-"+i,view,item,PHASE_SECONDS[i],false,i==0?null:base+"-full-0","SAMPLE"));
+            for(int i=0;i<2;i++)
+                animationScenarios.add(new AnimationScenario(base+"-reduced-"+i,view,item,i==0?0:2.5,true,i==0?null:base+"-reduced-0","REDUCED"));
+        }
         sourceJarSha256=sha256(Path.of(System.getProperty("velow.testJar")));
     }
     private static Item first(Slot slot) { return CosmeticCatalog.items(slot).get(0); }
@@ -109,20 +143,17 @@ public final class CosmeticRenderCheck {
     public boolean done() { return done; }
     public boolean tick() {
         if(done)return true;
+        if(!driver.ready())return false;
+        if(restoring) { writeEvidence();done=true;return true; }
         if(captured) {
             captured=false;configured=false;capturing=false;settled=0;phase++;
-            if(phase==scenarios.size()) {
-                clear();
-                for(Slot slot:Slot.values())if(!saved.get(slot).isEmpty())ClientTools.OPTIONS.cosmetics().select(slot,saved.get(slot));
-                ClientTools.OPTIONS.disableAll();
-                for(var feature:active)ClientTools.OPTIONS.set(feature,true);
-                driver.restore();
-                if(VelowClient.SETTINGS.enabled(Settings.Option.CLOUDS)!=clouds)VelowClient.SETTINGS.step(Settings.Option.CLOUDS,1);
-                writeEvidence();
-                done=true;
-                return true;
+            if(phase==scenarios.size()+animationScenarios.size()) {
+                restoreFixture();
+                restoring=true;
+                return false;
             }
         }
+        if(phase>=scenarios.size())return tickAnimation(animationScenarios.get(phase-scenarios.size()));
         Scenario scenario=scenarios.get(phase);
         if(!configured) {
             clear();
@@ -135,12 +166,89 @@ public final class CosmeticRenderCheck {
             configured=true;
         }
         driver.hold();
-        if(!capturing && ++settled>=10) {
+        if(!capturing && ++settled>=20) {
             capturing=true;
             String file="cosmetic-render-"+scenario.name.toLowerCase(java.util.Locale.ROOT)+".png";
-            driver.capture(file,()->{verify(scenario,file);captured=true;});
+            driver.capture(file,()->{
+                try { verify(scenario,file);captured=true; }
+                catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+            });
         }
         return false;
+    }
+    private void restoreFixture() {
+        if(fixtureRestored)return;
+        fixtureRestored=true;
+        try {
+            clear();
+            for(Slot slot:Slot.values())if(!saved.get(slot).isEmpty())ClientTools.OPTIONS.cosmetics().select(slot,saved.get(slot));
+            ClientTools.OPTIONS.cosmetics().reducedMotion(savedReducedMotion);
+            ClientTools.OPTIONS.disableAll();
+            for(var feature:active)ClientTools.OPTIONS.set(feature,true);
+            driver.restore();
+            if(VelowClient.SETTINGS.enabled(Settings.Option.CLOUDS)!=clouds)VelowClient.SETTINGS.step(Settings.Option.CLOUDS,1);
+        } finally { animationTime(savedAnimationTime); }
+    }
+    private boolean tickAnimation(AnimationScenario scenario) {
+        if(!configured) {
+            clear();
+            if(scenario.item!=null)ClientTools.OPTIONS.cosmetics().select(scenario.item);
+            ClientTools.OPTIONS.cosmetics().reducedMotion(scenario.reduced);
+            animationTime(scenario.seconds);
+            driver.scene(scenario.view,Guard.NORMAL);
+            configured=true;
+        }
+        driver.hold();
+        if(!capturing && ++settled>=20) {
+            capturing=true;
+            String file="cosmetic-animation-"+scenario.name+".png";
+            driver.capture(file,()->{
+                try { verifyAnimation(scenario,file);captured=true; }
+                catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+            });
+        }
+        return false;
+    }
+    private void verifyAnimation(AnimationScenario scenario,String file) {
+        try {
+            BufferedImage image=ImageIO.read(Path.of(file).toFile());
+            if(image==null || image.getWidth()!=1920 || image.getHeight()!=1080)
+                throw new AssertionError("Missing original animation frame: "+file);
+            int difference=0,threshold=0;
+            int visible=scenario.item==null?0:different(image,animationControls.get(scenario.view));
+            int visibilityThreshold=Math.max(12,animationNoise.getOrDefault(scenario.view,0)*3);
+            if(scenario.item!=null && visible<=visibilityThreshold)throw new AssertionError("Animated or reduced model disappeared: "+scenario.name);
+            if(scenario.reference!=null) {
+                BufferedImage reference=animationReferences.get(scenario.reference);
+                if(reference==null)throw new AssertionError("Missing animation reference: "+scenario.reference);
+                difference=different(image,reference);
+                threshold=Math.max(12,animationNoise.getOrDefault(scenario.view,0)*3);
+            }
+            if(scenario.expect.equals("CONTROL")) {
+                if(difference>96)throw new AssertionError("Animation control is moving: "+scenario.name+", changed="+difference);
+                if(scenario.reference==null) { animationReferences.put(scenario.name,image);animationControls.put(scenario.view,image); }
+                else { animationNoise.put(scenario.view,difference);animationReferences.remove(scenario.reference); }
+            } else {
+                if(scenario.reference==null)animationReferences.put(scenario.name,image);
+                if(scenario.expect.equals("REDUCED") && difference>Math.max(64,threshold))
+                    throw new AssertionError("Reduced-motion pose moved: "+scenario.name+", changed="+difference);
+                if(!scenario.reduced)maximumMotion.merge(scenario.item.id(),difference,Math::max);
+                if(scenario.name.endsWith("-full-3")) {
+                    if(maximumMotion.getOrDefault(scenario.item.id(),0)<=threshold)
+                        throw new AssertionError("No visible temporal model motion: "+scenario.item.id());
+                    animationReferences.remove("item-"+scenario.item.id()+"-full-0");
+                }
+                if(scenario.name.endsWith("-reduced-1"))animationReferences.remove(scenario.reference);
+            }
+            var result=new LinkedHashMap<String,Object>();
+            result.put("name",scenario.name);result.put("view",scenario.view.name());
+            result.put("itemId",scenario.item==null?null:scenario.item.id());
+            result.put("visiblePixels",visible);result.put("seconds",scenario.seconds);result.put("reducedMotion",scenario.reduced);result.put("expect",scenario.expect);
+            result.put("reference",scenario.reference);result.put("file",file);result.put("sha256",sha256(Path.of(file)));
+            result.put("width",image.getWidth());result.put("height",image.getHeight());
+            result.put("changedPixels",difference);result.put("noiseThreshold",threshold);result.put("passed",true);
+            animationRecords.add(result);
+        } catch(IOException failure) { throw new UncheckedIOException(failure); }
     }
     private void verify(Scenario scenario,String file) {
         try {
@@ -192,8 +300,22 @@ public final class CosmeticRenderCheck {
         report.put("measurement","Real production-JAR third-person PNGs and player-region pixel differences; CI software rendering, not physical-device or GPU performance evidence");
         report.put("peerCosmetics","Local-player render only; peer synchronization is not implemented or claimed");
         report.put("frames",records);
+        if(animationRecords.size()!=76)throw new AssertionError("Incomplete temporal animation evidence");
+        var animations=new LinkedHashMap<String,Object>();
+        animations.put("schema",1);animations.put("sourceJarSha256",sourceJarSha256);
+        animations.put("phaseSeconds",PHASE_SECONDS);animations.put("reducedPhaseSeconds",new double[]{0,2.5});
+        animations.put("itemIds",ANIMATED_IDS);animations.put("measurement",ANIMATION_MEASUREMENT);
+        animations.put("frames",animationRecords);animations.put("passed",true);report.put("animations",animations);
         try { Files.writeString(Path.of("cosmetics-render-check.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report)+System.lineSeparator()); }
         catch(IOException failure) { throw new UncheckedIOException(failure); }
+    }
+    /** Reflective fixture control stays in the isolated test mod, outside the public JAR. */
+    private static double animationTime(double seconds) {
+        try {
+            var field=Class.forName("io.github.velowgaw.velow.modules.CosmeticAnimation").getDeclaredField("captureTime");
+            field.setAccessible(true);
+            double previous=field.getDouble(null);field.setDouble(null,seconds);return previous;
+        } catch(ReflectiveOperationException failure) { throw new AssertionError("Missing cosmetic animation fixture clock",failure); }
     }
     private static String sha256(Path file) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))); }
@@ -201,3 +323,4 @@ public final class CosmeticRenderCheck {
         catch(NoSuchAlgorithmException failure) { throw new AssertionError(failure); }
     }
 }
+

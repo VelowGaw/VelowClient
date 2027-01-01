@@ -1,0 +1,44 @@
+name: Velow online appearance contracts
+on:
+  push:
+    branches: [feat/velowclient-2.0]
+    paths: ["online/**", "src/shared/java/io/github/velowgaw/velow/online/**", "src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java", "src/shared/java/io/github/velowgaw/velow/modules/CosmeticGeometry.java", ".github/workflows/online.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: velow-online-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: online/pom.xml
+      - name: Run loopback OIDC and service contracts
+        run: mvn -B -f online/pom.xml verify
+      - name: Verify shared client stays Java 17 compatible
+        run: |
+          mvn -B -f online/pom.xml dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+          mkdir -p online/target/java17
+          javac --release 17 -cp "$(cat online/target/classpath.txt)" -d online/target/java17 src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java src/shared/java/io/github/velowgaw/velow/modules/CosmeticGeometry.java src/shared/java/io/github/velowgaw/velow/online/*.java
+      - name: Validate container and realm templates
+        run: |
+          python3 -m json.tool online/keycloak-realm.example.json >/dev/null
+          docker compose -f online/compose.example.yml config --no-interpolate >/dev/null
+          docker build -f online/Dockerfile -t velow-appearance:ci .
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: online-appearance-contracts
+          path: |
+            online/target/surefire-reports/
+            online/target/velow-appearance-service-0.1.0-SNAPSHOT.jar
+          if-no-files-found: warn

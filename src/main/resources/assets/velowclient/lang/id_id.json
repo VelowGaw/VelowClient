@@ -361,5 +361,8 @@
   "velow.cosmetic.butterfly": "Sayap Kupu-kupu",
   "velow.cosmetic.mechanical": "Sayap Mekanik",
   "velow.cosmetic.crystal_wings": "Sayap Kristal",
-  "velow.cosmetic.phoenix": "Sayap Feniks"
+  "velow.cosmetic.phoenix": "Sayap Feniks",
+  "velow.cosmetics.front": "Depan",
+  "velow.cosmetics.back": "Belakang",
+  "velow.cosmetics.reduced_motion": "Kurangi gerakan"
 }

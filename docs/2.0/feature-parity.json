@@ -27,7 +27,7 @@
     {"source":"BlockOverlayModule","status":"pending"},
     {"source":"Crosshair","replacement":"CROSSHAIR","status":"partial","gap":"Saved shapes, size, thickness, gap and RGB/hex passed five-engine UI/pixel/restoration checks in run 52785205924. Spectator/debug/resource-pack and physical-device parity remain unverified (reference-settings.json)"},
     {"source":"DamageIndicator","status":"pending"},
-    {"source":"FastClientSkinsModule","status":"external-service","gap":"Four offline local capes only. Online skins and visibility to other players need an approved service; no FastClient service used"},
+    {"source":"FastClientSkinsModule","status":"external-service","gap":"32 local catalog items and five-engine source renderers; articulated animations and 3D wardrobe awaiting matching Actions evidence. User approved a Velow-owned service plan for official/offline accounts. OIDC service/client candidate is dormant and undeployed; account UI, verified entity association, remote capes/accessories and cross-version/group proof remain incomplete; no FastClient service used"},
     {"source":"FullbrightModule","status":"pending"},
     {"source":"HitboxModule","status":"pending"},
     {"source":"MotionBlurModule","status":"pending","gap":"Must stay opt-in and pass additional GPU/Android overhead tests"},
@@ -46,4 +46,5 @@
     {"source":"ZoomModule","replacement":"ZOOM","status":"partial","gap":"All three audited module-local controls added; Velow intentionally keeps its existing 3x default versus reference 4x and uses time-based transitions. Rebound-mouse production checks, complete input/lifecycle parity and physical-device behavior remain unverified (reference-settings.json)"}
   ]
 }
+
 

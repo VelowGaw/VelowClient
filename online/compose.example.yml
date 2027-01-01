@@ -1,0 +1,52 @@
+# Deployment template only. Set real TLS hostnames and secrets before any deployment.
+services:
+  appearance:
+    build:
+      context: ..
+      dockerfile: online/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      OIDC_ISSUER: ${OIDC_ISSUER:?trusted HTTPS realm issuer required}
+      OIDC_BROWSER_CLIENT: velow-client
+      OIDC_AUDIENCE: velow-appearance
+      OIDC_INTROSPECTION_CLIENT: velow-appearance-service
+      OIDC_INTROSPECTION_SECRET: ${OIDC_INTROSPECTION_SECRET:?configure the same secret in Keycloak}
+    volumes: [appearance-data:/data]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: [start, --import-realm]
+    restart: unless-stopped
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      KC_HOSTNAME: ${OIDC_HOSTNAME:?trusted HTTPS identity hostname required}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://database/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${OIDC_DATABASE_PASSWORD:?database secret required}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${OIDC_ADMIN_USERNAME:?bootstrap administrator required}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${OIDC_ADMIN_PASSWORD:?bootstrap administrator secret required}
+    volumes:
+      - ./keycloak-realm.example.json:/opt/keycloak/data/import/velow-realm.json:ro
+    depends_on:
+      database: {condition: service_healthy}
+  database:
+    image: postgres:17.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${OIDC_DATABASE_PASSWORD:?database secret required}
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes: [identity-data:/var/lib/postgresql/data]
+volumes:
+  appearance-data:
+  identity-data:

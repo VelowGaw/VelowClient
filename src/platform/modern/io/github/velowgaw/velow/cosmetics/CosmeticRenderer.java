@@ -5,6 +5,9 @@ import io.github.velowgaw.velow.modules.CosmeticCatalog;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Item;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Slot;
 import io.github.velowgaw.velow.modules.CosmeticGeometry;
+import io.github.velowgaw.velow.modules.CosmeticAnimation;
+import io.github.velowgaw.velow.modules.CosmeticPreviewState;
+import io.github.velowgaw.velow.modules.CosmeticPlayers;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelData;
@@ -46,54 +49,90 @@ public final class CosmeticRenderer {
                                      float limbAngle,float limbDistance) {
             var client=MinecraftClient.getInstance();
             var player=client.player;
-            if(player==null || state.id!=player.getId() || state.invisible || state.spectator)return;
-            if(client.getCameraEntity()==player && client.options.getPerspective().isFirstPerson())return;
+            boolean preview=CosmeticPreviewState.matches(state.id);
+            var target=preview?null:(client.world==null?null:client.world.getEntityById(state.id));
+            var targetId=target==null?null:target.getUuid();
+            var localId=player==null?null:player.getUuid();
+            if((!preview && (player==null || target==null)) || state.invisible || state.spectator)return;
+            if(!preview && client.getCameraEntity()==target && client.options.getPerspective().isFirstPerson())return;
             var wardrobe=ClientTools.OPTIONS.cosmetics();
+            boolean reducedMotion=preview?CosmeticPreviewState.reducedMotion():CosmeticPlayers.reducedMotion(targetId,localId,wardrobe);
             if(state.equippedHeadStack.isEmpty())
-                draw(wardrobe.selected(Slot.HEAD),getContextModel().head,matrices,vertices,light);
+                draw(preview?CosmeticPreviewState.selected(Slot.HEAD):CosmeticPlayers.selected(targetId,localId,Slot.HEAD,wardrobe),getContextModel().head,matrices,vertices,light,state.age,state.limbAmplitudeMultiplier,state.isGliding,reducedMotion);
             // Chest equipment includes elytra and modded chest items; never cover or replace it.
             if(state.equippedChestStack.isEmpty()) {
-                draw(wardrobe.selected(Slot.BACK),getContextModel().body,matrices,vertices,light);
-                draw(wardrobe.selected(Slot.WINGS),getContextModel().body,matrices,vertices,light);
+                draw(preview?CosmeticPreviewState.selected(Slot.BACK):CosmeticPlayers.selected(targetId,localId,Slot.BACK,wardrobe),getContextModel().body,matrices,vertices,light,state.age,state.limbAmplitudeMultiplier,state.isGliding,reducedMotion);
+                draw(preview?CosmeticPreviewState.selected(Slot.WINGS):CosmeticPlayers.selected(targetId,localId,Slot.WINGS,wardrobe),getContextModel().body,matrices,vertices,light,state.age,state.limbAmplitudeMultiplier,state.isGliding,reducedMotion);
             }
         }
     }
 
-    private static void draw(Item item,ModelPart anchor,MatrixStack matrices,VertexConsumerProvider vertices,int light) {
+    private static void draw(Item item,ModelPart anchor,MatrixStack matrices,VertexConsumerProvider vertices,int light,
+                             float ageInTicks,float movement,boolean flying,boolean reducedMotion) {
         if(item==null)return;
         Baked baked=MODELS.get(item.id());
         if(baked==null)return;
         matrices.push();
         try {
             anchor.rotate(matrices);
-            baked.root.render(matrices,vertices.getBuffer(baked.layer),light,OverlayTexture.DEFAULT_UV);
+            baked.rig.root.resetTransform();
+            baked.rig.animate(ageInTicks,movement,flying,reducedMotion);
+            baked.rig.root.render(matrices,vertices.getBuffer(baked.layer),light,OverlayTexture.DEFAULT_UV);
         } finally { matrices.pop(); }
     }
 
     private static Map<String,Baked> bakeAll() {
         var result=new HashMap<String,Baked>();
         for(Item item:CosmeticCatalog.all())if(item.slot()!=Slot.CAPE)
-            result.put(item.id(),new Baked(bake(item),RenderLayer.getEntityCutoutNoCull(Identifier.of("velowclient",item.texturePath()))));
+            result.put(item.id(),new Baked(new Rig(item,bake(item)),RenderLayer.getEntityCutoutNoCull(Identifier.of("velowclient",item.texturePath()))));
         return Map.copyOf(result);
     }
 
     private static ModelPart bake(Item item) {
         var data=new ModelData();
-        var fixed=ModelPartBuilder.create();
-        var left=ModelPartBuilder.create();
-        var right=ModelPartBuilder.create();
+        var builders=new java.util.EnumMap<CosmeticGeometry.Part,ModelPartBuilder>(CosmeticGeometry.Part.class);
+        for(var part:CosmeticGeometry.Part.values())builders.put(part,ModelPartBuilder.create());
+        float movingY=CosmeticGeometry.movingY(item.id()),movingZ=CosmeticGeometry.movingZ(item.id());
+        float tipY=CosmeticGeometry.movingTipY(item.id());
         for(var box:item.boxes()) {
-            var target=switch(box.part()) {
-                case FIXED -> fixed;
-                case LEFT_WING -> left;
-                case RIGHT_WING -> right;
-            };
-            target.uv(box.textureU(),box.textureV()).cuboid(box.x(),box.y(),box.z(),box.width(),box.height(),box.depth());
+            float y=box.y(),z=box.z();
+            if(box.part()==CosmeticGeometry.Part.MOVING){y-=movingY;z-=movingZ;}
+            if(box.part()==CosmeticGeometry.Part.MOVING_TIP){y-=movingY+tipY;z-=movingZ;}
+            builders.get(box.part()).uv(box.textureU(),box.textureV()).cuboid(box.x(),y,z,box.width(),box.height(),box.depth());
         }
-        data.getRoot().addChild("fixed",fixed,ModelTransform.NONE);
-        data.getRoot().addChild("left_wing",left,ModelTransform.of(2,2,3,0,-0.22f,0));
-        data.getRoot().addChild("right_wing",right,ModelTransform.of(-2,2,3,0,0.22f,0));
+        var root=data.getRoot();
+        root.addChild("fixed",builders.get(CosmeticGeometry.Part.FIXED),ModelTransform.NONE);
+        var left=root.addChild("left_wing",builders.get(CosmeticGeometry.Part.LEFT_WING),ModelTransform.of(2,2,3,0,-.22f,0));
+        var right=root.addChild("right_wing",builders.get(CosmeticGeometry.Part.RIGHT_WING),ModelTransform.of(-2,2,3,0,.22f,0));
+        left.addChild("left_tip",builders.get(CosmeticGeometry.Part.LEFT_TIP),ModelTransform.of(6,0,0,0,0,0));
+        right.addChild("right_tip",builders.get(CosmeticGeometry.Part.RIGHT_TIP),ModelTransform.of(-6,0,0,0,0,0));
+        var moving=root.addChild("moving",builders.get(CosmeticGeometry.Part.MOVING),ModelTransform.of(0,movingY,movingZ,0,0,0));
+        moving.addChild("moving_tip",builders.get(CosmeticGeometry.Part.MOVING_TIP),ModelTransform.of(0,tipY,0,0,0,0));
         return TexturedModelData.of(data,64,64).createModel();
     }
-    private record Baked(ModelPart root,RenderLayer layer) {}
+    /** Cached references and scratch pose are used only while this model executes its draw. */
+    private static final class Rig {
+        final ModelPart root,left,right,leftTip,rightTip,moving,movingTip;
+        final CosmeticAnimation.Pose pose=new CosmeticAnimation.Pose();
+        final CosmeticAnimation.Profile profile;
+        Rig(Item item,ModelPart root) {
+            this.root=root;profile=CosmeticAnimation.profile(item.id());
+            left=root.getChild("left_wing");right=root.getChild("right_wing");
+            leftTip=left.getChild("left_tip");rightTip=right.getChild("right_tip");
+            moving=root.getChild("moving");movingTip=moving.getChild("moving_tip");
+        }
+        void animate(double ageInTicks,float movement,boolean flying,boolean reducedMotion) {
+            if(profile==CosmeticAnimation.Profile.STATIC)return;
+            CosmeticAnimation.sample(profile,CosmeticAnimation.time(ageInTicks),movement,flying,reducedMotion,pose);
+            root.pivotY+=pose.rootY;root.pitch+=pose.rootPitch;root.yaw+=pose.rootYaw;root.roll+=pose.rootRoll;
+            left.pitch=right.pitch=pose.wingPitch;left.yaw=-pose.wingYaw;right.yaw=pose.wingYaw;
+            left.roll=-pose.wingRoll;right.roll=pose.wingRoll;
+            leftTip.pitch=rightTip.pitch=pose.tipPitch;leftTip.yaw=-pose.tipYaw;rightTip.yaw=pose.tipYaw;
+            leftTip.roll=-pose.tipRoll;rightTip.roll=pose.tipRoll;
+            moving.pitch=pose.movingPitch;moving.yaw=pose.movingYaw;moving.roll=pose.movingRoll;moving.yScale=pose.movingScaleY;
+            movingTip.pitch=pose.movingTipPitch;movingTip.roll=pose.movingTipRoll;
+        }
+    }
+    private record Baked(Rig rig,RenderLayer layer) {}
 }
+

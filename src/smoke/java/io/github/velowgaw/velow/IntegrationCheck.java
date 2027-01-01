@@ -418,13 +418,46 @@ public final class IntegrationCheck implements ClientModInitializer {
             var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;
             int captureWidth=c.getWindow().getWidth(),captureHeight=c.getWindow().getHeight();
             c.getWindow().setWindowedSize(1920,1080);
-            float yaw=c.player.getYaw(),pitch=c.player.getPitch();int age=c.player.age;
-            boolean invisible=c.player.isInvisible(),sneak=c.options.sneakKey.isPressed();
+            var position=new net.minecraft.util.math.Vec3d(c.player.getX(),c.player.getY(),c.player.getZ());
+            var velocity=c.player.getVelocity();var pose=c.player.getPose();
+            float yaw=c.player.getYaw(),pitch=c.player.getPitch(),bodyYaw=c.player.bodyYaw,headYaw=c.player.headYaw;int age=c.player.age;
+            boolean invisible=c.player.isInvisible(),sneak=c.options.sneakKey.isPressed(),noGravity=c.player.hasNoGravity();
+            boolean allowFlying=c.player.getAbilities().allowFlying,flying=c.player.getAbilities().flying;
             var mode=c.interactionManager.getCurrentGameMode();
             var head=c.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).copy();
             var chest=c.player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).copy();
+            double[] cape={c.player.capeX,c.player.capeY,c.player.capeZ,c.player.prevCapeX,c.player.prevCapeY,c.player.prevCapeZ};
+            var movementKeys=java.util.List.of(c.options.forwardKey,c.options.backKey,c.options.leftKey,c.options.rightKey,c.options.jumpKey,c.options.sprintKey);
+            boolean[] movementDown=new boolean[movementKeys.size()];
+            for(int i=0;i<movementKeys.size();i++){movementDown[i]=movementKeys.get(i).isPressed();movementKeys.get(i).setPressed(false);}
+            var server=c.getServer();var playerId=c.player.getUuid();
+            if(server==null)throw new AssertionError("Cosmetic fixture requires its isolated integrated server");
+            double stageX=position.x,stageZ=position.z;
+            var stagePosition=new net.minecraft.util.math.Vec3d(stageX,256,stageZ);
+            record ServerState(net.minecraft.util.math.Vec3d position,net.minecraft.util.math.Vec3d velocity,
+                               float yaw,float pitch,boolean noGravity,boolean allowFlying,boolean flying) {}
+            // Keep the real production player above terrain, mobs and animated block/chunk content.
+            var placement=server.submit(()->{
+                var p=server.getPlayerManager().getPlayer(playerId);
+                if(p==null)throw new AssertionError("Cosmetic fixture server player missing");
+                var saved=new ServerState(new net.minecraft.util.math.Vec3d(p.getX(),p.getY(),p.getZ()),p.getVelocity(),
+                        p.getYaw(),p.getPitch(),p.hasNoGravity(),p.getAbilities().allowFlying,p.getAbilities().flying);
+                p.setNoGravity(true);p.getAbilities().allowFlying=true;p.getAbilities().flying=false;
+                p.requestTeleport(stageX,256,stageZ);p.setVelocity(0,0,0);
+                return saved;
+            });
             cosmetics=new CosmeticRenderCheck(new CosmeticRenderCheck.Driver() {
                 private CosmeticRenderCheck.Guard guard=CosmeticRenderCheck.Guard.NORMAL;
+                private java.util.concurrent.CompletableFuture<Void> restoration;
+                private long waitingSince=System.nanoTime();
+                public boolean ready() {
+                    var task=restoration==null?placement:restoration;
+                    if(!task.isDone()) {
+                        if(System.nanoTime()-waitingSince>30_000_000_000L)throw new AssertionError("Cosmetic server fixture timed out");
+                        return false;
+                    }
+                    task.join();return true;
+                }
                 public void scene(CosmeticRenderCheck.View view,CosmeticRenderCheck.Guard next) {
                     guard=next;c.setScreen(null);c.options.hudHidden=true;
                     c.options.setPerspective(guard==CosmeticRenderCheck.Guard.FIRST_PERSON?net.minecraft.client.option.Perspective.FIRST_PERSON:
@@ -438,20 +471,41 @@ public final class IntegrationCheck implements ClientModInitializer {
                     if(c.player.isSpectator()!=(guard==CosmeticRenderCheck.Guard.SPECTATOR))throw new AssertionError("Spectator fixture did not apply");
                 }
                 public void hold() {
-                    c.player.age=0;c.player.setVelocity(0,0,0);c.player.setYaw(180);
-                    c.player.setPitch(guard==CosmeticRenderCheck.Guard.LOOK?-20:0);
-                    c.player.setBodyYaw(guard==CosmeticRenderCheck.Guard.LOOK?140:180);c.player.setHeadYaw(180);
+                    float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180;
+                    c.player.setNoGravity(true);c.player.getAbilities().allowFlying=true;c.player.getAbilities().flying=false;
+                    c.player.refreshPositionAndAngles(stageX,256,stageZ,180,look);
+                    c.player.prevX=c.player.lastRenderX=stageX;c.player.prevY=c.player.lastRenderY=256;c.player.prevZ=c.player.lastRenderZ=stageZ;
+                    c.player.prevYaw=180;c.player.prevPitch=look;
+                    c.player.age=0;c.player.setVelocity(0,0,0);
+                    c.player.setBodyYaw(body);c.player.prevBodyYaw=body;c.player.setHeadYaw(180);c.player.prevHeadYaw=180;
                     c.player.setSneaking(guard==CosmeticRenderCheck.Guard.CROUCH);
                     c.player.setPose(guard==CosmeticRenderCheck.Guard.CROUCH?net.minecraft.entity.EntityPose.CROUCHING:net.minecraft.entity.EntityPose.STANDING);
+                    c.player.capeX=c.player.prevCapeX=stageX;c.player.capeY=c.player.prevCapeY=256;c.player.capeZ=c.player.prevCapeZ=stageZ;
+                    c.player.limbAnimator.setSpeed(0);
                 }
                 public void capture(String name,Runnable verify) { IntegrationCheck.capture(c,name);verify.run(); }
-                public String engine() { return System.getProperty("velow.expected","1.21.11"); }
+                public String engine() { return System.getProperty("velow.expected","1.21.4"); }
                 public void restore() {
+                    var saved=placement.join();waitingSince=System.nanoTime();
+                    restoration=server.submit(()->{
+                        var p=server.getPlayerManager().getPlayer(playerId);
+                        if(p==null)throw new AssertionError("Cosmetic fixture server player lost during restoration");
+                        p.setNoGravity(saved.noGravity());p.getAbilities().allowFlying=saved.allowFlying();p.getAbilities().flying=saved.flying();
+                        p.requestTeleport(saved.position().x,saved.position().y,saved.position().z);
+                        p.setYaw(saved.yaw());p.setPitch(saved.pitch());p.setVelocity(saved.velocity());
+                    });
                     c.interactionManager.setGameMode(mode);
                     c.player.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,head);c.player.equipStack(net.minecraft.entity.EquipmentSlot.CHEST,chest);
                     c.player.setInvisible(invisible);c.options.sneakKey.setPressed(sneak);c.player.setSneaking(sneak);
-                    c.player.setPose(net.minecraft.entity.EntityPose.STANDING);c.player.age=age;
-                    c.player.setYaw(yaw);c.player.setPitch(pitch);c.player.setBodyYaw(yaw);c.player.setHeadYaw(yaw);
+                    c.player.setPose(pose);c.player.age=age;c.player.setNoGravity(noGravity);
+                    c.player.getAbilities().allowFlying=allowFlying;c.player.getAbilities().flying=flying;
+                    c.player.refreshPositionAndAngles(position.x,position.y,position.z,yaw,pitch);
+                    c.player.prevX=c.player.lastRenderX=position.x;c.player.prevY=c.player.lastRenderY=position.y;c.player.prevZ=c.player.lastRenderZ=position.z;
+                    c.player.prevYaw=yaw;c.player.prevPitch=pitch;
+                    c.player.setBodyYaw(bodyYaw);c.player.prevBodyYaw=bodyYaw;c.player.setHeadYaw(headYaw);c.player.prevHeadYaw=headYaw;c.player.setVelocity(velocity);
+                    c.player.capeX=cape[0];c.player.capeY=cape[1];c.player.capeZ=cape[2];
+                    c.player.prevCapeX=cape[3];c.player.prevCapeY=cape[4];c.player.prevCapeZ=cape[5];
+                    for(int i=0;i<movementKeys.size();i++)movementKeys.get(i).setPressed(movementDown[i]);
                     c.options.setPerspective(perspective);c.options.hudHidden=hidden;
                     c.getWindow().setWindowedSize(captureWidth,captureHeight);
                 }
