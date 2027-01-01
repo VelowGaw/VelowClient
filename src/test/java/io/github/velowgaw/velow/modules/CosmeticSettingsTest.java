@@ -95,6 +95,43 @@ class CosmeticSettingsTest {
         assertEquals("headphones",m.cosmetics().selected(Slot.HEAD).id());assertEquals("jetpack",m.cosmetics().selected(Slot.BACK).id());
         assertFalse(m.anyEnabled());
     }
+    @Test void everyCapeLookupTracksLegacyDirectAndLoadedChoicesAndKeepsPlayerIdentity() throws Exception {
+        var m=new Modules();Object local=new String("same-player-value"),remote=new String("same-player-value");
+        assertEquals(local,remote);assertNotSame(local,remote);
+        assertEquals(Modules.Cape.VANILLA,m.cape());
+        assertEquals(Modules.Cape.VANILLA,m.cape(local,local));
+        int checked=0;
+        for(var item:CosmeticCatalog.items(Slot.CAPE)) {
+            var expected=Modules.Cape.valueOf(item.id().toUpperCase(Locale.ROOT));
+            m.cape(expected);
+            assertSame(item,m.cosmetics().selected(Slot.CAPE));
+            assertEquals(expected,m.cape());assertEquals(expected,m.cape(local,local));
+            m.cosmetics().clear(Slot.CAPE);assertEquals(Modules.Cape.VANILLA,m.cape());
+            assertTrue(m.cosmetics().select(item));
+            assertEquals(expected,m.cape());assertEquals(expected,m.cape(local,local));
+            assertEquals(Modules.Cape.VANILLA,m.cape(remote,local));
+            assertEquals(Modules.Cape.VANILLA,m.cape(local,remote));
+            assertEquals(Modules.Cape.VANILLA,m.cape(null,local));
+            assertEquals(Modules.Cape.VANILLA,m.cape(local,null));
+            assertEquals(Modules.Cape.VANILLA,m.cape(null,null));
+            for(var slot:List.of(Slot.HEAD,Slot.BACK,Slot.WINGS)) {
+                assertTrue(m.cosmetics().select(CosmeticCatalog.items(slot).get(0)));
+                assertEquals(expected,m.cape(local,local));
+                m.cosmetics().clear(slot);assertEquals(expected,m.cape());
+            }
+            var p=new Properties();p.setProperty("LOCAL_CAPE",expected.name());
+            m.cosmetics().load(p);assertEquals(expected,m.cape(local,local));
+            m.save(temp.resolve("cape-lookup"));
+            assertEquals(expected,Modules.load(temp.resolve("cape-lookup")).cape(local,local));
+            m.cape(Modules.Cape.VANILLA);assertEquals(Modules.Cape.VANILLA,m.cape(local,local));
+            assertNull(m.cosmetics().selected(Slot.CAPE));checked++;
+        }
+        assertEquals(10,checked);assertFalse(m.anyEnabled());
+        var invalid=new Properties();invalid.setProperty("LOCAL_CAPE","../aurora");
+        m.cosmetics().load(invalid);assertEquals(Modules.Cape.VANILLA,m.cape(local,local));
+        m.cosmetics().load(new Properties());assertEquals(Modules.Cape.VANILLA,m.cape());
+        assertThrows(NullPointerException.class,()->m.cape(null));
+    }
     @Test void everyGeometryHasPositiveBoundsAndAFixedSmallModelBudget() {
         for(var item:CosmeticCatalog.all()) {
             assertSame(item.boxes(),item.boxes());assertTrue(item.boxes().size()<=32);
