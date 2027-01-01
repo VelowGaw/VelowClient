@@ -1,0 +1,419 @@
+{
+  "measurement": "Instrumented whole-frame Minecraft loop wall time, render-thread CPU and allocated bytes; includes ticks, rendering, deferred mesh execution, display/driver waits and test-counter overhead. CI software rendering is not GPU timing, displayed FPS or physical-device performance; no device speedup is established.",
+  "provenance": {
+    "productionSource": "e55f65c35404bb3f9a176148ac0414fcae9dc02f",
+    "driverSource": "0a34a28d0694e3e0770f2f8d0209cfb110392b86",
+    "runId": "53206811712",
+    "rawSha256": "8c48dc1211900a8b70cc57c24b47760ba9264ddef91895f2dea6dbadb358c63a"
+  },
+  "loadouts": [
+    {
+      "items": [
+        "halo",
+        "jetpack",
+        "dragon"
+      ],
+      "expectedDrawCalls": 7,
+      "expectedVertices": 3312
+    },
+    {
+      "items": [
+        "crystal",
+        "clockwork",
+        "butterfly"
+      ],
+      "expectedDrawCalls": 8,
+      "expectedVertices": 3032
+    },
+    {
+      "items": [
+        "headphones",
+        "quiver",
+        "feather"
+      ],
+      "expectedDrawCalls": 6,
+      "expectedVertices": 4392
+    }
+  ],
+  "summary": [
+    {
+      "loadout": 0,
+      "pair": 0,
+      "mode": "OFF",
+      "samples": 192,
+      "wallNanos": {
+        "median": 19635267.5,
+        "p95": 24153633,
+        "p99": 28437777
+      },
+      "cpuNanos": {
+        "median": 6295641.0,
+        "p95": 8763734,
+        "p99": 11202037
+      },
+      "allocatedBytes": {
+        "median": 41840.0,
+        "p95": 171992,
+        "p99": 172840
+      }
+    },
+    {
+      "loadout": 0,
+      "pair": 0,
+      "mode": "FULL",
+      "samples": 192,
+      "wallNanos": {
+        "median": 21434527.5,
+        "p95": 26536450,
+        "p99": 30182023
+      },
+      "cpuNanos": {
+        "median": 7311802.0,
+        "p95": 9591235,
+        "p99": 11552544
+      },
+      "allocatedBytes": {
+        "median": 48656.0,
+        "p95": 179216,
+        "p99": 179928
+      }
+    },
+    {
+      "loadout": 0,
+      "pair": 1,
+      "mode": "OFF",
+      "samples": 192,
+      "wallNanos": {
+        "median": 19691879.5,
+        "p95": 28705912,
+        "p99": 38022429
+      },
+      "cpuNanos": {
+        "median": 5698116.5,
+        "p95": 8948100,
+        "p99": 10776219
+      },
+      "allocatedBytes": {
+        "median": 36976.0,
+        "p95": 172832,
+        "p99": 183424
+      }
+    },
+    {
+      "loadout": 0,
+      "pair": 1,
+      "mode": "REDUCED",
+      "samples": 192,
+      "wallNanos": {
+        "median": 21328447.5,
+        "p95": 27973298,
+        "p99": 35822403
+      },
+      "cpuNanos": {
+        "median": 7114112.0,
+        "p95": 9173664,
+        "p99": 11473724
+      },
+      "allocatedBytes": {
+        "median": 43532.0,
+        "p95": 178816,
+        "p99": 180344
+      }
+    },
+    {
+      "loadout": 0,
+      "pair": 2,
+      "mode": "FULL",
+      "samples": 192,
+      "wallNanos": {
+        "median": 19660926.0,
+        "p95": 26429077,
+        "p99": 30314362
+      },
+      "cpuNanos": {
+        "median": 6065701.5,
+        "p95": 9191503,
+        "p99": 11093065
+      },
+      "allocatedBytes": {
+        "median": 42896.0,
+        "p95": 174000,
+        "p99": 175240
+      }
+    },
+    {
+      "loadout": 0,
+      "pair": 2,
+      "mode": "REDUCED",
+      "samples": 192,
+      "wallNanos": {
+        "median": 19923359.0,
+        "p95": 26233477,
+        "p99": 28742950
+      },
+      "cpuNanos": {
+        "median": 5938098.0,
+        "p95": 8751525,
+        "p99": 11138941
+      },
+      "allocatedBytes": {
+        "median": 42528.0,
+        "p95": 173688,
+        "p99": 179664
+      }
+    },
+    {
+      "loadout": 1,
+      "pair": 0,
+      "mode": "OFF",
+      "samples": 192,
+      "wallNanos": {
+        "median": 16801559.5,
+        "p95": 19874316,
+        "p99": 24848029
+      },
+      "cpuNanos": {
+        "median": 5642751.5,
+        "p95": 7893765,
+        "p99": 9271529
+      },
+      "allocatedBytes": {
+        "median": 35064.0,
+        "p95": 165416,
+        "p99": 166488
+      }
+    },
+    {
+      "loadout": 1,
+      "pair": 0,
+      "mode": "FULL",
+      "samples": 192,
+      "wallNanos": {
+        "median": 19096302.0,
+        "p95": 25267072,
+        "p99": 27714686
+      },
+      "cpuNanos": {
+        "median": 5840968.5,
+        "p95": 8551893,
+        "p99": 10793244
+      },
+      "allocatedBytes": {
+        "median": 41688.0,
+        "p95": 171920,
+        "p99": 172984
+      }
+    },
+    {
+      "loadout": 1,
+      "pair": 1,
+      "mode": "OFF",
+      "samples": 192,
+      "wallNanos": {
+        "median": 17510154.5,
+        "p95": 20928540,
+        "p99": 23410342
+      },
+      "cpuNanos": {
+        "median": 5729580.0,
+        "p95": 7831612,
+        "p99": 8487124
+      },
+      "allocatedBytes": {
+        "median": 34024.0,
+        "p95": 163896,
+        "p99": 165016
+      }
+    },
+    {
+      "loadout": 1,
+      "pair": 1,
+      "mode": "REDUCED",
+      "samples": 192,
+      "wallNanos": {
+        "median": 18944722.0,
+        "p95": 24307901,
+        "p99": 27401216
+      },
+      "cpuNanos": {
+        "median": 5813510.0,
+        "p95": 8466285,
+        "p99": 10376724
+      },
+      "allocatedBytes": {
+        "median": 40296.0,
+        "p95": 170360,
+        "p99": 176168
+      }
+    },
+    {
+      "loadout": 1,
+      "pair": 2,
+      "mode": "FULL",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33231565.0,
+        "p95": 33245166,
+        "p99": 33251125
+      },
+      "cpuNanos": {
+        "median": 7878034.0,
+        "p95": 8697370,
+        "p99": 10750641
+      },
+      "allocatedBytes": {
+        "median": 165632.0,
+        "p95": 169272,
+        "p99": 175040
+      }
+    },
+    {
+      "loadout": 1,
+      "pair": 2,
+      "mode": "REDUCED",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33233821.5,
+        "p95": 33245052,
+        "p99": 33249552
+      },
+      "cpuNanos": {
+        "median": 7947154.0,
+        "p95": 8654123,
+        "p99": 10718559
+      },
+      "allocatedBytes": {
+        "median": 165884.0,
+        "p95": 169240,
+        "p99": 175464
+      }
+    },
+    {
+      "loadout": 2,
+      "pair": 0,
+      "mode": "OFF",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33242725.0,
+        "p95": 33256329,
+        "p99": 33258835
+      },
+      "cpuNanos": {
+        "median": 7435283.5,
+        "p95": 7965598,
+        "p99": 9061158
+      },
+      "allocatedBytes": {
+        "median": 159128.0,
+        "p95": 162400,
+        "p99": 162880
+      }
+    },
+    {
+      "loadout": 2,
+      "pair": 0,
+      "mode": "FULL",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33241536.0,
+        "p95": 33257103,
+        "p99": 33259803
+      },
+      "cpuNanos": {
+        "median": 8032618.5,
+        "p95": 8788532,
+        "p99": 10968051
+      },
+      "allocatedBytes": {
+        "median": 165432.0,
+        "p95": 168680,
+        "p99": 169304
+      }
+    },
+    {
+      "loadout": 2,
+      "pair": 1,
+      "mode": "OFF",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33245256.5,
+        "p95": 33258503,
+        "p99": 33261338
+      },
+      "cpuNanos": {
+        "median": 7412624.5,
+        "p95": 7944087,
+        "p99": 9873295
+      },
+      "allocatedBytes": {
+        "median": 158852.0,
+        "p95": 162192,
+        "p99": 162648
+      }
+    },
+    {
+      "loadout": 2,
+      "pair": 1,
+      "mode": "REDUCED",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33245741.5,
+        "p95": 33257685,
+        "p99": 33260113
+      },
+      "cpuNanos": {
+        "median": 7960921.5,
+        "p95": 8622833,
+        "p99": 10403628
+      },
+      "allocatedBytes": {
+        "median": 165104.0,
+        "p95": 168344,
+        "p99": 168944
+      }
+    },
+    {
+      "loadout": 2,
+      "pair": 2,
+      "mode": "FULL",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33252025.5,
+        "p95": 33260835,
+        "p99": 33263421
+      },
+      "cpuNanos": {
+        "median": 7948078.0,
+        "p95": 8551575,
+        "p99": 10461786
+      },
+      "allocatedBytes": {
+        "median": 165024.0,
+        "p95": 168328,
+        "p99": 168808
+      }
+    },
+    {
+      "loadout": 2,
+      "pair": 2,
+      "mode": "REDUCED",
+      "samples": 192,
+      "wallNanos": {
+        "median": 33249362.5,
+        "p95": 33260638,
+        "p99": 33262780
+      },
+      "cpuNanos": {
+        "median": 7901343.0,
+        "p95": 8633498,
+        "p99": 10542405
+      },
+      "allocatedBytes": {
+        "median": 164976.0,
+        "p95": 168280,
+        "p99": 168784
+      }
+    }
+  ],
+  "validatedSamples": 3456
+}
