@@ -54,6 +54,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import collections
+          import datetime
+          import bisect
           import json
           from pathlib import Path
 
@@ -105,6 +107,54 @@ jobs:
               raise ValueError('Cannot uniquely identify the Minecraft client render thread from sampled client run/runTick stacks')
           render_thread_id = next(iter(client_roots))
           print('Identified render thread:', render_thread_id, json.dumps(identities[render_thread_id]))
+          profile = json.loads(Path('recorded/diagnostics/current-profile/diagnostic.json').read_text())
+          for key, expected in {'schema': 1, 'mode': 'profile', 'label': 'current',
+                                'source_sha': '0a4835337f28740ac1e508306c42edaa0ab4eccb', 'minecraft': '26.3'}.items():
+              if profile.get(key) != expected:
+                  raise ValueError('Diagnostic phase provenance mismatch: ' + key)
+          windows = profile.get('phases')
+          if not isinstance(windows, list) or len(windows) != 24:
+              raise ValueError('Expected all 24 measured diagnostic phases')
+          windows = sorted(windows, key=lambda row: row['start_epoch_ms'])
+          expected_phases = {(case, repetition, phase) for case in ('STACKS', 'BOOST')
+                             for repetition in range(3) for phase in range(4)}
+          if {(row['case'], row['repetition'], row['phase']) for row in windows} != expected_phases:
+              raise ValueError('Diagnostic phase identities are incomplete')
+          previous_end = 0
+          for row in windows:
+              start, end = row['start_epoch_ms'], row['end_epoch_ms']
+              if type(start) is not int or type(end) is not int or start >= end - 10 or start < previous_end:
+                  raise ValueError('Invalid or overlapping measured phase windows')
+              if row['enabled'] != int(row['phase'] in (1, 2)) or not row['active_verified']:
+                  raise ValueError('Unexpected phase setting or inactive measurement')
+              previous_end = end
+          starts = [row['start_epoch_ms'] + 5 for row in windows]
+          groups = {}
+          phase_counts = collections.Counter()
+          for row in windows:
+              key = row['case'] + ('-on' if row['enabled'] else '-off')
+              bucket = groups.setdefault(key, {
+                  'measured_window_ms': 0, 'execution_samples': 0, 'allocation_samples': 0,
+                  'sampled_allocation_weight_bytes': 0, 'execution_leaf': collections.Counter(),
+                  'execution_inclusive': collections.Counter(), 'allocation_classes': collections.Counter(),
+                  'allocation_leaf': collections.Counter(), 'allocation_paths': collections.Counter(),
+                  'velow_execution': collections.Counter(), 'velow_allocation': collections.Counter(),
+              })
+              bucket['measured_window_ms'] += row['end_epoch_ms'] - row['start_epoch_ms'] - 10
+
+          def measured_window(values):
+              timestamp = values.get('startTime')
+              if not isinstance(timestamp, str):
+                  raise ValueError('Sample has no supported JFR timestamp')
+              instant = datetime.datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+              if instant.tzinfo is None:
+                  raise ValueError('Sample timestamp has no UTC offset')
+              epoch_ms = instant.timestamp() * 1000
+              index = bisect.bisect_right(starts, epoch_ms) - 1
+              if index < 0 or epoch_ms >= windows[index]['end_epoch_ms'] - 5:
+                  return None
+              return index
+
           execution_threads = collections.Counter()
           allocation_threads = collections.Counter()
           execution_inclusive = collections.Counter()
@@ -132,6 +182,32 @@ jobs:
               frames = stack.get('frames') or []
               methods = [method_name(frame) for frame in frames]
               velow = [method for method in methods if method.startswith('io.github.velowgaw.velow.')]
+              window_index = measured_window(values)
+              sample_thread = thread_name(values, 'sampledThread' if kind == 'jdk.ExecutionSample' else 'eventThread')
+              if window_index is not None and sample_thread == render_thread_id:
+                  row = windows[window_index]
+                  key = row['case'] + ('-on' if row['enabled'] else '-off')
+                  bucket = groups[key]
+                  phase_counts[window_index] += 1
+                  leaf = methods[0] if methods else '<missing-stack>'
+                  if kind == 'jdk.ExecutionSample':
+                      bucket['execution_samples'] += 1
+                      bucket['execution_leaf'][leaf] += 1
+                      bucket['execution_inclusive'].update(set(methods))
+                      if velow:
+                          bucket['velow_execution'][velow[0]] += 1
+                  elif kind == 'jdk.ObjectAllocationSample':
+                      weight = values.get('weight')
+                      if type(weight) is not int or weight < 0:
+                          raise ValueError('Measured allocation event has no supported nonnegative weight')
+                      bucket['allocation_samples'] += 1
+                      bucket['sampled_allocation_weight_bytes'] += weight
+                      klass = (values.get('objectClass') or {}).get('name', '<unknown>').replace('/', '.')
+                      bucket['allocation_classes'][klass] += weight
+                      bucket['allocation_leaf'][leaf] += weight
+                      bucket['allocation_paths'][' <- '.join(methods[:20])] += weight
+                      if velow:
+                          bucket['velow_allocation'][velow[0]] += weight
               if kind == 'jdk.ExecutionSample':
                   execution_total += 1
                   thread = thread_name(values, 'sampledThread')
@@ -166,8 +242,34 @@ jobs:
           def rows(counter):
               return [{'name': name, 'value': value} for name, value in counter.most_common()]
 
+          if len(phase_counts) != 24:
+              raise ValueError('Not all 24 measurement windows contain client render-thread samples')
+          for key, bucket in groups.items():
+              if bucket['execution_samples'] == 0 or bucket['allocation_samples'] == 0:
+                  raise ValueError('Measured comparison has no supported event samples: ' + key)
+              for field in ('execution_leaf', 'execution_inclusive', 'allocation_classes', 'allocation_leaf',
+                            'allocation_paths', 'velow_execution', 'velow_allocation'):
+                  bucket[field] = rows(bucket[field])
+          measured = {
+              'schema': 1, 'source_run': 53170740066,
+              'source_head': '0a4835337f28740ac1e508306c42edaa0ab4eccb',
+              'jar_sha256': profile['jar_sha256'], 'engine': '26.3',
+              'render_thread_id': render_thread_id,
+              'scope': 'Original current-profile JFR samples only within 24 diagnostic measurement windows; 5ms boundary guard on each edge',
+              'phase_sample_counts': [{'phase': index, 'samples': count} for index, count in sorted(phase_counts.items())],
+              'groups': groups,
+              'limits': ['Sampled counts/weights are not method duration, exact bytes, retained memory, GPU time or FPS.',
+                         'No baseline JFR comparison or physical-device results; weights are estimated across profiling passes.',
+                         'Grouped windows aggregate 3 ABBA repetitions per case, preserving both settings.',
+                         '5ms guards avoid ambiguous phase boundaries from millisecond wall-clock markers.'],
+          }
+          (output / 'measured-hotspots.json').write_text(json.dumps(measured, indent=2) + '\n')
+          for key, bucket in groups.items():
+              print('MEASURED_GROUP', key, json.dumps({field: value for field, value in bucket.items() if not isinstance(value, list)}))
+              for field in ('execution_leaf', 'allocation_classes', 'allocation_leaf', 'velow_execution', 'velow_allocation'):
+                  print('MEASURED_TOP', key, field, json.dumps(bucket[field][:15]))
           report = {
-              'schema': 2,
+              'schema': 3,
               'render_thread_id': render_thread_id,
               'render_thread_identity': identities[render_thread_id],
               'render_thread_identification': 'unique sampled net.minecraft.client.Minecraft.run/runTick call root',
