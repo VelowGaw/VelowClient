@@ -277,7 +277,7 @@ def volume_gallery(verified):
              'belakang punggung/sayap juga wajib terlihat. Sudut lain dapat tertutup badan pemain '
              'dan tetap diarsipkan dengan selisih piksel mentah.', '',
              'Original 1920×1080 front/side/back PNGs, not generated concept art or resized source files. '
-             'Occluded front/back views retain their raw pixel differences. '
+             'The occluded front/back views retain their raw pixel differences. '
              'The validator checks two controls per angle, all 22 side views, primary views, exact JAR '
              'and PNG hashes, fixed pixel thresholds and Vanilla restoration. '
              '**Manual review of volume, shape quality, proportions and texture detail remains pending.** '
