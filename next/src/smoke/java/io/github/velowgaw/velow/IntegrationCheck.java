@@ -66,7 +66,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     }
     private void tick(Minecraft game) {
         if (done) return;
-        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         if (!uiResizeReady(game)) return;
         if(StackRenderScene.diagnosticsRequested()){
@@ -399,7 +399,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     game.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,guard==CosmeticRenderCheck.Guard.HELMET?new ItemStack(Items.DIAMOND_HELMET):ItemStack.EMPTY);
                     game.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,guard==CosmeticRenderCheck.Guard.CHEST?new ItemStack(Items.DIAMOND_CHESTPLATE):
                             guard==CosmeticRenderCheck.Guard.ELYTRA?new ItemStack(Items.ELYTRA):ItemStack.EMPTY);
-                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE || guard==CosmeticRenderCheck.Guard.SPECTATOR);
+                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     game.options.keyShift.setDown(guard==CosmeticRenderCheck.Guard.CROUCH);
                 }
                 public void volumeScene(CosmeticVolumeCheck.Angle angle) {
@@ -407,8 +407,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                     volumeAngle=angle;
                 }
                 public void hold() {
-                    // Vanilla spectator updates invisibility on mode entry; keep both paired frames identical.
-                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE || guard==CosmeticRenderCheck.Guard.SPECTATOR);
+                    // Pin both paired frames and test spectator independently of the invisibility guard.
+                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
                     // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
                     if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;

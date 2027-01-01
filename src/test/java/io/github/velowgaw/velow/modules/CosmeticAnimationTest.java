@@ -69,8 +69,24 @@ class CosmeticAnimationTest {
                 var p=at(profile,time,movement,true,false);
                 for(float value:values(p))assertTrue(Float.isFinite(value),profile+" / "+time);
                 assertTrue(Math.abs(p.rootY)<=.33f);assertTrue(Math.abs(p.wingYaw)<1);
-                assertTrue(Math.abs(p.tipYaw)<1);assertTrue(p.movingScaleY>.9f && p.movingScaleY<1.1f);
+                assertTrue(Math.abs(p.tipYaw)<1);
+                float scaleLimit=profile==CosmeticAnimation.Profile.JETPACK?.151f:.1f;
+                assertTrue(Math.abs(p.movingScaleY-1)<scaleLimit);
             }
+    }
+    @Test void jetpackIdleExhaustTravelsVisiblyWithoutMovingTheTank() {
+        var profile=CosmeticAnimation.Profile.JETPACK;
+        var longPose=at(profile,.55,0,false,false);
+        var shortPose=at(profile,1.65,0,false,false);
+        // The two six-pixel exhaust solids must travel at least 0.8 model pixels peak to peak.
+        assertTrue((longPose.movingScaleY-shortPose.movingScaleY)*6>.8f);
+        for(double time:new double[]{0,.55,1.65,2.2}) {
+            var pose=at(profile,time,0,false,false);
+            assertEquals(0,pose.rootY);assertEquals(0,pose.rootPitch);assertEquals(0,pose.rootYaw);assertEquals(0,pose.rootRoll);
+            assertEquals(1,at(profile,time,1,true,true).movingScaleY);
+        }
+        assertArrayEquals(values(at(profile,0,.5f,true,false)),values(at(profile,2.2,.5f,true,false)),.00001f);
+        assertArrayEquals(values(at(profile,2.2-.00001,.5f,true,false)),values(at(profile,2.2+.00001,.5f,true,false)),.0001f);
     }
     @Test void decorationSupportsStayRigidAndOnlyNamedPartsMove() {
         for(String id:new String[]{"antennae","crystal","jetpack","clockwork","banner"}) {

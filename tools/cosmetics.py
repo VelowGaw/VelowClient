@@ -41,7 +41,7 @@ def models(source=None):
     result = {}
     for kind, name, body in re.findall(r'(define|wings)\(models,"([a-z_]+)",\s*(.*?)\);', source, re.S):
         boxes = []
-        for numbers in re.findall(r'(?:b|e|cy|cx|cz|ry|rz|g|ear|hl|hr|f|bl|br)\(([-0-9, ]+)\)', body):
+        for numbers in re.findall(r'(?:b|e|cy|cx|cz|ry|rz|g|ear|hl|hr|f|bl|br|root|wf|wd|wb|wm|wc|wp|vane|shard)\(([-0-9, ]+)\)', body):
             x, y, z, width, height, depth = map(int, numbers.split(','))
             if kind == 'wings':
                 boxes.append((x+2, y+2, z+3, width, height, depth))

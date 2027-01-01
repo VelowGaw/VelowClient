@@ -25,6 +25,8 @@ public final class CosmeticRenderCheck {
     public static final String EVIDENCE="All 32 local cosmetics rendered in third person; independent slots, poses, equipment/visibility guards and Vanilla restoration passed";
     /** Added temporal frames retain 20 settle ticks and four ticks of readback allowance each. */
     public static final int ANIMATION_TICK_BUDGET=76*24;
+    /** Allow the newly loaded staging environment to converge before the first PNG baseline. */
+    public static final int STAGE_WARMUP_TICKS=200;
     public enum View { FRONT,BACK }
     public enum Guard { NORMAL,HELMET,CHEST,ELYTRA,INVISIBLE,SPECTATOR,FIRST_PERSON,CROUCH,LOOK }
     public interface Driver {
@@ -62,7 +64,8 @@ public final class CosmeticRenderCheck {
     private final String sourceJarSha256;
     private final double savedAnimationTime;
     private final boolean clouds=VelowClient.SETTINGS.enabled(Settings.Option.CLOUDS);
-    private int phase,settled;
+    private int phase,settled,stageSettled;
+    private boolean stagePrepared;
     private boolean configured,capturing,restoring,done;
     private volatile boolean captured;
 
@@ -146,6 +149,14 @@ public final class CosmeticRenderCheck {
     public boolean tick() {
         if(done)return true;
         if(!driver.ready())return false;
+        if(stageSettled<STAGE_WARMUP_TICKS) {
+            if(!stagePrepared) { driver.scene(View.FRONT,Guard.NORMAL);stagePrepared=true; }
+            if(!driver.ready())return false;
+            driver.hold();
+            if(++stageSettled==STAGE_WARMUP_TICKS)
+                System.out.println("Cosmetic stage warmup complete: engine="+driver.engine()+", ticks="+stageSettled+", before all PNG baselines");
+            return false;
+        }
         if(restoring) { writeEvidence();done=true;return true; }
         if(captured) {
             captured=false;configured=false;capturing=false;settled=0;phase++;

@@ -1,4 +1,28 @@
-# Partial previews of the new cosmetic geometry
+# Cosmetics previews and verification limits
+
+These are original Minecraft PNGs, not generated concept art. The current connected-wing revision is newer than every image on this page. Do not treat the earlier wing screenshots as its preview or as final visual approval.
+
+## Three selected angle previews
+
+Source 8e17c0abdc48eb3e27989d3c33b41f1073a0fd7d, production run [53202899213](https://github.com/VelowGaw/VelowClient/actions/runs/53202899213), game-1.21.4 artifact 18428727039. JAR SHA-256 5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199. Original bytes and dimensions are retained. The [independent audit](legacy-angle-audit-53202899213.json) records hashes, artifact IDs, report counts and its limited verification scope. Original reports for three older engines are retained under legacy-angle-evidence/. The rest of their 206 PNGs per engine remain in the Actions artifacts; this page is a selection, not a complete archive.
+
+Each of those three game jobs passed 55 render, 76 temporal and 75 front/side/back captures. The five-engine run failed on the other two engines, so there is no production candidate approval. Its spectator fixture also used invisibility; independent coverage is being strengthened. No physical-device FPS or Android loading fix follows from these images.
+
+### Crown from the side
+
+![Original side view of Crown](cosmetic-volume-side-item-crown.png)
+
+### Jetpack from the side
+
+![Original side view of Jetpack](cosmetic-volume-side-item-jetpack.png)
+
+### Earlier Dragon from behind — shape rejected for revision
+
+The accessory has volume, but its bulky horns and lobes do not form a convincing wing. The current source replaces this shape; a fresh game preview is still required.
+
+![Earlier Dragon silhouette](cosmetic-volume-back-item-dragon.png)
+
+# Earlier item previews (source e55, prior wing shapes)
 
 These are original 1920×1080 Minecraft 1.21.4 PNGs from production Actions run [53200233329](https://github.com/VelowGaw/VelowClient/actions/runs/53200233329), source e55f65c35404bb3f9a176148ac0414fcae9dc02f, artifact game-1.21.4 (18426371470). Universal artifact: 18424924416; JAR SHA-256: 5937f56e3524d0786252cb1d263df301cf3d26feca08108c5d46942c6967f199. Images retain their original bytes; provenance.json records their hashes.
 
