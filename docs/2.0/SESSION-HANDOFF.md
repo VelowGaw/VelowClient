@@ -8,6 +8,8 @@
 
 ## Prioritas aktif — blackscreen loading Android
 
+**Permintaan terbaru pengguna:** bagikan link build testing setelah masalah blackscreen terverifikasi beres; pengembangan 2.0 utama tetap berjalan. Jangan menawarkan varian font diagnosis yang hanya lulus CI sebagai build yang sudah bebas blackscreen pada Mojo/MobileGlues. Langkah berikutnya ialah membaca log percobaan gagal. Artefak diagnosis tersedia untuk uji pembanding yang dijelaskan dengan jujur.
+
 **1 Januari 2027:** pengguna melaporkan JAR uji source bd2184e / SHA-256 3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a blackscreen saat loading Minecraft **1.21.4**, **Mojo Extended + MobileGlues**. Penyebab belum diketahui; log belum diterima. Jangan menuduh perangkat/GPU, menandai kasus selesai dari CI, atau mengklaim semua CPU/GPU sudah didukung. Ini blocker kompatibilitas/stabilitas rilis. [Laporan](MOBILEGLUES-LOADING.md) dan [preview diagnosis](mobileglues-diagnostic/README.md).
 
 Run produksi **53156132616 completed/success**, termasuk kedua diagnostik panjang, lima launch/peer, 700 eksekusi Java, 242 capture wajib dan gate JAR. Arsip c109965 dan catatan berikutnya hanya docs/evidence; kode teruji tetap bd2184e. CI memakai Ubuntu/Xvfb/Mesa software, bukan Android/MobileGlues.
