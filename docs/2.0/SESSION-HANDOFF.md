@@ -1,3 +1,7 @@
+## 2 Januari 2027 — pengemasan helper capture volume
+
+Pemeriksaan source menemukan helper CosmeticVolumeCheck belum tercantum pada include JAR test tiga engine lama. Revisi ini menambah helper tersebut hanya ke JAR test, mempertahankan larangan helper di JAR publik. Run awal source 82a6289 dibatalkan saat masih tahap build/kontrak sebelum pengukuran game; CI revisi berikut harus dijalankan sampai selesai. Belum ada hasil game atau screenshot bentuk baru yang disahkan.
+
 ## 2 Januari 2027 — pemeriksaan volume cosmetics dari tiga arah
 
 Geometri 22 aksesori sudah masuk source 86742ea457ae3076edcb5069a8e4d0a1ac7a9cf5. Development 53184616110 berhasil mengompilasi dan menjalankan unit test lima engine; suite Python normal menjalankan 161 tes dengan satu kegagalan: kontrak lama masih mengharapkan tekstur aksesori 64×64. Production 53184623094 juga berhenti pada kontrak tersebut; game dan candidate dilewati. Revisi ini memperbarui ekspektasi menjadi 256×256, mempertahankan ukuran cape dan atlas. Python -O dan game belum lulus untuk revisi baru ini. Online 53184616036 success. Run sebelumnya 53181775690 sudah terminal: kelima game gagal pada fixture spectator, kedua diagnostik panjang success.
