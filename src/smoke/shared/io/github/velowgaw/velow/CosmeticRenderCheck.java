@@ -171,7 +171,9 @@ public final class CosmeticRenderCheck {
         }
         if(!driver.ready())return false;
         driver.hold();
-        if(!capturing && ++settled>=20) {
+        // Vanilla elytra angles converge over ticks; compare both frames only after convergence.
+        int settleTicks=scenario.guard==Guard.ELYTRA?80:20;
+        if(!capturing && ++settled>=settleTicks) {
             capturing=true;
             String file="cosmetic-render-"+scenario.name.toLowerCase(java.util.Locale.ROOT)+".png";
             driver.capture(file,()->{

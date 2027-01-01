@@ -399,7 +399,7 @@ public final class IntegrationCheck implements ClientModInitializer {
                     game.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,guard==CosmeticRenderCheck.Guard.HELMET?new ItemStack(Items.DIAMOND_HELMET):ItemStack.EMPTY);
                     game.player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,guard==CosmeticRenderCheck.Guard.CHEST?new ItemStack(Items.DIAMOND_CHESTPLATE):
                             guard==CosmeticRenderCheck.Guard.ELYTRA?new ItemStack(Items.ELYTRA):ItemStack.EMPTY);
-                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
+                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE || guard==CosmeticRenderCheck.Guard.SPECTATOR);
                     game.options.keyShift.setDown(guard==CosmeticRenderCheck.Guard.CROUCH);
                 }
                 public void volumeScene(CosmeticVolumeCheck.Angle angle) {
@@ -407,6 +407,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                     volumeAngle=angle;
                 }
                 public void hold() {
+                    // Vanilla spectator updates invisibility on mode entry; keep both paired frames identical.
+                    game.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE || guard==CosmeticRenderCheck.Guard.SPECTATOR);
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
                     // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
                     if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;
