@@ -37,6 +37,8 @@ public final class IntegrationCheck implements ClientModInitializer {
     private StackRenderScene stacks;
     private boolean diagnosticPrepared;
     private int diagnosticReadyTicks;
+    private int sidebarReadyTicks;
+    private boolean sidebarStarted;
     private static final String DEBRIS_CHECK = "Native debris UI, queue counts, close range and tick reset passed";
     private boolean opened,creating,started,done;
     @Override public void onInitializeClient() {
@@ -110,9 +112,29 @@ public final class IntegrationCheck implements ClientModInitializer {
                 press(screen,"Players"); game.getWindow().setWindowed(720,480);
             }
             if (shown == 90) {capture(game,"players-compact.png");game.getWindow().setWindowed(1920,1080);}
-            if (shown == 91 && !checkedModules && !hud.sidebar(name->clickModuleControl(game,name),name->press(game.gui.screen(),name),
-                    name->capture(game,name),name->button(game.gui.screen(),name).getY(),
-                    ()->game.getWindow().setWindowed(1280,720),()->game.getWindow().setWindowed(1920,1080))){shown--;return;}
+            if (shown == 91 && !checkedModules) {
+                if (!sidebarStarted) {
+                    // SDL window changes are asynchronous; wait for the resized menu to paint before input.
+                    if (game.getWindow().getWidth()!=1920 || game.getWindow().getHeight()!=1080) {
+                        sidebarReadyTicks=0;shown--;return;
+                    }
+                    if (sidebarReadyTicks++==0) game.resizeGui();
+                    if (sidebarReadyTicks<7) {shown--;return;}
+                    sidebarStarted=true;
+                }
+                if (!hud.sidebar(name->{
+                            clickUi(game,name);
+                            if (name.equals("HUD") && !(game.gui.screen() instanceof io.github.velowgaw.velow.ui.HudEditorScreen))
+                                throw new AssertionError("HUD click did not open editor: "+game.gui.screen());
+                        },name->{
+                            press(game.gui.screen(),name);
+                            if (name.equals("Done") && !(game.gui.screen() instanceof VelowScreen))
+                                throw new AssertionError("HUD Done did not return to workspace: "+game.gui.screen());
+                        },name->capture(game,name),name->button(game.gui.screen(),name).getY(),
+                        ()->game.getWindow().setWindowed(1280,720),()->game.getWindow().setWindowed(1920,1080))) {
+                    shown--;return;
+                }
+            }
             if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
             if (shown == 100) {
                 capture(game,"reset.png");

@@ -94,3 +94,6 @@ processResources {
     filesMatching('fabric.mod.json') { expand(version: rootProps.mod_version, loader: rootProps.loader_version) }
 }
 
+// Loom progress groups race when asset workers initialize the parent concurrently.
+// Serial downloads keep preparation deterministic; game rendering is unaffected.
+tasks.named('downloadAssets') { downloadThreads.set(1) }

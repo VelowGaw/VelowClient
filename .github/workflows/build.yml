@@ -531,7 +531,9 @@ jobs:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
       - uses: actions/setup-java@v6
-        with: {distribution: temurin, java-version: "21\n25"}
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.mc == '26.3' && '25' || '21' }}
       - uses: gradle/actions/setup-gradle@v6
       - uses: actions/download-artifact@v8
         with: {name: universal, path: dist}
@@ -548,6 +550,11 @@ jobs:
           github-token: ${{ github.token }}
           repository: VelowGaw/VelowClient
           run-id: 53138360936
+      - name: Install Mesa EGL and software Vulkan for the native diagnostic window
+        if: ${{ matrix.mc == '26.3' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
       - name: Prepare isolated drivers and verify both JARs
         run: |
           (cd dist && sha256sum -c jar.sha256)
@@ -586,7 +593,7 @@ jobs:
             if [ "$mode" = profile ]; then
               test -s "$game_dir/stack-profile.jfr"
               cp "$game_dir/stack-profile.jfr" "diagnostics/$pass/"
-              "$JAVA_HOME_25_X64/bin/jfr" summary "$game_dir/stack-profile.jfr" > "diagnostics/$pass/jfr-summary.txt"
+              "$JAVA_HOME/bin/jfr" summary "$game_dir/stack-profile.jfr" > "diagnostics/$pass/jfr-summary.txt"
             fi
             python3 tools/stack_diagnostics.py "diagnostics/$pass/diagnostic.json" --minecraft "$DIAGNOSTIC_MC" --sha256 "$digest" --source-sha "$source" --mode "$mode" --label "$label" --output "diagnostics/$pass/report.md"
             python3 -O tools/stack_diagnostics.py "diagnostics/$pass/diagnostic.json" --minecraft "$DIAGNOSTIC_MC" --sha256 "$digest" --source-sha "$source" --mode "$mode" --label "$label" > /dev/null
