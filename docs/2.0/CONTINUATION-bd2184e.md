@@ -2,6 +2,16 @@
 
 Read the development branch AGENTS.md, PROGRESS.md and docs/2.0/SESSION-HANDOFF.md first. This additional checkpoint is on preview/velowclient-2.0-ui-15912d4 so saving it does not cancel the production run on feat/velowclient-2.0.
 
+## Latest update — current tracked goal and downloadable test build
+
+The user explicitly requested a test build while stable2.0 remains in progress. Shared this verified Actions artifact (not a public tag/release): https://github.com/VelowGaw/VelowClient/actions/runs/53156132616/artifacts/18407904160 . Extract VelowClient-2.0.jar. Current source bd2184eed2d66c3dced55892598d34c25a827467, tested merge6130c8c30134ec527ade308ffeeb54711bc7a17a, JAR SHA-2563895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a. Five actual launches, two peers per engine,700 Java executions,242 captures and candidate job164609573779 PASSED. Development53156125729 PASSED. Long diagnostics in production53156132616 still RUNNING; avoid development pushes until both finish and archive job completes. Current artifact IDs: release-candidate18407904160, universal18408622151, game1.21.4=18408886329, game1.21.11=18408986229, game26.3=18408172942. Retrieve latest statuses after this checkpoint.
+
+User asked whether optimization is mature: answered it has favorable CI workloads but remains unfinished with regressions, no physical HP/PC proof. Current candidate short fixture BOOST1.21.4 p50 9.206->6.844ms, p95 11.560->8.866ms, p99 12.200->10.091ms. STACKS1.21.4 p99 worsened13.878->19.265ms, repeat12.480->16.355ms. Keep those, not just gains. Menu CPU p95 regressed in1.20.1,1.21.4,26.3. Full evidence is in release-candidate/release-evidence.json.
+
+The user insisted on percentage/forecast. Answered precise component coverage:13/41=31.7% modules have code status implemented (19 partial),4/32=12.5% cosmetic collection. No valid overall percentage; do not turn these into overall release completion. Rough full-scope planning scale: several weeks of active work or longer, HIGH uncertainty, not a promised date. Current build-test estimate30-60minutes was conditional on no new CI failures, not a stable-release forecast.
+
+Attempted mcp__codex_tui__create_thread per requested continuity. It FAILED: "MCP tool call requires approval, but approval policy is never". No new session was created and no approval config was changed. Explained block. As an explicit fallback consistent with their requested goal, created the tracked release goal in THIS session; goals__create_goal returned ACTIVE for thread01a2d142-1881-7a43-bafa-00a6cce22573. The external_goal_objective user message confirms the exact objective. Use goals__get_goal, keep it active and continue; do not create another goal in this same thread. Never mark complete merely because CI or a test artifact passes. No exact100-response scheduler exists.
+
 ## Live state
 
 Repository VelowGaw/VelowClient, draft PR #3. Development head bd2184eed2d66c3dced55892598d34c25a827467, parent 41b438aeb0af6ad4d775a302b56e1847e56999c2 (automatic archive of source 15912d4). All source changes are committed through the GitHub API; no uncommitted source patch remains from this task. Preserve the stale local checkout and its pre-existing edits.
@@ -42,7 +52,7 @@ STACKS p95:54.040->49.544,52.827->48.854,49.848->46.112ms; p99:59.478->55.786,62
 
 User speaks casual Indonesian. They want all UI/cosmetics previews, actual FPS scope, purpose/features/important docs without installation instructions. They asked to leave the agent running while playing and asked about auto-approval. Environment is read-only; do not change/bypass permission configuration. We explained that auto-review must be selected by the user in Codex /permissions if available. It has NOT been enabled by us. Do not ask for routine permission again, but respect required tool escalation.
 
-User explicitly requested new sessions/memory around 100 assistant responses and a tracked goal in the NEXT continuation session. This handoff exists for that transition. There is no exact 100-response scheduler; do not claim one. At the start of the new continuation session create the tracked goal:
+User explicitly requested new sessions/memory around 100 assistant responses and a tracked goal in the NEXT continuation session. This handoff exists for that transition. There is no exact 100-response scheduler; do not claim one. Original requested goal (now ACTIVE in this current session after session creation was blocked):
 
 "Release VelowClient 2.0 only when all features, cosmetics and UI are complete and stable, with strong evidenced optimization on Android phones and desktop/laptop hardware; explain purpose, features, screenshots, measured performance and important limits in the GitHub repository and final release notes."
 
