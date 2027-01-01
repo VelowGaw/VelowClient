@@ -1,0 +1,26 @@
+name: Inspect native wardrobe API
+on:
+  push:
+    branches: [diagnostic/native-preview-api]
+    paths: [".github/workflows/inspect-native-preview.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: inspect-native-wardrobe-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Inspect Minecraft 26.3 primary classes without mod compilation
+        working-directory: next
+        run: sh gradlew inspectWardrobeApi --console=plain --stacktrace

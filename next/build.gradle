@@ -97,3 +97,35 @@ processResources {
 // Loom progress groups race when asset workers initialize the parent concurrently.
 // Serial downloads keep preparation deterministic; game rendering is unaffected.
 tasks.withType(net.fabricmc.loom.task.DownloadAssetsTask).configureEach { downloadThreads.set(1) }
+
+
+// Manual API inspection for native preview maintenance. It resolves the game classpath without compiling the mod.
+tasks.register('inspectWardrobeApi') {
+    group = 'verification'
+    description = 'Print native Minecraft preview API signatures and neutral render-state initialization.'
+    doLast {
+        def nativeClasspath = sourceSets.main.compileClasspath.asPath
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def classes = [
+            'net.minecraft.world.entity.EntityType',
+            'net.minecraft.world.entity.EntityTypes',
+            'net.minecraft.core.registries.BuiltInRegistries',
+            'net.minecraft.core.Registry',
+            'net.minecraft.client.renderer.entity.state.AvatarRenderState',
+            'net.minecraft.client.renderer.entity.state.HumanoidRenderState',
+            'net.minecraft.client.renderer.entity.EntityRenderDispatcher',
+            'net.minecraft.client.gui.GuiGraphicsExtractor'
+        ]
+        classes.each { name ->
+            println("Native preview API: " + name)
+            def args = [javap, '-classpath', nativeClasspath, '-p']
+            if (name.endsWith('AvatarRenderState') || name.endsWith('HumanoidRenderState')) args.add('-c')
+            args.add(name)
+            def process = new ProcessBuilder(args).redirectErrorStream(true).start()
+            println(process.inputStream.getText('UTF-8'))
+            def status = process.waitFor()
+            if (status != 0 && name in ['net.minecraft.world.entity.EntityType', 'net.minecraft.client.renderer.entity.state.AvatarRenderState'])
+                throw new GradleException('Required native preview class could not be inspected: ' + name)
+        }
+    }
+}
