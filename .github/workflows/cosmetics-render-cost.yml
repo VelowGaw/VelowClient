@@ -83,6 +83,7 @@ jobs:
         env:
           TARGET_MC: ${{ matrix.mc }}
         run: |
+          if [ "$TARGET_MC" != '26.3' ] && [ "$TARGET_MC" != '1.21.11' ]; then export JAVA_HOME="$JAVA_HOME_21_X64"; fi
           if [ "$TARGET_MC" = '26.3' ]; then
             cd next
             sh gradlew smokeJar --stacktrace
@@ -136,6 +137,7 @@ jobs:
           SDL_VIDEO_FORCE_EGL: '1'
           ALSOFT_DRIVERS: 'null'
         run: |
+          if [ "$TARGET_MC" != '26.3' ] && [ "$TARGET_MC" != '1.21.11' ]; then export JAVA_HOME="$JAVA_HOME_21_X64"; fi
           (cd dist && sha256sum -c jar.sha256)
           if unzip -Z1 dist/*.jar | grep -E 'CosmeticFrameCost|CosmeticFrameBoundaryMixin|CosmeticMeshDrawMixin'; then exit 1; fi
           if [ "$TARGET_MC" = '26.3' ]; then
