@@ -25,6 +25,8 @@ public final class CosmeticRenderCheck {
     public static final String EVIDENCE=CosmeticFrameCost.requested()?"Isolated cosmetic frame-cost diagnostic only; visual checks not run in this process":"All 32 local cosmetics rendered in third person; independent slots, poses, equipment/visibility guards and Vanilla restoration passed";
     /** Added temporal frames retain 20 settle ticks and four ticks of readback allowance each. */
     public static final int ANIMATION_TICK_BUDGET=76*24;
+    /** Allow the newly loaded staging environment to converge before the first PNG baseline. */
+    public static final int STAGE_WARMUP_TICKS=200;
     public enum View { FRONT,BACK }
     public enum Guard { NORMAL,HELMET,CHEST,ELYTRA,INVISIBLE,SPECTATOR,FIRST_PERSON,CROUCH,LOOK }
     public interface Driver {
@@ -67,7 +69,8 @@ public final class CosmeticRenderCheck {
     private final String sourceJarSha256;
     private final double savedAnimationTime;
     private final boolean clouds=VelowClient.SETTINGS.enabled(Settings.Option.CLOUDS);
-    private int phase,settled;
+    private int phase,settled,stageSettled;
+    private boolean stagePrepared;
     private boolean configured,capturing,restoring,done;
     private volatile boolean captured;
 
@@ -151,6 +154,14 @@ public final class CosmeticRenderCheck {
     public boolean tick() {
         if(done)return true;
         if(!driver.ready())return false;
+        if(stageSettled<STAGE_WARMUP_TICKS) {
+            if(!stagePrepared) { driver.scene(View.FRONT,Guard.NORMAL);stagePrepared=true; }
+            if(!driver.ready())return false;
+            driver.hold();
+            if(++stageSettled==STAGE_WARMUP_TICKS)
+                System.out.println("Cosmetic stage warmup complete: engine="+driver.engine()+", ticks="+stageSettled+", before all PNG baselines");
+            return false;
+        }
         if(restoring) { if(!CosmeticFrameCost.requested())writeEvidence();done=true;return true; }
         if(CosmeticFrameCost.requested()) {
             if(frameCost==null)frameCost=new CosmeticFrameCost(driver,sourceJarSha256,this::restoreFixture);
@@ -181,7 +192,9 @@ public final class CosmeticRenderCheck {
         }
         if(!driver.ready())return false;
         driver.hold();
-        if(!capturing && ++settled>=20) {
+        // Vanilla elytra angles converge over ticks; compare both frames only after convergence.
+        int settleTicks=scenario.guard==Guard.ELYTRA?80:20;
+        if(!capturing && ++settled>=settleTicks) {
             capturing=true;
             String file="cosmetic-render-"+scenario.name.toLowerCase(java.util.Locale.ROOT)+".png";
             driver.capture(file,()->{
@@ -423,7 +436,7 @@ public final class CosmeticRenderCheck {
     }
 
     /** Reflective fixture control stays in the isolated test mod, outside the public JAR. */
-    static double animationTime(double seconds) {
+    private static double animationTime(double seconds) {
         try {
             var field=Class.forName("io.github.velowgaw.velow.modules.CosmeticAnimation").getDeclaredField("captureTime");
             field.setAccessible(true);

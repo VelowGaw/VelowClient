@@ -78,8 +78,96 @@ public final class CosmeticMesh {
             case EAR -> gem(box,out,.8);
             case BLADE_LEFT -> blade(box,out,1);
             case BLADE_RIGHT -> blade(box,out,-1);
+            case WING_ROOT_LEFT -> panel(box,out,0,1);
+            case WING_ROOT_RIGHT -> panel(box,out,0,-1);
+            case WING_FEATHER_LEFT -> panel(box,out,1,1);
+            case WING_FEATHER_RIGHT -> panel(box,out,1,-1);
+            case WING_DRAGON_LEFT -> panel(box,out,2,1);
+            case WING_DRAGON_RIGHT -> panel(box,out,2,-1);
+            case WING_BUTTERFLY_LEFT -> panel(box,out,3,1);
+            case WING_BUTTERFLY_RIGHT -> panel(box,out,3,-1);
+            case WING_MECHANICAL_LEFT -> panel(box,out,4,1);
+            case WING_MECHANICAL_RIGHT -> panel(box,out,4,-1);
+            case WING_CRYSTAL_LEFT -> panel(box,out,5,1);
+            case WING_CRYSTAL_RIGHT -> panel(box,out,5,-1);
+            case WING_PHOENIX_LEFT -> panel(box,out,6,1);
+            case WING_PHOENIX_RIGHT -> panel(box,out,6,-1);
+            case VANE_LEFT -> panel(box,out,7,1);
+            case VANE_RIGHT -> panel(box,out,7,-1);
+            case SHARD_LEFT -> panel(box,out,8,1);
+            case SHARD_RIGHT -> panel(box,out,8,-1);
         }
         return List.copyOf(out);
+    }
+    /** Original connected outlines: 0=root, 1..6=wing types, 7=raised feather, 8=faceted shard.
+     * Every contour is star-shaped around (.4,.52); the fan therefore covers the silhouette once.
+     * Root and tip overlap around the existing hinge rather than leaving disconnected ornaments. */
+    private static double[][] outline(int kind) {
+        return switch(kind) {
+            case 0 -> new double[][]{{0,.35},{.20,.12},{.65,0},{1,.12},{1,.88},{.65,1},{.20,.86},{0,.65}};
+            case 1 -> new double[][]{{0,.28},{.18,.16},{.45,.05},{.80,0},{1,.06},{.88,.30},{1,.43},{.79,.45},{.91,.64},{.65,.61},{.73,.82},{.45,.72},{.42,1},{.20,.80},{0,.88}};
+            case 2 -> new double[][]{{0,.28},{.18,.10},{.52,0},{.72,.10},{1,.02},{.91,.28},{.82,.42},{1,.57},{.73,.56},{.58,.68},{.50,1},{.33,.81},{.20,.75},{0,.88}};
+            case 3 -> new double[][]{{0,.29},{.20,.12},{.48,0},{.75,.02},{.97,.16},{1,.33},{.88,.46},{.68,.50},{.90,.64},{.94,.80},{.78,.95},{.48,1},{.20,.87},{0,.86}};
+            case 4 -> new double[][]{{0,.28},{.18,.12},{.80,0},{1,.12},{.87,.23},{.80,.25},{.93,.50},{.75,.51},{.78,.72},{.57,.70},{.55,.94},{.33,1},{.12,.86},{0,.88}};
+            case 5 -> new double[][]{{0,.28},{.15,.16},{.32,0},{.50,.19},{.80,.04},{.77,.33},{1,.35},{.82,.56},{.94,.76},{.63,.73},{.55,1},{.32,.79},{0,.88}};
+            case 6 -> new double[][]{{0,.40},{.16,.22},{.44,.10},{.85,0},{1,.03},{.86,.25},{.98,.29},{.79,.45},{.88,.51},{.65,.61},{.68,.79},{.41,.76},{.30,1},{.12,.86},{0,.89}};
+            default -> new double[][]{{0,.52},{.08,.29},{.42,.10},{1,0},{.85,.36},{.72,.73},{.40,1},{.12,.84}};
+        };
+    }
+    private static double[][] rounded(double[][] source) {
+        var result=new double[source.length*2][2];
+        for(int i=0;i<source.length;i++) {
+            double[] a=source[i],b=source[(i+1)%source.length];
+            result[i*2]=new double[]{a[0]*.78+b[0]*.22,a[1]*.78+b[1]*.22};
+            result[i*2+1]=new double[]{a[0]*.22+b[0]*.78,a[1]*.22+b[1]*.78};
+        }
+        return result;
+    }
+    private static P panelPoint(Box b,double x,double y,double z) {
+        return p(b.x()+b.width()*x,b.y()+b.height()*y,b.z()+b.depth()*z);
+    }
+    private static Vertex panelVertex(Box b,P point,double cx,double cy,int side) {
+        return vertex(b,point,p((point.x-cx)/b.width()*.8,(point.y-cy)/b.height()*.8,side));
+    }
+    private static void panel(Box b,List<Vertex> out,int kind,int sign) {
+        if(sign<0) {
+            var mirrored=new Box(-b.x()-b.width(),b.y(),b.z(),b.width(),b.height(),b.depth(),b.textureU(),b.textureV(),b.part(),b.shape());
+            var left=new ArrayList<Vertex>();panel(mirrored,left,kind,1);
+            for(int i=0;i<left.size();i+=4)for(int j:new int[]{0,3,2,1}) {
+                Vertex v=left.get(i+j);out.add(new Vertex(-v.x,v.y,v.z,v.u,v.v,-v.nx,v.ny,v.nz));
+            }
+            return;
+        }
+        double[][] contour=outline(kind);
+        if(kind==0||kind==3)contour=rounded(contour);
+        double cx=.4,cy=.52;
+        P center=panelPoint(b,cx,cy,.5);
+        for(int side:new int[]{-1,1}) {
+            double centerZ=side<0?0:1,innerZ=side<0?.10:.90,rimZ=side<0?.40:.60;
+            P peak=panelPoint(b,cx,cy,centerZ);
+            for(int i=0;i<contour.length;i++) {
+                double[] a=contour[i],next=contour[(i+1)%contour.length];
+                P innerA=panelPoint(b,cx+(a[0]-cx)*.55,cy+(a[1]-cy)*.55,innerZ);
+                P innerB=panelPoint(b,cx+(next[0]-cx)*.55,cy+(next[1]-cy)*.55,innerZ);
+                P rimA=panelPoint(b,a[0],a[1],rimZ),rimB=panelPoint(b,next[0],next[1],rimZ);
+                if(kind==5||kind==8) {
+                    face(b,out,peak,innerA,innerB,peak,p(0,0,side));
+                    P n=innerA.minus(rimA).cross(rimB.minus(rimA));if(n.z*side<0)n=n.times(-1);
+                    face(b,out,innerA,rimA,rimB,innerB,n);
+                } else {
+                    Vertex centerV=vertex(b,peak,p(0,0,side));
+                    quad(out,centerV,panelVertex(b,innerA,center.x,center.y,side),panelVertex(b,innerB,center.x,center.y,side),centerV);
+                    quad(out,panelVertex(b,innerA,center.x,center.y,side),panelVertex(b,rimA,center.x,center.y,side),
+                            panelVertex(b,rimB,center.x,center.y,side),panelVertex(b,innerB,center.x,center.y,side));
+                }
+            }
+        }
+        for(int i=0;i<contour.length;i++) {
+            double[] a=contour[i],next=contour[(i+1)%contour.length];
+            P af=panelPoint(b,a[0],a[1],.40),ab=panelPoint(b,a[0],a[1],.60);
+            P bf=panelPoint(b,next[0],next[1],.40),bb=panelPoint(b,next[0],next[1],.60);
+            face(b,out,af,ab,bb,bf,p((next[1]-a[1])/b.width(),(a[0]-next[0])/b.height(),0));
+        }
     }
     private static P p(double x,double y,double z) { return new P(x,y,z); }
     private static P center(Box b) { return p(b.x()+b.width()*.5,b.y()+b.height()*.5,b.z()+b.depth()*.5); }

@@ -71,8 +71,9 @@ public final class CosmeticAnimation {
             }
             case JETPACK -> {
                 double p=phase(seconds,2.2);
-                pose.movingPitch=(float)Math.sin(p)*(.012f+motion*.025f+(flying?.035f:0));
-                pose.movingScaleY=1+(float)Math.sin(p)*(.012f+motion*.035f+(flying?.035f:0));
+                // Keep the tank rigid; a sub-pixel idle pulse was invisible in real game captures.
+                pose.movingPitch=(float)Math.sin(p)*(.025f+motion*.02f+(flying?.035f:0));
+                pose.movingScaleY=1+(float)Math.sin(p)*(.075f+motion*.035f+(flying?.04f:0));
             }
             case CLOCKWORK -> pose.movingRoll=(float)phase(seconds,10);
             case BANNER -> {

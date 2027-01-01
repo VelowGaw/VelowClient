@@ -1,6 +1,6 @@
 # Isolated cosmetic whole-frame cost diagnostic
 
-Branch: diagnostic/cosmetics-render-cost. Production base: 82a628944641f39904f990f9b443558ad8cee3f5. This diagnostic branch is not a release candidate and must not be merged wholesale into the feature branch: its isolated test mod substitutes the cosmetics verification stage with an instrumented benchmark.
+Branch: diagnostic/cosmetics-render-cost. Production base: 78982f609f7c48efc1eda3f7b481f37243340d34. This diagnostic branch is not a release candidate and must not be merged wholesale into the feature branch: its isolated test mod substitutes the cosmetics verification stage with an instrumented benchmark.
 
 The actual frame methods were inspected in GitHub Actions run 53199355374 on all four API families: MinecraftClient.render(boolean) for 1.x, and Minecraft.runTick(boolean) for native 26.3. HEAD/RETURN mixins in the test mod enclose the actual renderer, including deferred mesh execution. A separate test mixin counts production CosmeticMeshPart.MeshCuboid draw overrides and emitted vertex counts; it does not modify production source or add production test counters.
 
@@ -41,3 +41,9 @@ The first loadout is halo + jetpack + dragon (7 mesh sections, 3,312 vertices pe
 | 26.3 | 25.831 / 28.370 | 9.678 / 10.483 | 166320 / 175440 |
 
 These values describe this CI software-rendered scene, not device FPS, GPU duration or optimization speedup. The measured interval includes whole Minecraft frame work and instrumentation. FULL/REDUCED results and all unfavorable tails are retained in raw files. New production mesh or animation revisions must be benchmarked from their own exact universal JAR.
+
+## New integrated production base
+
+The diagnostic production source tree now matches 78982f609f7c48efc1eda3f7b481f37243340d34 exactly for src/main, src/platform, src/shared, late/src/main, next/src/main, production adapters/resource generators and gradle.properties. This includes the closed-wing redesign, cape lookup and visible jetpack animation. The isolated smoke adapters also retain that source’s staging/environment/player-pose corrections while adding only frame activity/limiter probes and the diagnostic collector substitution. Old e55 raw baselines remain separate.
+
+Next: compile the five diagnostic adapters with universal_run_id=0. Only dispatch actual measurements after the new feature run publishes its exact universal artifact; pass that run ID and full source SHA. No runtime or cost result for this new geometry exists yet.

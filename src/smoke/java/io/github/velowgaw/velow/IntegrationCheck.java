@@ -78,7 +78,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             game.inGameHud.getPlayerListHud().render(g, game.getWindow().getScaledWidth(), game.world.getScoreboard(), null);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000+CosmeticVolumeCheck.TICK_BUDGET)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
+            if (++ticks > (StackRenderScene.diagnosticsRequested() ? 60000 : 6000+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)) throw new IllegalStateException("Smoke timeout: " + client.currentScreen + " stage=" + stage);
             if (done) return;
             if (client.getOverlay() != null) return;
             if(StackRenderScene.diagnosticsRequested()){
@@ -415,7 +415,6 @@ public final class IntegrationCheck implements ClientModInitializer {
 
     private boolean checkCosmeticRender(MinecraftClient c) {
         if(cosmetics==null) {
-            var expectedPlayer=c.player;var expectedWorld=c.world;
             var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;
             int captureWidth=c.getWindow().getWidth(),captureHeight=c.getWindow().getHeight();
             c.getWindow().setWindowedSize(1920,1080);
@@ -509,6 +508,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                 public String costFrameReason() { return engine().equals("1.21.4")?"ACTIVE_LIMIT_260":"CONFIGURED_ONLY"; }
                 public boolean frameActive() { return c.player==expectedPlayer&&c.world==expectedWorld&&c.player.isAlive()&&c.currentScreen==null&&c.getOverlay()==null&&c.isWindowFocused()&&!c.isPaused()&&c.options.getPerspective()==net.minecraft.client.option.Perspective.THIRD_PERSON_BACK&&!c.options.getEnableVsync().getValue()&&c.options.getMaxFps().getValue()==260&&c.getWindow().getWidth()==1920&&c.getWindow().getHeight()==1080; }
                 public void hold() {
+                    // Pin both paired frames and test spectator independently of the invisibility guard.
+                    c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
                     // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
                     if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;

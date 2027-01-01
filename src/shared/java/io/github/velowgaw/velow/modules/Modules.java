@@ -17,6 +17,13 @@ public final class Modules {
         VANILLA, VELOCITY, AURORA, EMBER, LUNAR, TIDAL, VERDANT, SOLAR, PRISM, GLACIER, CIRCUIT;
         public final String path="textures/capes/"+name().toLowerCase(Locale.ROOT)+".png";
     }
+    private static final java.util.Map<String,Cape> CAPES_BY_ID;
+    static {
+        var capes=new java.util.HashMap<String,Cape>();
+        for(Cape cape:Cape.values())if(cape!=Cape.VANILLA)
+            capes.put(cape.name().toLowerCase(Locale.ROOT),cape);
+        CAPES_BY_ID=java.util.Map.copyOf(capes);
+    }
     public enum Group { HUD, MOVEMENT, COMFORT, UTILITY }
     public enum Feature {
         FPS, COORDINATES, DIRECTION, SPEED, PING, MEMORY, CLOCK, DAY, BIOME, SERVER,
@@ -116,7 +123,11 @@ public final class Modules {
     /** Keep the existing cape API and saved enum names backed by the shared wardrobe state. */
     public Cape cape(){
         var item=cosmetics.selected(CosmeticCatalog.Slot.CAPE);
-        return item==null?Cape.VANILLA:Cape.valueOf(item.id().toUpperCase(Locale.ROOT));
+        return item==null?Cape.VANILLA:CAPES_BY_ID.getOrDefault(item.id(),Cape.VANILLA);
+    }
+    /** Exact entity instances only; other/null players leave Minecraft's appearance unchanged. */
+    public Cape cape(Object renderedPlayer,Object localPlayer){
+        return localPlayer!=null && renderedPlayer==localPlayer?cape():Cape.VANILLA;
     }
     public void cape(Cape value){
         java.util.Objects.requireNonNull(value);

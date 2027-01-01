@@ -63,7 +63,7 @@ public final class SmokeClient implements ClientModInitializer {
                 });
     }
     private void tick(MinecraftClient c){
-        if(done)return;if(++ticks>4000+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
+        if(done)return;if(++ticks>4000+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
         if(!resizeReady(c))return;
         if(hud==null)hud=new HudCheck();
@@ -226,7 +226,6 @@ public final class SmokeClient implements ClientModInitializer {
     }
     private boolean checkCosmeticRender(MinecraftClient c) {
         if(cosmetics==null) {
-            var expectedPlayer=c.player;var expectedWorld=c.world;
             var perspective=c.options.getPerspective();boolean hidden=c.options.hudHidden;
             int captureWidth=c.getWindow().getWidth(),captureHeight=c.getWindow().getHeight();
             c.getWindow().setWindowedSize(1920,1080);
@@ -306,6 +305,8 @@ public final class SmokeClient implements ClientModInitializer {
                 public String costFrameReason() { return c.getInactivityFpsLimiter().getLimitReason().name(); }
                 public boolean frameActive() { return c.player==expectedPlayer&&c.world==expectedWorld&&c.player.isAlive()&&c.currentScreen==null&&c.getOverlay()==null&&c.isWindowFocused()&&!c.isPaused()&&c.options.getPerspective()==net.minecraft.client.option.Perspective.THIRD_PERSON_BACK&&!c.options.getEnableVsync().getValue()&&c.options.getMaxFps().getValue()==260&&c.getWindow().getWidth()==1920&&c.getWindow().getHeight()==1080; }
                 public void hold() {
+                    // Pin both paired frames and test spectator independently of the invisibility guard.
+                    c.player.setInvisible(guard==CosmeticRenderCheck.Guard.INVISIBLE);
                     float look=guard==CosmeticRenderCheck.Guard.LOOK?-20:0,body=guard==CosmeticRenderCheck.Guard.LOOK?140:180,posedHead=180;
                     // Camera still follows player yaw 180; rotate only the rendered head/torso for a real side view.
                     if(volumeAngle==CosmeticVolumeCheck.Angle.SIDE)body=posedHead=90;
