@@ -62,6 +62,49 @@ jobs:
           events = document.get('recording', {}).get('events')
           if not isinstance(events, list) or not events:
               raise ValueError('JFR export contains no recorded events')
+          # Identify the game render thread from sampled Minecraft client frames,
+          # then use its stable Java thread ID; display names can be renamed.
+          identity_counts = collections.Counter()
+          client_roots = collections.Counter()
+          identities = {}
+          examples = {}
+          roots_by_thread = collections.defaultdict(collections.Counter)
+          for event in events:
+              kind = event.get('type')
+              values = event.get('values') or {}
+              thread = values.get('sampledThread') if kind == 'jdk.ExecutionSample' else values.get('eventThread')
+              thread = thread or {}
+              identity = thread.get('javaThreadId')
+              identity = str(identity) if type(identity) is int else '<missing-java-thread-id>'
+              identities[identity] = thread
+              identity_counts[(kind, identity)] += 1
+              examples.setdefault(kind, {'value_keys': sorted(values), 'thread': thread,
+                                        'first_frame': ((values.get('stackTrace') or {}).get('frames') or [None])[0]})
+              methods = []
+              for frame in (values.get('stackTrace') or {}).get('frames') or []:
+                  method = frame.get('method') or {}
+                  owner = (method.get('type') or {}).get('name', '<unknown>').replace('/', '.')
+                  methods.append(owner + '.' + method.get('name', '<unknown>'))
+              roots_by_thread[identity][' <- '.join(methods[-8:])] += 1
+              if any(method in ('net.minecraft.client.Minecraft.run', 'net.minecraft.client.Minecraft.runTick') for method in methods):
+                  client_roots[identity] += 1
+          identification = {
+              'schema': 1, 'identities': identities,
+              'event_counts': [{'kind': kind, 'java_thread_id': identity, 'count': count}
+                               for (kind, identity), count in identity_counts.most_common()],
+              'minecraft_client_run_or_runTick_sample_counts': dict(client_roots),
+              'top_root_paths_by_thread': {identity: counter.most_common(8) for identity, counter in roots_by_thread.items()},
+              'event_shape_examples': examples,
+          }
+          (output / 'thread-identification.json').write_text(json.dumps(identification, indent=2) + '\n')
+          print('Recorded thread identities:', json.dumps(identities, sort_keys=True))
+          print('Recorded event counts by kind/thread:', json.dumps(identification['event_counts']))
+          print('Minecraft client root matches:', json.dumps(dict(client_roots)))
+          print('Event shape examples:', json.dumps(examples))
+          if len(client_roots) != 1 or '<missing-java-thread-id>' in client_roots:
+              raise ValueError('Cannot uniquely identify the Minecraft client render thread from sampled client run/runTick stacks')
+          render_thread_id = next(iter(client_roots))
+          print('Identified render thread:', render_thread_id, json.dumps(identities[render_thread_id]))
           execution_threads = collections.Counter()
           allocation_threads = collections.Counter()
           execution_inclusive = collections.Counter()
@@ -80,7 +123,7 @@ jobs:
 
           def thread_name(values, key):
               thread = values.get(key) or values.get('eventThread') or {}
-              return thread.get('javaName') or thread.get('osName') or '<unknown>'
+              return str(thread.get('javaThreadId'))
 
           for event in events:
               kind = event.get('type')
@@ -93,7 +136,7 @@ jobs:
                   execution_total += 1
                   thread = thread_name(values, 'sampledThread')
                   execution_threads[thread] += 1
-                  if velow and thread == 'Render thread':
+                  if velow and thread == render_thread_id:
                       execution_velow += 1
                       execution_nearest[velow[0]] += 1
                       execution_inclusive.update(set(velow))
@@ -106,7 +149,7 @@ jobs:
                   if type(weight) is not int or weight < 0:
                       allocation_unknown_weight += 1
                       continue
-                  if thread == 'Render thread':
+                  if thread == render_thread_id:
                       allocation_weight += weight
                       klass = (values.get('objectClass') or {}).get('name', '<unknown>').replace('/', '.')
                       allocation_classes[klass] += weight
@@ -117,11 +160,17 @@ jobs:
           if execution_total == 0 or allocation_total == 0:
               raise ValueError('Expected both execution and allocation sample events')
 
+          if not execution_threads[render_thread_id] or not allocation_threads[render_thread_id]:
+              raise ValueError('Identified game render thread lacks execution or allocation sample events')
+
           def rows(counter):
               return [{'name': name, 'value': value} for name, value in counter.most_common()]
 
           report = {
-              'schema': 1,
+              'schema': 2,
+              'render_thread_id': render_thread_id,
+              'render_thread_identity': identities[render_thread_id],
+              'render_thread_identification': 'unique sampled net.minecraft.client.Minecraft.run/runTick call root',
               'source_run': 53170740066,
               'source_head': '0a4835337f28740ac1e508306c42edaa0ab4eccb',
               'artifact_id': 18416063365,
@@ -157,6 +206,7 @@ jobs:
               '# Recorded optimizer profile hotspots', '',
               'Source run: 53170740066; source head: 0a4835337f28740ac1e508306c42edaa0ab4eccb.',
               'Artifact: 18416063365; engine: 26.3. Analysis uses the original current-profile JFR.', '',
+              f'Identified game render thread: {render_thread_id}; metadata: {identities[render_thread_id]}.',
               f'Execution sample events: {execution_total}; allocation sample events: {allocation_total}.',
               f'Render-thread execution samples containing Velow: {execution_velow}.',
               f'Render-thread sampled allocation weight: {allocation_weight} bytes; weight with a Velow frame: {allocation_velow} bytes.', '',
@@ -176,6 +226,12 @@ jobs:
           (output / 'summary.md').write_text('\n'.join(lines))
           print('\n'.join(lines))
           PY
+      - name: Compress raw export before archiving
+        if: always()
+        run: |
+          if [ -s analysis/events.json ]; then
+            gzip -n analysis/events.json
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -183,3 +239,4 @@ jobs:
           path: analysis/
           if-no-files-found: error
           retention-days: 30
+          compression-level: 0
