@@ -156,7 +156,7 @@ public final class CosmeticGeometry {
                 vane(7,-7,2,8,6,2),vane(7,0,2,6,5,2));
         wings(models,"mechanical",
                 root(0,-4,0,7,11,4),wm(6,-8,0,11,16,3),cz(0,-2,0,4,5,5),
-                b(3,-4,2,4,2,3),br(6,-8,2,11,5,2),br(6,-2,2,9,7,2));
+                b(3,-4,2,4,2,3),br(6,-7,2,10,4,2),br(6,-2,2,9,7,2));
         wings(models,"crystal_wings",
                 root(0,-4,0,7,12,4),wc(6,-9,0,11,16,4),
                 shard(1,-3,2,6,8,3),shard(3,0,2,4,9,3),shard(6,-8,2,10,9,3),shard(6,-2,2,9,10,3));
