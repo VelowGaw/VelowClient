@@ -12,6 +12,11 @@ from menu_evidence import compare
 from frame_evidence import monitor_sample
 from particle_evidence import measurement as particle_measurement
 
+READABILITY_PICTURES = {
+    'modules': (1920, 1080), 'boost-optimizer': (1920, 1080),
+    'modules-720': (1280, 720), 'boost-optimizer-720': (1280, 720),
+}
+
 CROSSHAIR_PICTURES = tuple('crosshair-' + name for name in (
     'settings', 'background', 'vanilla', 'cross', 'dot', 'circle', 'square', 'color', 'restored', 'third', 'hidden', 'menu'))
 
@@ -37,7 +42,7 @@ def collect(root=Path('.')):
         pictures += ('home', 'modules', 'hud-editor', 'hud', 'zoom-settings')
         pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods')
         pictures += ('hud-50', 'hud-75', 'hud-100')
-        pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready')
+        pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720')
         pictures += CROSSHAIR_PICTURES
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_text() != checksum:
@@ -75,8 +80,13 @@ def collect(root=Path('.')):
                 raise ValueError(f'{mc}: missing independent peer pixels: {file}')
             pictures += (file[:-4],)
         for picture in (*pictures, *(f'theme-{theme}' for theme in themes)):
-            if not (game / f'{picture}.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'):
+            image = (game / f'{picture}.png').read_bytes()
+            if not image.startswith(b'\x89PNG\r\n\x1a\n'):
                 raise ValueError(f'{mc}: missing or invalid screenshot: {picture}')
+            if picture in READABILITY_PICTURES:
+                dimensions = tuple(int.from_bytes(image[offset:offset + 4], 'big') for offset in (16, 20))
+                if len(image) < 24 or image[12:16] != b'IHDR' or dimensions != READABILITY_PICTURES[picture]:
+                    raise ValueError(f'{mc}: wrong screenshot dimensions for {picture}: {dimensions}')
         suites = sorted((root / 'evidence' / f'tests-{mc}').rglob('TEST-*.xml'))
         count = 0
         if not suites:

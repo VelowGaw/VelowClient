@@ -7,8 +7,8 @@ The SVG rasterizer and Pillow run only in GitHub Actions and are not bundled in 
   `tokotype/PlusJakartaSans` at `18d1cd2f7ea10481919d2f05c1f7064b7307fc26`,
   `fonts/ttf/PlusJakartaSans-{Regular,SemiBold,Bold}.ttf`. Their OFL license is
   `assets/velowclient/font/jakarta-ofl.txt`.
-- JetBrains Mono: unmodified Medium TTF from `JetBrains/JetBrainsMono` at
-  `19371302b95d218af43299bce79ddbddd0bc364d`,
+- JetBrains Mono v2.304: unmodified static Medium TTF from `JetBrains/JetBrainsMono` at
+  `cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9`,
   `fonts/ttf/JetBrainsMono-Medium.ttf`. Its OFL license is
   `assets/velowclient/font/jetbrains-ofl.txt`.
 - Lucide 0.468.0: unmodified SVG files under `tools/lucide/` from
@@ -20,6 +20,11 @@ The SVG rasterizer and Pillow run only in GitHub Actions and are not bundled in 
 The font contract pins SHA-256, TrueType OS/2 weight and resource sizes. UI body text
 uses 11.5px Regular, card headings 13px SemiBold, page titles 20px Bold and numeric
 labels 12px JetBrains Mono. Minecraft supplies fallback characters.
+All four TTF providers rasterize at 4x oversampling, increased from 2x while keeping
+the requested logical sizes and font weights. Higher raster resolution is pending
+visual verification in actual game captures; it does not establish sharper output
+at every menu scale or an FPS improvement. Glyph-atlas memory and upload costs
+have not been measured on physical devices.
 
 `tools/ui_art.py` bakes 32px cells drawn at 16 logical pixels. Navigation order is
 an explicit ABI with `Panel.icon`; modules follow `Modules.Feature` ordinal order.

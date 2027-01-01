@@ -109,7 +109,8 @@ public final class IntegrationCheck implements ClientModInitializer {
             }
             if (shown == 90) {capture(game,"players-compact.png");game.getWindow().setWindowed(1920,1080);}
             if (shown == 91 && !checkedModules && !hud.sidebar(name->clickModuleControl(game,name),name->press(game.gui.screen(),name),
-                    name->capture(game,name),name->button(game.gui.screen(),name).getY())){shown--;return;}
+                    name->capture(game,name),name->button(game.gui.screen(),name).getY(),
+                    ()->game.getWindow().setWindowed(1280,720),()->game.getWindow().setWindowed(1920,1080))){shown--;return;}
             if (shown == 95) { game.getWindow().setWindowed(1280,720); press(screen,"Optimizer"); }
             if (shown == 100) {
                 capture(game,"reset.png");
@@ -125,7 +126,11 @@ public final class IntegrationCheck implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(hub);
             }
-            if(moduleTicks==5){capture(game,"modules.png");clickModuleControl(game,"Settings · Coordinates");}
+            if(moduleTicks==5){
+                if(!hud.modulesGallery(name->capture(game,name),()->game.getWindow().setWindowed(1280,720),
+                        ()->game.getWindow().setWindowed(1920,1080))){moduleTicks--;return;}
+                clickModuleControl(game,"Settings · Coordinates");
+            }
             if(moduleTicks==6){clickModuleControl(game,"↓");clickModuleControl(game,"Settings · Keystrokes");}
             if(moduleTicks==7){clickModuleControl(game,"Comfort");clickModuleControl(game,"Settings · Zoom");}
             if(moduleTicks==8)clickModuleControl(game,"Settings · Crosshair");

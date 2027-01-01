@@ -74,7 +74,8 @@ public final class SmokeClient implements ClientModInitializer {
             if(shown==85){press(s,"Reset Defaults");press(s,"Monitor");}
             if(shown==90)capture(c,"reset.png");
             if(shown==95 && !hud.sidebar(name->clickModuleControl(c,name),name->press(c.currentScreen,name),
-                    name->capture(c,name),name->button(c.currentScreen,name).getY())){shown--;return;}
+                    name->capture(c,name),name->button(c.currentScreen,name).getY(),
+                    ()->c.getWindow().setWindowedSize(1280,720),()->c.getWindow().setWindowedSize(1920,1080))){shown--;return;}
             if(shown==100){creating=true;s.close();}
         }else if(s instanceof HubScreen hub){
             if(++hubTicks==1){
@@ -85,7 +86,8 @@ public final class SmokeClient implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(s);
             }
-            if(hubTicks==5)capture(c,"modules.png");
+            if(hubTicks==5 && !hud.modulesGallery(name->capture(c,name),()->c.getWindow().setWindowedSize(1280,720),
+                    ()->c.getWindow().setWindowedSize(1920,1080))){hubTicks--;return;}
             if(hubTicks==6)clickModuleControl(c,"Settings · Coordinates");
             if(hubTicks==7){clickModuleControl(c,"↓");clickModuleControl(c,"Settings · Keystrokes");}
             if(hubTicks==10){clickModuleControl(c,"Comfort");clickModuleControl(c,"Settings · Zoom");}

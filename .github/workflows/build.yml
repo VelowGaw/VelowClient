@@ -72,6 +72,8 @@ jobs:
   candidate:
     name: Automated production candidate (not release approval)
     needs: [targets, universal, game, game12111, game26]
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -98,10 +100,17 @@ jobs:
           bash tools/verify-release.sh dist $(jq -r '.[]' <<< "$VERSIONS")
           python3 tools/release_evidence.py
       - uses: actions/upload-artifact@v7
+        id: candidate-artifact
         with:
           name: release-candidate
           path: dist/
           if-no-files-found: error
+      - name: Archive unchanged original UI captures for the tested development head
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/velowclient-2.0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VELOW_CANDIDATE_ARTIFACT_ID: ${{ steps.candidate-artifact.outputs.artifact-id }}
+        run: python3 tools/archive_ui_evidence.py
 
   targets:
     runs-on: ubuntu-24.04
@@ -293,6 +302,8 @@ jobs:
             run/adaptive-fps.png
             run/boost-optimizer.png
             run/modules.png
+            run/boost-optimizer-720.png
+            run/modules-720.png
             run/hud-editor.png
             run/hud-layout.png
             run/hud-100.png

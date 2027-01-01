@@ -1,0 +1,251 @@
+"""Archive unchanged production UI captures after the exact-JAR Actions gate."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import struct
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+import zlib
+
+REPOSITORY = 'VelowGaw/VelowClient'
+BRANCH = 'feat/velowclient-2.0'
+VERSIONS = ('1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3')
+ARCHIVE = 'docs/2.0/jakarta'
+PICTURES = {'boost-optimizer': (1920, 1080), 'modules': (1920, 1080),
+            'boost-optimizer-720': (1280, 720), 'modules-720': (1280, 720)}
+START = '<!-- VELOW_PRODUCTION_UI:START -->'
+END = '<!-- VELOW_PRODUCTION_UI:END -->'
+
+
+def context(event, env):
+    """Reject unrelated events before creating a client or touching GitHub."""
+    if env.get('GITHUB_ACTIONS') != 'true':
+        raise ValueError('UI evidence archival runs only in GitHub Actions')
+    pr = event.get('pull_request', {})
+    head, base = pr.get('head', {}), pr.get('base', {})
+    if (env.get('GITHUB_EVENT_NAME') != 'pull_request'
+            or env.get('GITHUB_REPOSITORY') != REPOSITORY
+            or env.get('GITHUB_SERVER_URL') != 'https://github.com'
+            or head.get('repo', {}).get('full_name') != REPOSITORY
+            or base.get('repo', {}).get('full_name') != REPOSITORY
+            or head.get('ref') != BRANCH):
+        return None
+    source, merge = head.get('sha', ''), env.get('GITHUB_SHA', '')
+    if not all(re.fullmatch(r'[0-9a-f]{40}', value) for value in (source, merge)):
+        raise ValueError('Missing exact source/merge SHA')
+    run = env.get('GITHUB_RUN_ID', '')
+    if not run.isdecimal() or not str(env.get('VELOW_CANDIDATE_ARTIFACT_ID', '')).isdecimal():
+        raise ValueError('Missing Actions run or candidate artifact ID')
+    return {'source_head': source, 'tested_merge': merge, 'run_id': int(run),
+            'run': f'https://github.com/{REPOSITORY}/actions/runs/{run}',
+            'candidate_artifact_id': int(env['VELOW_CANDIDATE_ARTIFACT_ID'])}
+
+
+def png_size(data):
+    """Read dimensions without decoding, editing or recompressing the image."""
+    if (len(data) < 33 or data[:8] != b'\x89PNG\r\n\x1a\n'
+            or data[8:16] != b'\x00\x00\x00\rIHDR'
+            or zlib.crc32(data[12:29]) != struct.unpack('>I', data[29:33])[0]):
+        raise ValueError('Invalid production PNG header')
+    return struct.unpack('>II', data[16:24])
+
+
+def gallery(readme, verified):
+    """Replace only a marked generated section; preserve the historical baseline."""
+    if readme.count(START) != readme.count(END) or readme.count(START) > 1:
+        raise ValueError('Ambiguous generated gallery markers')
+    lines = [START, '## PNG produksi asli — arsip otomatis', '',
+             f'Gate kode produksi lulus untuk source `{verified["source_head"]}`; '
+             f'merge yang diuji `{verified["tested_merge"]}`.', '',
+             f'[Run {verified["run_id"]}]({verified["run"]}) · '
+             '[Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)', '',
+             f'SHA-256 JAR: `{verified["jar_sha256"]}`.', '',
+             'PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; '
+             'resolusi asli 1920×1080 dan 1280×720. Tidak dipotong, dibesarkan atau dikompresi ulang. '
+             '**Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. '
+             'Commit dokumentasi arsip ini bukan commit kode yang diuji.', '',
+             '| Minecraft | Optimizer 1080p | Modul 1080p | Optimizer 720p | Modul 720p |',
+             '| --- | --- | --- | --- | --- |']
+    for mc in VERSIONS:
+        lines.append(f'| {mc} | [PNG asli]({mc}-boost-optimizer.png) | [PNG asli]({mc}-modules.png) '
+                     f'| [PNG asli]({mc}-boost-optimizer-720.png) | [PNG asli]({mc}-modules-720.png) |')
+    lines += ['', '![Optimizer produksi asli 1.21.4](1.21.4-boost-optimizer.png)', '',
+              '![Modul produksi asli 1.21.4](1.21.4-modules.png)', '',
+              'Arsip otomatis ini tidak menyatakan 2.0 stabil atau membuktikan FPS perangkat fisik. '
+              'Pengujian terrain engine baru dan blocker rilis tetap berlaku.', END]
+    section = '\n'.join(lines)
+    if START not in readme:
+        return readme.rstrip() + '\n\n' + section + '\n'
+    before, after = readme.split(START, 1)
+    if END not in after:
+        raise ValueError('Generated gallery end precedes start')
+    return before + section + after.split(END, 1)[1]
+
+
+def checkpoint(text, verified):
+    start, end = '<!-- VELOW_PRODUCTION_CHECKPOINT:START -->', '<!-- VELOW_PRODUCTION_CHECKPOINT:END -->'
+    if text.count(start) != text.count(end) or text.count(start) > 1:
+        raise ValueError('Ambiguous checkpoint markers')
+    section = (f'{start}\n**Checkpoint produksi terbaru:** source {verified["source_head"]}; '
+               f'merge diuji {verified["tested_merge"]}; [run {verified["run_id"]}]({verified["run"]}). '
+               f'Gate JAR produksi, {verified["unit_test_executions"]} eksekusi Java dan '
+               f'{verified["required_captures"]} capture wajib lulus. Dua klien per engine; '
+               '20 PNG asli 1080p/720p di docs/2.0/jakarta/. Ketajaman font belum dinilai visual; '
+               'rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip '
+               f'bukan source kode yang diuji.\n{end}')
+    if start in text:
+        before, after = text.split(start, 1)
+        if end not in after:
+            raise ValueError('Checkpoint end precedes start')
+        return before + section + after.split(end, 1)[1]
+    return section + '\n\n' + text
+
+
+def prepare_archive(root, info):
+    """Validate every input before any GitHub mutations; retain original bytes."""
+    root = Path(root)
+    dist = root / 'dist'
+    raw_report = (dist / 'release-evidence.json').read_bytes()
+    report = json.loads(raw_report)
+    if report.get('commit') != info['tested_merge'] or report.get('run') != info['run']:
+        raise ValueError('Evidence belongs to a different merge or Actions run')
+    filename = report.get('file', '')
+    if not re.fullmatch(r'VelowClient-[A-Za-z0-9.+_-]+\.jar', filename):
+        raise ValueError('Invalid candidate filename')
+    digest = hashlib.sha256((dist / filename).read_bytes()).hexdigest()
+    checksum = (dist / 'jar.sha256').read_bytes()
+    if (report.get('sha256') != digest
+            or checksum.decode('utf-8').strip() != f'{digest}  {filename}'):
+        raise ValueError('Candidate JAR, checksum and evidence disagree')
+    engines = report.get('engines', [])
+    if (len(engines) != len(VERSIONS)
+            or {row.get('minecraft') for row in engines} != set(VERSIONS)
+            or any(type(row.get('unit_tests')) is not int or row['unit_tests'] <= 0
+                   or type(row.get('screenshots')) is not int or row['screenshots'] <= 0
+                   or row.get('peer_clients') != 2 for row in engines)):
+        raise ValueError('Incomplete five-engine candidate evidence')
+    files = {f'{ARCHIVE}/release-evidence.json': raw_report,
+             f'{ARCHIVE}/jar.sha256': checksum}
+    pictures = []
+    for mc in VERSIONS:
+        game = root / 'evidence' / f'game-{mc}'
+        if (game / 'jar.sha256').read_bytes() != checksum:
+            raise ValueError(f'{mc}: captures use a different JAR')
+        for name, dimensions in PICTURES.items():
+            path = game / f'{name}.png'
+            data = path.read_bytes()
+            if png_size(data) != dimensions:
+                raise ValueError(f'{mc}/{name}: expected original {dimensions[0]}x{dimensions[1]} PNG')
+            target = f'{ARCHIVE}/{mc}-{name}.png'
+            files[target] = data
+            pictures.append({'minecraft': mc, 'source_artifact': f'game-{mc}',
+                             'source_path': f'{name}.png', 'archive_path': target,
+                             'sha256': hashlib.sha256(data).hexdigest(),
+                             'width': dimensions[0], 'height': dimensions[1], 'bytes': len(data)})
+    verified = dict(info, schema=1, code_gate_passed=True, visual_reviewed=False,
+                    release_ready=False, archive_parent=info['source_head'],
+                    jar_file=filename, jar_sha256=digest,
+                    unit_test_executions=sum(row['unit_tests'] for row in engines),
+                    required_captures=sum(row['screenshots'] for row in engines),
+                    engines=[{key: row[key] for key in ('minecraft', 'java', 'unit_tests',
+                              'screenshots', 'peer_clients', 'terrain_verified')} for row in engines],
+                    images=pictures,
+                    scope='Exact-JAR production gate and original PNG provenance only; '
+                          'font sharpness has not been visually reviewed. The generated documentation '
+                          'commit is not the tested source commit. Physical GPUs remain unverified.')
+    files[f'{ARCHIVE}/verification.json'] = (json.dumps(verified, indent=2) + '\n').encode()
+    readme = (root / ARCHIVE / 'README.md').read_bytes().decode('utf-8')
+    readme = readme.replace('**Status revisi ini: menunggu CI untuk commit baru.**',
+                            '**Status revisi ini: gate produksi lulus; pemeriksaan visual font menunggu.**')
+    readme = readme.replace('Pengujian baru masih menunggu.',
+                            f'Pengujian kode baru lulus pada run {verified["run_id"]}.')
+    files[f'{ARCHIVE}/README.md'] = gallery(readme, verified).encode('utf-8')
+    for document in ('PROGRESS.md', 'docs/2.0/SESSION-HANDOFF.md'):
+        original = (root / document).read_bytes().decode('utf-8')
+        files[document] = checkpoint(original, verified).encode('utf-8')
+    return files, verified
+
+
+class GitHub:
+    def __init__(self, token):
+        self.token = token
+
+    def __call__(self, method, path, data=None):
+        request = Request('https://api.github.com/repos/' + REPOSITORY + '/' + path,
+                          data=None if data is None else json.dumps(data).encode(),
+                          method=method,
+                          headers={'Authorization': 'Bearer ' + self.token,
+                                   'Accept': 'application/vnd.github+json',
+                                   'X-GitHub-Api-Version': '2022-11-28',
+                                   'Content-Type': 'application/json',
+                                   'User-Agent': 'VelowClient-production-ui-archive'})
+        with urlopen(request, timeout=45) as response:
+            return json.load(response)
+
+
+def publish(root, event, env, api):
+    info = context(event, env)
+    if info is None:
+        print('::notice::UI archive skipped: event is not the same-repository 2.0 development PR.')
+        return None
+    ref = 'heads/' + BRANCH
+    expected = info['source_head']
+
+    def moved():
+        current = api('GET', 'git/ref/' + ref)['object']['sha']
+        if current == expected:
+            return False
+        print(f'::notice::UI archive skipped: {BRANCH} moved from tested source {expected} to {current}.')
+        return True
+
+    if moved():
+        return None
+    files, verified = prepare_archive(root, info)
+    if moved():
+        return None
+    parent = api('GET', 'git/commits/' + expected)
+    entries = []
+    for path, data in sorted(files.items()):
+        if not path.startswith(ARCHIVE + '/') and path not in ('PROGRESS.md', 'docs/2.0/SESSION-HANDOFF.md'):
+            raise ValueError('Archive may only write its documentation directory')
+        blob = api('POST', 'git/blobs', {'content': base64.b64encode(data).decode('ascii'),
+                                        'encoding': 'base64'})
+        entries.append({'path': path, 'mode': '100644', 'type': 'blob', 'sha': blob['sha']})
+    tree = api('POST', 'git/trees', {'base_tree': parent['tree']['sha'], 'tree': entries})
+    commit = api('POST', 'git/commits', {
+        'message': f'Archive original production UI evidence for {expected[:12]}',
+        'tree': tree['sha'], 'parents': [expected]})
+    if moved():
+        return None
+    try:
+        api('PATCH', 'git/refs/' + ref, {'sha': commit['sha'], 'force': False})
+    except HTTPError as error:
+        if error.code in (409, 422) and moved():
+            return None
+        raise
+    print(f'Archived original PNGs: https://github.com/{REPOSITORY}/commit/{commit["sha"]}')
+    print(f'Tested code remains {expected}; archive documentation commit was not tested as code.')
+    summary = env.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with Path(summary).open('a') as output:
+            output.write(f'\nOriginal 1080p/720p UI PNGs archived in documentation commit '
+                         f'[{commit["sha"][:12]}](https://github.com/{REPOSITORY}/commit/{commit["sha"]}). '
+                         f'Tested source: {expected}; visual font review remains pending.\n')
+    return commit['sha']
+
+
+def main():
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        raise ValueError('UI evidence archival runs only in GitHub Actions')
+    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
+    if context(event, os.environ) is None:
+        print('::notice::UI archive skipped: unsupported repository, branch or event.')
+        return
+    publish(Path('.'), event, os.environ, GitHub(os.environ['GH_TOKEN']))
+
+
+if __name__ == '__main__':
+    main()

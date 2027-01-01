@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
-    private int ui,world,navigation,recordTick,gallery;
+    private int ui,world,navigation,recordTick,gallery,moduleGallery;
     private boolean coordinates,keys;
     private static Modules saved(){
         try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
@@ -44,7 +44,7 @@ public final class HudCheck {
         }
         return ticks>=24;
     }
-    public boolean sidebar(Consumer<String> click,Consumer<String> press,Consumer<String> capture,java.util.function.ToIntFunction<String> y){
+    public boolean sidebar(Consumer<String> click,Consumer<String> press,Consumer<String> capture,java.util.function.ToIntFunction<String> y,Runnable small,Runnable fullHD){
         switch(++navigation){
             case 1 -> {
                 if(!(y.applyAsInt("Frame rate")<y.applyAsInt("Module") && y.applyAsInt("Module")<y.applyAsInt("HUD")
@@ -68,9 +68,22 @@ public final class HudCheck {
             case 20 -> capture.accept("adaptive-fps.png");
             case 21 -> click.accept("Optimizer");
             case 28 -> capture.accept("boost-optimizer.png");
-            case 29 -> {click.accept("Reset Defaults");click.accept("Module");}
+            case 29 -> small.run();
+            case 36 -> capture.accept("boost-optimizer-720.png");
+            case 37 -> fullHD.run();
+            case 44 -> {click.accept("Reset Defaults");click.accept("Module");}
         }
-        return navigation>=29;
+        return navigation>=44;
+    }
+    /** Keep the same menu and settings; wait seven ticks after each real window resize. */
+    public boolean modulesGallery(Consumer<String> capture,Runnable small,Runnable fullHD){
+        switch(++moduleGallery){
+            case 1 -> capture.accept("modules.png");
+            case 2 -> small.run();
+            case 9 -> capture.accept("modules-720.png");
+            case 10 -> fullHD.run();
+        }
+        return moduleGallery>=17;
     }
     public static void cape(java.util.function.Supplier<Object> texture){
         Object original=texture.get();

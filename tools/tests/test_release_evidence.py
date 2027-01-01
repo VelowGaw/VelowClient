@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_evidence import collect, CROSSHAIR_PICTURES
+from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 
@@ -57,9 +57,13 @@ class ReleaseEvidenceTest(unittest.TestCase):
                 (game / (role + '.png')).write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES,
                             'hud-layout', 'hud-50', 'hud-75', 'hud-100', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
-                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready',
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
-                (game / f'{picture}.png').write_bytes(b'\x89PNG\r\n\x1a\nfixture')
+                image = b'\x89PNG\r\n\x1a\nfixture'
+                if picture in READABILITY_PICTURES:
+                    width, height = READABILITY_PICTURES[picture]
+                    image = b'\x89PNG\r\n\x1a\n' + (13).to_bytes(4, 'big') + b'IHDR' + width.to_bytes(4, 'big') + height.to_bytes(4, 'big')
+                (game / f'{picture}.png').write_bytes(image)
             scenes = []
             legacy = mc not in ('1.21.11', '26.3')
             options = (('DROPS', 'CROWD', 'GEAR', 'MARKS', 'CHUNKS') if legacy else ()) + ('STACKS', 'STACKS_REPEAT', 'BOOST')
@@ -200,7 +204,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(44, native['screenshots'])
+        self.assertEqual(46, native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name
@@ -237,10 +241,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '1.21.11 world'):
             collect(self.root)
 
+    def test_readability_captures_require_both_original_resolutions(self):
+        for mc in RELEASE_TARGETS:
+            for picture in READABILITY_PICTURES:
+                with self.subTest(mc=mc, picture=picture):
+                    file = self.game(mc) / f'{picture}.png'
+                    original = file.read_bytes()
+                    file.write_bytes(original[:16] + (1).to_bytes(4, 'big') + original[20:])
+                    with self.assertRaisesRegex(ValueError, 'screenshot dimensions'):
+                        collect(self.root)
+                    file.write_bytes(original)
+
     def test_new_ui_and_module_evidence_are_required_on_every_engine(self):
         for mc in RELEASE_TARGETS:
             for picture in ('home', 'modules', 'hud-editor', 'hud', 'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
-                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'hud-50', 'hud-75', 'hud-100'):
+                            'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720', 'hud-50', 'hud-75', 'hud-100'):
                 file = self.game(mc) / f'{picture}.png'
                 original = file.read_bytes()
                 file.write_bytes(b'not captured')

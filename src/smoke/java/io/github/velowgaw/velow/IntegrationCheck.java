@@ -311,7 +311,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                 }
                 if (shown == 135) capture(client,"reset.png");
                 if (shown == 136 && !checkedModules && !hud.sidebar(name->clickModuleControl(client,name),name->press(client.currentScreen,name),
-                        name->capture(client,name),name->button(client.currentScreen,name).getY())){shown--;return;}
+                        name->capture(client,name),name->button(client.currentScreen,name).getY(),
+                        ()->client.getWindow().setWindowedSize(1280,720),()->client.getWindow().setWindowedSize(1920,1080))){shown--;return;}
                 if (shown != 140) return;
                 tap(client, GLFW.GLFW_KEY_ESCAPE);
                 if (client.currentScreen != screen) throw new AssertionError("Unexpected Escape close");
@@ -327,7 +328,11 @@ public final class IntegrationCheck implements ClientModInitializer {
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                     checkHomePreference(hub);
                 }
-                if(moduleTicks==5){capture(client,"modules.png");clickModuleControl(client,"Settings · Coordinates");}
+                if(moduleTicks==5){
+                    if(!hud.modulesGallery(name->capture(client,name),()->client.getWindow().setWindowedSize(1280,720),
+                            ()->client.getWindow().setWindowedSize(1920,1080))){moduleTicks--;return;}
+                    clickModuleControl(client,"Settings · Coordinates");
+                }
                 if(moduleTicks==6){clickModuleControl(client,"↓");clickModuleControl(client,"Settings · Keystrokes");}
                 if(moduleTicks==7){clickModuleControl(client,"Comfort");clickModuleControl(client,"Settings · Zoom");}
                 if(moduleTicks==8)clickModuleControl(client,"Settings · Crosshair");

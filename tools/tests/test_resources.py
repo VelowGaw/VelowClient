@@ -34,11 +34,11 @@ class ResourcesTest(unittest.TestCase):
                 ('ui', 'jakarta-regular.ttf', 400, 11.5, 'bd6276d4060e3b1ebc45047469e0bb86b08f301ba681cdf1ceb6245ea10478d2'),
                 ('heading', 'jakarta-semibold.ttf', 600, 13, '65dbcedb6596a41c30869729eb31cb57d1f5edfe365684314bba8a1994eaa4cb'),
                 ('page', 'jakarta-bold.ttf', 700, 20, '5f5342ef76862b5b5365d1dff1a667629dfa484e388dd602552f647219c3870f'),
-                ('mono', 'jetbrains-mono-medium.ttf', 500, 12, 'd16e6dc99672734698d629705f617c79f6eb6040f5113efe3a145204dc988109')):
+                ('mono', 'jetbrains-mono-medium.ttf', 500, 12, '31c92d01a8a08528b718a43addf0ad3df0af2ca4b7b3290a452f70f358e14d3d')):
             data = json.loads((ASSETS / f'velowclient/font/{name}.json').read_text())
             provider = data['providers'][0]
             self.assertEqual('ttf', provider['type'])
-            self.assertEqual(2, provider['oversample'])
+            self.assertEqual(4, provider['oversample'])
             self.assertEqual(size, provider['size'])
             namespace, path = provider['file'].split(':')
             self.assertEqual('velowclient', namespace)

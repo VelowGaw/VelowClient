@@ -9,9 +9,15 @@
 - Tombol utama selebar 260 unit menu pada ruang yang cukup, mengecil pada layar sempit; jendela Slate memakai #0D1017 dengan opasitas 88%. Adapter 1.21.11/26.3 diperbarui bersama font dan atlas.
 - Preferensi lama, opt-in modul dan delapan tema dipertahankan. Pengemasan mengecualikan font historis yang tidak dipakai.
 
-**Status revisi ini: menunggu CI untuk commit baru.** Hasil baseline berikut tidak memvalidasi kode UI baru. Screenshot produksi baru akan tersedia pada artifact `game-*` dari run yang ditautkan setelah selesai.
+**Status revisi ini: menunggu CI untuk commit baru.** Hasil baseline berikut tidak memvalidasi kode UI baru. Screenshot produksi baru memakai PNG asli 1920×1080 dan 1280×720 untuk kedua halaman pada lima engine. Setelah gate lulus, Actions mengarsipkannya bersama checksum dan bukti mentah ke folder ini; belum berarti font sudah ditinjau secara visual.
 
 Blur 12 px lintas engine belum diterapkan. Koleksi 32 kosmetik, grup/lintas versi dan pengukuran fisik tetap terbuka; perubahan tampilan bukan klaim peningkatan FPS.
+
+## Keterbacaan font
+
+Foto lama `boost-optimizer.png` dan `modules.png` pada galeri Boost 240/Inter sudah ditinjau: teks deskripsi tampak tipis dan bergerigi. Revisi ini menaikkan raster font ke oversample 4; ukuran logis dan keluarga font tetap. Nama font atau resolusi PNG saja tidak membuktikan keterbacaan. Periksa PNG produksi asli pada ukuran 1:1 sebelum mengklaim sudah tajam.
+
+Percobaan `a17ce90` lulus lima kompilasi, tetapi kontrak font menangkap metadata JetBrains master Medium yang bernilai 436, bukan 500. Karena itu produksi tidak dirakit/dijalankan pada percobaan tersebut. Sumber diganti ke Medium resmi v2.304 (bobot 500), lisensi/hash diperbarui dan assertion bobot tetap dipertahankan. Pengujian baru masih menunggu.
 
 ## Baseline yang sudah diperiksa
 
