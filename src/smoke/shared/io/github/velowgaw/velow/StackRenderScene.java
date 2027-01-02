@@ -35,6 +35,11 @@ final class StackRenderScene {
         int width();
         int height();
         void verifyItems();
+        default void phaseStarted(String name,int repetition,int phase,int enabled) {}
+        default void frameStarted(String name,int repetition,int phase,int enabled,int frame,int sample) {}
+        default void beforeSampleAssertion(String name,int repetition,int phase,int enabled,int frame,int sample,
+                                           int copies,int duplicates,int expectedCopies,int expectedDuplicates) {}
+        default void phaseEnding(String name,int repetition,int phase,int enabled,int frame,int sample) {}
     }
 
     static boolean diagnosticsRequested() { return !System.getProperty("velow.stackDiagnostics", "").isEmpty(); }
@@ -177,6 +182,7 @@ final class StackRenderScene {
             VelowClient.SETTINGS.apply(boost&&enabled()==1?Settings.Profile.BOOST:Settings.Profile.VANILLA);
             if(!boost&&enabled()==1)VelowClient.SETTINGS.step(Settings.Option.STACKS,1);
             VelowClient.BUDGET.reset();
+            probe.phaseStarted(cases[selected],repetition,phase,enabled());
             active();probe.verifyItems();
             limiterReason=probe.limiterReason();
             wall=new long[SAMPLES];cpu=cpuSupported?new long[SAMPLES]:null;
@@ -192,6 +198,7 @@ final class StackRenderScene {
         }
         void record() {
             if(done())return;
+            probe.frameStarted(cases[selected],repetition,phase,enabled(),frame+1,frame>=WARMUP?frame-WARMUP:-1);
             long now=System.nanoTime();
             long threadCpu=cpuSupported?cpuBean.getCurrentThreadCpuTime():0;
             long allocation=allocationBean==null?0:allocationBean.getCurrentThreadAllocatedBytes();
@@ -206,6 +213,8 @@ final class StackRenderScene {
                 int copies=VelowClient.BUDGET.frameCopies(),drops=VelowClient.BUDGET.frameDuplicateDrops();
                 int expectedDrops=selected==1?enabled()*(ITEMS-1):0;
                 int expectedCopies=enabled()*3*(ITEMS-expectedDrops);
+                probe.beforeSampleAssertion(cases[selected],repetition,phase,enabled(),frame,at,
+                        copies,drops,expectedCopies,expectedDrops);
                 if(copies!=expectedCopies||drops!=expectedDrops)
                     throw new AssertionError("Diagnostic stack work changed: "+cases[selected]+" repetition="+repetition
                             +" phase="+phase+" sample="+at+" copies="+copies+" duplicates="+drops);
@@ -219,6 +228,7 @@ final class StackRenderScene {
             previousWall=now;previousCpu=threadCpu;previousAllocation=allocation;
             if(frame!=WARMUP+SAMPLES)return;
             row.put("end_ns",now);row.put("end_epoch_ms",System.currentTimeMillis());
+            probe.phaseEnding(cases[selected],repetition,phase,enabled(),frame,SAMPLES-1);
             probe.verifyItems();
             row.put("items_verified_end",true);row.put("active_verified",true);
             row.put("raw_ns",wall);row.put("raw_cpu_ns",cpu);row.put("raw_bytes",bytes);

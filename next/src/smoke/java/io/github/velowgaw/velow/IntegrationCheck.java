@@ -1,5 +1,7 @@
 package io.github.velowgaw.velow;
 
+import io.github.velowgaw.velow.trace.StackBudgetTrace;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.velowgaw.velow.ui.VelowScreen;
 import io.github.velowgaw.velow.ui.MenuLayout;
@@ -58,10 +60,20 @@ public final class IntegrationCheck implements ClientModInitializer {
             throw new AssertionError("Expected only the matching 26.3 engine from the universal JAR");
         if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
         if(System.getProperty("velow.peers")!=null){new PeerCheck().start();return;}
-        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(game->StackBudgetTrace.event("CLIENT_TICK.START"));
+        ClientTickEvents.END_CLIENT_TICK.register(game->StackBudgetTrace.event("CLIENT_TICK.END_BEFORE_TEST"));
+        ClientTickEvents.END_CLIENT_TICK.register(game->{
+            try{tick(game);}
+            catch(RuntimeException|Error failure){StackBudgetTrace.failed(game,failure);throw failure;}
+        });
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("velowtest","stack_scene"),(g,delta)->{
-                    if(stacks!=null) stacks.record();
+                    if(stacks!=null){
+                        StackBudgetTrace.event("HUD.HEAD");
+                        try{stacks.record();}
+                        catch(RuntimeException|Error failure){StackBudgetTrace.failed(Minecraft.getInstance(),failure);throw failure;}
+                        finally{StackBudgetTrace.event("HUD.RETURN");}
+                    }
                 });
     }
     private void tick(Minecraft game) {
@@ -246,7 +258,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         var screen=game.gui.screen();
         if(game.level!=null && game.player!=null && screen==null){
             if(++worldTicks<30)return;
-            if(stackScene(game)){done=true;game.stop();}
+            if(stackScene(game)){StackBudgetTrace.finished(game);done=true;game.stop();}
             return;
         }
         if(!creating && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)){
@@ -291,6 +303,7 @@ public final class IntegrationCheck implements ClientModInitializer {
             return false;
         }
         if(!stacks.done())return false;
+        if(StackRenderScene.diagnosticsRequested())StackBudgetTrace.beforeCleanup(game);
         for(int i=0;i<StackRenderScene.ITEMS;i++) {
             if(!(game.level.getEntity(-2000-i) instanceof ItemEntity item) || item.getItem().getCount()!=64)
                 throw new AssertionError("Lost stack or changed item count: "+i);
@@ -747,6 +760,13 @@ public final class IntegrationCheck implements ClientModInitializer {
             public String limiterReason(){return game.getFramerateLimitTracker().getThrottleReason().name();}
             public int width(){return game.getWindow().getWidth();}
             public int height(){return game.getWindow().getHeight();}
+            public void phaseStarted(String name,int repetition,int phase,int enabled){StackBudgetTrace.phaseStarted(game,name,repetition,phase,enabled);}
+            public void frameStarted(String name,int repetition,int phase,int enabled,int frame,int sample){StackBudgetTrace.frameStarted(name,repetition,phase,enabled,frame,sample);}
+            public void beforeSampleAssertion(String name,int repetition,int phase,int enabled,int frame,int sample,
+                                              int copies,int duplicates,int expectedCopies,int expectedDuplicates){
+                StackBudgetTrace.beforeSampleAssertion(game,name,repetition,phase,enabled,frame,sample,copies,duplicates,expectedCopies,expectedDuplicates);
+            }
+            public void phaseEnding(String name,int repetition,int phase,int enabled,int frame,int sample){StackBudgetTrace.phaseEnding(game,name,repetition,phase,enabled,frame,sample);}
             public void verifyItems(){
                 try{
                     // The isolated run directory supplies this option before launch; also require actual !isPaused each frame.

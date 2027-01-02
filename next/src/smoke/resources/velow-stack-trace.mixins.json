@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "io.github.velowgaw.velow.trace.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BudgetTraceMixin",
+    "FrameTraceMixin",
+    "ItemTraceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

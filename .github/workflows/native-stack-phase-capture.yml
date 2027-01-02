@@ -1,0 +1,122 @@
+name: Native stack phase capture preflight
+on:
+  push:
+    branches: [diagnostic/native-stack-phase-capture]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: native-stack-phase-capture-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRODUCTION_BASE: 98ea7bb1ca496d707e0c3e4fa5dc374130fdb7f5
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '25'}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Require identical production source and unchanged strict sample assertion
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, subprocess
+          from pathlib import Path
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', 'repos/VelowGaw/VelowClient/' + path]))
+          def tree(sha):
+              data = api('git/trees/' + sha + '?recursive=1')
+              if data['truncated']:
+                  raise SystemExit('Truncated source tree')
+              return {row['path']: row['sha'] for row in data['tree'] if row['type'] == 'blob'}
+          baseline, actual = tree(os.environ['PRODUCTION_BASE']), tree(os.environ['GITHUB_SHA'])
+          allowed = {
+              '.github/workflows/native-stack-phase-capture.yml',
+              'src/smoke/shared/io/github/velowgaw/velow/StackRenderScene.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/IntegrationCheck.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/StackBudgetTrace.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/PhaseTraceBuffer.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/mixin/BudgetTraceMixin.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/mixin/FrameTraceMixin.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/mixin/ItemTraceMixin.java',
+              'next/src/smoke/resources/fabric.mod.json',
+              'next/src/smoke/resources/velow-stack-trace.mixins.json',
+              'tools/tests/java/io/github/velowgaw/velow/trace/PhaseTraceBufferCheck.java',
+          }
+          changed = sorted(path for path in baseline.keys() | actual.keys() if baseline.get(path) != actual.get(path))
+          if set(changed) - allowed:
+              raise SystemExit('Production drift: ' + str(sorted(set(changed) - allowed)))
+          path = 'src/smoke/shared/io/github/velowgaw/velow/StackRenderScene.java'
+          original = base64.b64decode(api('contents/' + path + '?ref=' + os.environ['PRODUCTION_BASE'])['content']).decode()
+          revised = Path(path).read_text()
+          def strict_assertion(text):
+              start = text.index('if(copies!=expectedCopies||drops!=expectedDrops)')
+              end = text.index('wall[at]=now-previousWall;', start)
+              return text[start:end].strip()
+          if strict_assertion(original) != strict_assertion(revised):
+              raise SystemExit('Original strict per-frame assertion changed')
+          for line in ('private static final int WARMUP=100, SAMPLES=600, REPEATS=3;',
+                       'int expectedDrops=selected==1?enabled()*(ITEMS-1):0;',
+                       'int expectedCopies=enabled()*3*(ITEMS-expectedDrops);'):
+              if line not in original or line not in revised:
+                  raise SystemExit('Original sample contract changed: ' + line)
+          report = {'production_base': os.environ['PRODUCTION_BASE'], 'diagnostic_sha': os.environ['GITHUB_SHA'],
+                    'checked_blobs': len(set(baseline) | set(actual)), 'changed_test_only_paths': changed,
+                    'production_tree_unchanged': True, 'strict_sample_assertion_unchanged': True,
+                    'execution_scope': 'contracts, storage behavior checks and five-engine compilation only; no game or timing launch'}
+          Path('source-identity.json').write_text(json.dumps(report, indent=2) + '\n')
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Existing diagnostic contracts normally and with assertions optimized out
+        run: |
+          python3 -m unittest tools.tests.test_stack_diagnostics
+          python3 -O -m unittest tools.tests.test_stack_diagnostics
+      - name: Exercise bounded storage and negative retention cases without Minecraft
+        run: |
+          mkdir -p build/phase-capture-check
+          javac --release 25 -d build/phase-capture-check next/src/smoke/java/io/github/velowgaw/velow/trace/PhaseTraceBuffer.java tools/tests/java/io/github/velowgaw/velow/trace/PhaseTraceBufferCheck.java
+          java -cp build/phase-capture-check io.github.velowgaw.velow.trace.PhaseTraceBufferCheck | tee phase-capture-check.txt
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: native-stack-phase-capture-preflight
+          retention-days: 90
+          if-no-files-found: error
+          path: |
+            source-identity.json
+            phase-capture-check.txt
+
+  compile:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {minecraft: '1.20.1', java: '21', directory: '.', command: 'sh gradlew --no-daemon build -Pmc=1.20.1 -Psmoke --stacktrace', reports: 'build/test-results/test/'}
+          - {minecraft: '1.21.1', java: '21', directory: '.', command: 'sh gradlew --no-daemon build -Pmc=1.21.1 -Psmoke --stacktrace', reports: 'build/test-results/test/'}
+          - {minecraft: '1.21.4', java: '21', directory: '.', command: 'sh gradlew --no-daemon build -Pmc=1.21.4 -Psmoke --stacktrace', reports: 'build/test-results/test/'}
+          - {minecraft: '1.21.11', java: '25', directory: 'late', command: 'sh gradlew --no-daemon build remapSmokeJar --stacktrace', reports: 'late/build/test-results/test/'}
+          - {minecraft: '26.3', java: '25', directory: 'next', command: 'sh gradlew --no-daemon build smokeJar --stacktrace', reports: 'next/build/test-results/test/'}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '${{ matrix.java }}'}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile engine, isolated smoke sources and shared tests
+        working-directory: ${{ matrix.directory }}
+        run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: phase-capture-tests-${{ matrix.minecraft }}
+          retention-days: 90
+          if-no-files-found: warn
+          path: ${{ matrix.reports }}
