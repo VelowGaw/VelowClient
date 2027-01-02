@@ -192,10 +192,10 @@ public final class WaypointCheck implements ClientModInitializer {
         BufferedImage image=ImageIO.read(Path.of(file).toFile());require(image!=null,"Missing screenshot");
         boolean small=name.endsWith("small");require(image.getWidth()==(small?720:1920) && image.getHeight()==(small?480:1080),"Screenshot dimensions: "+file);
         if(c.currentScreen instanceof WaypointScreen || c.currentScreen instanceof ModuleSettingsScreen){
-            var v=view(c);int ink=0;
+            var v=view(c);var pixels=MenuViewport.of(image.getWidth(),image.getHeight(),image.getWidth(),image.getHeight(),VelowClient.LOOK.uiScale());int ink=0;
             for(var child:c.currentScreen.children())if(child instanceof PressableWidget b){
                 require(b.getX()>=0 && b.getY()>=0 && b.getX()+b.getWidth()<=v.width() && b.getY()+b.getHeight()<=v.height(),"Clipped manager control: "+b.getMessage().getString());
-                for(int y=v.screenTop(b.getY());y<v.screenBottom(b.getY()+b.getHeight());y++)for(int x=v.screenLeft(b.getX());x<v.screenRight(b.getX()+b.getWidth());x++){
+                for(int y=pixels.screenTop(b.getY());y<pixels.screenBottom(b.getY()+b.getHeight());y++)for(int x=pixels.screenLeft(b.getX());x<pixels.screenRight(b.getX()+b.getWidth());x++){
                     int rgb=image.getRGB(x,y);if((rgb>>16&255)>160 && (rgb>>8&255)>160 && (rgb&255)>160)ink++;
                 }
             }
