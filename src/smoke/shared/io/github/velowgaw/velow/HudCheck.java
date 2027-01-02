@@ -28,7 +28,7 @@ public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
     public static final String WARDROBE="All 10 local capes previewed without saving at GUI scales 1/3 in 720p/1080p; cape equip/remove and failed-save rollback passed";
-    private int ui,world,navigation,recordTick,gallery,moduleGallery;
+    private int ui,world,navigation,recordTick,gallery,moduleGallery,fpsCaptureWait;
     private int wardrobeTick,wardrobePass,wardrobeItem,wardrobePhase,wardrobeWait,wardrobeFrames,wardrobeScale;
     private String wardrobeCapture,wardrobePendingCapture;
     private Map<Path,byte[]> wardrobeFiles;
@@ -353,6 +353,8 @@ public final class HudCheck {
     }
     private void fpsSettings(Consumer<String> click,Consumer<String> type,Consumer<String> capture){
         if(++ui==1){
+            try{Files.deleteIfExists(Path.of("fps-settings.png"));}catch(IOException e){throw new UncheckedIOException(e);}
+            fpsCaptureWait=0;
             var before=saved();boolean enabled=before.enabled(Feature.FPS);
             var position=before.position(Feature.FPS);int scale=before.panelScale(Feature.FPS);
             var initial=before.readout(Feature.FPS);
@@ -387,7 +389,35 @@ public final class HudCheck {
             fps=true;
         }
         if(ui==5)capture.accept("fps-settings.png");
-        if(ui==6){ui=0;click.accept("Close");}
+        if(ui==6){
+            var imagePath=Path.of("fps-settings.png");
+            if(!Files.isRegularFile(imagePath)){
+                if(++fpsCaptureWait>100)throw new AssertionError("FPS settings framebuffer capture timed out");
+                ui--;return;
+            }
+            try{
+                var image=ImageIO.read(imagePath.toFile());
+                if(image==null || image.getWidth()!=1920 || image.getHeight()!=1080)
+                    throw new AssertionError("FPS settings capture must be 1920x1080");
+            }catch(IOException e){throw new UncheckedIOException(e);}
+            ui=0;click.accept("Close");
+        }
+    }
+    public record Bounds(double x,double y,double width,double height) {}
+    /** Ask the production layout for its measured panel, including optional FPS rows and fitted scale. */
+    public static Bounds bounds(Feature feature,int screenWidth,int screenHeight){
+        try{
+            var overlay=Class.forName("io.github.velowgaw.velow.ui.HudOverlay");
+            var width=overlay.getDeclaredMethod("itemWidth",Feature.class);
+            var height=overlay.getDeclaredMethod("itemHeight",Feature.class);
+            var extent=overlay.getDeclaredMethod("extent",int.class,float.class,int.class);
+            width.setAccessible(true);height.setAccessible(true);extent.setAccessible(true);
+            int w=(int)width.invoke(null,feature),h=(int)height.invoke(null,feature);
+            float scale=ClientTools.OPTIONS.renderScale(feature,screenWidth,screenHeight,w,h);
+            int sw=(int)extent.invoke(null,screenWidth,scale,w),sh=(int)extent.invoke(null,screenHeight,scale,h);
+            var position=ClientTools.OPTIONS.position(feature);
+            return new Bounds(position.pixelX(sw,w)*scale,position.pixelY(sh,h)*scale,w*scale,h*scale);
+        }catch(ReflectiveOperationException e){throw new AssertionError("Missing production HUD layout",e);}
     }
     public static void resized(){
         var m=saved();
