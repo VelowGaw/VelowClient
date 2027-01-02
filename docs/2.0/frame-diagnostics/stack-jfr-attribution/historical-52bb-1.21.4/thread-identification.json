@@ -1,0 +1,828 @@
+{
+  "events_input": 76688,
+  "identities": {
+    "1": {
+      "javaThreadId": 1,
+      "javaName": "main",
+      "osName": "main",
+      "osThreadId": 3995
+    },
+    "22": {
+      "javaThreadId": 22,
+      "javaName": "JFR Periodic Tasks",
+      "osName": "JFR Periodic Tasks",
+      "osThreadId": 4016
+    },
+    "16": {
+      "javaThreadId": 16,
+      "javaName": "C1 CompilerThread0",
+      "osName": "C1 CompilerThread0",
+      "osThreadId": 4009
+    },
+    "27": {
+      "javaThreadId": 27,
+      "javaName": "pool-1-thread-1",
+      "osName": "pool-1-thread-1",
+      "osThreadId": 4020
+    },
+    "28": {
+      "javaThreadId": 28,
+      "javaName": "pool-1-thread-2",
+      "osName": "pool-1-thread-2",
+      "osThreadId": 4021
+    },
+    "30": {
+      "javaThreadId": 30,
+      "javaName": "pool-1-thread-4",
+      "osName": "pool-1-thread-4",
+      "osThreadId": 4023
+    },
+    "29": {
+      "javaThreadId": 29,
+      "javaName": "pool-1-thread-3",
+      "osName": "pool-1-thread-3",
+      "osThreadId": 4022
+    },
+    "15": {
+      "javaThreadId": 15,
+      "javaName": "C2 CompilerThread1",
+      "osName": "C2 CompilerThread1",
+      "osThreadId": 4011
+    },
+    "33": {
+      "javaThreadId": 33,
+      "javaName": "ForkJoinPool-1-worker-2",
+      "osName": "ForkJoinPool-1-worker-2",
+      "osThreadId": 4026
+    },
+    "34": {
+      "javaThreadId": 34,
+      "javaName": "ForkJoinPool-1-worker-3",
+      "osName": "ForkJoinPool-1-worker-3",
+      "osThreadId": 4027
+    },
+    "32": {
+      "javaThreadId": 32,
+      "javaName": "ForkJoinPool-1-worker-1",
+      "osName": "ForkJoinPool-1-worker-1",
+      "osThreadId": 4025
+    },
+    "35": {
+      "javaThreadId": 35,
+      "javaName": "ForkJoinPool-1-worker-4",
+      "osName": "ForkJoinPool-1-worker-4",
+      "osThreadId": 4028
+    },
+    "38": {
+      "javaThreadId": 38,
+      "javaName": "Datafixer Bootstrap",
+      "osName": "Datafixer Bootstrap",
+      "osThreadId": 4030
+    },
+    "39": {
+      "javaThreadId": 39,
+      "javaName": "process reaper",
+      "osName": "process reaper",
+      "osThreadId": 4032
+    },
+    "17": {
+      "javaThreadId": 17,
+      "javaName": "Common-Cleaner",
+      "osName": "Common-Cleaner",
+      "osThreadId": 4010
+    },
+    "40": {
+      "javaThreadId": 40,
+      "javaName": "JNA Cleaner",
+      "osName": "JNA Cleaner",
+      "osThreadId": 4033
+    },
+    "14": {
+      "javaThreadId": 14,
+      "javaName": "C2 CompilerThread0",
+      "osName": "C2 CompilerThread0",
+      "osThreadId": 4008
+    },
+    "43": {
+      "javaThreadId": 43,
+      "javaName": "Yggdrasil Key Fetcher",
+      "osName": "Yggdrasil Key Fetcher",
+      "osThreadId": 4046
+    },
+    "44": {
+      "javaThreadId": 44,
+      "javaName": "Download-1",
+      "osName": "Download-1",
+      "osThreadId": 4047
+    },
+    "51": {
+      "javaThreadId": 51,
+      "javaName": "Worker-Main-2",
+      "osName": "Worker-Main-2",
+      "osThreadId": 4068
+    },
+    "52": {
+      "javaThreadId": 52,
+      "javaName": "Worker-Main-3",
+      "osName": "Worker-Main-3",
+      "osThreadId": 4069
+    },
+    "53": {
+      "javaThreadId": 53,
+      "javaName": "ForkJoinPool.commonPool-worker-1",
+      "osName": "ForkJoinPool.commonPool-worker-1",
+      "osThreadId": 4070
+    },
+    "50": {
+      "javaThreadId": 50,
+      "javaName": "Worker-Main-1",
+      "osName": "Worker-Main-1",
+      "osThreadId": 4065
+    },
+    "49": {
+      "javaThreadId": 49,
+      "javaName": "Sound engine",
+      "osName": "Sound engine",
+      "osThreadId": 4064
+    },
+    "54": {
+      "javaThreadId": 54,
+      "javaName": "IO-Worker-1",
+      "osName": "IO-Worker-1",
+      "osThreadId": 4071
+    },
+    "48": {
+      "javaThreadId": 48,
+      "javaName": "Keep-Alive-Timer",
+      "osName": "Keep-Alive-Timer",
+      "osThreadId": 4051
+    },
+    "56": {
+      "javaThreadId": 56,
+      "javaName": "Server thread",
+      "osName": "Server thread",
+      "osThreadId": 4079
+    },
+    "62": {
+      "javaThreadId": 62,
+      "javaName": "IO-Worker-7",
+      "osName": "IO-Worker-7",
+      "osThreadId": 4085
+    },
+    "59": {
+      "javaThreadId": 59,
+      "javaName": "IO-Worker-4",
+      "osName": "IO-Worker-4",
+      "osThreadId": 4082
+    },
+    "64": {
+      "javaThreadId": 64,
+      "javaName": "Netty Server IO #0",
+      "osName": "Netty Server IO #0",
+      "osThreadId": 4087
+    },
+    "65": {
+      "javaThreadId": 65,
+      "javaName": "Netty Local Client IO #0",
+      "osName": "Netty Local Client IO #0",
+      "osThreadId": 4088
+    },
+    "66": {
+      "javaThreadId": 66,
+      "javaName": "Netty Server IO #1",
+      "osName": "Netty Server IO #1",
+      "osThreadId": 4089
+    },
+    "55": {
+      "javaThreadId": 55,
+      "javaName": "Sound engine",
+      "osName": "Sound engine",
+      "osThreadId": 4078
+    },
+    "58": {
+      "javaThreadId": 58,
+      "javaName": "IO-Worker-3",
+      "osName": "IO-Worker-3",
+      "osThreadId": 4081
+    },
+    "61": {
+      "javaThreadId": 61,
+      "javaName": "IO-Worker-6",
+      "osName": "IO-Worker-6",
+      "osThreadId": 4084
+    },
+    "67": {
+      "javaThreadId": 67,
+      "javaName": "Sound engine",
+      "osName": "Sound engine",
+      "osThreadId": 4091
+    },
+    "45": {
+      "javaThreadId": 45,
+      "javaName": "Download-2",
+      "osName": "Download-2",
+      "osThreadId": 4048
+    },
+    "57": {
+      "javaThreadId": 57,
+      "javaName": "IO-Worker-2",
+      "osName": "IO-Worker-2",
+      "osThreadId": 4080
+    },
+    "63": {
+      "javaThreadId": 63,
+      "javaName": "IO-Worker-8",
+      "osName": "IO-Worker-8",
+      "osThreadId": 4086
+    },
+    "69": {
+      "javaThreadId": 69,
+      "javaName": "IO-Worker-10",
+      "osName": "IO-Worker-10",
+      "osThreadId": 4130
+    },
+    "68": {
+      "javaThreadId": 68,
+      "javaName": "IO-Worker-9",
+      "osName": "IO-Worker-9",
+      "osThreadId": 4129
+    },
+    "70": {
+      "javaThreadId": 70,
+      "javaName": "IO-Worker-11",
+      "osName": "IO-Worker-11",
+      "osThreadId": 4225
+    },
+    "74": {
+      "javaThreadId": 74,
+      "javaName": "Worker-Main-6",
+      "osName": "Worker-Main-6",
+      "osThreadId": 4232
+    },
+    "73": {
+      "javaThreadId": 73,
+      "javaName": "Worker-Main-5",
+      "osName": "Worker-Main-5",
+      "osThreadId": 4231
+    },
+    "72": {
+      "javaThreadId": 72,
+      "javaName": "Worker-Main-4",
+      "osName": "Worker-Main-4",
+      "osThreadId": 4230
+    },
+    "76": {
+      "javaThreadId": 76,
+      "javaName": "IO-Worker-13",
+      "osName": "IO-Worker-13",
+      "osThreadId": 4234
+    },
+    "75": {
+      "javaThreadId": 75,
+      "javaName": "IO-Worker-12",
+      "osName": "IO-Worker-12",
+      "osThreadId": 4233
+    },
+    "77": {
+      "javaThreadId": 77,
+      "javaName": "IO-Worker-14",
+      "osName": "IO-Worker-14",
+      "osThreadId": 4235
+    },
+    "79": {
+      "javaThreadId": 79,
+      "javaName": "IO-Worker-16",
+      "osName": "IO-Worker-16",
+      "osThreadId": 4237
+    },
+    "31": {
+      "javaThreadId": 31,
+      "javaName": "pool-2-thread-1",
+      "osName": "pool-2-thread-1",
+      "osThreadId": 4244
+    }
+  },
+  "event_shape_examples": {
+    "jdk.ObjectAllocationSample": {
+      "value_keys": [
+        "eventThread",
+        "objectClass",
+        "stackTrace",
+        "startTime",
+        "weight"
+      ],
+      "thread": {
+        "javaThreadId": 1,
+        "javaName": "main",
+        "osName": "main",
+        "osThreadId": 3995
+      },
+      "first_method": "java.util.concurrent.ConcurrentHashMap.initTable()[Ljava/util/concurrent/ConcurrentHashMap$Node;",
+      "startTime": "2027-01-02T01:01:15.908205535Z"
+    },
+    "jdk.ExecutionSample": {
+      "value_keys": [
+        "sampledThread",
+        "stackTrace",
+        "startTime",
+        "state"
+      ],
+      "thread": {
+        "javaThreadId": 1,
+        "javaName": "main",
+        "osName": "main",
+        "osThreadId": 3995
+      },
+      "first_method": "java.util.WeakHashMap.remove(Ljava/lang/Object;)Ljava/lang/Object;",
+      "startTime": "2027-01-02T01:01:15.917647617Z"
+    },
+    "jdk.NativeMethodSample": {
+      "value_keys": [
+        "sampledThread",
+        "stackTrace",
+        "startTime",
+        "state"
+      ],
+      "thread": {
+        "javaThreadId": 1,
+        "javaName": "main",
+        "osName": "main",
+        "osThreadId": 3995
+      },
+      "first_method": "java.util.zip.Inflater.inflateBytesBytes(J[BII[BII)J",
+      "startTime": "2027-01-02T01:01:16.333075905Z"
+    }
+  },
+  "client_loop_sample_counts": {
+    "1": 42219
+  },
+  "event_counts": [
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "1",
+      "count": 31929
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "64",
+      "count": 11036
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "66",
+      "count": 11000
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "1",
+      "count": 10546
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "1",
+      "count": 3070
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "56",
+      "count": 1854
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "65",
+      "count": 875
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "52",
+      "count": 621
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "66",
+      "count": 549
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "27",
+      "count": 523
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "67",
+      "count": 504
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "50",
+      "count": 493
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "56",
+      "count": 423
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "29",
+      "count": 327
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "51",
+      "count": 301
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "28",
+      "count": 291
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "30",
+      "count": 276
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "27",
+      "count": 192
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "69",
+      "count": 173
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "30",
+      "count": 151
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "22",
+      "count": 141
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "28",
+      "count": 130
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "29",
+      "count": 123
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "52",
+      "count": 107
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "67",
+      "count": 98
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "38",
+      "count": 92
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "73",
+      "count": 89
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "50",
+      "count": 85
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "72",
+      "count": 84
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "51",
+      "count": 78
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "74",
+      "count": 70
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "59",
+      "count": 45
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "16",
+      "count": 29
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "38",
+      "count": 24
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "56",
+      "count": 22
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "51",
+      "count": 21
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "70",
+      "count": 21
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "44",
+      "count": 20
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "66",
+      "count": 20
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "40",
+      "count": 18
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "39",
+      "count": 15
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "65",
+      "count": 15
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "27",
+      "count": 14
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "50",
+      "count": 14
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "72",
+      "count": 13
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "43",
+      "count": 12
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "49",
+      "count": 11
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "44",
+      "count": 10
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "54",
+      "count": 10
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "17",
+      "count": 9
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "44",
+      "count": 8
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "73",
+      "count": 8
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "34",
+      "count": 7
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "52",
+      "count": 7
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "65",
+      "count": 6
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "75",
+      "count": 6
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "43",
+      "count": 5
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "43",
+      "count": 5
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "74",
+      "count": 5
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "61",
+      "count": 4
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "32",
+      "count": 3
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "35",
+      "count": 3
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "53",
+      "count": 3
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "49",
+      "count": 3
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "62",
+      "count": 3
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "67",
+      "count": 3
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "79",
+      "count": 3
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "15",
+      "count": 2
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "14",
+      "count": 2
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "48",
+      "count": 2
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "59",
+      "count": 2
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "64",
+      "count": 2
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "58",
+      "count": 2
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "33",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "34",
+      "count": 1
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "33",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "33",
+      "count": 1
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "34",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "62",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "55",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "45",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "57",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "63",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "68",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "70",
+      "count": 1
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "76",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ObjectAllocationSample",
+      "java_thread_id": "77",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "75",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "69",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "79",
+      "count": 1
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "69",
+      "count": 1
+    },
+    {
+      "kind": "jdk.NativeMethodSample",
+      "java_thread_id": "70",
+      "count": 1
+    },
+    {
+      "kind": "jdk.ExecutionSample",
+      "java_thread_id": "31",
+      "count": 1
+    }
+  ],
+  "render_thread_id": "1",
+  "rule": "unique stable Java thread ID sampled in explicit Minecraft client run/render loop frames"
+}

@@ -1,0 +1,23 @@
+	Command being timed: "python3 tools/stack_jfr_attribution.py analyze --source-run 53230712715 --artifact-id 18440031139 --source-sha 4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b --jar-sha256 0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8 --retained-source 4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b --minecraft 1.21.4 --label cape-only-4ff-current-production --output attribution --profile existing/diagnostics/current-profile/diagnostic.json --events attribution/events.json"
+	User time (seconds): 103.66
+	System time (seconds): 2.58
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:46.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 56940
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 16022
+	Voluntary context switches: 1
+	Involuntary context switches: 543
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 9656
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "analyzer_source": "2aeea74a452d09969bdd5106906a6043aeff1652",
+  "meaning": "Original small Actions outputs copied without alteration; raw JFR/timing inputs remain in original and attribution artifacts. Archive extraction read bytes only; no local build/test/benchmark.",
+  "artifacts": [
+    {
+      "label": "historical-52bb-1.21.4",
+      "run_id": 53292199087,
+      "artifact_id": 18463112756,
+      "artifact_digest": "sha256:c5039597f97dbb973c3130531202c799e2ee02bb16c20763b65b34627cd01b2f",
+      "files": [
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/historical-52bb-1.21.4/thread-identification.json",
+          "bytes": 18182,
+          "sha256": "eced8cd10bd55e7a61b932ca0e378e327901eef3397532d9ea627cc483792c16",
+          "zip_crc32": 2474303535
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/historical-52bb-1.21.4/separate-timing-comparison.md",
+          "bytes": 3590,
+          "sha256": "d24a8b06acc5d1868c80d04d495fbbf5564fbbd0d67c8cd20b870d430c9cd401",
+          "zip_crc32": 552549097
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/historical-52bb-1.21.4/report.md",
+          "bytes": 19468,
+          "sha256": "982cd369db1ccb81c9960dbdfe5341383d410f7d5b28c8df3096b994bea2aec3",
+          "zip_crc32": 205132026
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/historical-52bb-1.21.4/analyzer-resources.txt",
+          "bytes": 1188,
+          "sha256": "0b5514de0125af6268817aa38ea557f40e316eacf87e82182b4abceb53881d69",
+          "zip_crc32": 1500425635
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/historical-52bb-1.21.4/attribution.json",
+          "bytes": 4945537,
+          "sha256": "25a85c42b846f4e4ea87ee6d990fff69705fe4c5749a8e53311309ec02acbb74",
+          "zip_crc32": 738931191
+        }
+      ]
+    },
+    {
+      "label": "cape-only-4ff-1.21.4",
+      "run_id": 53292334972,
+      "artifact_id": 18463148266,
+      "artifact_digest": "sha256:a5d13ffccd10128c194066a4075984485b3d326afa3f97156ee465517eb57ca7",
+      "files": [
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-1.21.4/report.md",
+          "bytes": 19992,
+          "sha256": "326260b7cf05f541a90a5db4a69ae9ff5966becab2eb137d6e5780a3f76b5e53",
+          "zip_crc32": 3845907722
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-1.21.4/thread-identification.json",
+          "bytes": 18758,
+          "sha256": "d6e321e890f86738900f5c20023318dd0e4c1883e7ed7615b1026100d5d80b47",
+          "zip_crc32": 2286497673
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-1.21.4/analyzer-resources.txt",
+          "bytes": 1188,
+          "sha256": "05512c77c19c866e8b5dbf02b95a5ed395bcd0b15534e5e4986005f9a8851b8d",
+          "zip_crc32": 2348715926
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-1.21.4/separate-timing-comparison.md",
+          "bytes": 3590,
+          "sha256": "b5b7cc5666a47cbd5ecc15bd96d216d5bce6de31e8f0d09ef7da8588894e5570",
+          "zip_crc32": 2048076041
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-1.21.4/attribution.json",
+          "bytes": 4897972,
+          "sha256": "426f12df9213bbef3f7845505d1fc914870b4d32b0cc3a02ee9201d19bff9042",
+          "zip_crc32": 3560292640
+        }
+      ]
+    },
+    {
+      "label": "cape-only-4ff-26.3",
+      "run_id": 53292339283,
+      "artifact_id": 18463493116,
+      "artifact_digest": "sha256:19a6e664e51a38211f3eaa9e723b7d9444710212c46268543573e9be6cc71bf7",
+      "files": [
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-26.3/thread-identification.json",
+          "bytes": 15016,
+          "sha256": "48b7b941d4660ebc593e0c35a673e85ea1c1019034bbd3fcaed5ff3aa6c18f21",
+          "zip_crc32": 570358634
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-26.3/separate-timing-comparison.md",
+          "bytes": 3594,
+          "sha256": "56d6d839799747d7fdb26481598c6185fe78dbd19bdf05a17e96e58733778dc2",
+          "zip_crc32": 3965984496
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-26.3/report.md",
+          "bytes": 22310,
+          "sha256": "b4e8f5188f756b7bbddfad475f83c5f6075d9d01142e1fd83eec3e870aa36000",
+          "zip_crc32": 3557238984
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-26.3/analyzer-resources.txt",
+          "bytes": 1187,
+          "sha256": "e68beb2b2a454c283e6f00584f181ae36f36f323a3d60e756fe43d45c83c1701",
+          "zip_crc32": 2342811087
+        },
+        {
+          "path": "docs/2.0/frame-diagnostics/stack-jfr-attribution/cape-only-4ff-26.3/attribution.json",
+          "bytes": 9211767,
+          "sha256": "5186fd6afe5d2e81659f1da215ba7a6998c2d69ba9ed96f484f25ac3cf435316",
+          "zip_crc32": 1370388309
+        }
+      ]
+    }
+  ]
+}
