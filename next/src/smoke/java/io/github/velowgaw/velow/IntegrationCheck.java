@@ -166,6 +166,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(hub);
             }
+            if(moduleTicks==2){press(hub,"FPS");clickModuleControl(game,"Settings · FPS");}
+            if(moduleTicks==3)press(hub,"FPS");
             if(moduleTicks==5){
                 if(!hud.modulesGallery(name->capture(game,name),()->resizeUi(game,1280,720),
                         ()->resizeUi(game,1920,1080))){moduleTicks--;return;}

@@ -35,7 +35,7 @@ public final class HudCheck {
     private Properties wardrobeUnrelated;
     private final EnumMap<Slot,String> wardrobeEquipped=new EnumMap<>(Slot.class);
     private final Set<String> wardrobeVisited=new HashSet<>();
-    private boolean coordinates,keys;
+    private boolean coordinates,keys,fps;
     private static Modules saved(){
         try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
         catch(IOException e){throw new UncheckedIOException(e);}
@@ -319,6 +319,7 @@ public final class HudCheck {
         if(!java.util.Objects.equals(original,texture.get()))throw new AssertionError("Original cape lost");
     }
     public void settings(Feature feature,Consumer<String> click,Consumer<String> type,Consumer<String> capture){
+        if(feature==Feature.FPS){fpsSettings(click,type,capture);return;}
         boolean xyz=feature==Feature.COORDINATES;
         if(!xyz && feature!=Feature.KEYSTROKES)throw new AssertionError("Wrong HUD settings page");
         if(++ui==1){
@@ -349,6 +350,44 @@ public final class HudCheck {
                 ClientTools.OPTIONS.position(feature,new Modules.Position(0,750));
             }
         }
+    }
+    private void fpsSettings(Consumer<String> click,Consumer<String> type,Consumer<String> capture){
+        if(++ui==1){
+            var before=saved();boolean enabled=before.enabled(Feature.FPS);
+            var position=before.position(Feature.FPS);int scale=before.panelScale(Feature.FPS);
+            var initial=before.readout(Feature.FPS);
+            if(initial.average() || initial.minimum() || initial.dynamic() || !initial.theme()
+                    || !initial.background() || initial.opacity()!=210 || initial.rgb()!=0xffffff)
+                throw new AssertionError("Unexpected FPS appearance defaults");
+            click.accept("Average (30 samples)");click.accept("Minimum (30 samples)");
+            click.accept("Background");click.accept("Background");click.accept("Decrease FPS background opacity");
+            click.accept("Color mode · Theme");click.accept("Text color");type.accept("18D25A");click.accept("Apply color · Text color");
+            var custom=saved().readout(Feature.FPS);
+            if(!custom.average() || !custom.minimum() || !custom.background() || custom.opacity()!=205
+                    || custom.theme() || custom.dynamic() || custom.rgb()!=0x18d25a)
+                throw new AssertionError("FPS appearance did not persist");
+            click.accept("Color mode · Custom");
+            if(!saved().readout(Feature.FPS).dynamic())throw new AssertionError("FPS dynamic color was not saved");
+            click.accept("Color mode · Dynamic");
+            var theme=saved().readout(Feature.FPS);
+            if(!theme.theme() || theme.dynamic())throw new AssertionError("FPS theme color was not restored");
+            click.accept("Reset this module");
+            var reset=saved().readout(Feature.FPS);
+            if(reset.average() || reset.minimum() || reset.dynamic() || !reset.theme() || !reset.background()
+                    || reset.opacity()!=210 || reset.rgb()!=0xffffff)
+                throw new AssertionError("FPS reset did not restore appearance defaults");
+            click.accept("Average (30 samples)");click.accept("Minimum (30 samples)");
+            click.accept("Decrease FPS background opacity");click.accept("Color mode · Theme");
+            click.accept("Text color");type.accept("18D25A");click.accept("Apply color · Text color");
+            var after=saved();
+            if(after.enabled(Feature.FPS)!=enabled || !after.position(Feature.FPS).equals(position)
+                    || after.panelScale(Feature.FPS)!=scale || after.enabled(Feature.AUTO_GG)
+                    || after.coordinates().portal() || after.keys().size()!=22)
+                throw new AssertionError("FPS settings changed module consent, layout or unrelated options");
+            fps=true;
+        }
+        if(ui==5)capture.accept("fps-settings.png");
+        if(ui==6){ui=0;click.accept("Close");}
     }
     public static void resized(){
         var m=saved();
@@ -402,7 +441,7 @@ public final class HudCheck {
     }
     public boolean gameplay(Consumer<String> capture){
         var options=ClientTools.OPTIONS;
-        if(!coordinates || !keys)throw new AssertionError("HUD settings not tested");
+        if(!coordinates || !keys || !fps)throw new AssertionError("HUD settings not tested");
         if(++world==1){
             options.disableAll();
             options.set(Feature.FPS,true);options.set(Feature.COORDINATES,true);options.set(Feature.KEYSTROKES,true);
@@ -411,6 +450,10 @@ public final class HudCheck {
             options.position(Feature.FPS,new Modules.Position(970,850));
         }
         if(world==12){
+            var rate=ClientTools.lines(Feature.FPS);
+            if(rate.length!=3 || !rate[0].endsWith(" FPS") || !saved().readout(Feature.FPS).average()
+                    || !saved().readout(Feature.FPS).minimum())
+                throw new AssertionError("FPS current/average/minimum HUD lines missing: "+Arrays.toString(rate));
             var data=ClientTools.lines(Feature.COORDINATES);
             if(data.length!=5 || !data[3].equals("Overworld") || !data[4].startsWith("Nether  X "))
                 throw new AssertionError("No Overworld coordinates or Nether target: "+java.util.Arrays.toString(data));
