@@ -1,0 +1,133 @@
+name: Native stack counter order trace
+on:
+  push:
+    branches: [diagnostic/native-stack-counter-order]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: native-stack-counter-order
+  cancel-in-progress: false
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+      SDL_VIDEO_DRIVER: x11
+      SDL_VIDEO_FORCE_EGL: '1'
+      SOURCE_SHA: 52bbd9ca8907f780e15d459ab1158a8fef83944b
+      EXPECTED_JAR_SHA: d7c0f8589de6e27a8f6dc7f4f8f30406475efea799ff54314f33f6e4142f4daf
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '25'}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Verify exact source and unchanged production tree
+        run: |
+          gh api repos/VelowGaw/VelowClient/actions/runs/53222894501 > source-run.json
+          jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .status == "completed"' source-run.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          def tree(sha):
+              value = json.loads(subprocess.check_output(['gh', 'api', f'repos/VelowGaw/VelowClient/git/trees/{sha}?recursive=1']))
+              if value['truncated']:
+                  raise SystemExit('Truncated source tree')
+              return {row['path']: row['sha'] for row in value['tree'] if row['type'] == 'blob'}
+          baseline, actual = tree(os.environ['SOURCE_SHA']), tree(os.environ['GITHUB_SHA'])
+          allowed = {
+              '.github/workflows/native-stack-reset-trace.yml',
+              'next/src/smoke/java/io/github/velowgaw/velow/IntegrationCheck.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/StackBudgetTrace.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/mixin/BudgetTraceMixin.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/mixin/FrameTraceMixin.java',
+              'next/src/smoke/java/io/github/velowgaw/velow/trace/mixin/ItemTraceMixin.java',
+              'next/src/smoke/resources/fabric.mod.json',
+              'next/src/smoke/resources/velow-stack-trace.mixins.json',
+          }
+          changed = sorted(path for path in baseline.keys() | actual.keys() if baseline.get(path) != actual.get(path))
+          unexpected = sorted(set(changed) - allowed)
+          if unexpected:
+              raise SystemExit('Production/source drift outside test-only trace: ' + str(unexpected))
+          report = {'source_sha': os.environ['SOURCE_SHA'], 'diagnostic_sha': os.environ['GITHUB_SHA'],
+                    'checked_blobs': len(set(baseline) | set(actual)), 'changed_test_only_paths': changed,
+                    'production_tree_unchanged': True}
+          with open('source-identity.json', 'w') as output:
+              json.dump(report, output, indent=2)
+          print(json.dumps(report, indent=2))
+          PY
+      - uses: actions/download-artifact@v8
+        with:
+          name: universal
+          path: dist
+          github-token: ${{ github.token }}
+          repository: VelowGaw/VelowClient
+          run-id: 53222894501
+      - name: Prepare exact unchanged JAR and native isolated driver
+        run: |
+          (cd dist && sha256sum -c jar.sha256)
+          echo "$EXPECTED_JAR_SHA  dist/VelowClient-2.0.jar" | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
+          cd next
+          sh gradlew --no-daemon smokeJar downloadAssets --stacktrace
+      - name: Trace one native current-profile process with unchanged assertions
+        run: |
+          mkdir -p next/run/stack-current-profile
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\nenableVsync:false\nmaxFps:260\n' > next/run/stack-current-profile/options.txt
+          jar="$PWD/dist/VelowClient-2.0.jar"
+          set +e
+          (cd next && timeout --kill-after=20s 17m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew --no-daemon testPort -PstackDiagnostics=profile -PdiagnosticLabel=current -PdiagnosticSha256="$EXPECTED_JAR_SHA" -PdiagnosticSource="$SOURCE_SHA" -PtestJar="$jar" --stacktrace) 2>&1 | tee native-stack-trace.log
+          result=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$result" > trace-exit-status.txt
+          exit "$result"
+      - name: Decode retained JFR even when the unchanged assertion fails
+        if: ${{ always() }}
+        run: |
+          recording=next/run/stack-current-profile/stack-profile.jfr
+          if test -s "$recording"; then
+            "$JAVA_HOME/bin/jfr" summary "$recording" > jfr-summary.txt
+            "$JAVA_HOME/bin/jfr" print --json --events jdk.ExecutionSample,jdk.ObjectAllocationSample,jdk.GarbageCollection "$recording" > jfr-selected-events.json
+          fi
+          if test -f next/run/stack-current-profile/stack-order-trace.json; then
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('next/run/stack-current-profile/stack-order-trace.json').read_text())
+          if report['source_sha'] != '52bbd9ca8907f780e15d459ab1158a8fef83944b':
+              raise SystemExit('Trace source changed')
+          if report['jar_sha256'] != 'd7c0f8589de6e27a8f6dc7f4f8f30406475efea799ff54314f33f6e4142f4daf':
+              raise SystemExit('Trace JAR changed')
+          if not report['events'] or len(report['events']) > report['ring_capacity']:
+              raise SystemExit('Missing or unbounded trace')
+          print('Failure:', report['failure'])
+          print('Events:', report['events_seen'], 'retained:', len(report['events']))
+          for event in report['events'][-30:]:
+              print(event)
+          PY
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: native-stack-order-52bb
+          retention-days: 90
+          if-no-files-found: error
+          path: |
+            source-run.json
+            source-identity.json
+            dist/jar.sha256
+            trace-exit-status.txt
+            native-stack-trace.log
+            jfr-summary.txt
+            jfr-selected-events.json
+            next/run/stack-current-profile/stack-order-trace.json
+            next/run/stack-current-profile/diagnostic.json
+            next/run/stack-current-profile/stack-gc.log
+            next/run/stack-current-profile/stack-profile.jfr
+            next/run/stack-current-profile/logs/
+            next/run/stack-current-profile/crash-reports/

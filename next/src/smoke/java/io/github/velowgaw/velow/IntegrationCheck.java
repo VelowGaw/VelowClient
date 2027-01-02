@@ -1,5 +1,7 @@
 package io.github.velowgaw.velow;
 
+import io.github.velowgaw.velow.trace.StackBudgetTrace;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.velowgaw.velow.ui.VelowScreen;
 import io.github.velowgaw.velow.ui.MenuLayout;
@@ -58,10 +60,17 @@ public final class IntegrationCheck implements ClientModInitializer {
             throw new AssertionError("Expected only the matching 26.3 engine from the universal JAR");
         if (Boolean.getBoolean("velow.menuBenchmark")) { MenuBenchmark.start(); return; }
         if(System.getProperty("velow.peers")!=null){new PeerCheck().start();return;}
+        ClientTickEvents.START_CLIENT_TICK.register(game->StackBudgetTrace.event("CLIENT_TICK.START"));
+        ClientTickEvents.END_CLIENT_TICK.register(game->StackBudgetTrace.event("CLIENT_TICK.END_BEFORE_TEST"));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("velowtest","stack_scene"),(g,delta)->{
-                    if(stacks!=null) stacks.record();
+                    if(stacks!=null){
+                        StackBudgetTrace.event("HUD.HEAD");
+                        try{stacks.record();}
+                        catch(RuntimeException|Error failure){StackBudgetTrace.failed(Minecraft.getInstance(),failure);throw failure;}
+                        finally{StackBudgetTrace.event("HUD.RETURN");}
+                    }
                 });
     }
     private void tick(Minecraft game) {
@@ -246,7 +255,7 @@ public final class IntegrationCheck implements ClientModInitializer {
         var screen=game.gui.screen();
         if(game.level!=null && game.player!=null && screen==null){
             if(++worldTicks<30)return;
-            if(stackScene(game)){done=true;game.stop();}
+            if(stackScene(game)){StackBudgetTrace.finished(game);done=true;game.stop();}
             return;
         }
         if(!creating && (screen instanceof TitleScreen || screen instanceof io.github.velowgaw.velow.ui.HomeScreen)){
