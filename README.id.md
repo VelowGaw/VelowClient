@@ -1,6 +1,6 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="Logo VelowClient"></p>
 
-> Fokus pengembangan, 2 Januari 2027: sesuai permintaan pengguna, cosmetics dikurangi menjadi sepuluh cape yang sudah ada. Aksesori kepala, punggung, sayap serta jalur mesh/animasi tambahannya dihapus. Prioritas sekarang optimasi dan fitur penting. Build/tes Java lima engine dan 162 tes Python normal serta -O lulus pada run 53230385872. Uji produksi yang sesuai masih diperlukan; belum ada klaim kenaikan FPS perangkat fisik atau rilis stabil.
+> Fokus pengembangan, 2 Januari 2027: sepuluh cape lokal dipertahankan; aksesori kepala/punggung/sayap beserta jalur mesh dan animasinya sudah dihapus. Prioritas sekarang optimasi dan fitur penting. Source `4ffacfb` lulus uji produksi lima versi dan gate JAR yang sama pada [run 53230712715](https://github.com/VelowGaw/VelowClient/actions/runs/53230712715). [Hasil ukur terbaru](docs/2.0/optimization/cape-only-4ffacfb.md) mencatat perbaikan serta regresi. Kenaikan FPS perangkat fisik, kompatibilitas loading Android dan rilis stabil belum terverifikasi.
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Optimasi performa · HUD kustom · Utilitas gameplay opsional<br><strong>Dalam pengembangan — belum dirilis</strong><br><a href="README.md">English</a> · <a href="docs/2.0/README.md">Pengujian & kekurangan</a></p>
 
@@ -8,7 +8,7 @@ VelowClient adalah **mod Fabric sisi klien untuk Minecraft Java**, dengan optimi
 
 Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt) untuk deskripsi/judul dan [JetBrains Mono](src/main/resources/assets/velowclient/font/jetbrains-ofl.txt) untuk angka, dengan ikon Lucide offline. **Modul**, **Optimizer** dan **Preset** memakai satu sidebar. Filter Modul berada di atas kisi responsif maksimal tiga kolom. [Revisi terbaru dan status pengujian](docs/2.0/jakarta/README.md) · [Bukti tag dua pemain dan FPS Boost sebelumnya](docs/2.0/peers/README.md).
 
-**Right Shift** → **Modul** membuka daftar fitur. **HUD** membuka editor dengan kisi, garis bantu, snap dan ukuran tiap panel. Menu utama juga menyediakan daftar mod Fabric dan empat jubah yang hanya terlihat di perangkat sendiri.
+**Right Shift** → **Modul** membuka daftar fitur. **HUD** membuka editor dengan kisi, garis bantu, snap dan ukuran tiap panel. Menu utama juga menyediakan daftar mod Fabric dan sepuluh jubah yang hanya terlihat di perangkat sendiri.
 
 ![Menu utama asli 1.21.4](docs/2.0/ui/1.21.4/home.png)
 

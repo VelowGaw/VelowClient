@@ -11,7 +11,7 @@
 
 **Status revisi ini: gate produksi lulus; pemeriksaan visual font menunggu.** Hasil baseline berikut tidak memvalidasi kode UI baru. Screenshot produksi baru memakai PNG asli 1920×1080 dan 1280×720 untuk kedua halaman pada lima engine. Setelah gate lulus, Actions mengarsipkannya bersama checksum dan bukti mentah ke folder ini; belum berarti font sudah ditinjau secara visual.
 
-Blur 12 px lintas engine belum diterapkan. Koleksi 32 kosmetik, grup/lintas versi dan pengukuran fisik tetap terbuka; perubahan tampilan bukan klaim peningkatan FPS.
+Blur 12 px lintas engine belum diterapkan. Sesuai permintaan pengguna pada 2 Januari 2027, seluruh aksesori tambahan dihapus dan hanya sepuluh cape dipertahankan. Fokus sekarang optimasi dan fitur penting. Sinkronisasi cape/grup/lintas versi dan pengukuran perangkat fisik tetap terbuka; perubahan tampilan bukan klaim peningkatan FPS. [Cakupan cape serta review visual tujuh PNG contoh](../CAPES.md) · [Hasil performa terkini, termasuk regresi](../optimization/cape-only-4ffacfb.md). Pemeriksaan menyeluruh seluruh galeri dan keterbacaan pada perangkat asli belum selesai.
 
 ## Keterbacaan font
 

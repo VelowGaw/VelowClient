@@ -1,6 +1,6 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
 
-> Development scope, 2 January 2027: cosmetics are being reduced to the ten existing capes at the user’s request. Head accessories, back accessories, wings and their custom animation/mesh pipeline are retired. Current priority is optimization and important features. The five-engine compile/shared tests and 162 Python contracts (normal and -O) passed in run 53230385872. Matching production launches remain pending; no physical-device FPS gain or stable release is claimed.
+> Development scope, 2 January 2027: ten local capes remain; head/back/wing accessories and their custom animation/mesh pipeline are removed. The immediate priority is optimization and important features. Source `4ffacfb` passed all five production launches and the exact-JAR candidate gate in [run 53230712715](https://github.com/VelowGaw/VelowClient/actions/runs/53230712715). [Current measurements](docs/2.0/optimization/cape-only-4ffacfb.md) include improvements and regressions. Physical-device FPS gains, Android loading compatibility and stable release remain unverified.
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Performance controls · Customizable HUD · Opt-in gameplay utilities<br><strong>In development — not released</strong><br><a href="README.id.md">Bahasa Indonesia</a> · <a href="docs/2.0/README.md">Testing & remaining work</a></p>
 
