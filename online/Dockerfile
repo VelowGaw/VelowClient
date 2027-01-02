@@ -4,7 +4,6 @@ COPY online/pom.xml online/pom.xml
 COPY online/src online/src
 COPY src/shared/java/io/github/velowgaw/velow/online src/shared/java/io/github/velowgaw/velow/online
 COPY src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java
-COPY src/shared/java/io/github/velowgaw/velow/modules/CosmeticGeometry.java src/shared/java/io/github/velowgaw/velow/modules/CosmeticGeometry.java
 RUN mvn -B -f online/pom.xml verify
 FROM eclipse-temurin:21-jre
 RUN mkdir /data && chown 10001:10001 /data

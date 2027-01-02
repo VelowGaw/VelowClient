@@ -6,6 +6,10 @@
 2. Continue **`feat/velowclient-2.0`**, PR **#3**, in `VelowGaw/VelowClient`. Check the remote head before editing or publishing. Preserve the existing local snapshot and do not overwrite somebody else's work.
 3. Keep the handoff current after substantial work: implemented changes, exact verification scope, pending CI, remaining blockers and the next concrete task. Never mark unrun checks as passed.
 
+## Current user scope (2 January 2027)
+
+- The user explicitly removed every cosmetic except capes. Keep the ten existing capes and Vanilla cape motion; do not resume head/back/wing models, accessory PBR or accessory animations. Current priority is optimization and important features. Retire removed accessory code/assets/UI rather than merely hiding it. Preserve saved LOCAL_CAPE preferences, unrelated UI/features and remaining release/performance checks.
+
 ## User priorities and release boundaries
 
 - Continue toward a complete 2.0, not merely a successful build. Prioritize actual rendering/CPU/allocation work for both Android Java launchers and desktop/laptop hardware, not FPS caps disguised as throughput gains.

@@ -1,6 +1,5 @@
 package io.github.velowgaw.velow.ui;
 
-import io.github.velowgaw.velow.cosmetics.CosmeticRenderer;
 import io.github.velowgaw.velow.modules.CosmeticCatalog;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Slot;
 import io.github.velowgaw.velow.modules.CosmeticPreviewState;
@@ -25,7 +24,7 @@ final class WardrobePreview {
     private PlayerEntityModel<?> model;
     int actorId(){return actorId;}
     void render(DrawContext g,int x,int y,int width,int height,float yaw,Map<Slot,String> choices,boolean reduced,float age){
-        CosmeticPreviewState.register(actorId,choices,reduced,age);
+        CosmeticPreviewState.register(actorId,choices,false,age);
         if(model==null){
             root=TexturedModelData.of(PlayerEntityModel.getTexturedModelData(Dilation.NONE,false),64,64).createModel();
             model=new PlayerEntityModel<>(root,false);
@@ -52,10 +51,6 @@ final class WardrobePreview {
                     model.renderCape(matrices,vertices.getBuffer(RenderLayer.getEntitySolid(Identifier.of("velowclient",cape.texturePath()))),0xf000f0,OverlayTexture.DEFAULT_UV);
                 }finally{root.getChild("cloak").visible=false;matrices.pop();}
             }
-            CosmeticRenderer.drawPreview(model,matrices,vertices,0xf000f0,age,
-                    CosmeticCatalog.find(Slot.HEAD,choices.get(Slot.HEAD)),
-                    CosmeticCatalog.find(Slot.BACK,choices.get(Slot.BACK)),
-                    CosmeticCatalog.find(Slot.WINGS,choices.get(Slot.WINGS)),reduced);
             vertices.draw();
         }finally{
             matrices.pop();DiffuseLighting.enableGuiDepthLighting();g.disableScissor();

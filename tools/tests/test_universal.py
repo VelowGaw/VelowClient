@@ -160,9 +160,9 @@ class UniversalTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             universal.assemble(self.targets, self.root)
 
-    def test_all_thirty_two_textures_and_both_exact_atlases_are_in_the_outer_jar(self):
+    def test_all_ten_capes_and_both_exact_atlases_are_in_the_outer_jar(self):
         expected = universal.cosmetic_assets()
-        self.assertEqual(34, len(expected))
+        self.assertEqual(12, len(expected))
         with ZipFile(universal.assemble(self.targets, self.root)) as jar:
             universal.verify_cosmetic_assets(jar.namelist(), jar.read)
             for name, content in expected.items():
@@ -192,20 +192,32 @@ class UniversalTest(unittest.TestCase):
         names = list(universal.cosmetic_assets())
         read = universal.cosmetic_assets().__getitem__
         for changed in (names+[names[0]], names+['assets/velowclient/textures/cosmetics/unlisted.png']):
-            with self.assertRaisesRegex(ValueError, '32-item'):
+            with self.assertRaisesRegex(ValueError, 'ten-cape'):
                 universal.verify_cosmetic_assets(changed, read)
         extra = self.assets / 'textures/cosmetics/unlisted.png'
         extra.write_bytes(b'not-a-catalog-item')
-        with self.assertRaisesRegex(ValueError, '32-item'):
+        with self.assertRaisesRegex(ValueError, 'ten-cape'):
             universal.assemble(self.targets, self.root)
         self.assertFalse((self.root / 'dist').exists())
 
-    def test_every_engine_must_bundle_the_actual_catalog_models_settings_and_renderer(self):
+    def test_every_engine_must_bundle_the_actual_cape_catalog_settings_and_preview(self):
         for mc in self.targets:
             for name in universal.cosmetic_classes(mc):
                 with self.subTest(mc=mc, missing=name):
                     self.engine(mc, omit=name)
                     with self.assertRaisesRegex(ValueError, 'missing production cosmetic classes'):
+                        universal.assemble(self.targets, self.root)
+            self.engine(mc)
+        self.assertFalse((self.root / 'dist').exists())
+
+    def test_retired_accessory_classes_cannot_survive_in_any_engine(self):
+        for mc in self.targets:
+            for name in ('cosmetics/CosmeticRenderer.class', 'cosmetics/CosmeticMeshPart$Section.class',
+                         'modules/CosmeticGeometry$Box.class', 'modules/CosmeticMesh.class',
+                         'modules/CosmeticAnimation$Pose.class'):
+                with self.subTest(mc=mc, retired=name):
+                    self.engine(mc, extra='io/github/velowgaw/velow/' + name)
+                    with self.assertRaisesRegex(ValueError, 'retired accessory classes'):
                         universal.assemble(self.targets, self.root)
             self.engine(mc)
         self.assertFalse((self.root / 'dist').exists())

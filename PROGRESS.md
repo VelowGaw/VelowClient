@@ -1,3 +1,7 @@
+## 2 January 2027 — cape-only scope and optimization priority
+
+The user removed all non-cape cosmetics and prioritized optimization and important features. This revision retires 22 accessory models, custom render/animation/mesh code and generated textures. Ten existing capes, saved LOCAL_CAPE preferences and Vanilla restoration remain. Matching preflight/production Actions must pass before runtime verification is claimed. See [current scope](docs/2.0/CAPES.md) and [handoff](docs/2.0/SESSION-HANDOFF.md). Physical-device FPS improvements and an Android blackscreen fix remain unverified.
+
 ## 2 January 2027 — ornamental detail and bounded native fixture diagnostics
 
 This revision integrates the isolated ornament-aesthetics source: closed triangular cat ears, a vertical capped headphone band, joined folded banner cloth, eight clockwork teeth/hands and raised shell scutes. The six connected wing recipes, item IDs, four saved slots, existing 1.6 preferences and immutable mesh caches remain. The isolated source passed its five compile/shared-test jobs and 175 Python contracts normally and with -O; combined production verification is still required. These are visual changes, not an FPS improvement.

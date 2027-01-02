@@ -43,8 +43,8 @@ class AppearanceServiceTest {
     @AfterEach void stop() { if(service!=null)service.close();if(oidc!=null)oidc.close(); }
     AppearanceClient client(String token) { return new AppearanceClient(config,()->token); }
     @Test void atomicSelectionSurvivesRestartAndStaleWritesCannotOverwrite() throws Exception {
-        var client=client("alice");var initial=client.own();var slots=new java.util.EnumMap<>(initial.slots());slots.put(Slot.CAPE,"aurora");slots.put(Slot.HEAD,"crown");
-        var saved=client.save(new AppearanceProtocol.Appearance(1,slots,AppearanceProtocol.Motion.REDUCED,initial.revision()));
+        var client=client("alice");var initial=client.own();var slots=new java.util.EnumMap<>(initial.slots());slots.put(Slot.CAPE,"aurora");
+        var saved=client.save(new AppearanceProtocol.Appearance(AppearanceProtocol.VERSION,slots,initial.revision()));
         assertEquals(1,saved.revision());assertEquals(409,raw("PUT","/v1/appearance",AppearanceProtocol.JSON.toJson(initial),"alice").status());
         service.close();startService();
         assertEquals(saved,client("alice").own());assertEquals(AppearanceProtocol.empty(),client("bob").own());
@@ -52,9 +52,40 @@ class AppearanceServiceTest {
     }
     @Test void invalidVersionSlotItemsExtraFieldsAndLargeBodiesDoNotChangeAppearance() throws Exception {
         String valid=AppearanceProtocol.JSON.toJson(AppearanceProtocol.empty());
-        for(String body:new String[]{valid.replace("\"protocolVersion\":1","\"protocolVersion\":2"),valid.replace("\"CAPE\":\"\"","\"CAPE\":\"crown\""),
+        for(String body:new String[]{valid.replace("\"protocolVersion\":2","\"protocolVersion\":1"),valid.replace("\"CAPE\":\"\"","\"CAPE\":\"crown\""),
                 valid.substring(0,valid.length()-1)+",\"playerName\":\"someone\"}","x".repeat(9000)})
             assertEquals(400,raw("PUT","/v1/appearance",body,"alice").status());
+        assertEquals(AppearanceProtocol.empty(),client("alice").own());
+    }
+    @Test void capeOnlySchemaAdvertisesTenCapesAndRejectsRemovedSlotsAndMotion() throws Exception {
+        var capabilities=AppearanceProtocol.JSON.toJsonTree(AppearanceProtocol.capabilities()).getAsJsonObject();
+        assertEquals(2,capabilities.get("protocolVersion").getAsInt());
+        assertEquals(java.util.Set.of("CAPE"),capabilities.getAsJsonObject("catalog").keySet());
+        assertEquals(10,capabilities.getAsJsonObject("catalog").getAsJsonArray("CAPE").size());
+        assertFalse(capabilities.has("motions"));
+        String valid=AppearanceProtocol.JSON.toJson(AppearanceProtocol.empty());
+        assertFalse(valid.contains("motion"));
+        for(var cape:io.github.velowgaw.velow.modules.CosmeticCatalog.all()) {
+            var appearance=new AppearanceProtocol.Appearance(AppearanceProtocol.VERSION,Map.of(Slot.CAPE,cape.id()),4);
+            assertEquals(appearance,AppearanceProtocol.read(AppearanceProtocol.JSON.toJson(appearance)));
+        }
+        for(String removed:new String[]{"crown","halo","banner","phoenix"}) {
+            var invalid=AppearanceProtocol.object(valid);invalid.getAsJsonObject("slots").addProperty("CAPE",removed);
+            assertThrows(IllegalArgumentException.class,()->AppearanceProtocol.read(invalid.toString()));
+            assertEquals(400,raw("PUT","/v1/appearance",invalid.toString(),"alice").status());
+        }
+        for(String removedSlot:new String[]{"HEAD","BACK","WINGS"}) {
+            var invalid=AppearanceProtocol.object(valid);invalid.getAsJsonObject("slots").addProperty(removedSlot,"");
+            assertThrows(IllegalArgumentException.class,()->AppearanceProtocol.read(invalid.toString()));
+            assertEquals(400,raw("PUT","/v1/appearance",invalid.toString(),"alice").status());
+        }
+        var motion=AppearanceProtocol.object(valid);motion.addProperty("motion","FULL");
+        assertThrows(IllegalArgumentException.class,()->AppearanceProtocol.read(motion.toString()));
+        assertEquals(400,raw("PUT","/v1/appearance",motion.toString(),"alice").status());
+        var legacy=AppearanceProtocol.object(valid);legacy.addProperty("protocolVersion",1);legacy.addProperty("motion","REDUCED");
+        for(String removedSlot:new String[]{"HEAD","BACK","WINGS"})legacy.getAsJsonObject("slots").addProperty(removedSlot,"");
+        assertThrows(IllegalArgumentException.class,()->AppearanceProtocol.read(legacy.toString()));
+        assertEquals(400,raw("PUT","/v1/appearance",legacy.toString(),"alice").status());
         assertEquals(AppearanceProtocol.empty(),client("alice").own());
     }
     @Test void introspectionRequiresActiveCorrectIssuerAudienceClientExpiryAndScopes() throws Exception {

@@ -1,5 +1,7 @@
 # Cosmetics previews and verification limits
 
+> Historical archive: the user removed all non-cape cosmetics on 2 January 2027. These images show the retired collection. See [current cape-only scope](../CAPES.md); these are not current previews.
+
 These are original Minecraft PNGs, not generated concept art. The current connected-wing revision is newer than every image on this page. Do not treat the earlier wing screenshots as its preview or as final visual approval.
 
 ## Three selected angle previews

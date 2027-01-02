@@ -26,19 +26,19 @@ def engine_contract(mc):
 
 
 def cosmetic_classes(mc):
+    # Only the cape policy and Vanilla-backed wardrobe preview remain.
     classes = ('modules/CosmeticCatalog', 'modules/CosmeticCatalog$Slot', 'modules/CosmeticCatalog$Item',
                'modules/CosmeticSettings', 'modules/CosmeticPlayers', 'modules/CosmeticPreviewState',
-               'modules/CosmeticAnimation', 'modules/CosmeticAnimation$Profile', 'modules/CosmeticAnimation$Pose',
-               'ui/WardrobePreview', 'modules/CosmeticGeometry', 'modules/CosmeticGeometry$Box',
-               'modules/CosmeticGeometry$Part', 'modules/CosmeticGeometry$Shape',
-               'modules/CosmeticMesh', 'modules/CosmeticMesh$Vertex', 'modules/CosmeticMesh$Surface',
-               'cosmetics/CosmeticMeshPart', 'cosmetics/CosmeticMeshPart$MeshCuboid',
-               'cosmetics/CosmeticMeshPart$Section', 'cosmetics/CosmeticMeshPart$Bounds',
-               'cosmetics/CosmeticRenderer',
-               'cosmetics/CosmeticRenderer$Baked', 'cosmetics/CosmeticRenderer$Layer')
-    if mc in ('1.21.11', '26.3'):
-        classes += ('cosmetics/CosmeticRenderer$CosmeticModel',)
+               'ui/WardrobePreview')
     return tuple('io/github/velowgaw/velow/' + name + '.class' for name in classes)
+
+
+def retired_accessory_class(name):
+    prefix = 'io/github/velowgaw/velow/'
+    return name.startswith(prefix) and name.endswith('.class') and (
+        name.startswith(prefix + 'cosmetics/') or
+        any(name.startswith(prefix + 'modules/' + retired) for retired in
+            ('CosmeticGeometry', 'CosmeticMesh', 'CosmeticAnimation')))
 
 
 @lru_cache(maxsize=1)
@@ -54,8 +54,8 @@ def cosmetic_assets():
             resources['assets/velowclient/textures/capes/' + file.name] = file.read_bytes()
     for name, content in cosmetics.assets().items():
         resources['assets/velowclient/textures/cosmetics/' + name] = content
-    if len(resources) != 34:
-        raise ValueError('Expected 32 cosmetic textures and two preview atlases')
+    if len(resources) != 12:
+        raise ValueError('Expected ten cape textures and two preview atlases')
     return MappingProxyType(resources)
 
 
@@ -65,7 +65,7 @@ def verify_cosmetic_assets(names, read):
     prefixes = ('assets/velowclient/textures/capes/', 'assets/velowclient/textures/cosmetics/')
     actual = [name for name in names if name.startswith(prefixes)]
     if len(actual) != len(set(actual)) or set(actual) != set(expected):
-        raise ValueError('Packaged cosmetics do not match the 32-item local collection')
+        raise ValueError('Packaged cosmetics do not match the ten-cape local collection')
     for name, content in expected.items():
         if read(name) != content:
             raise ValueError(f'Packaged cosmetic texture or atlas differs from its baked definition: {name}')
@@ -93,6 +93,8 @@ def assemble(targets, root=Path('.')):
             names = src.namelist()
             if len(names) != len(set(names)) or src.testzip() is not None:
                 raise ValueError(f'{mc}: corrupt or duplicate engine entries')
+            if any(retired_accessory_class(name) for name in names):
+                raise ValueError(f'{mc}: engine contains retired accessory classes')
             if not set(cosmetic_classes(mc)).issubset(names):
                 raise ValueError(f'{mc}: missing production cosmetic classes')
             data = json.loads(src.read('fabric.mod.json'))

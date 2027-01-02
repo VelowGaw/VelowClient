@@ -11,91 +11,23 @@ from universal import RELEASE_TARGETS, java_level
 from menu_evidence import compare
 from frame_evidence import monitor_sample
 from particle_evidence import measurement as particle_measurement
-from cosmetic_animation_cost import measurement as cosmetic_cost_measurement
 from cosmetic_volume_evidence import measurement as cosmetic_volume_measurement, PICTURES as COSMETIC_VOLUME_PICTURES
 from cosmetic_evidence import (EVIDENCE as COSMETIC_EVIDENCE, PICTURES as COSMETIC_PICTURES,
-                               ANIMATION_PICTURES as COSMETIC_ANIMATION_PICTURES, measurement as cosmetic_measurement)
+                               measurement as cosmetic_measurement)
 
 READABILITY_PICTURES = {
     'modules': (1920, 1080), 'boost-optimizer': (1920, 1080),
     'modules-720': (1280, 720), 'boost-optimizer-720': (1280, 720),
 }
 
-WARDROBE_EVIDENCE = "All 32 local cosmetics previewed without saving at GUI scales 1/3 in 720p/1080p; independent equip/remove and failed-save rollback passed"
+WARDROBE_EVIDENCE = "All 10 local capes previewed without saving at GUI scales 1/3 in 720p/1080p; cape equip/remove and failed-save rollback passed"
 WARDROBE_PICTURES = {
-    "cosmetics-capes-720-gui1": (
-        1280,
-        720
-    ),
-    "cosmetics-heads-720-gui1": (
-        1280,
-        720
-    ),
-    "cosmetics-backs-720-gui1": (
-        1280,
-        720
-    ),
-    "cosmetics-wings-720-gui1": (
-        1280,
-        720
-    ),
-    "cosmetics-capes-720-gui3": (
-        1280,
-        720
-    ),
-    "cosmetics-heads-720-gui3": (
-        1280,
-        720
-    ),
-    "cosmetics-backs-720-gui3": (
-        1280,
-        720
-    ),
-    "cosmetics-wings-720-gui3": (
-        1280,
-        720
-    ),
-    "cosmetics-capes-1080-gui1": (
-        1920,
-        1080
-    ),
-    "cosmetics-heads-1080-gui1": (
-        1920,
-        1080
-    ),
-    "cosmetics-backs-1080-gui1": (
-        1920,
-        1080
-    ),
-    "cosmetics-wings-1080-gui1": (
-        1920,
-        1080
-    ),
-    "cosmetics-capes-1080-gui3": (
-        1920,
-        1080
-    ),
-    "cosmetics-heads-1080-gui3": (
-        1920,
-        1080
-    ),
-    "cosmetics-backs-1080-gui3": (
-        1920,
-        1080
-    ),
-    "cosmetics-wings-1080-gui3": (
-        1920,
-        1080
-    ),
-    "cosmetics-equipped-1080-gui3": (
-        1920,
-        1080
-    ),
-    "cosmetics-save-failed": (
-        1920,
-        1080
-    )
+    f"cosmetics-capes-{resolution}-gui{scale}": dimensions
+    for resolution, dimensions in (("720", (1280, 720)), ("1080", (1920, 1080)))
+    for scale in (1, 3)
 }
+WARDROBE_PICTURES.update({"cosmetics-equipped-1080-gui3": (1920, 1080),
+                          "cosmetics-save-failed": (1920, 1080)})
 READABILITY_PICTURES.update(WARDROBE_PICTURES)
 
 CROSSHAIR_PICTURES = tuple('crosshair-' + name for name in (
@@ -153,7 +85,6 @@ def collect(root=Path('.')):
         if COSMETIC_EVIDENCE not in world:
             raise ValueError(f'{mc}: missing actual player cosmetic render checks')
         cosmetics = cosmetic_measurement(game, mc, digest)
-        cosmetic_cost = cosmetic_cost_measurement(game, mc, digest)
         cosmetic_volume = cosmetic_volume_measurement(game, mc, digest)
         particles = particle_measurement(game, mc, props['mod_version'], digest)
         peers = (
@@ -244,11 +175,11 @@ def collect(root=Path('.')):
             row.update(p99_ms=ordered[118] / 1e6, raw_ns=raw[key])
             if key in allocations:
                 row.update(allocated_p95_bytes=sorted(allocations[key])[113], raw_bytes=allocations[key])
-        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES) + len(COSMETIC_VOLUME_PICTURES),
+        engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES) + len(COSMETIC_VOLUME_PICTURES),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
                   'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics,
-                  'cosmetic_animation_policy_cost': cosmetic_cost, 'cosmetic_volume': cosmetic_volume}
+                  'cosmetic_volume': cosmetic_volume}
         if not legacy:
             engine['coverage'] = 'Two independent clients; STACKS, STACKS_REPEAT and BOOST via HUD callbacks; terrain pacing pending'
         report['engines'].append(engine)

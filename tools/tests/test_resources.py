@@ -25,7 +25,7 @@ class ResourcesTest(unittest.TestCase):
     def test_every_catalog_item_has_its_own_complete_bilingual_ui_label(self):
         source = (ROOT / 'src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java').read_text()
         items = re.findall(r'item\("([a-z_]+)",Slot\.[A-Z]+,"([^"]+)","([^"]+)"', source)
-        self.assertEqual(32, len(items))
+        self.assertEqual(10, len(items))
         translations = [json.loads((ASSETS / f'velowclient/lang/{language}.json').read_text())
                         for language in ('en_us', 'id_id')]
         for name, english, indonesian in items:
@@ -36,7 +36,7 @@ class ResourcesTest(unittest.TestCase):
     def test_wardrobe_and_engine_texture_paths_share_the_generated_asset_contract(self):
         from universal import cosmetic_assets
         generated = cosmetic_assets()
-        self.assertEqual(34, len(generated))
+        self.assertEqual(12, len(generated))
         expected = {'assets/velowclient/textures/capes/preview.png': (160, 16),
                     'assets/velowclient/textures/cosmetics/preview.png': (512, 16)}
         for name, content in generated.items():

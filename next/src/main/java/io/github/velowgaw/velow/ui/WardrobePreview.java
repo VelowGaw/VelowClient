@@ -25,7 +25,7 @@ final class WardrobePreview {
     private PlayerSkin skin=PlayerSkin.insecure(BODY,null,null,PlayerModelType.WIDE);
     int actorId(){return actorId;}
     void render(GuiGraphicsExtractor g,int x,int y,int width,int height,float yaw,Map<Slot,String> choices,boolean reduced,float age){
-        CosmeticPreviewState.register(actorId,choices,reduced,age);
+        CosmeticPreviewState.register(actorId,choices,false,age);
         var cape=CosmeticCatalog.find(Slot.CAPE,choices.get(Slot.CAPE));
         String selected=cape==null?null:cape.id();
         if(!java.util.Objects.equals(capeId,selected)){

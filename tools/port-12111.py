@@ -4,6 +4,14 @@ import sys
 
 root=Path(__file__).resolve().parents[1]
 output=Path(sys.argv[1])
+# Retired accessory adapters must not survive a cached generated-source directory.
+# Only remove output owned by this generator, preserving user files on refusal.
+for relative in ('cosmetics/CosmeticRenderer.java', 'cosmetics/CosmeticMeshPart.java'):
+    stale = output / 'io/github/velowgaw/velow' / relative
+    if stale.exists():
+        if not stale.read_text().startswith('// Generated from shared sources;'):
+            raise ValueError(f'Refusing to remove unrecognized generated output: {stale}')
+        stale.unlink()
 sources={}
 for directory in ('src/main/java','src/platform/components','src/platform/modern','src/platform/newsign'):
     for file in (root/directory).rglob('*.java'):

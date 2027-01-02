@@ -56,7 +56,6 @@ public final class ClientTools {
         catch (IOException e) { LoggerFactory.getLogger("VelowClient").warn("Could not save module preferences",e); return false; }
     }
     public static void init() {
-        io.github.velowgaw.velow.cosmetics.CosmeticRenderer.init();
         quick = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.quick_text",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_UNKNOWN,"category.velowclient"));
         zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.velowclient.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.velowclient"));
         HudRenderCallback.EVENT.register((g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g));

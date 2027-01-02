@@ -325,8 +325,6 @@ jobs:
             run/*-left.png
             run/cosmetics-render-check.json
             run/cosmetic-render-*.png
-            run/cosmetic-animation-*.png
-            run/cosmetics-animation-cost.json
             run/cosmetic-volume-*.png
             run/cosmetics-volume-check.json
             run/world-check.txt
@@ -403,8 +401,6 @@ jobs:
             late/run/jar.sha256
             late/run/cosmetics-render-check.json
             late/run/cosmetic-render-*.png
-            late/run/cosmetic-animation-*.png
-            late/run/cosmetics-animation-cost.json
             late/run/cosmetic-volume-*.png
             late/run/cosmetics-volume-check.json
             late/run/world-check.txt
@@ -507,8 +503,6 @@ jobs:
             next/run/cosmetics-stage*.json
             next/run/cosmetics-render-check.json
             next/run/cosmetic-render-*.png
-            next/run/cosmetic-animation-*.png
-            next/run/cosmetics-animation-cost.json
             next/run/cosmetic-volume-*.png
             next/run/cosmetics-volume-check.json
             next/run/world-check.txt
