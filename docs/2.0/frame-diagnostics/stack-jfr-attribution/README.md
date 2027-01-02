@@ -29,3 +29,12 @@ The timing baseline is d31baaff20530f9cb7671a3ae82572e4bbd3fcba, JAR c8f209a4e33
 - 53291428189 (cape-only 1.21.4) and 53291431764 (cape-only 26.3) used the same 624db filter and failed for the same display-name reason. Stable-ID revision 2aee corrected the analyzer and all three final runs above passed without modifying original benchmark assertions or production code.
 
 No causal runtime patch follows from these recordings. There is no instrumented baseline JFR in the original artifacts, so the current-only JFR cannot identify the cause of a separate roughly 4% CPU-p95 difference. A defensible next experiment must profile the pinned baseline and cape-only JAR in matched instrumented passes, retain complete caller chains and OFF/ON phase identities, and compare normalized sampled observations separately from uninstrumented timing. No physical Android/desktop/laptop FPS, GPU time, Android loading fix, stable release or universal improvement is established.
+
+
+## Phase-specific current profile reference
+
+[summary.json](summary.json) is the compact reference for documentation; full original attribution.json files above retain every method and all 24 phase rows. Each case/enabled group combines six measured phases of 600 frames. Its durations refer to the instrumented profile, never the uninstrumented timing pass.
+
+The large quad/matrix allocation totals pool OFF and ON phases. For current 1.21.4 BOOST ON specifically, there are 259 Java execution and 606 allocation samples over 132,317 ms. A biome-access symbol class_4543.method_22393 accounts for 90 execution sample locations; allocation locations include Vec3d operations (137/120/70 observations) and a client-world lambda allocation path (113 DirectMethodHandle.allocateInstance observations). Native 26.3 BOOST ON has only 134 Java execution and 534 allocation observations over 82,454 ms; its leading Java execution locations have counts of nine or less, while allocation locations include Vec3.atLowerCornerWithOffset (98) and immutable-list iteration (97). The raw obfuscated descriptors and known allocation sample weights are retained in the compact JSON and full outputs. A sampled location alone is not a causal call-chain diagnosis.
+
+These sparse current-only observations do not justify rewriting a Vanilla path or claiming an optimizer regression cause. The next experiment is matched baseline/current instrumented profiles with complete caller chains and the same phase identities, while retaining separate uninstrumented timing and every adverse result.

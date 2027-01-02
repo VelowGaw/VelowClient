@@ -1,0 +1,229 @@
+{
+  "analyzer_source": "2aeea74a452d09969bdd5106906a6043aeff1652",
+  "engines": [
+    {
+      "all_24_phases_execution_and_allocation": true,
+      "attribution_artifact": 18463148266,
+      "attribution_run": 53292334972,
+      "boost_on_cpu_p95_ms_rounded_baseline_current": [
+        [
+          4.69,
+          4.897
+        ],
+        [
+          4.656,
+          4.868
+        ],
+        [
+          4.809,
+          4.986
+        ]
+      ],
+      "boost_on_top_allocation": [
+        {
+          "known_recorded_weight_bytes": 88406384,
+          "method": "net.minecraft.class_243.method_1031(DDD)Lnet/minecraft/class_243;",
+          "samples": 137
+        },
+        {
+          "known_recorded_weight_bytes": 74446008,
+          "method": "net.minecraft.class_243.method_24457(I)Lnet/minecraft/class_243;",
+          "samples": 120
+        },
+        {
+          "known_recorded_weight_bytes": 73027880,
+          "method": "java.lang.invoke.DirectMethodHandle.allocateInstance(Ljava/lang/Object;)Ljava/lang/Object;",
+          "samples": 113
+        },
+        {
+          "known_recorded_weight_bytes": 38987296,
+          "method": "net.minecraft.class_243.method_18805(DDD)Lnet/minecraft/class_243;",
+          "samples": 70
+        }
+      ],
+      "boost_on_top_execution": [
+        {
+          "method": "net.minecraft.class_4543.method_22393(Lnet/minecraft/class_2338;)Lnet/minecraft/class_6880;",
+          "samples": 90
+        }
+      ],
+      "groups": [
+        {
+          "allocation": 9586,
+          "case": "STACKS",
+          "duration_ms": 151841,
+          "enabled": 0,
+          "execution": 788,
+          "execution_with_retained": 4,
+          "native": 2336
+        },
+        {
+          "allocation": 4472,
+          "case": "STACKS",
+          "duration_ms": 138548,
+          "enabled": 1,
+          "execution": 499,
+          "execution_with_retained": 7,
+          "native": 2151
+        },
+        {
+          "allocation": 9662,
+          "case": "BOOST",
+          "duration_ms": 150844,
+          "enabled": 0,
+          "execution": 733,
+          "execution_with_retained": 0,
+          "native": 2339
+        },
+        {
+          "allocation": 606,
+          "case": "BOOST",
+          "duration_ms": 132317,
+          "enabled": 1,
+          "execution": 259,
+          "execution_with_retained": 22,
+          "native": 2104
+        }
+      ],
+      "jfr_sha256": "4e395dfd4da54b238ac8875b0d3dc909b7c1f597d763bd5599340d41c294a960",
+      "minecraft": "1.21.4",
+      "original_artifact": 18440031139,
+      "recorded_name": "main",
+      "render_java_thread_id": 1,
+      "render_samples": {
+        "allocation": 24326,
+        "allocation_with_retained": 0,
+        "execution": 2279,
+        "execution_with_retained": 33,
+        "native": 8930
+      }
+    },
+    {
+      "all_24_phases_execution_and_allocation": true,
+      "attribution_artifact": 18463493116,
+      "attribution_run": 53292339283,
+      "boost_on_top_allocation": [
+        {
+          "known_recorded_weight_bytes": 69392624,
+          "method": "net.minecraft.world.phys.Vec3.atLowerCornerWithOffset",
+          "samples": 98
+        },
+        {
+          "known_recorded_weight_bytes": 65785776,
+          "method": "java.util.ImmutableCollections$AbstractImmutableList.iterator",
+          "samples": 97
+        }
+      ],
+      "boost_on_top_execution": [
+        {
+          "method": "net.minecraft.server.level.ServerChunkCache.getChunk",
+          "samples": 9
+        },
+        {
+          "method": "net.minecraft.world.level.levelgen.LegacyRandomSource.next",
+          "samples": 6
+        },
+        {
+          "method": "net.minecraft.world.item.ItemStack.isEmpty",
+          "samples": 5
+        }
+      ],
+      "groups": [
+        {
+          "allocation": 3936,
+          "case": "STACKS",
+          "duration_ms": 135280,
+          "enabled": 0,
+          "execution": 720,
+          "execution_with_retained": 4,
+          "native": 6085
+        },
+        {
+          "allocation": 2660,
+          "case": "STACKS",
+          "duration_ms": 122245,
+          "enabled": 1,
+          "execution": 481,
+          "execution_with_retained": 4,
+          "native": 5626
+        },
+        {
+          "allocation": 3845,
+          "case": "BOOST",
+          "duration_ms": 125058,
+          "enabled": 0,
+          "execution": 463,
+          "execution_with_retained": 0,
+          "native": 5747
+        },
+        {
+          "allocation": 534,
+          "case": "BOOST",
+          "duration_ms": 82454,
+          "enabled": 1,
+          "execution": 134,
+          "execution_with_retained": 9,
+          "native": 3964
+        }
+      ],
+      "jfr_sha256": "9bd3f9420f0ff93563991fc3d41d35e05aeb91c8d012aa6269a776290e209632",
+      "minecraft": "26.3",
+      "original_artifact": 18439243822,
+      "recorded_name": "main",
+      "render_java_thread_id": 3,
+      "render_samples": {
+        "allocation": 10975,
+        "allocation_with_retained": 0,
+        "execution": 1798,
+        "execution_with_retained": 17,
+        "native": 21422
+      }
+    }
+  ],
+  "full_archive_source": "44959119cefab7427269575e415fbc178bc531ca",
+  "limits": [
+    "No instrumented baseline JFR is present; current-only profiles cannot establish the cause of separate baseline/current timing differences.",
+    "The prominent VertexConsumer.quad/MatrixStack or PoseStack allocation totals pool OFF/ON; BOOST ON has different dominant sample locations.",
+    "Inclusive rows overlap, sampling/inlining can omit callers, merged mixins remain separate, and zero retained allocation observations does not prove zero allocation.",
+    "Durations and sample counts differ; compare normalized observations only as exploratory profile evidence, separately from timing.",
+    "Historical and current paired baseline runner conditions differ; cross-run changes do not establish a cape-removal benefit.",
+    "No physical-device FPS, GPU benefit, Android-loading fix or stable-release claim follows."
+  ],
+  "meaning": "Compact reference to complete original Actions outputs. Counts are sampled observations, not CPU milliseconds or exact allocated bytes.",
+  "next_experiment": "Capture matched pinned-baseline/current instrumented profiles retaining full caller chains and phase identities, alongside separate uninstrumented timing; do not rewrite production from sparse current-only samples.",
+  "production": {
+    "jar_sha256": "0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8",
+    "source_run": 53230712715,
+    "source_sha": "4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b"
+  },
+  "schema": 1,
+  "timing_baseline": {
+    "jar_sha256": "c8f209a4e335b494f9499aa3dd068498821730e6f0d330c27009cfbc1c44c178",
+    "published_1_6": false,
+    "source_sha": "d31baaff20530f9cb7671a3ae82572e4bbd3fcba"
+  },
+  "validated_per_input": {
+    "active_entity_limiter_and_clock_checks": true,
+    "case_order": [
+      "STACKS",
+      "BOOST"
+    ],
+    "phase_enabled_order": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "phases": 24,
+    "raw_fields_each_600": [
+      "raw_ns",
+      "raw_cpu_ns",
+      "raw_bytes",
+      "raw_copies",
+      "raw_duplicates"
+    ],
+    "repetitions": 3,
+    "samples_per_phase": 600,
+    "total_samples": 14400
+  }
+}
