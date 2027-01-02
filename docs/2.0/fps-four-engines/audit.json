@@ -931,5 +931,21 @@
       "bytes": 1037,
       "sha256": "492644b344bfff3f6d3471280cc8a166e9b953f2298f975e87602fc8aaffeabc"
     }
-  ]
+  ],
+  "tested_merge_commit": "e30c85700c7f9d1f3de4ce1d8189849e7cb7f1a6",
+  "native_fps_settings_capture_gap": {
+    "path": "26.3/fps-settings.png",
+    "sha256": "055c2d8ce916745e171e58163b2a2e3e7cbbedecee80df4d49b2b1a6a00eb283",
+    "width": 1920,
+    "height": 1080,
+    "exact_18d25a_pixels": 0,
+    "step2_exact_18d25a_pixels": 0,
+    "explanation": "Historical image captured stale/default state instead of the selected custom color. Dimensions alone did not prove repaint. Preserved unchanged; corrected original is in followup-3336fcf/26.3/fps-settings.png."
+  },
+  "followup": {
+    "source_head": "3336fcf31da6be6d13d21fcf03a27b6b0e0616e9",
+    "production_run": 53305372654,
+    "path": "followup-3336fcf/audit.json",
+    "scope": "Five production game launches and automated candidate passed; long diagnostics and automatic preview archive skipped"
+  }
 }

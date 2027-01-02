@@ -1,0 +1,13 @@
+Java 21
+Engine 1.21.11
+UI search, reset and tap access passed
+1.21.11 world, item coalescing, particles and relay badge opt-out passed
+2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed
+All opt-in HUD samplers and client daylight passed
+Ambient particle density and close/combat safeguards passed
+Configurable zoom UI, raw keyboard, render FOV and smooth release passed
+Configurable crosshair UI, four rendered shapes, RGB and Vanilla restoration passed
+HUD settings, independent resize, Overworld conversion and graphical keys passed
+Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed
+All 10 local capes rendered in third person; cape selection, poses, equipment/visibility guards and Vanilla restoration passed
+All 10 local capes previewed without saving at GUI scales 1/3 in 720p/1080p; cape equip/remove and failed-save rollback passed
