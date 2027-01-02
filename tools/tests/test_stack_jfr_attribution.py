@@ -153,6 +153,27 @@ class StackJfrAttributionTest(unittest.TestCase):
         self.assertEqual(123, data['allocated_classes'][0]['allocation_weight_bytes_known'])
         self.assertEqual(1, data['missing_allocated_class'])
 
+    def test_stable_thread_id_is_proven_by_client_loop_even_when_recorded_name_is_main(self):
+        raw = event(thread='main', frames=[frame(BUDGET, 'draw'), frame('net.minecraft.class_310', 'method_1514')])
+        raw['values']['sampledThread']['javaThreadId'] = 17
+        misleading = event(thread='Render thread')
+        misleading['values']['sampledThread']['javaThreadId'] = 18
+        identity = jfr.identify_render_thread([raw, misleading])
+        self.assertEqual('17', identity['render_thread_id'])
+        data = jfr.aggregate([raw, misleading], [phase()], RETAINED, render_thread_id='17')
+        self.assertEqual(1, data['totals'][jfr.EVENTS[0]]['render_events'])
+        self.assertEqual(1, data['totals'][jfr.EVENTS[0]]['non_render_thread'])
+        self.assertEqual(1, data['totals'][jfr.EVENTS[0]]['retained_inclusive'][0]['samples'])
+
+    def test_ambiguous_or_missing_client_loop_identity_fails_identification(self):
+        first = event(frames=[frame('net.minecraft.client.Minecraft', 'run')])
+        self.assertIsNone(jfr.identify_render_thread([first])['render_thread_id'])
+        first['values']['sampledThread']['javaThreadId'] = 1
+        second = event(frames=[frame('net.minecraft.client.Minecraft', 'runTick')])
+        second['values']['sampledThread']['javaThreadId'] = 2
+        self.assertIsNone(jfr.identify_render_thread([first, second])['render_thread_id'])
+        self.assertIsNone(jfr.identify_render_thread([event()])['render_thread_id'])
+
 
 if __name__ == '__main__':
     unittest.main()

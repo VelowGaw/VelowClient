@@ -152,6 +152,53 @@ def method_name(frame):
     return class_name, class_name + '.' + method['name'] + descriptor
 
 
+
+def event_thread(values):
+    for field in ('sampledThread', 'eventThread'):
+        thread = values.get(field)
+        if isinstance(thread, dict):
+            return thread
+    return {}
+
+
+def java_thread_id(values):
+    identity = event_thread(values).get('javaThreadId')
+    return str(identity) if type(identity) is int and identity > 0 else None
+
+
+def identify_render_thread(events):
+    """Require a unique stable Java ID proven by Minecraft client loop frames."""
+    roots = {'net.minecraft.client.Minecraft.run', 'net.minecraft.client.Minecraft.runTick',
+             'net.minecraft.client.MinecraftClient.run', 'net.minecraft.client.MinecraftClient.render',
+             'net.minecraft.class_310.method_1514', 'net.minecraft.class_310.method_1523'}
+    candidates, counts, identities, examples = Counter(), Counter(), {}, {}
+    events_input = 0
+    for event in events:
+        events_input += 1
+        kind, values = event.get('type'), event.get('values')
+        if kind not in EVENTS or not isinstance(values, dict):
+            continue
+        identity = java_thread_id(values) or '<missing-java-thread-id>'
+        counts[(kind, identity)] += 1
+        thread = event_thread(values)
+        identities[identity] = {key: thread.get(key) for key in ('javaThreadId', 'javaName', 'osName', 'osThreadId')}
+        frames = (values.get('stackTrace') or {}).get('frames') or []
+        methods = [method_name(frame) for frame in frames]
+        methods = [method[1] for method in methods if method is not None]
+        examples.setdefault(kind, {'value_keys': sorted(values), 'thread': identities[identity],
+                                   'first_method': methods[0] if methods else None,
+                                   'startTime': values.get('startTime')})
+        if any(method.split('(', 1)[0] in roots for method in methods):
+            candidates[identity] += 1
+    valid = len(candidates) == 1 and '<missing-java-thread-id>' not in candidates
+    return {'events_input': events_input, 'identities': identities, 'event_shape_examples': examples,
+            'client_loop_sample_counts': dict(candidates),
+            'event_counts': [{'kind': kind, 'java_thread_id': identity, 'count': count}
+                             for (kind, identity), count in counts.most_common()],
+            'render_thread_id': next(iter(candidates)) if valid else None,
+            'rule': 'unique stable Java thread ID sampled in explicit Minecraft client run/render loop frames'}
+
+
 def bucket():
     return {'events': 0, 'missing_thread': 0, 'non_render_thread': 0, 'render_events': 0,
             'missing_stack': 0, 'truncated_stack': 0, 'malformed_frames': 0,
@@ -186,7 +233,7 @@ def finalize_bucket(row, event_type):
     return row
 
 
-def aggregate(events, phases, retained):
+def aggregate(events, phases, retained, render_thread_id=None):
     require(hasattr(events, '__iter__') and not isinstance(events, (str, bytes, dict)), 'JFR events iterable required')
     require(isinstance(phases, list) and bool(phases), 'phase windows required')
     windows = []
@@ -223,12 +270,13 @@ def aggregate(events, phases, retained):
         for record in records:
             record['events'] += 1
         thread = thread_name(values)
-        if thread is None:
+        identity = java_thread_id(values)
+        if thread is None and (render_thread_id is None or identity is None):
             for record in records:
                 record['missing_thread'] += 1
             continue
-        threads[thread] += 1
-        if thread != 'Render thread':
+        threads[thread or '<missing-name>'] += 1
+        if (identity != render_thread_id) if render_thread_id is not None else (thread != 'Render thread'):
             for record in records:
                 record['non_render_thread'] += 1
             continue
@@ -301,7 +349,8 @@ def aggregate(events, phases, retained):
         for row in rows:
             finalize_bucket(row['event_types'][event], event)
     return {'events_input': events_input, 'phase_window_rule': '[start_epoch_ms,end_epoch_ms), recorded millisecond bounds',
-            'render_thread_rule': 'sampledThread/eventThread javaName, osName fallback; exact Render thread',
+            'render_thread_rule': ('stable Java ID ' + render_thread_id if render_thread_id is not None
+                                   else 'test-only exact Render thread display name'),
             'retained_class_count': len(retained), 'exclusions': dict(exclusions), 'thread_names_in_phase': dict(threads),
             'unmapped_velow_class_frame_occurrences': dict(unmapped_velow_classes),
             'unmapped_mixin_candidate_frame_occurrences': dict(mixin_candidates),
@@ -390,9 +439,15 @@ def analyze(args):
     stack_diagnostics.validate(report, args.minecraft, args.jar_sha256, args.source_sha, mode='profile', label='current')
     tree, commit = load(output/'retained-tree.json'), load(output/'retained-commit.json')
     require(commit['sha'] == args.retained_source and tree['sha'] == commit['tree']['sha'], 'retained tree changed')
-    events = iter_jfr_events(args.events)
-    result = aggregate(events, report['phases'], retained_classes(tree))
-    require(sum(row['render_events'] for row in result['totals'].values()) > 0, 'no in-phase Render thread observations')
+    identification = identify_render_thread(iter_jfr_events(args.events))
+    (output/'thread-identification.json').write_text(json.dumps(identification, indent=2) + '\n')
+    print('Client loop Java thread candidates:', identification['client_loop_sample_counts'], flush=True)
+    require(identification['render_thread_id'] is not None, 'unique client-loop Java thread ID required')
+    result = aggregate(iter_jfr_events(args.events), report['phases'], retained_classes(tree),
+                       render_thread_id=identification['render_thread_id'])
+    result['thread_identification'] = identification
+    result['diagnostic_complete'] = all(row['event_types'][event]['render_events'] > 0
+                                        for row in result['phases'] for event in (EVENTS[0], ALLOCATION))
     input_paths = {'profile': profile, 'jfr': profile.parent/'stack-profile.jfr', 'events': Path(args.events),
                    'source_run': output/'source-run.json', 'source_artifact': output/'source-artifact.json',
                    'retained_commit': output/'retained-commit.json', 'retained_tree': output/'retained-tree.json'}
@@ -414,6 +469,7 @@ def analyze(args):
     (output/'attribution.json').write_text(json.dumps(result, indent=2) + '\n')
     (output/'report.md').write_text(markdown(result, args.label, args.source_sha, args.jar_sha256))
     (output/'separate-timing-comparison.md').write_text(stack_diagnostics.markdown(timing, baseline))
+    require(result['diagnostic_complete'], 'missing client execution/allocation observations in measured phase; counts preserved')
     print('Retained source JFR attribution complete; raw counts/weights and all phase rows preserved.')
 
 
