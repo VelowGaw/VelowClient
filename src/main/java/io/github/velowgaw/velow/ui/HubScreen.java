@@ -86,10 +86,10 @@ public final class HubScreen extends Workspace {
         tile.narration(()->name+" · "+(ClientTools.OPTIONS.enabled(f)?enabled:disabled));
         cards.add(tile);addDrawableChild(tile);
         if(ModuleSettingsScreen.supports(f)){
-            var settings=new Action(x+width-34,y+stride-GAP-30,26,24,tr("module.configure")+" · "+name,
+            var settings=new Action(x+width-30,y+stride-GAP-26,22,20,tr("module.configure")+" · "+name,
                     (g,px,py,b,h,over)->{
                         if(over)rounded(g,px,py,b,h,palette().background);
-                        icon(g,0,px+6,py+5,14);
+                        icon(g,0,px+4,py+3,14);
                     },()->{focus=0;client.setScreen(new ModuleSettingsScreen(this,f));});
             options.add(settings);addDrawableChild(settings);
         }

@@ -29,19 +29,19 @@ public final class HudOverlay {
         if(f==Feature.KEYSTROKES)return ClientTools.OPTIONS.keys().width();
         String[] lines=ClientTools.lines(f);
         if(MEASURED[f.ordinal()]==lines && WIDTHS[f.ordinal()]>0)return WIDTHS[f.ordinal()];
-        int w=80;
+        int w=56;
         if(lines.length==0){
             EMPTY_LABELS[f.ordinal()]=ClientTools.displayName(f);
-            w=Math.max(w,labelWidth(EMPTY_LABELS[f.ordinal()])+16);
+            w=Math.max(w,labelWidth(EMPTY_LABELS[f.ordinal()])+12);
         }
-        for(String line:lines)w=Math.max(w,labelWidth(line)+16);
+        for(String line:lines)w=Math.max(w,labelWidth(line)+12);
         MEASURED[f.ordinal()]=lines;WIDTHS[f.ordinal()]=Math.min(280,w);
         return WIDTHS[f.ordinal()];
     }
     static void resetMeasurements(){java.util.Arrays.fill(MEASURED,null);}
     static int itemHeight(Feature f) {
         if(f==Feature.KEYSTROKES)return ClientTools.OPTIONS.keys().height();
-        return Math.max(1,ClientTools.lines(f).length)*14+8;
+        return Math.max(1,ClientTools.lines(f).length)*12+6;
     }
     static int extent(int screen,float scale,int item){return Math.max(item,(int)(screen/scale));}
     private static void key(DrawContext g,KeySettings keys,int x,int y,int w,int h,String name,boolean down){
@@ -76,18 +76,18 @@ public final class HudOverlay {
             box(g,x,y,2,bh,alpha(palette().accent,opacity));
         }
         String[] lines=ClientTools.lines(f);
-        if(lines.length==0)fit(g,EMPTY_LABELS[f.ordinal()],x+8,y+7,bw-14,palette().text);
+        if(lines.length==0)fit(g,EMPTY_LABELS[f.ordinal()],x+6,y+5,bw-10,palette().text);
         for(int i=0;i<lines.length;i++) {
-            int dy=y+7+i*14;
-            if(i==0 && coords!=null && coords.split(lines) && labelWidth(lines[i])<=bw-16){
-                int dx=x+8;
+            int dy=y+5+i*12;
+            if(i==0 && coords!=null && coords.split(lines) && labelWidth(lines[i])<=bw-12){
+                int dx=x+6;
                 for(int axis=0;axis<3;axis++){
                     String part=coords.part(axis);label(g,part,dx,dy,coords.color(axis));dx+=labelWidth(part);
                 }
             }else{
                 int color=fps!=null?fps.ink(palette().text,ClientTools.currentFps()):
                         coords==null?palette().text:coords.color(coords.mode()==CoordinateSettings.Mode.DETAILED?i:-1);
-                fit(g,lines[i],x+8,dy,bw-14,color);
+                fit(g,lines[i],x+6,dy,bw-10,color);
             }
         }
     }

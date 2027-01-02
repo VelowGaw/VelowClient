@@ -45,7 +45,8 @@ public final class ModuleSettingsScreen extends ScreenBase {
         content=Math.min(440,view.width()-24);left=(view.width()-content)/2;top=(view.height()-panelHeight)/2;
         title=ClientTools.displayName(feature)+" · "+tr("module.settings");
         hint=tr(feature.key()+".hint");status=tr(saved?"modules.local":"error");
-        control(left+content-82,top+10,70,24,tr("close"),true,this::close);
+        int closeWidth=Math.min(80,Math.max(48,titleWidth(tr("close"))+16));
+        control(left+content-closeWidth-12,top+10,closeWidth,20,tr("close"),true,this::close);
         if(feature==Feature.CROSSHAIR){crosshair();return;}
         if(feature==Feature.COORDINATES){coordinates();return;}
         if(feature==Feature.KEYSTROKES){keys();return;}
@@ -113,7 +114,9 @@ public final class ModuleSettingsScreen extends ScreenBase {
         controls.add(toggle);addDrawableChild(toggle);
     }
     private void resetHud(Runnable action){
-        control(left+12,top+178,content-24,22,tr("hud.reset.module"),true,()->{editingHex=false;change(action);});
+        String label=tr("hud.reset.module");
+        int resetWidth=Math.min(content-24,Math.max(112,titleWidth(label)+16));
+        control(left+(content-resetWidth)/2,top+178,resetWidth,20,label,true,()->{editingHex=false;change(action);});
     }
     private void tint(String key,int y,int rgb,java.util.function.IntConsumer write){
         boolean focused=editingHex && key.equals(colorKey);

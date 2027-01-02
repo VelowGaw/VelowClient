@@ -24,13 +24,14 @@ public final class HudEditorScreen extends ScreenBase {
     @Override protected void init() {
         clearText();controls.clear();HudOverlay.resetMeasurements();selected=null;
         hint=tr("hint");scaleText=ClientTools.OPTIONS.scale()+"%";
-        int bar=Math.min(width-24,300),start=(width-bar)/2;
-        int bw=(bar-108)/3,scale=start+bar-100;
-        toolbar(start,bw,tr("done"),tr("done"),this::close);
-        toolbar(start+bw+3,2*bw,tr("reset"),tr("reset"),()->{ClientTools.OPTIONS.resetPositions();ClientTools.save();});
-        toolbar(scale,26,"−",tr("smaller"),()->setScale(ClientTools.OPTIONS.scale()-Modules.SCALE_STEP));
-        toolbar(scale+28,44,null,tr("size"),()->setScale(100));
-        toolbar(scale+74,26,"+",tr("larger"),()->setScale(ClientTools.OPTIONS.scale()+Modules.SCALE_STEP));
+        int action=Math.max(1,Math.min((width-128)/2,
+                Math.max(44,Math.min(80,Math.max(titleWidth(tr("done")),titleWidth(tr("reset")))+16))));
+        int bar=2*action+104,start=(width-bar)/2,scale=start+2*action+8;
+        toolbar(start,action,tr("done"),tr("done"),this::close);
+        toolbar(start+action+4,action,tr("reset"),tr("reset"),()->{ClientTools.OPTIONS.resetPositions();ClientTools.save();});
+        toolbar(scale,24,"−",tr("smaller"),()->setScale(ClientTools.OPTIONS.scale()-Modules.SCALE_STEP));
+        toolbar(scale+26,44,null,tr("size"),()->setScale(100));
+        toolbar(scale+72,24,"+",tr("larger"),()->setScale(ClientTools.OPTIONS.scale()+Modules.SCALE_STEP));
         var options=ClientTools.OPTIONS;
         if(options.hud().isEmpty()){
             String choose=tr("empty");
@@ -65,7 +66,7 @@ public final class HudEditorScreen extends ScreenBase {
         scaleText=options.scale()+"%";
     }
     private void toolbar(int left,int width,String name,String accessible,Runnable action) {
-        controls.add(addDrawableChild(new Action(left,4,width,22,accessible,(g,x,y,w,h,over)->{
+        controls.add(addDrawableChild(new Action(left,4,width,20,accessible,(g,x,y,w,h,over)->{
             rounded(g,x,y,w,h,over?palette().hover:palette().sidebar);
             if(name==null)monoCenter(g,scaleText,x+w/2,y+h/2,palette().accent);
             else compactTitle(g,name,x+w/2,y+h/2,w-4,palette().text);
