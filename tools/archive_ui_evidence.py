@@ -38,6 +38,7 @@ EXTRA_PICTURES = {
     'hud-50': (1920, 1080),
     'coordinates-settings': (1920, 1080),
     'keys-settings': (1920, 1080),
+    'fps-settings': (1920, 1080),
     'zoom-settings': (1920, 1080),
     'crosshair-settings': (1920, 1080),
     'search': (1920, 1080),

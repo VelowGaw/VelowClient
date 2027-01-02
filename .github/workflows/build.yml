@@ -313,6 +313,7 @@ jobs:
             run/velow-frames/*.json
             run/coordinates-settings.png
             run/keys-settings.png
+            run/fps-settings.png
             run/hud.png
             run/zoom-settings.png
             run/crosshair-*.png

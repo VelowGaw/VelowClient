@@ -348,12 +348,12 @@ public final class VelowScreen extends Workspace {
     }
     private void prepareMonitor(){
         // Menu frames pause the gameplay sampler. Format once, including on returning from a child screen.
-        var timings=BUDGET.timings();
-        String frameTime=timings.sampledFrames()==0?"-- / -- / --":milliseconds(timings.medianNanos())+" / "+
-                milliseconds(timings.p95Nanos())+" / "+milliseconds(timings.p99Nanos());
+        int peak=0;
+        for(int i=0;i<BUDGET.samples();i++)peak=Math.max(peak,BUDGET.fps(i));
+        String range=BUDGET.samples()==0?"-- / -- / --":BUDGET.averageFps()+" / "+BUDGET.minimumFps()+" / "+peak;
         monitorLines=new String[]{tr("last")+": "+BUDGET.fps(0)+" FPS",tr("tier")+": "+detail(BUDGET.tier()),
                 tr("skipped")+": "+BUDGET.lastSkipped(),tr("filtered")+": "+BUDGET.lastDraws()+" / "+BUDGET.lastSounds(),
-                tr("paced")+": "+BUDGET.lastPaced()+" / "+BUDGET.lastSimplified(),tr("frame_time")+": "+frameTime+" ms"};
+                tr("paced")+": "+BUDGET.lastPaced()+" / "+BUDGET.lastSimplified(),tr("monitor.fps_range")+": "+range+" FPS"};
         var capture=BUDGET.capture();
         boolean available=client.player!=null || capture.state()!=FrameCapture.State.IDLE;
         String action=switch(capture.state()){
@@ -379,7 +379,7 @@ public final class VelowScreen extends Workspace {
                 if(client.player==null)return;
                 try{
                     capture.start(SETTINGS,version,client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),
-                            client.options.getMaxFps().getValue(),client.options.getEnableVsync().getValue(),client.options.hudHidden,ClientTools.OPTIONS.hud());
+                            client.options.getMaxFps().getValue(),client.options.getEnableVsync().getValue(),client.options.hudHidden,ClientTools.OPTIONS.hud(),captureEnvironment());
                 }catch(IllegalArgumentException badMetadata){captureStatus=tr("error");break;}
                 captureStatus=tr("capture.play");
             }
@@ -410,9 +410,25 @@ public final class VelowScreen extends Workspace {
         if (count == 0) fit(g,tr("empty"),x + 12,y + 14,w - 24,c.muted);
         for(int i=0;i<monitorLines.length;i++)fit(g,monitorLines[i],x+12,base+10+14*i,w-24,i==0 || i==5?c.text:c.muted);
     }
-    private static String milliseconds(long nanos) {
-        long tenths = nanos / 100_000;
-        return tenths / 10 + "." + tenths % 10;
+
+    private static io.github.velowgaw.velow.CaptureEnvironment captureEnvironment(){
+        var loader=net.fabricmc.loader.api.FabricLoader.getInstance();
+        var mods=new java.util.TreeMap<String,String>();
+        for(var mod:loader.getAllMods())mods.put(mod.getMetadata().getId(),mod.getMetadata().getVersion().getFriendlyString());
+        java.nio.file.Path jar=null;
+        var container=loader.getModContainer("velowclient").orElse(null);
+        if(container!=null){
+            try{
+                var paths=container.getOrigin().getPaths();
+                if(paths.size()==1)jar=paths.get(0);
+            }catch(UnsupportedOperationException|SecurityException ignored){}
+        }
+        return io.github.velowgaw.velow.CaptureEnvironment.capture(captureGl(org.lwjgl.opengl.GL11.GL_VENDOR),
+                captureGl(org.lwjgl.opengl.GL11.GL_RENDERER),captureGl(org.lwjgl.opengl.GL11.GL_VERSION),mods,jar);
+    }
+    private static String captureGl(int property){
+        try{org.lwjgl.opengl.GL.getCapabilities();return org.lwjgl.opengl.GL11.glGetString(property);}
+        catch(IllegalStateException|SecurityException|LinkageError unavailable){return null;}
     }
     @Override public boolean shouldCloseOnEsc() { return false; }
     public void toggle() {

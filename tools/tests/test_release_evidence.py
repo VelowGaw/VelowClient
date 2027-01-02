@@ -49,12 +49,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'jar.sha256').write_text(checksum)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
             (game / 'velow-frames').mkdir()
-            frame_export = dict(schema=1, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
+            frame_export = dict(schema=2, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
                                 hud_hidden=False, hud=['FPS', 'COORDINATES', 'KEYSTROKES'],
                                 options=dict(TARGET=240, GAME=0, PARTICLES=1, STACKS=1, DEBRIS=1, BLOCKS=1,
                                              GEAR=0, PROJECTILES=0, BURSTS=0, CARTS=0, CHUNKS=0),
                                 elapsed_ns=60_000_000_000, frames=600, raw_ns=[100_000_000] * 600,
-                                median_fps=10, p50_ms=100, p95_ms=100, p99_ms=100)
+                                median_fps=10, p50_ms=100, p95_ms=100, p99_ms=100,
+                                average_fps=10, minimum_instantaneous_fps=10, peak_instantaneous_fps=10,
+                                low_1_percent_fps=10, low_1_percent_frames=6,
+                                measurement="active_gameplay_callback_intervals",
+                                environment=dict(os_name="fixture", os_version=None, architecture=None,
+                                                 java_runtime=None, java_vendor=None, cpu_description=None,
+                                                 cpu_description_source=None, os_reported_memory_source=None,
+                                                 gl_vendor=None, gl_renderer=None, gl_version=None, velow_sha256=digest,
+                                                 available_processors=4, jvm_max_heap_bytes=2147483648,
+                                                 os_reported_memory_bytes=None, loaded_mods={"minecraft": mc}))
             (game / 'velow-frames/frames-test.json').write_text(json.dumps(frame_export))
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:
@@ -72,7 +81,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
                     file.write('Rendered two TAB badges and one remote nametag: 142 / 71 pixels\n')
                 (game / (role + '.png')).write_bytes(b'\x89PNG\r\n\x1a\nfixture')
             for picture in ('velow-ui', 'optimizer', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset', 'home', 'modules', 'hud-editor', 'hud', 'zoom-settings', *CROSSHAIR_PICTURES, *WARDROBE_PICTURES,
-                            'hud-layout', 'hud-50', 'hud-75', 'hud-100', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
+                            'hud-layout', 'hud-50', 'hud-75', 'hud-100', 'coordinates-settings', 'keys-settings', 'fps-settings', 'cosmetics', 'mods',
                             'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720',
                             *(f'theme-{theme}' for theme in ('slate', 'ocean', 'sage', 'iris', 'clay', 'mist', 'rose', 'graphite'))):
                 image = b'\x89PNG\r\n\x1a\nfixture'
@@ -283,7 +292,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(cosmetic_volume_evidence.PICTURES), native['screenshots'])
+        self.assertEqual(47 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(cosmetic_volume_evidence.PICTURES), native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name
@@ -333,7 +342,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
 
     def test_new_ui_and_module_evidence_are_required_on_every_engine(self):
         for mc in RELEASE_TARGETS:
-            for picture in ('home', 'modules', 'hud-editor', 'hud', 'hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods',
+            for picture in ('home', 'modules', 'hud-editor', 'hud', 'hud-layout', 'coordinates-settings', 'keys-settings', 'fps-settings', 'cosmetics', 'mods',
                             'fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720', 'hud-50', 'hud-75', 'hud-100'):
                 file = self.game(mc) / f'{picture}.png'
                 original = file.read_bytes()

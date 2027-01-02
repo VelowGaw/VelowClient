@@ -17,7 +17,7 @@ from cosmetic_evidence import (EVIDENCE as COSMETIC_EVIDENCE, PICTURES as COSMET
 
 READABILITY_PICTURES = {
     'modules': (1920, 1080), 'boost-optimizer': (1920, 1080),
-    'modules-720': (1280, 720), 'boost-optimizer-720': (1280, 720),
+    'modules-720': (1280, 720), 'boost-optimizer-720': (1280, 720), 'fps-settings': (1920, 1080),
 }
 
 WARDROBE_EVIDENCE = "All 10 local capes previewed without saving at GUI scales 1/3 in 720p/1080p; cape equip/remove and failed-save rollback passed"
@@ -53,7 +53,7 @@ def collect(root=Path('.')):
         pictures = (('optimizer', 'players', 'players-compact', 'search', 'reset') if native or late else
                      ('velow-ui', 'players', 'players-compact', 'badges', 'both-left', 'tab-left', 'nametag-left', 'search', 'reset'))
         pictures += ('home', 'modules', 'hud-editor', 'hud', 'zoom-settings')
-        pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'cosmetics', 'mods')
+        pictures += ('hud-layout', 'coordinates-settings', 'keys-settings', 'fps-settings', 'cosmetics', 'mods')
         pictures += ('hud-50', 'hud-75', 'hud-100')
         pictures += ('fps-boost', 'adaptive-fps', 'boost-optimizer', 'monitor-ready', 'modules-720', 'boost-optimizer-720')
         pictures += CROSSHAIR_PICTURES + tuple(WARDROBE_PICTURES)
@@ -178,7 +178,7 @@ def collect(root=Path('.')):
         engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES) + len(COSMETIC_VOLUME_PICTURES),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
-                  'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics,
+                  'monitor_export': monitor_sample(game, mc, java, digest), 'cosmetic_render': cosmetics,
                   'cosmetic_volume': cosmetic_volume}
         if not legacy:
             engine['coverage'] = 'Two independent clients; STACKS, STACKS_REPEAT and BOOST via HUD callbacks; terrain pacing pending'

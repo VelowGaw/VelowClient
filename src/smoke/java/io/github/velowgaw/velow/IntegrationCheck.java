@@ -338,6 +338,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                     checkHomePreference(hub);
                 }
+                if(moduleTicks==2){press(hub,"FPS");clickModuleControl(client,"Settings · FPS");}
+                if(moduleTicks==3)press(hub,"FPS");
                 if(moduleTicks==5){
                     if(!hud.modulesGallery(name->capture(client,name),()->client.getWindow().setWindowedSize(1280,720),
                             ()->client.getWindow().setWindowedSize(1920,1080))){moduleTicks--;return;}

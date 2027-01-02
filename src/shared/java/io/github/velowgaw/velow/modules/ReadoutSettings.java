@@ -32,6 +32,12 @@ public final class ReadoutSettings {
     public void toggleTheme(){theme=!theme;dynamic=false;}
     public void rgb(int value){rgb=value&0xffffff;theme=dynamic=false;}
     public void toggleDynamic(){dynamic=!dynamic;}
+    /** Theme, custom RGB and FPS thresholds are mutually exclusive visible color modes. */
+    public void nextColorMode(){
+        if(dynamic){dynamic=false;theme=true;}
+        else if(theme)theme=false;
+        else dynamic=true;
+    }
     public void toggleAverage(){average=!average;revision++;}
     public void toggleMinimum(){minimum=!minimum;revision++;}
     public void toggleAngle(){angle=!angle;revision++;}
