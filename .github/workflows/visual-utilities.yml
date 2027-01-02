@@ -1,0 +1,63 @@
+name: Inspect selected block outline APIs
+on:
+  push:
+    branches: [feature/visual-utilities]
+    paths: [".github/workflows/visual-utilities.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3']
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ (matrix.mc == '26.3' || matrix.mc == '1.21.11') && '25' || '21' }}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Inspect resolved primary classes without compiling mod sources
+        env:
+          TARGET_MC: ${{ matrix.mc }}
+        run: |
+          cat > "$RUNNER_TEMP/inspect-outline.gradle" <<'GROOVY'
+          gradle.projectsEvaluated {
+            rootProject.tasks.register('inspectOutlineApi') {
+              doLast {
+                def p = rootProject
+                def cp = p.sourceSets.main.compileClasspath.asPath
+                def nativeEngine = System.getenv('TARGET_MC') == '26.3'
+                def names = nativeEngine ? [
+                  'net.minecraft.client.renderer.LevelRenderer',
+                  'net.minecraft.client.renderer.ShapeRenderer',
+                  'net.minecraft.client.renderer.state.BlockOutlineRenderState'
+                ] : [
+                  'net.minecraft.client.render.WorldRenderer',
+                  'net.minecraft.client.render.VertexRendering'
+                ]
+                def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+                names.each { name ->
+                  println('===== EXACT OUTLINE API ' + name + ' =====')
+                  def process = new ProcessBuilder([javap,'-p','-c','-classpath',cp,name]).redirectErrorStream(true).start()
+                  process.inputStream.transferTo(System.out)
+                  if (process.waitFor() != 0) println('No such auxiliary outline class: '+name)
+                }
+              }
+            }
+          }
+          GROOVY
+          if [ "$TARGET_MC" = '26.3' ]; then
+            cd next
+            sh gradlew -I "$RUNNER_TEMP/inspect-outline.gradle" inspectOutlineApi --console=plain --stacktrace
+          elif [ "$TARGET_MC" = '1.21.11' ]; then
+            cd late
+            sh gradlew -I "$RUNNER_TEMP/inspect-outline.gradle" inspectOutlineApi --console=plain --stacktrace
+          else
+            sh gradlew -I "$RUNNER_TEMP/inspect-outline.gradle" inspectOutlineApi -Pmc="$TARGET_MC" --console=plain --stacktrace
+          fi
