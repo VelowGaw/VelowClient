@@ -14,6 +14,7 @@ ART = {
     "ARMOR": "shield",
     "AUTO_GG": "trophy",
     "BIOME": "tree-pine",
+    "BLOCK_OVERLAY": "box",
     "CHAT_TIMESTAMPS": "messages-square",
     "CLOCK": "clock",
     "COMBO": "swords",
