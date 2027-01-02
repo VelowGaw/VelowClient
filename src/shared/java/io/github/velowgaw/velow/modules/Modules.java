@@ -32,7 +32,7 @@ public final class Modules {
         ZOOM(Group.COMFORT), NO_HURT_CAM(Group.COMFORT), NO_BOSS_BAR(Group.COMFORT),
         CROSSHAIR(Group.COMFORT), NO_SCOREBOARD(Group.COMFORT), DAYLIGHT(Group.COMFORT),
         AUTO_GG(Group.UTILITY), QUICK_TEXT(Group.UTILITY), TOOL_WARNING(Group.UTILITY),
-        CHAT_TIMESTAMPS(Group.UTILITY);
+        CHAT_TIMESTAMPS(Group.UTILITY), BLOCK_OVERLAY(Group.COMFORT);
 
         public final Group group;
         Feature() { this(Group.HUD); }
@@ -65,6 +65,7 @@ public final class Modules {
     private int zoomHalfSteps = 6;
     private boolean zoomHold = true, zoomSmooth;
     private final CrosshairSettings crosshair = new CrosshairSettings();
+    private final BlockOverlaySettings blockOverlay = new BlockOverlaySettings();
     private final CoordinateSettings coordinates = new CoordinateSettings();
     private final KeySettings keys = new KeySettings();
     private final EnumMap<Feature,ReadoutSettings> readouts=new EnumMap<>(Feature.class);
@@ -146,6 +147,7 @@ public final class Modules {
     /** Reset only this module's preferences, never opt the user into the module. */
     public void resetZoom() { zoomHalfSteps = 6; zoomHold = true; zoomSmooth = false; }
     public CrosshairSettings crosshair() { return crosshair; }
+    public BlockOverlaySettings blockOverlay() { return blockOverlay; }
     public CoordinateSettings coordinates() { return coordinates; }
     public KeySettings keys() { return keys; }
     public void resetPositions() {
@@ -197,7 +199,7 @@ public final class Modules {
         catch (NumberFormatException ignored) { /* Preserve the previous 3x behavior. */ }
         result.zoomHold = !"false".equals(p.getProperty("ZOOM_HOLD"));
         result.zoomSmooth = "true".equals(p.getProperty("ZOOM_SMOOTH"));
-        result.crosshair.load(p);
+        result.crosshair.load(p);result.blockOverlay.load(p);
         result.coordinates.load(p);result.keys.load(p);
         for(var style:result.readouts.values())style.load(p);
         return result;
@@ -215,7 +217,7 @@ public final class Modules {
         cosmetics.store(p);
         p.setProperty("HUD_GRID",""+grid);p.setProperty("HUD_SNAP",""+snap);p.setProperty("HUD_GUIDES",""+guides);
         p.setProperty("ZOOM_FACTOR",""+zoomFactor()); p.setProperty("ZOOM_HOLD",""+zoomHold); p.setProperty("ZOOM_SMOOTH",""+zoomSmooth);
-        crosshair.store(p);
+        crosshair.store(p);blockOverlay.store(p);
         coordinates.store(p);keys.store(p);
         for(var style:readouts.values())style.store(p);
         Path parent = path.toAbsolutePath().getParent(); Files.createDirectories(parent);

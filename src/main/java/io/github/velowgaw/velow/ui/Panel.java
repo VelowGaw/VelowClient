@@ -100,7 +100,9 @@ final class Panel {
     }
 
     static void moduleIcon(DrawContext g,io.github.velowgaw.velow.modules.Modules.Feature feature,int x,int y){
-        Textures.draw(g,MODULES,x,y,16,feature.ordinal()*32,32,2048);
+        int index=feature==io.github.velowgaw.velow.modules.Modules.Feature.BLOCK_OVERLAY?
+                io.github.velowgaw.velow.modules.Modules.Feature.CROSSHAIR.ordinal():feature.ordinal();
+        Textures.draw(g,MODULES,x,y,16,index*32,32,2048);
     }
 
     /** Pre-rasterized at the same size in every view: a single quad, including the knob. */

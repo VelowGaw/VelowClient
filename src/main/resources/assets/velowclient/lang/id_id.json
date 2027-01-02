@@ -349,5 +349,14 @@
   "velow.fps.color.custom": "Kustom",
   "velow.fps.color.dynamic": "Dinamis",
   "velow.fps.text": "Warna teks",
-  "velow.fps.current": "FPS saat ini selalu terlihat"
+  "velow.fps.current": "FPS saat ini selalu terlihat",
+  "velow.module.block_overlay": "Garis blok",
+  "velow.module.block_overlay.desc": "Warna dan opasitas garis blok yang dipilih Vanilla",
+  "velow.block_overlay.hint": "Warna pilihan lokal opsional; kedalaman dan jangkauan Vanilla",
+  "velow.block_overlay.color": "RGB / hex garis",
+  "velow.block_overlay.opacity": "Opasitas",
+  "velow.block_overlay.opacity.less": "Kurangi opasitas garis",
+  "velow.block_overlay.opacity.more": "Tambah opasitas garis",
+  "velow.block_overlay.vanilla": "Pilihan, bentuk, lebar garis dan kedalaman tetap Vanilla",
+  "velow.block_overlay.accessibility": "Kontras tinggi dan warna bentuk debug mengikuti Vanilla"
 }

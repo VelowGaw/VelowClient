@@ -120,7 +120,9 @@
     },
     {
       "source": "BlockOverlayModule",
-      "status": "pending"
+      "status": "partial",
+      "replacement": "BLOCK_OVERLAY",
+      "gap": "Opt-in selected-block outline RGB/hex, opacity and reset preserve Vanilla selection/shape/reach/depth, high-contrast passes and debug colors. Reference-specific settings audit, five-engine actual-game UI/on/off/restoration evidence, resource-pack and physical-device parity remain pending."
     },
     {
       "source": "Crosshair",

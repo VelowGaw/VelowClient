@@ -349,5 +349,14 @@
   "velow.fps.color.custom": "Custom",
   "velow.fps.color.dynamic": "Dynamic",
   "velow.fps.text": "Text color",
-  "velow.fps.current": "Current FPS is always visible"
+  "velow.fps.current": "Current FPS is always visible",
+  "velow.module.block_overlay": "Block outline",
+  "velow.module.block_overlay.desc": "Color and opacity for Vanilla’s selected-block outline",
+  "velow.block_overlay.hint": "Local, opt-in selection color; Vanilla keeps depth and reach",
+  "velow.block_overlay.color": "Outline RGB / hex",
+  "velow.block_overlay.opacity": "Opacity",
+  "velow.block_overlay.opacity.less": "Decrease outline opacity",
+  "velow.block_overlay.opacity.more": "Increase outline opacity",
+  "velow.block_overlay.vanilla": "Vanilla selection, shape, line width and depth remain",
+  "velow.block_overlay.accessibility": "High contrast and debug shape colors keep Vanilla priority"
 }

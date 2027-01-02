@@ -1,0 +1,11 @@
+# Selected-block outline / Garis blok pilihan
+
+This opt-in comfort module recolors the outline that Vanilla already draws around the selected block. It adds saved RGB/hex, opacity (0–255) and a module-local reset. Default preferences are white (#FFFFFF), opacity 102/255 and module OFF. Editing or resetting its settings does not enable it. Performance profiles do not enable gameplay modules.
+
+Vanilla continues to own the target, reach, voxel shape, line width, render layers and depth testing. No blocks are scanned and no filled or through-wall geometry is added. The override is inactive without a world/player, in menus/overlays, with hidden HUD or in spectator. On 1.21.4 and newer, Vanilla high-contrast accessibility passes and diagnostic shape colors retain priority; disabling the module returns the original color arguments without mutating a game setting.
+
+The adapter signatures were inspected on all five resolved production classpaths in Actions run 53302300217, source 9f7171e7ffca3f41248d83e768abbc0e53c92496. This inspection is not a launch or pixel test. FullbrightModule and HitboxModule remain in the complete 41-module inventory as pending; this change makes no claim about their completion. The supplied reference metadata audit lists those classes but the current settings audit covers only Zoom and Crosshair. Original BlockOverlayModule settings and full render/input/lifecycle parity remain unaudited. This independently chosen useful subset is therefore partial. No FPS improvement is claimed.
+
+Modul kenyamanan opsional ini mengubah warna garis blok yang sudah dipilih Vanilla. RGB/hex, opasitas 0–255 dan reset disimpan per modul. Bawaan: putih (#FFFFFF), opasitas 102/255, modul NONAKTIF. Mengubah atau mereset pengaturan tidak mengaktifkan modul. Profil performa tidak mengaktifkannya.
+
+Target, jangkauan, bentuk voxel, lebar garis, lapisan render dan pengujian kedalaman tetap ditangani Vanilla. Kontras tinggi dan warna bentuk debug mengikuti Vanilla. Menu, overlay, HUD tersembunyi, spectator, atau dunia/pemain yang tidak tersedia menonaktifkan perubahan warna. Semua 41 entri inventaris dipertahankan; fitur ini masih parsial. Audit pengaturan referensi, bukti game lima versi dan pengujian perangkat fisik masih diperlukan. Tidak ada klaim peningkatan FPS.

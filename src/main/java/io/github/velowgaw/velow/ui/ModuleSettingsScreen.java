@@ -29,7 +29,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
     private boolean saved=true,colors,editingHex;
 
     public static boolean supports(Feature feature) {
-        return feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES || feature==Feature.FPS;
+        return feature==Feature.BLOCK_OVERLAY || feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES || feature==Feature.FPS;
     }
     public Feature feature() { return feature; }
     public ModuleSettingsScreen(Screen parent,Feature feature) {
@@ -46,6 +46,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
         title=ClientTools.displayName(feature)+" · "+tr("module.settings");
         hint=tr(feature.key()+".hint");status=tr(saved?"modules.local":"error");
         control(left+content-82,top+10,70,24,tr("close"),true,this::close);
+        if(feature==Feature.BLOCK_OVERLAY){blockOverlay();return;}
         if(feature==Feature.CROSSHAIR){crosshair();return;}
         if(feature==Feature.COORDINATES){coordinates();return;}
         if(feature==Feature.KEYSTROKES){keys();return;}
@@ -60,6 +61,15 @@ public final class ModuleSettingsScreen extends ScreenBase {
         boolean smooth=ClientTools.OPTIONS.zoomSmooth();
         switchControl(left+12,top+116,content-24,28,tr("zoom.smooth"),tr("zoom.smooth")+" · "+tr(smooth?"on":"off"),smooth,ClientTools.OPTIONS::toggleZoomSmooth);
         control(left+12,top+150,content-24,26,tr("zoom.reset"),true,()->change(ClientTools.OPTIONS::resetZoom));
+    }
+    private void blockOverlay(){
+        var b=ClientTools.OPTIONS.blockOverlay();
+        tint("block_overlay.color",42,b.rgb(),b::rgb);
+        number("block_overlay.opacity",""+b.opacity(),76,content-24,b.opacity()>0,b.opacity()<255,
+                ()->b.opacity(b.opacity()-5),()->b.opacity(b.opacity()+5));
+        lines.add(new Line(tr("block_overlay.vanilla"),16,118,content-32));
+        lines.add(new Line(tr("block_overlay.accessibility"),16,142,content-32));
+        resetHud(b::reset);
     }
     private void fps(){
         var f=ClientTools.OPTIONS.readout(Feature.FPS);int cell=(content-28)/2;

@@ -78,6 +78,16 @@ public final class ClientTools {
                 && !c.options.hudHidden && !c.player.isSpectator()
                 && c.options.getPerspective()==net.minecraft.client.option.Perspective.FIRST_PERSON;
     }
+    /** Cosmetic override only at Vanilla's selected-block outline draw. */
+    public static boolean customBlockOutline() {
+        if(!OPTIONS.enabled(Feature.BLOCK_OVERLAY))return false;
+        var c=MinecraftClient.getInstance();
+        return io.github.velowgaw.velow.modules.BlockOverlaySettings.eligible(true,c.world!=null,c.player!=null,
+                c.currentScreen!=null,c.getOverlay()!=null,c.options.hudHidden,c.player!=null && c.player.isSpectator());
+    }
+    public static int blockOutlineColor(int original) {
+        return OPTIONS.blockOverlay().color(original,customBlockOutline());
+    }
     public static double zoomFov(double original) {
         if (!OPTIONS.enabled(Feature.ZOOM)) { clearZoom(); return original; }
         var c=MinecraftClient.getInstance();
