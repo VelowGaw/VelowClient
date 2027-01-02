@@ -27,7 +27,7 @@ import javax.imageio.ImageIO;
 public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
-    public static final String WARDROBE="All 32 local cosmetics previewed without saving at GUI scales 1/3 in 720p/1080p; independent equip/remove and failed-save rollback passed";
+    public static final String WARDROBE="All 10 local capes previewed without saving at GUI scales 1/3 in 720p/1080p; cape equip/remove and failed-save rollback passed";
     private int ui,world,navigation,recordTick,gallery,moduleGallery;
     private int wardrobeTick,wardrobePass,wardrobeItem,wardrobePhase,wardrobeWait,wardrobeFrames,wardrobeScale;
     private String wardrobeCapture,wardrobePendingCapture;
@@ -44,7 +44,7 @@ public final class HudCheck {
                         IntUnaryOperator guiScale,Runnable narrow,Runnable fullHD){
         switch(ticks){
             case 6 -> capture.accept("home.png");
-            case 7 -> click.accept("Cosmetics");
+            case 7 -> click.accept("Capes");
             case 8 -> {
                 click.accept("Aurora");
                 if(ClientTools.OPTIONS.cape()!=Cape.VANILLA)throw new AssertionError("Preview equipped a cape");
@@ -87,9 +87,9 @@ public final class HudCheck {
             capture.accept(wardrobeCapture);wardrobePendingCapture=wardrobeCapture;wardrobeCapture=null;return false;
         }
         if(wardrobePhase==0){
-            if(CosmeticCatalog.all().size()!=32)throw new AssertionError("Wardrobe catalog size");
+            if(CosmeticCatalog.all().size()!=10)throw new AssertionError("Wardrobe catalog size");
             wardrobeFiles=preferenceFiles();wardrobeUnrelated=unrelatedModules();
-            checkEquipped();click.accept("Cosmetics");wardrobeScale=guiScale.applyAsInt(1);
+            checkEquipped();click.accept("Capes");wardrobeScale=guiScale.applyAsInt(1);
             fullHD.run();wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=7;wardrobePhase=1;
             return false;
         }
@@ -100,7 +100,7 @@ public final class HudCheck {
             if(!item.id().equals(((Item)field(screen.get(),"preview")).id()))throw new AssertionError("Wrong preview "+item.id());
             checkEquipped();checkFiles(wardrobeFiles,false);
             if(wardrobeItem==CosmeticCatalog.all().size() || CosmeticCatalog.all().get(wardrobeItem).slot()!=item.slot()){
-                String category=switch(item.slot()){case CAPE->"capes";case HEAD->"heads";case BACK->"backs";case WINGS->"wings";};
+                String category="capes";
                 String size=wardrobePass==0 || wardrobePass==3?"1080":"720";
                 wardrobeCapture="cosmetics-"+category+"-"+size+"-gui"+(wardrobePass<2?1:3)+".png";
                 wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=4;
@@ -129,26 +129,25 @@ public final class HudCheck {
             return false;
         }
         if(wardrobePhase==4){
-            checkReducedMotion(screen.get(),click);checkEquipped();checkUnrelated();
-            choose(CosmeticCatalog.items(Slot.HEAD).get(0),click,screen);
+            checkEquipped();checkUnrelated();
+            choose(CosmeticCatalog.items(Slot.CAPE).get(0),click,screen);
             failSave(()->click.accept("Equip"));checkEquipped();checkUnrelated();
             if((boolean)field(screen.get(),"saved"))throw new AssertionError("Equip save failure was not shown");
-            choose(CosmeticCatalog.items(Slot.BACK).get(0),click,screen);
-            failSave(()->click.accept("Remove"));checkEquipped();checkUnrelated();
+            failSave(()->click.accept("Restore Minecraft cape"));checkEquipped();checkUnrelated();
             if((boolean)field(screen.get(),"saved"))throw new AssertionError("Remove save failure was not shown");
             wardrobeCapture="cosmetics-save-failed.png";wardrobeFrames=(int)field(screen.get(),"paintedFrames");
             wardrobeWait=4;wardrobePhase=5;return false;
         }
         if(wardrobePhase==5){
-            var slot=Slot.values()[wardrobePass++];click.accept(tab(slot));
-            click.accept(slot==Slot.CAPE?"Restore Minecraft cape":"Remove");
+            var slot=Slot.values()[wardrobePass++];
+            click.accept("Restore Minecraft cape");
             wardrobeEquipped.remove(slot);checkEquipped();checkUnrelated();
             if(wardrobePass==Slot.values().length){
                 int previous=(int)call(screen.get(),"previewActorId");
                 click.accept("Close");
                 if(io.github.velowgaw.velow.modules.CosmeticPreviewState.matches(previous))
                     throw new AssertionError("Closed wardrobe retained its preview actor");
-                click.accept("Cosmetics");checkEquipped();
+                click.accept("Capes");checkEquipped();
                 if(previous==(int)call(screen.get(),"previewActorId"))throw new AssertionError("Reopened wardrobe reused detached actor");
                 wardrobeFrames=(int)field(screen.get(),"paintedFrames");wardrobeWait=4;wardrobePhase=6;
             }
@@ -209,33 +208,12 @@ public final class HudCheck {
             throw new AssertionError("Preview drag continued after release");
         click.accept("Back");
     }
-    private static void checkReducedMotion(Object screen,Consumer<String> click){
-        boolean previous=ClientTools.OPTIONS.cosmetics().reducedMotion();
-        click.accept("Reduced motion: "+(previous?"On":"Off"));
-        if(ClientTools.OPTIONS.cosmetics().reducedMotion()==previous || saved().cosmetics().reducedMotion()==previous
-                || (boolean)call(screen,"previewReducedMotion")==previous)
-            throw new AssertionError("Reduced motion did not persist through production save");
-        var files=preferenceFiles();
-        failSave(()->click.accept("Reduced motion: "+(previous?"Off":"On")));
-        if(ClientTools.OPTIONS.cosmetics().reducedMotion()==previous || saved().cosmetics().reducedMotion()==previous
-                || (boolean)field(screen,"saved"))
-            throw new AssertionError("Reduced motion failed-save rollback");
-        checkFiles(files,false);
-        click.accept("Reduced motion: "+(previous?"Off":"On"));
-        if(ClientTools.OPTIONS.cosmetics().reducedMotion()!=previous || saved().cosmetics().reducedMotion()!=previous)
-            throw new AssertionError("Reduced motion was not restored");
-    }
     private static Object call(Object target,String name){return invoke(target,name,new Class<?>[0]);}
     private static Object invoke(Object target,String name,Class<?>[] types,Object... arguments){
         try{var method=target.getClass().getDeclaredMethod(name,types);method.setAccessible(true);return method.invoke(target,arguments);}
         catch(ReflectiveOperationException e){throw new AssertionError("Missing wardrobe control "+name,e);}
     }
-    private static String tab(Slot slot){
-        String name=switch(slot){case CAPE->"Capes";case HEAD->"Heads";case BACK->"Backs";case WINGS->"Wings";};
-        return name+" · "+CosmeticCatalog.items(slot).size();
-    }
     private static void choose(Item item,Consumer<String> click,Supplier<Object> screen){
-        click.accept(tab(item.slot()));
         int rows=(int)field(screen.get(),"rows"),target=CosmeticCatalog.items(item.slot()).indexOf(item)/rows;
         int page=((int[])field(screen.get(),"wardrobePages"))[item.slot().ordinal()];
         while(page<target){click.accept(">");page++;}

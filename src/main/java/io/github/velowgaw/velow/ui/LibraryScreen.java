@@ -2,7 +2,6 @@ package io.github.velowgaw.velow.ui;
 
 import io.github.velowgaw.velow.ClientTools;
 import io.github.velowgaw.velow.modules.CosmeticCatalog;
-import io.github.velowgaw.velow.modules.CosmeticPreviewState;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Item;
 import io.github.velowgaw.velow.modules.CosmeticCatalog.Slot;
 import net.fabricmc.loader.api.FabricLoader;
@@ -14,12 +13,11 @@ import net.minecraft.util.Identifier;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.Locale;
 import java.util.List;
 import static io.github.velowgaw.velow.ui.Panel.*;
 import static io.github.velowgaw.velow.VelowClient.LOOK;
 
-/** Offline, four-slot wardrobe and read-only Fabric browser. Previewing never changes a preference. */
+/** Offline cape wardrobe and read-only Fabric browser. Previewing never changes a preference. */
 public final class LibraryScreen extends ScreenBase {
     private static final Identifier PREVIEWS=Identifier.of("velowclient","textures/cosmetics/preview.png");
     private record Mod(String name,String id,String version) {}
@@ -45,11 +43,10 @@ public final class LibraryScreen extends ScreenBase {
     private int listWidth,contentTop,previewLeft,previewWidth,previewHeight,actionTop;
 
     public LibraryScreen(Screen parent,boolean wardrobe){
-        super(Text.literal(wardrobe?"VelowClient Cosmetics":"VelowClient Mods"));
+        super(Text.literal(wardrobe?"VelowClient Capes":"VelowClient Mods"));
         this.parent=parent;this.wardrobe=wardrobe;
         for(var category:Slot.values()){
             var current=ClientTools.OPTIONS.cosmetics().selected(category);
-            var items=CosmeticCatalog.items(category);
             if(current!=null)previewIds.put(category,current.id());
 
         }
@@ -82,7 +79,7 @@ public final class LibraryScreen extends ScreenBase {
         },run);
         button.active=active;controls.add(button);addDrawableChild(button);
     }
-    /** One cached atlas cell derived from the actual cape face or accessory geometry and texture. */
+    /** One cached atlas cell contains the exact in-game cape face. */
     private static void cosmetic(DrawContext g,Item item,int x,int y,int size){
         Textures.draw(g,PREVIEWS,x,y,size,item.previewIndex()*16,16,512);
     }
@@ -94,26 +91,16 @@ public final class LibraryScreen extends ScreenBase {
         }
         var equipped=ClientTools.OPTIONS.cosmetics().selected(slot);
         note=tr(saved?"cosmetics.hint":"error");
-        applicability=tr(slot==Slot.CAPE?"cosmetics.cape.hint":slot==Slot.HEAD?"cosmetics.head.hint":"cosmetics.body.hint");
+        applicability=tr("cosmetics.cape.hint");
         selected=preview==null?"":name(preview);
         previewLabel=tr("cosmetics.preview");
         previewState=tr(same(equipped,preview)?"cape.equipped":"cosmetics.not_equipped");
-        int tabWidth=(w-36)/Slot.values().length;
-        for(var category:Slot.values()){
-            int x=left+12+category.ordinal()*(tabWidth+4);
-            int tabSize=category.ordinal()+1==Slot.values().length?left+w-12-x:tabWidth;
-            String text=tr("cosmetics.slot."+category.name().toLowerCase(Locale.ROOT))+" · "+CosmeticCatalog.items(category).size();
-            button(x,top+42,tabSize,26,text,slot==category,true,()->{slot=category;previewYaw=category==Slot.HEAD?0:180;rotating=false;clearAndInit();});
-        }
-        listWidth=(w-36)/2;contentTop=top+76;actionTop=top+h-55;
+        listWidth=(w-36)/2;contentTop=top+46;actionTop=top+h-55;
         previewLeft=left+24+listWidth;previewWidth=w-36-listWidth;previewHeight=actionTop-contentTop-7;
         int rotationTop=contentTop+24;
         int half=(previewWidth-12)/2;
         button(previewLeft+4,rotationTop,half,20,tr("cosmetics.front"),false,true,()->{previewYaw=0;rotating=false;});
         button(previewLeft+8+half,rotationTop,half,20,tr("cosmetics.back"),false,true,()->{previewYaw=180;rotating=false;});
-        button(previewLeft+4,contentTop+previewHeight-50,previewWidth-8,18,
-                tr("cosmetics.reduced_motion")+": "+tr(ClientTools.OPTIONS.cosmetics().reducedMotion()?"on":"off"),
-                false,true,this::reducedMotion);
         int pagerTop=actionTop-29,listHeight=pagerTop-contentTop-6;
         rows=Math.max(1,(listHeight+4)/34);pages=Math.max(1,(items.size()+rows-1)/rows);
         int currentPage=Math.min(wardrobePages[slot.ordinal()],pages-1);wardrobePages[slot.ordinal()]=currentPage;
@@ -131,11 +118,11 @@ public final class LibraryScreen extends ScreenBase {
         }
         button(left+12,pagerTop,28,22,"<",false,currentPage>0,()->turn(-1));
         button(left+listWidth-16,pagerTop,28,22,">",false,currentPage+1<pages,()->turn(1));
-        String remove=slot==Slot.CAPE?tr(equipped==null?"cape.default":"cape.restore"):tr("cosmetics.remove");
+        String remove=tr(equipped==null?"cape.default":"cape.restore");
         button(left+12,actionTop,listWidth,26,remove,false,equipped!=null,()->equip(null));
         button(previewLeft,actionTop,previewWidth,26,tr(same(equipped,preview)?"cape.equipped":"cape.equip"),true,preview!=null && !same(equipped,preview),()->equip(preview));
     }
-    /** A failed atomic save restores this slot without touching the other three choices. */
+    /** A failed atomic save restores the previously selected cape. */
     private void equip(Item value){
         var cosmetics=ClientTools.OPTIONS.cosmetics();var old=cosmetics.selected(slot);
         if(value==null)cosmetics.clear(slot);else cosmetics.select(value);
@@ -143,17 +130,11 @@ public final class LibraryScreen extends ScreenBase {
         if(!saved){if(old==null)cosmetics.clear(slot);else cosmetics.select(old);}
         clearAndInit();
     }
-    private void reducedMotion(){
-        var cosmetics=ClientTools.OPTIONS.cosmetics();boolean previous=cosmetics.reducedMotion();
-        cosmetics.reducedMotion(!previous);saved=ClientTools.save();
-        if(!saved)cosmetics.reducedMotion(previous);
-        clearAndInit();
-    }
     public float previewYaw(){return previewYaw;}
     public int previewFrames(){return modelFrames;}
     public int previewActorId(){return modelPreview.actorId();}
     public String previewSelection(Slot wanted){return previewIds.get(wanted);}
-    public boolean previewReducedMotion(){return ClientTools.OPTIONS.cosmetics().reducedMotion();}
+    public boolean previewReducedMotion(){return false;}
     public boolean previewUsingWorld(){return false;}
     private void browser(){
         matches=query.isBlank()?mods:mods.stream().filter(m->SettingsSearch.matches(query,m.name(),m.id())).toList();
@@ -199,8 +180,8 @@ public final class LibraryScreen extends ScreenBase {
             compactTitle(g,previewLabel,previewLeft+previewWidth/2,contentTop+11,previewWidth-12,c.muted);
             if(preview!=null){
                 float age=(System.nanoTime()-previewStarted)/50_000_000f;
-                modelPreview.render(g,previewLeft+4,contentTop+48,previewWidth-8,Math.max(24,previewHeight-104),
-                        previewYaw,previewIds,ClientTools.OPTIONS.cosmetics().reducedMotion(),age);
+                modelPreview.render(g,previewLeft+4,contentTop+48,previewWidth-8,Math.max(24,previewHeight-82),
+                        previewYaw,previewIds,false,age);
                 modelFrames++;
                 compactTitle(g,selected,previewLeft+previewWidth/2,contentTop+previewHeight-23,previewWidth-12,c.text);
                 center(g,previewState,previewLeft+previewWidth/2,contentTop+previewHeight-10,c.muted);
@@ -229,7 +210,7 @@ public final class LibraryScreen extends ScreenBase {
     /** Menu-local input shared by the engine event adapters. */
     private boolean beginRotation(double x,double y,int button){
         if(wardrobe && button==0 && x>=previewLeft && x<previewLeft+previewWidth
-                && y>=contentTop+46 && y<contentTop+previewHeight-52){rotating=true;dragX=x;return true;}
+                && y>=contentTop+46 && y<contentTop+previewHeight-30){rotating=true;dragX=x;return true;}
         return false;
     }
     @Override protected boolean drag(double x,double y,int button){

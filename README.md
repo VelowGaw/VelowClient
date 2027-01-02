@@ -1,4 +1,6 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
+
+> Development scope, 2 January 2027: cosmetics are being reduced to the ten existing capes at the user’s request. Head accessories, back accessories, wings and their custom animation/mesh pipeline are retired. Current priority is optimization and important features. The five-engine compile/shared tests and 162 Python contracts (normal and -O) passed in run 53230385872. Matching production launches remain pending; no physical-device FPS gain or stable release is claimed.
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Performance controls · Customizable HUD · Opt-in gameplay utilities<br><strong>In development — not released</strong><br><a href="README.id.md">Bahasa Indonesia</a> · <a href="docs/2.0/README.md">Testing & remaining work</a></p>
 
@@ -6,7 +8,7 @@ VelowClient is a **client-side Fabric mod for Minecraft Java** with performance 
 
 The current menu revision bundles [Plus Jakarta Sans](src/main/resources/assets/velowclient/font/jakarta-ofl.txt) for descriptions/headings and [JetBrains Mono](src/main/resources/assets/velowclient/font/jetbrains-ofl.txt) for counters, with offline Lucide icons. **Module**, **Optimizer** and **Preset** share one sidebar. Module filters stay above a responsive grid of up to three columns. [Current revision and verification status](docs/2.0/jakarta/README.md) · [Earlier two-client badge and FPS Boost evidence](docs/2.0/peers/README.md).
 
-**Right Shift** → **Module** opens the utility list. **HUD** opens the layout editor with a grid, alignment guides, snapping and individual panel sizes. The home screen also offers a Fabric mod browser and four local-only capes.
+**Right Shift** → **Module** opens the utility list. **HUD** opens the layout editor with a grid, alignment guides, snapping and individual panel sizes. The home screen also offers a Fabric mod browser and ten local-only capes.
 
 ![Original 1.21.4 home screen](docs/2.0/ui/1.21.4/home.png)
 
@@ -36,7 +38,7 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 
 ## Original previews and FPS evidence
 
-[All 52 original captures: Home, Cosmetics, HUD, settings, Players and eight themes](docs/2.0/ui/README.md). Cosmetics currently has four local capes; the 32-item collection and synchronization remain unfinished.
+[All 52 original captures: Home, Cosmetics, HUD, settings, Players and eight themes](docs/2.0/ui/README.md). The linked screenshots show an older UI. The current collection is cape-only; remote cape synchronization remains unfinished.
 
 ![Current production module UI, 1.21.4 at 1080p](docs/2.0/jakarta/1.21.4-modules.png)
 

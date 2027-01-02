@@ -20,7 +20,7 @@ import net.minecraft.util.Identifier;
 import java.util.Map;
 import java.util.UUID;
 
-/** Detached GUI state uses the actual registered player renderer and all its cosmetic features. */
+/** Detached GUI state uses the actual registered player renderer and vanilla cape feature. */
 final class WardrobePreview {
     private final int actorId=CosmeticPreviewState.newActorId();
     private static final SkinTextures SKIN=DefaultSkinHelper.getSkinTextures(new UUID(0,0));
@@ -41,7 +41,7 @@ final class WardrobePreview {
         return state;
     }
     void render(DrawContext g,int x,int y,int width,int height,float yaw,Map<Slot,String> choices,boolean reduced,float age){
-        CosmeticPreviewState.register(actorId,choices,reduced,age);
+        CosmeticPreviewState.register(actorId,choices,false,age);
         var state=state(choices,age);state.bodyYaw=yaw;
         var client=MinecraftClient.getInstance();
         var renderer=(PlayerEntityRenderer)((PlayerPreviewAccess)client.getEntityRenderDispatcher()).velow$playerRenderers().get(state.skinTextures.model());

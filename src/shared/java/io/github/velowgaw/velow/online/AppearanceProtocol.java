@@ -13,25 +13,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Versioned, engine-independent selection data. Never accepts textures, geometry or player names. */
+/** Cape-only selection schema. Never accepts model accessories, textures or player names. */
 public final class AppearanceProtocol {
-    public static final int VERSION=1,MAX_BODY=8192;
+    // The dormant four-slot v1 schema is deliberately incompatible with cape-only data.
+    public static final int VERSION=2,MAX_BODY=8192;
     public static final Gson JSON=new Gson();
-    public enum Motion { FULL,REDUCED,OFF }
-    public record Appearance(int protocolVersion,Map<Slot,String> slots,Motion motion,long revision) {
+    public record Appearance(int protocolVersion,Map<Slot,String> slots,long revision) {
         public Appearance {
-            if(protocolVersion!=VERSION || motion==null || revision<0 || slots==null || slots.size()!=Slot.values().length)
-                throw new IllegalArgumentException("Unsupported appearance");
-            var copy=new EnumMap<Slot,String>(Slot.class);
-            for(Slot slot:Slot.values()) {
-                String id=slots.get(slot);
-                if(id==null || (!id.isEmpty() && CosmeticCatalog.find(slot,id)==null))
-                    throw new IllegalArgumentException("Unknown item or wrong slot");
-                copy.put(slot,id);
-            }
+            if(protocolVersion!=VERSION || revision<0 || slots==null || slots.size()!=1)
+                throw new IllegalArgumentException("Unsupported cape appearance");
+            String id=slots.get(Slot.CAPE);
+            if(id==null || (!id.isEmpty() && CosmeticCatalog.find(Slot.CAPE,id)==null))
+                throw new IllegalArgumentException("Unknown cape");
+            var copy=new EnumMap<Slot,String>(Slot.class);copy.put(Slot.CAPE,id);
             slots=Collections.unmodifiableMap(copy);
         }
-        public Appearance revision(long value) { return new Appearance(protocolVersion,slots,motion,value); }
+        public Appearance revision(long value) { return new Appearance(protocolVersion,slots,value); }
     }
     public record Handle(String handle,long expiresAtEpochSecond) {
         public Handle {
@@ -39,7 +36,7 @@ public final class AppearanceProtocol {
                 throw new IllegalArgumentException("Invalid temporary handle");
         }
     }
-    /** Handle resolution is an association hint, never proof of ownership of a Minecraft entity. */
+    /** A handle is an association hint, never proof of ownership of a Minecraft entity. */
     public record Presence(int protocolVersion,String handle,long expiresAtEpochSecond,Appearance appearance) {
         public Presence {
             if(protocolVersion!=VERSION || appearance==null)throw new IllegalArgumentException("Invalid presence");
@@ -47,21 +44,14 @@ public final class AppearanceProtocol {
         }
     }
     private AppearanceProtocol() {}
-    public static Appearance empty() {
-        var slots=new EnumMap<Slot,String>(Slot.class);
-        for(Slot slot:Slot.values())slots.put(slot,"");
-        return new Appearance(VERSION,slots,Motion.FULL,0);
-    }
+    public static Appearance empty() { return new Appearance(VERSION,Map.of(Slot.CAPE,""),0); }
     public static Appearance read(String body) {
-        JsonObject data=object(body);
-        keys(data,Set.of("protocolVersion","slots","motion","revision"));
+        JsonObject data=object(body);keys(data,Set.of("protocolVersion","slots","revision"));
         if(integer(data,"protocolVersion")!=VERSION)throw new IllegalArgumentException("Unsupported protocol");
         var raw=data.getAsJsonObject("slots");
-        if(raw==null || raw.size()!=Slot.values().length)throw new IllegalArgumentException("Four slots required");
-        var slots=new EnumMap<Slot,String>(Slot.class);
-        for(Slot slot:Slot.values())slots.put(slot,string(raw,slot.name(),32));
-        for(String key:raw.keySet())Slot.valueOf(key);
-        return new Appearance(VERSION,slots,Motion.valueOf(string(data,"motion",16)),integer(data,"revision"));
+        if(raw==null)throw new IllegalArgumentException("Cape slot required");
+        keys(raw,Set.of("CAPE"));
+        return new Appearance(VERSION,Map.of(Slot.CAPE,string(raw,"CAPE",32)),integer(data,"revision"));
     }
     public static Presence readPresence(String body) {
         var data=object(body);keys(data,Set.of("protocolVersion","handle","expiresAtEpochSecond","appearance"));
@@ -97,8 +87,8 @@ public final class AppearanceProtocol {
     }
     public static Map<String,Object> capabilities() {
         var catalog=new LinkedHashMap<String,List<String>>();
-        for(Slot slot:Slot.values())catalog.put(slot.name(),CosmeticCatalog.items(slot).stream().map(CosmeticCatalog.Item::id).toList());
-        return Map.of("protocolVersion",VERSION,"catalog",catalog,"motions",Motion.values(),
+        catalog.put("CAPE",CosmeticCatalog.items(Slot.CAPE).stream().map(CosmeticCatalog.Item::id).toList());
+        return Map.of("protocolVersion",VERSION,"catalog",catalog,
                 "entityBinding","Not provided: clients must verify a live association on their current connection");
     }
 }

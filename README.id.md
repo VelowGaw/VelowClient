@@ -1,4 +1,6 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="Logo VelowClient"></p>
+
+> Fokus pengembangan, 2 Januari 2027: sesuai permintaan pengguna, cosmetics dikurangi menjadi sepuluh cape yang sudah ada. Aksesori kepala, punggung, sayap serta jalur mesh/animasi tambahannya dihapus. Prioritas sekarang optimasi dan fitur penting. Build/tes Java lima engine dan 162 tes Python normal serta -O lulus pada run 53230385872. Uji produksi yang sesuai masih diperlukan; belum ada klaim kenaikan FPS perangkat fisik atau rilis stabil.
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Optimasi performa · HUD kustom · Utilitas gameplay opsional<br><strong>Dalam pengembangan — belum dirilis</strong><br><a href="README.md">English</a> · <a href="docs/2.0/README.md">Pengujian & kekurangan</a></p>
 
@@ -38,7 +40,7 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 
 ## Preview asli dan bukti FPS
 
-[Seluruh 52 screenshot asli: menu utama, Cosmetics, HUD, settings, pemain dan delapan tema](docs/2.0/ui/README.md). Cosmetics saat ini baru empat cape lokal; target 32 dan sinkronisasi belum selesai.
+[Seluruh 52 screenshot asli: menu utama, Cosmetics, HUD, settings, pemain dan delapan tema](docs/2.0/ui/README.md). Screenshot pada tautan tersebut menampilkan UI lama. Koleksi sekarang hanya cape; sinkronisasi cape jarak jauh belum selesai.
 
 ![UI modul produksi terbaru, 1.21.4 pada 1080p](docs/2.0/jakarta/1.21.4-modules.png)
 

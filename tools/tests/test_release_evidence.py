@@ -8,13 +8,12 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE, COSMETIC_EVIDENCE, COSMETIC_PICTURES, COSMETIC_ANIMATION_PICTURES
+from release_evidence import collect, CROSSHAIR_PICTURES, READABILITY_PICTURES, WARDROBE_PICTURES, WARDROBE_EVIDENCE, COSMETIC_EVIDENCE, COSMETIC_PICTURES
 from universal import RELEASE_TARGETS
 from menu_evidence import BASELINE_SHA256, BASELINE_VERSION, SETTINGS
 import cosmetic_evidence
 import cosmetic_volume_evidence
 from test_cosmetic_volume_evidence import write_fixture as write_cosmetic_volume_fixture
-from test_cosmetic_animation_cost import write_fixture as write_cosmetic_cost_fixture
 from test_cosmetic_evidence import write_fixture as write_cosmetic_fixture, fixture_png
 
 
@@ -34,12 +33,12 @@ class ReleaseEvidenceTest(unittest.TestCase):
         digest = hashlib.sha256(b'fixture-jar').hexdigest()
         checksum = digest + '  VelowClient-1.6.jar\n'
         self.cosmetic_result = {'raw': {'fixture': 'isolated validator boundary'},
-                                'summary': {'catalog_items': 32, 'frames': 55, 'local_player_only': True}}
+                                'summary': {'catalog_items': 10, 'frames': 32, 'local_player_only': True}}
         validator = patch('release_evidence.cosmetic_measurement', return_value=self.cosmetic_result)
         self.cosmetic_validator = validator.start()
         self.addCleanup(validator.stop)
         self.volume_result = {'raw': {'fixture': 'isolated volume validator boundary'},
-                              'summary': {'accessories': 22, 'frames': 75, 'side_items_visible': 22}}
+                              'summary': {'capes': 10, 'frames': 39, 'back_items_visible': 10}}
         volume_validator = patch('release_evidence.cosmetic_volume_measurement', return_value=self.volume_result)
         self.volume_validator = volume_validator.start()
         self.addCleanup(volume_validator.stop)
@@ -48,7 +47,6 @@ class ReleaseEvidenceTest(unittest.TestCase):
             game = self.game(mc)
             (game / 'pair/guest').mkdir(parents=True)
             (game / 'jar.sha256').write_text(checksum)
-            write_cosmetic_cost_fixture(game, mc, digest)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
             (game / 'velow-frames').mkdir()
             frame_export = dict(schema=1, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
@@ -131,7 +129,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
     def test_cosmetic_render_marker_and_verified_exact_jar_measurement_are_required(self):
         digest = hashlib.sha256(b'fixture-jar').hexdigest()
         report = collect(self.root)
-        self.assertEqual(55, len(COSMETIC_PICTURES))
+        self.assertEqual(32, len(COSMETIC_PICTURES))
         for engine in report['engines']:
             self.assertEqual(self.cosmetic_result, engine['cosmetic_render'])
             self.cosmetic_validator.assert_any_call(self.game(engine['minecraft']), engine['minecraft'], digest)
@@ -156,15 +154,14 @@ class ReleaseEvidenceTest(unittest.TestCase):
             return mocked
         with patch('release_evidence.cosmetic_measurement', side_effect=validate):
             result = collect(self.root)['engines'][0]['cosmetic_render']
-            self.assertEqual(32, result['summary']['catalog_items'])
-            path = self.game(first)/'cosmetic-render-item-crown.png'
+            self.assertEqual(10, result['summary']['catalog_items'])
+            path = self.game(first)/'cosmetic-render-item-velocity.png'
             path.write_bytes(fixture_png())
             with self.assertRaisesRegex(ValueError, 'screenshot hash differs'):
                 collect(self.root)
 
-    def test_original_55_frames_cannot_replace_required_temporal_animation_evidence(self):
-        self.assertEqual(55, len(COSMETIC_PICTURES))
-        self.assertEqual(76, len(COSMETIC_ANIMATION_PICTURES))
+    def test_each_original_cape_frame_is_still_required(self):
+        self.assertEqual(32, len(COSMETIC_PICTURES))
         digest = hashlib.sha256(b'fixture-jar').hexdigest()
         first = RELEASE_TARGETS[0]
         write_cosmetic_fixture(self.game(first), first, digest)
@@ -172,11 +169,9 @@ class ReleaseEvidenceTest(unittest.TestCase):
             return cosmetic_evidence.measurement(game, minecraft, sha256) if minecraft == first else self.cosmetic_result
         with patch('release_evidence.cosmetic_measurement', side_effect=validate):
             result = collect(self.root)['engines'][0]['cosmetic_render']['summary']
-            self.assertEqual(12, result['animation_items'])
-            self.assertEqual(76, result['animation_frames'])
-            self.assertTrue(result['reduced_motion_stable'])
-            (self.game(first)/(COSMETIC_ANIMATION_PICTURES[-1]+'.png')).unlink()
-            with self.assertRaisesRegex(ValueError, 'missing original temporal screenshot'):
+            self.assertEqual(10, result['catalog_items'])
+            (self.game(first)/'cosmetic-render-item-circuit.png').unlink()
+            with self.assertRaisesRegex(ValueError, 'missing original'):
                 collect(self.root)
 
     def test_raw_scene_evidence_must_match_timings_and_stack_model_counts(self):
@@ -288,7 +283,7 @@ class ReleaseEvidenceTest(unittest.TestCase):
         self.assertEqual(2, native['peer_clients'])
         self.assertEqual({f'{k}={n}' for k in ('STACKS', 'STACKS_REPEAT', 'BOOST') for n in (0, 1)}, set(native['scenes']))
         self.assertFalse(native['terrain_verified'])
-        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(COSMETIC_ANIMATION_PICTURES) + 75, native['screenshots'])
+        self.assertEqual(46 + len(WARDROBE_PICTURES) + len(COSMETIC_PICTURES) + len(cosmetic_volume_evidence.PICTURES), native['screenshots'])
         for mc in ('1.21.11','26.3'):
             for name in ('pair/host.txt','pair/guest/guest.txt'):
                 path = self.game(mc) / name
@@ -536,29 +531,9 @@ class ReleaseEvidenceTest(unittest.TestCase):
         collect(self.root)
 
 
-    def test_cosmetic_policy_cost_gate_requires_real_raw_data_and_exact_jar(self):
-        report = collect(self.root)
-        for engine in report['engines']:
-            cost = engine['cosmetic_animation_policy_cost']
-            self.assertEqual(384, len(cost['raw']['samples']))
-            self.assertIn('excludes geometry transforms', cost['scope'])
-            self.assertEqual(400, cost['summary']['full']['elapsed_ns']['p95'])
-        path = self.game() / 'cosmetics-animation-cost.json'
-        clean = path.read_text()
-        path.unlink()
-        with self.assertRaisesRegex(ValueError, 'missing raw pose-policy'):
-            collect(self.root)
-        data = json.loads(clean)
-        data['sourceJarSha256'] = 'a' * 64
-        path.write_text(json.dumps(data))
-        with self.assertRaisesRegex(ValueError, 'cosmetic animation cost'):
-            collect(self.root)
-        path.write_text(clean)
-        data = json.loads(clean)
-        data['samples'][-1]['elapsed_ns'] = 0
-        path.write_text(json.dumps(data))
-        with self.assertRaisesRegex(ValueError, 'cosmetic animation cost'):
-            collect(self.root)
+    def test_cape_gate_has_no_retired_accessory_animation_policy_measurement(self):
+        for engine in collect(self.root)['engines']:
+            self.assertNotIn('cosmetic_animation_policy_cost', engine)
 
 
     def test_volume_validator_and_all_three_angles_are_required_at_the_gate(self):
@@ -573,9 +548,9 @@ class ReleaseEvidenceTest(unittest.TestCase):
             return cosmetic_volume_evidence.measurement(game, minecraft, sha256) if minecraft == first else self.volume_result
         with patch('release_evidence.cosmetic_volume_measurement', side_effect=validate):
             result = collect(self.root)['engines'][0]['cosmetic_volume']
-            self.assertEqual(75, result['summary']['frames'])
-            self.assertEqual(22, result['summary']['side_items_visible'])
-            side = self.game(first) / 'cosmetic-volume-side-item-crown.png'
+            self.assertEqual(39, result['summary']['frames'])
+            self.assertEqual(10, result['summary']['back_items_visible'])
+            side = self.game(first) / 'cosmetic-volume-back-item-velocity.png'
             original = side.read_bytes()
             side.unlink()
             with self.assertRaisesRegex(ValueError, 'missing original volume screenshot'):

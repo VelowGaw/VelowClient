@@ -26,7 +26,7 @@ final class WardrobePreview {
     private static final SkinTextures SKIN=DefaultSkinHelper.getSkinTextures(new UUID(0,0));
     int actorId(){return actorId;}
     void render(DrawContext g,int x,int y,int width,int height,float yaw,Map<Slot,String> choices,boolean reduced,float age){
-        CosmeticPreviewState.register(actorId,choices,reduced,age);
+        CosmeticPreviewState.register(actorId,choices,false,age);
         var state=new PlayerEntityRenderState();
         state.entityType=EntityType.PLAYER;state.id=actorId;state.age=age;state.light=0xf000f0;
         state.bodyYaw=180-yaw;state.width=.6f;state.height=1.8f;state.standingEyeHeight=1.62f;

@@ -23,13 +23,9 @@ public final class CosmeticPlayers {
         Entry entry=connection==null?null:connection.entry(target,local);
         return entry==null?null:entry.items.get(slot);
     }
+    /** Retained migration API; accessory motion no longer exists. */
     public static boolean reducedMotion(UUID target,UUID local,CosmeticSettings settings) {
-        Objects.requireNonNull(settings);
-        if(settings.reducedMotion())return true;
-        if(target==null || local==null || target.equals(local))return false;
-        Connection connection=ACTIVE.get();
-        Entry entry=connection==null?null:connection.entry(target,local);
-        return entry!=null && entry.reduced;
+        Objects.requireNonNull(settings);return false;
     }
     public static synchronized Connection openConnection(UUID local,Function<UUID,Object> observedEntity) {
         return openConnection(local,observedEntity,System::nanoTime);
@@ -38,7 +34,7 @@ public final class CosmeticPlayers {
         var connection=new Connection(local,observedEntity,clock);
         var previous=ACTIVE.getAndSet(connection);if(previous!=null)previous.close();return connection;
     }
-    private record Entry(Object entity,Map<Slot,Item> items,boolean reduced,long revision,long expires) {}
+    private record Entry(Object entity,Map<Slot,Item> items,long revision,long expires) {}
     public static final class Connection implements AutoCloseable {
         private static final int LIMIT=512;
         private final UUID local;
@@ -50,8 +46,8 @@ public final class CosmeticPlayers {
             this.local=Objects.requireNonNull(local);this.observed=Objects.requireNonNull(observed);this.clock=Objects.requireNonNull(clock);
         }
         /** Called only after connection-local challenge verification by the transport.
-         * All four slots are validated atomically; empty IDs clear a slot. Maximum lease is 30 seconds. */
-        public synchronized boolean bindVerified(UUID target,Object entity,Map<Slot,String> choices,boolean reduced,long revision,int leaseSeconds) {
+         * Only the bundled cape slot is accepted; an empty ID clears the cape. Maximum lease is 30 seconds. */
+        public synchronized boolean bindVerified(UUID target,Object entity,Map<Slot,String> choices,boolean ignoredReducedMotion,long revision,int leaseSeconds) {
             if(closed || target==null || target.equals(local) || entity==null || observed.apply(target)!=entity
                     || choices==null || choices.size()!=Slot.values().length || revision<0 || leaseSeconds<1 || leaseSeconds>30)return false;
             var selected=new EnumMap<Slot,Item>(Slot.class);
@@ -60,12 +56,12 @@ public final class CosmeticPlayers {
                 if(!id.isEmpty()) { Item item=CosmeticCatalog.find(slot,id);if(item==null)return false;selected.put(slot,item); }
             }
             Entry old=entries.get(target);
-            if(old!=null && old.entity==entity && (revision<old.revision || revision==old.revision && (!old.items.equals(selected) || old.reduced!=reduced)))return false;
+            if(old!=null && old.entity==entity && (revision<old.revision || revision==old.revision && !old.items.equals(selected)))return false;
             long now=clock.getAsLong();
             var copy=new HashMap<UUID,Entry>();
             for(var pair:entries.entrySet())if(now-pair.getValue().expires<0 && observed.apply(pair.getKey())==pair.getValue().entity)copy.put(pair.getKey(),pair.getValue());
             if(!copy.containsKey(target) && copy.size()>=LIMIT)return false;
-            copy.put(target,new Entry(entity,Map.copyOf(selected),reduced,revision,now+leaseSeconds*1_000_000_000L));
+            copy.put(target,new Entry(entity,Map.copyOf(selected),revision,now+leaseSeconds*1_000_000_000L));
             entries=Map.copyOf(copy);return true;
         }
         private Entry entry(UUID target,UUID viewer) {
