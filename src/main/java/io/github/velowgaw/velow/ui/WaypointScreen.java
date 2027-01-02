@@ -36,7 +36,7 @@ public final class WaypointScreen extends ScreenBase {
         partition=context==null?tr("waypoints.in_world"):context.dimension()+" · "+points.size()+" / "+Waypoints.MAX_PER_CONTEXT;
         privacy=tr("waypoints.local");
         control(left+content-92,top+10,80,24,tr(form?"waypoints.cancel":"close"),true,()->{
-            if(form){form=false;focus=-1;editing=null;message="";clearAndInit();}else close();
+            if(form){form=false;focus=-1;editing=null;message="";clearAndInit();}else dismiss();
         });
         if(form){form();return;}
         boolean ready=context!=null && ClientTools.waypointsWritable() && ClientTools.WAYPOINTS.canAdd(context);
@@ -143,6 +143,7 @@ public final class WaypointScreen extends ScreenBase {
         x=view.localX(x);y=view.localY(y);for(Action control:controls)if(control.mouseClicked(x,y,button))return true;
         focus=-1;return false;
     }
+    private void dismiss(){close();}
     @Override public void close(){ClientTools.saveWaypoints();client.setScreen(parent);}
     @Override public boolean shouldPause(){return parent!=null && parent.shouldPause();}
 }
