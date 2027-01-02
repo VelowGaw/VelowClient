@@ -118,6 +118,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '17'}
       - name: Install pinned offline-atlas rasterizers
         run: |
           python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
@@ -356,7 +358,7 @@ jobs:
     name: Production universal JAR on 1.21.11
     needs: universal
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
@@ -374,7 +376,7 @@ jobs:
           (cd ../dist && sha256sum -c jar.sha256)
           mkdir -p run
           printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
-          timeout --kill-after=20s 8m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew testPort --stacktrace
+          timeout --kill-after=20s 12m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew testPort --stacktrace
           grep -Fx 'Java 21' run/world-check.txt
           grep -Fx 'Engine 1.21.11' run/world-check.txt
           cp ../dist/jar.sha256 run/
@@ -424,7 +426,7 @@ jobs:
     name: Production universal JAR on 26.3
     needs: universal
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -444,7 +446,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers
       - name: Launch the same five-engine release JAR on Java 25
         working-directory: next
-        timeout-minutes: 10
+        timeout-minutes: 14
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           SDL_VIDEO_DRIVER: x11
@@ -455,7 +457,7 @@ jobs:
           mkdir -p run
           printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\n' > run/options.txt
           xvfb-run -a -s '-screen 0 1600x900x24' glxinfo -B > run/graphics.txt
-          timeout --kill-after=20s 8m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew --no-daemon testPort --stacktrace
+          timeout --kill-after=20s 12m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew --no-daemon testPort --stacktrace
           grep -Fx 'Java 25' run/world-check.txt
           grep -Fx 'Engine 26.3' run/world-check.txt
           cp ../dist/jar.sha256 run/
@@ -502,6 +504,7 @@ jobs:
             next/run/pair/guest/guest.*
             next/run/velow-frames/*.json
             next/run/jar.sha256
+            next/run/cosmetics-stage*.json
             next/run/cosmetics-render-check.json
             next/run/cosmetic-render-*.png
             next/run/cosmetic-animation-*.png

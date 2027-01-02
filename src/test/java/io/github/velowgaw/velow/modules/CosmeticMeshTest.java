@@ -183,6 +183,41 @@ class CosmeticMeshTest {
         double tipY=vane.stream().filter(v->v.x()>9).mapToDouble(Vertex::y).average().orElseThrow();
         assertTrue(rootY-tipY>3,"raised feathers must sweep outward and upward instead of forming vertical spindles");
     }
+    @Test void catEarsHaveAFullTriangularBaseAndANarrowApexInsteadOfConicalGems() {
+        var vertices=CosmeticMesh.shape(new Box(0,0,0,6,8,4,0,0,Part.FIXED,Shape.EAR));
+        for(var v:vertices)if(v.y()<.01)assertEquals(3,v.x(),.0001);
+        double baseWidth=vertices.stream().filter(v->v.y()>7.99).mapToDouble(Vertex::x).max().orElseThrow()
+                -vertices.stream().filter(v->v.y()>7.99).mapToDouble(Vertex::x).min().orElseThrow();
+        assertEquals(6,baseWidth,.0001);
+        assertTrue(vertices.stream().anyMatch(v->v.y()>7.99&&v.x()<.01&&v.z()<1));
+        assertTrue(vertices.stream().anyMatch(v->v.y()>7.99&&v.x()>5.99&&v.z()>3));
+    }
+    @Test void headphoneArchLeavesTheFaceOpenAndJoinsBothEarCups() {
+        var box=CosmeticGeometry.boxes("headphones").stream().filter(b->b.shape()==Shape.ARCH_Z).findFirst().orElseThrow();
+        var vertices=CosmeticMesh.shape(box);checkSolid(vertices,"headphone band");
+        assertTrue(box.height()>box.depth()*2,"band must rise vertically instead of forming a horizontal disc");
+        assertTrue(vertices.stream().filter(v->Math.abs(v.x())<2).allMatch(v->v.y()<-10),"leave face and skull cavity open");
+        for(int side:new int[]{-1,1})assertTrue(vertices.stream().anyMatch(v->v.x()*side>5&&v.y()>-7),"band must reach ear cup "+side);
+    }
+    @Test void bannerFabricHasNoMissingHorizontalStripAndSharesItsMovingHinge() {
+        var upper=CosmeticGeometry.boxes("banner").stream().filter(b->b.part()==Part.MOVING).findFirst().orElseThrow();
+        var lower=CosmeticGeometry.boxes("banner").stream().filter(b->b.part()==Part.MOVING_TIP).findFirst().orElseThrow();
+        assertTrue(upper.y()+upper.height()>lower.y(),"fabric must overlap around the bend");
+        assertEquals(upper.x(),lower.x());assertEquals(upper.width(),lower.width());
+        assertEquals(upper.z(),lower.z());assertEquals(upper.depth(),lower.depth());
+        assertEquals(lower.y(),CosmeticGeometry.movingY("banner")+CosmeticGeometry.movingTipY("banner"));
+        for(var box:List.of(upper,lower)) {
+            var vertices=CosmeticMesh.shape(box);checkSolid(vertices,box.shape().name());
+            var top=vertices.stream().filter(v->Math.abs(v.y()-box.y())<.0001).toList();
+            assertEquals(box.x(),top.stream().mapToDouble(Vertex::x).min().orElseThrow(),.0001);
+            assertEquals(box.x()+box.width(),top.stream().mapToDouble(Vertex::x).max().orElseThrow(),.0001);
+            var levels=new HashSet<Integer>();for(var v:vertices)levels.add(Math.round(v.z()*1000));
+            assertTrue(levels.size()>4,"cloth needs a closed thick surface with folds");
+        }
+        var last=CosmeticMesh.shape(lower);
+        var bottom=last.stream().filter(v->v.y()>lower.y()+lower.height()-.001).toList();
+        assertTrue(bottom.stream().allMatch(v->Math.abs(v.x()-(lower.x()+lower.width()/2))<.001),"hem must end in a joined center point");
+    }
     @Test void invalidGeometryAndVerticesFailClosed() {
         assertThrows(IllegalArgumentException.class,()->new Vertex(0,0,0,0,0,0,0,0));
         assertThrows(IllegalArgumentException.class,()->new Vertex(Float.NaN,0,0,0,0,1,0,0));

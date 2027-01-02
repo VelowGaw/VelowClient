@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '17'}
       - name: Install pinned offline-atlas rasterizers
         run: |
           python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
