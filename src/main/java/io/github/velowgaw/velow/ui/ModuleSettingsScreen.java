@@ -29,7 +29,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
     private boolean saved=true,colors,editingHex;
 
     public static boolean supports(Feature feature) {
-        return feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES;
+        return feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES || feature==Feature.FPS;
     }
     public Feature feature() { return feature; }
     public ModuleSettingsScreen(Screen parent,Feature feature) {
@@ -49,6 +49,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
         if(feature==Feature.CROSSHAIR){crosshair();return;}
         if(feature==Feature.COORDINATES){coordinates();return;}
         if(feature==Feature.KEYSTROKES){keys();return;}
+        if(feature==Feature.FPS){fps();return;}
         factor=tr("zoom.factor")+" · "+ClientTools.OPTIONS.zoomFactor()+"×";
         control(left+content-78,top+44,28,28,"−",tr("zoom.less"),ClientTools.OPTIONS.zoomFactor()>1.5,
                 ()->change(()->ClientTools.OPTIONS.zoomFactor(ClientTools.OPTIONS.zoomFactor()-.5)));
@@ -59,6 +60,19 @@ public final class ModuleSettingsScreen extends ScreenBase {
         boolean smooth=ClientTools.OPTIONS.zoomSmooth();
         switchControl(left+12,top+116,content-24,28,tr("zoom.smooth"),tr("zoom.smooth")+" · "+tr(smooth?"on":"off"),smooth,ClientTools.OPTIONS::toggleZoomSmooth);
         control(left+12,top+150,content-24,26,tr("zoom.reset"),true,()->change(ClientTools.OPTIONS::resetZoom));
+    }
+    private void fps(){
+        var f=ClientTools.OPTIONS.readout(Feature.FPS);int cell=(content-28)/2;
+        flag("fps.average",0,38,f.average(),f::toggleAverage);
+        flag("fps.minimum",1,38,f.minimum(),f::toggleMinimum);
+        flag("fps.background",0,66,f.background(),f::toggleBackground);
+        number("fps.opacity",""+f.opacity(),cell+4,66,cell,f.background() && f.opacity()>0,f.background() && f.opacity()<255,
+                ()->f.opacity(f.opacity()-5),()->f.opacity(f.opacity()+5));
+        control(left+12,top+94,content-24,23,tr("fps.color.mode")+" · "+tr(f.dynamic()?"fps.color.dynamic":f.theme()?"fps.color.theme":"fps.color.custom"),true,
+                ()->change(f::nextColorMode));
+        tint("fps.text",122,f.rgb(),f::rgb);
+        lines.add(new Line(tr("fps.current"),16,158,content-32));
+        resetHud(f::reset);
     }
     private void coordinates(){
         var c=ClientTools.OPTIONS.coordinates();int cell=(content-28)/2;

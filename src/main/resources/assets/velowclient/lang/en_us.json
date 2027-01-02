@@ -335,5 +335,18 @@
   "velow.cosmetic.glacier": "Glacier",
   "velow.cosmetic.circuit": "Circuit",
   "velow.cosmetics.front": "Front",
-  "velow.cosmetics.back": "Back"
+  "velow.cosmetics.back": "Back",
+  "velow.fps.hint": "Up to 30 gameplay FPS readings; pauses skipped.",
+  "velow.fps.average": "Average (30 samples)",
+  "velow.fps.minimum": "Minimum (30 samples)",
+  "velow.fps.background": "Background",
+  "velow.fps.opacity": "Opacity",
+  "velow.fps.opacity.less": "Decrease FPS background opacity",
+  "velow.fps.opacity.more": "Increase FPS background opacity",
+  "velow.fps.color.mode": "Color mode",
+  "velow.fps.color.theme": "Theme",
+  "velow.fps.color.custom": "Custom",
+  "velow.fps.color.dynamic": "Dynamic",
+  "velow.fps.text": "Text color",
+  "velow.fps.current": "Current FPS is always visible"
 }

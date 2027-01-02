@@ -335,5 +335,18 @@
   "velow.cosmetic.glacier": "Gletser",
   "velow.cosmetic.circuit": "Sirkuit",
   "velow.cosmetics.front": "Depan",
-  "velow.cosmetics.back": "Belakang"
+  "velow.cosmetics.back": "Belakang",
+  "velow.fps.hint": "Hingga 30 sampel FPS gameplay; jeda dilewati.",
+  "velow.fps.average": "Rata-rata (30 sampel)",
+  "velow.fps.minimum": "Minimum (30 sampel)",
+  "velow.fps.background": "Latar",
+  "velow.fps.opacity": "Opasitas",
+  "velow.fps.opacity.less": "Kurangi opasitas latar FPS",
+  "velow.fps.opacity.more": "Tambah opasitas latar FPS",
+  "velow.fps.color.mode": "Mode warna",
+  "velow.fps.color.theme": "Tema",
+  "velow.fps.color.custom": "Kustom",
+  "velow.fps.color.dynamic": "Dinamis",
+  "velow.fps.text": "Warna teks",
+  "velow.fps.current": "FPS saat ini selalu terlihat"
 }
