@@ -2,7 +2,7 @@ name: Velow online appearance contracts
 on:
   push:
     branches: [feat/velowclient-2.0]
-    paths: ["online/**", "src/shared/java/io/github/velowgaw/velow/online/**", "src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java", "src/shared/java/io/github/velowgaw/velow/modules/CosmeticGeometry.java", ".github/workflows/online.yml"]
+    paths: ["online/**", "src/shared/java/io/github/velowgaw/velow/online/**", "src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java", ".github/workflows/online.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
         run: |
           mvn -B -f online/pom.xml dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
           mkdir -p online/target/java17
-          javac --release 17 -cp "$(cat online/target/classpath.txt)" -d online/target/java17 src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java src/shared/java/io/github/velowgaw/velow/modules/CosmeticGeometry.java src/shared/java/io/github/velowgaw/velow/online/*.java
+          javac --release 17 -cp "$(cat online/target/classpath.txt)" -d online/target/java17 src/shared/java/io/github/velowgaw/velow/modules/CosmeticCatalog.java src/shared/java/io/github/velowgaw/velow/online/*.java
       - name: Validate container and realm templates
         run: |
           python3 -m json.tool online/keycloak-realm.example.json >/dev/null
