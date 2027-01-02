@@ -75,7 +75,11 @@ public final class CosmeticMesh {
             case RING_Y -> ring(box,out,1);
             case RING_Z -> ring(box,out,2);
             case GEM -> gem(box,out,.4);
-            case EAR -> gem(box,out,.8);
+            case EAR -> ornament(box,out,0);
+            case ARCH_Z -> arch(box,out);
+            case CLOTH_RECT -> ornament(box,out,1);
+            case CLOTH_HEM -> ornament(box,out,2);
+            case SCUTE -> ornament(box,out,3);
             case BLADE_LEFT -> blade(box,out,1);
             case BLADE_RIGHT -> blade(box,out,-1);
             case WING_ROOT_LEFT -> panel(box,out,0,1);
@@ -167,6 +171,64 @@ public final class CosmeticMesh {
             P af=panelPoint(b,a[0],a[1],.40),ab=panelPoint(b,a[0],a[1],.60);
             P bf=panelPoint(b,next[0],next[1],.40),bb=panelPoint(b,next[0],next[1],.60);
             face(b,out,af,ab,bb,bf,p((next[1]-a[1])/b.width(),(a[0]-next[0])/b.height(),0));
+        }
+    }
+    /** Closed beveled triangle/hexagon and thin cambered cloth surfaces. */
+    private static void ornament(Box b,List<Vertex> out,int kind) {
+        double[][] outline=switch(kind) {
+            case 0 -> new double[][]{{.5,0},{1,1},{0,1}};
+            case 1 -> new double[][]{{0,0},{.5,0},{1,0},{1,.5},{1,1},{.5,1},{0,1},{0,.5}};
+            case 2 -> new double[][]{{0,0},{.5,0},{1,0},{1,.5},{1,.72},{.5,1},{0,.72},{0,.5}};
+            default -> new double[][]{{.5,0},{1,.25},{1,.75},{.5,1},{0,.75},{0,.25}};
+        };
+        boolean cloth=kind==1||kind==2;
+        double cx=.5,cy=kind==0?.67:kind==2?.45:.5;
+        for(int side:new int[]{-1,1}) {
+            P center=ornamentPoint(b,cx,cy,side,cloth,true);
+            for(int i=0;i<outline.length;i++) {
+                double[] a=outline[i],next=outline[(i+1)%outline.length];
+                double inset=cloth?.65:.78;
+                P innerA=ornamentPoint(b,cx+(a[0]-cx)*inset,cy+(a[1]-cy)*inset,side,cloth,true);
+                P innerB=ornamentPoint(b,cx+(next[0]-cx)*inset,cy+(next[1]-cy)*inset,side,cloth,true);
+                P edgeA=ornamentPoint(b,a[0],a[1],side,cloth,false),edgeB=ornamentPoint(b,next[0],next[1],side,cloth,false);
+                face(b,out,center,innerA,innerB,center,p(0,0,side));
+                P normal=innerA.minus(edgeA).cross(edgeB.minus(edgeA));if(normal.z*side<0)normal=normal.times(-1);
+                face(b,out,innerA,edgeA,edgeB,innerB,normal);
+            }
+        }
+        for(int i=0;i<outline.length;i++) {
+            double[] a=outline[i],next=outline[(i+1)%outline.length];
+            P af=ornamentPoint(b,a[0],a[1],-1,cloth,false),ab=ornamentPoint(b,a[0],a[1],1,cloth,false);
+            P bf=ornamentPoint(b,next[0],next[1],-1,cloth,false),bb=ornamentPoint(b,next[0],next[1],1,cloth,false);
+            face(b,out,af,ab,bb,bf,p((next[1]-a[1])/b.width(),(a[0]-next[0])/b.height(),0));
+        }
+    }
+    private static P ornamentPoint(Box b,double u,double v,int side,boolean cloth,boolean inner) {
+        double z=cloth?.5+.1*Math.sin(Math.PI*2*u)+.15*Math.sin(Math.PI*v)+side*.18:
+                .5+side*(inner?.5:.30);
+        return p(b.x()+b.width()*u,b.y()+b.height()*v,b.z()+b.depth()*z);
+    }
+    /** Half an elliptical tube in the head's vertical plane, with both ends capped. */
+    private static Vertex archVertex(Box b,double angle,double tube) {
+        double ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tube),st=Math.sin(tube);
+        double rx=b.width()*.43,ry=b.height()*.84,tx=b.width()*.07,ty=b.height()*.08;
+        P position=p(b.x()+b.width()*.5+(rx+tx*ct)*ca,
+                b.y()+b.height()*.92-(ry+ty*ct)*sa,b.z()+b.depth()*(.5+.5*st));
+        return vertex(b,position,p(ca*ct/tx,-sa*ct/ty,st/(b.depth()*.5)));
+    }
+    private static void arch(Box b,List<Vertex> out) {
+        int around=16,tube=8;
+        for(int i=0;i<around;i++)for(int j=0;j<tube;j++) {
+            double a=i*Math.PI/around,an=(i+1)*Math.PI/around,t=j*Math.PI*2/tube,tn=(j+1)*Math.PI*2/tube;
+            quad(out,archVertex(b,a,t),archVertex(b,an,t),archVertex(b,an,tn),archVertex(b,a,tn));
+        }
+        for(int end:new int[]{0,1}) {
+            double a=end*Math.PI;
+            P center=p(b.x()+b.width()*(end==0?.93:.07),b.y()+b.height()*.92,b.z()+b.depth()*.5);
+            for(int j=0;j<tube;j++) {
+                Vertex va=archVertex(b,a,j*Math.PI*2/tube),vb=archVertex(b,a,(j+1)*Math.PI*2/tube);
+                face(b,out,center,p(va.x,va.y,va.z),p(vb.x,vb.y,vb.z),center,p(0,1,0));
+            }
         }
     }
     private static P p(double x,double y,double z) { return new P(x,y,z); }

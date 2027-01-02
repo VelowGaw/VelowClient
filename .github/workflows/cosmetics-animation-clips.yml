@@ -11,7 +11,7 @@ on:
       source_sha:
         description: Full source SHA matching the exact universal artifact
         type: string
-        default: '78982f609f7c48efc1eda3f7b481f37243340d34'
+        default: '52bbd9ca8907f780e15d459ab1158a8fef83944b'
 permissions:
   contents: read
   actions: read
@@ -49,12 +49,12 @@ jobs:
           test "${#SOURCE_SHA}" = 40
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/clip-source-run.json"
           jq -e --arg source "$SOURCE_SHA" '.head_sha == $source and .head_repository.full_name == "VelowGaw/VelowClient"' "$RUNNER_TEMP/clip-source-run.json"
-          for source in 78982f609f7c48efc1eda3f7b481f37243340d34 "$SOURCE_SHA"; do
+          for source in "$GITHUB_SHA" "$SOURCE_SHA"; do
             gh api "repos/$GITHUB_REPOSITORY/git/trees/$source?recursive=1" > "$RUNNER_TEMP/clip-tree-$source.json"
             jq -e '.truncated == false' "$RUNNER_TEMP/clip-tree-$source.json"
             jq -S '[.tree[] | select(.type == "blob") | select(.path | test("^(src/(main|platform|shared)/|late/src/main/|next/src/main/|tools/(port-12111.py|port-tools26.py|port-ui26.py|capes.py|cosmetics.py|ui_art.py|universal.py)$|gradle.properties$)")) | {path,sha}] | sort_by(.path)' "$RUNNER_TEMP/clip-tree-$source.json" > "$RUNNER_TEMP/clip-production-$source.json"
           done
-          diff -u "$RUNNER_TEMP/clip-production-78982f609f7c48efc1eda3f7b481f37243340d34.json" "$RUNNER_TEMP/clip-production-$SOURCE_SHA.json"
+          diff -u "$RUNNER_TEMP/clip-production-$GITHUB_SHA.json" "$RUNNER_TEMP/clip-production-$SOURCE_SHA.json"
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: '21'}
       - uses: gradle/actions/setup-gradle@v6

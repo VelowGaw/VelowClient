@@ -1,6 +1,6 @@
 # Continuous logical-pose previews (isolated diagnostic)
 
-Production source base: 78982f609f7c48efc1eda3f7b481f37243340d34. This diagnostic is separate from the feature branch. Its new 1.21.4 test-only helper and frame mixin export actual production-JAR Minecraft rendering, including the new wing geometry. No old-wing artifact is substituted.
+Production source base: 52bbd9ca8907f780e15d459ab1158a8fef83944b. This diagnostic is separate from the feature branch. Its new 1.21.4 test-only helper and frame mixin export actual production-JAR Minecraft rendering, including the new wing geometry. No old-wing artifact is substituted.
 
 There are 26 clips: FRONT/BACK Vanilla controls, all 12 animated models, then the same 12 with reduced motion. Each contains 120 original 1920×1080 PNGs at logical times index/60 seconds. The HEAD hook pins the production animation clock before each real render; RETURN captures that framebuffer. Every frame records the render counter, exact logical clock, filename and SHA256. Existing staging, warmup and restoration are reused. The process exits after restoring the fixture.
 
@@ -8,4 +8,4 @@ Actions compares production source trees, validates the universal artifact hash,
 
 **The exported rate of 60 presentation frames per second is not measured game FPS.** Logical sampling permits visual inspection of the animation curves; it does not establish continuous real-time behavior, physical Android/desktop/laptop speed or GPU time. Review the clips for stiffness and silhouette quality before declaring cosmetics complete. Production checks and physical performance evidence remain separate requirements.
 
-Initial compile and actual capture are pending until their Actions jobs complete. Dispatch only with the exact new source/universal run. No release approval is implied.
+Exact prior driver source 121d61dc4b50678ef0f594d32611e2002babbb8b passed Actions 53222235509: 13 manifest/real-PNG tests normally and with -O, plus the isolated driver compile. Pixel contracts reject moving controls, missing motion, disappearing models, moving reduced poses and mismatched/corrupt PNGs. This revision refreshes the full production tree, new ornament shapes and shared/native fixture from source 52bbd9ca8907f780e15d459ab1158a8fef83944b while preserving clip-only hooks. The workflow now compares the actual diagnostic commit production tree against the requested source. Fresh compile and actual capture remain pending; production run 53222894501 must supply its exact universal artifact before dispatch. No release approval or measured FPS is implied.
