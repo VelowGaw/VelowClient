@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "velowclient_test",
+  "version": "2.0-block-outline-test",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.velowgaw.velow.BlockOverlayClient"
+    ]
+  },
+  "depends": {
+    "fabric-api": "*",
+    "velowclient": "2.0",
+    "velowclient_engine": "*"
+  }
+}

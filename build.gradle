@@ -54,13 +54,19 @@ test { useJUnitPlatform() }
 // Compile the driver against the same sources, but only ship its own classes in the test mod.
 def smoke = project.hasProperty('smoke')
 if (smoke) {
+    if (project.hasProperty('blockOverlayCheck')) {
+        sourceSets.main.java.srcDir('src/blockOverlayCheck/java')
+        sourceSets.main.java.srcDir('src/blockOverlayCheck/legacy')
+        sourceSets.main.resources.setSrcDirs(['src/blockOverlayCheck/resources'])
+    } else {
     sourceSets.main.java.srcDir('src/smoke/java')
     sourceSets.main.java.srcDir('src/smoke/shared')
     sourceSets.main.java.srcDir(project.mc.startsWith('1.21') ? 'src/smoke/parts21' : 'src/smoke/parts20')
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
+    }
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class', '**/CosmeticVolumeCheck*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/BlockOverlayCheck*.class', '**/BlockOverlayClient*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class', '**/CosmeticVolumeCheck*.class'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
@@ -72,6 +78,10 @@ if (smoke) {
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
         jvmArgs.add('-Dvelow.testJar='+testedJar)
+        if (project.hasProperty('blockOverlayCheck')) {
+            runDir.set(project.layout.projectDirectory.dir('run/block-outline'))
+            jvmArgs.add('-Dvelow.checkSource=' + (findProperty('checkSource') ?: ''))
+        }
         if (project.hasProperty('stackDiagnostics')) {
             if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
                 throw new GradleException('Stack diagnostics require an isolated game process')

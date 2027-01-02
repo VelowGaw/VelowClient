@@ -28,8 +28,8 @@ sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/ui'))
 sourceSets.test.java.srcDir('../src/test/java')
 sourceSets {
     smoke {
-        java.setSrcDirs(['src/smoke/java','../src/smoke/shared'])
-        resources.setSrcDirs(['src/smoke/resources'])
+        java.setSrcDirs(project.hasProperty('blockOverlayCheck') ? ['src/blockOverlayCheck/java','../src/blockOverlayCheck/java'] : ['src/smoke/java','../src/smoke/shared'])
+        resources.setSrcDirs(project.hasProperty('blockOverlayCheck') ? ['../src/blockOverlayCheck/resources'] : ['src/smoke/resources'])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += output + compileClasspath
     }
@@ -48,6 +48,10 @@ tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) 
     programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
     jvmArgs.addAll('-Xmx2G')
     jvmArgs.add('-Dvelow.testJar='+testedJar)
+    if (project.hasProperty('blockOverlayCheck')) {
+        runDir.set(project.layout.projectDirectory.dir('run/block-outline'))
+        jvmArgs.addAll('-Dvelow.expected=26.3', '-Dvelow.checkSource=' + (findProperty('checkSource') ?: ''))
+    }
     if (project.hasProperty('stackDiagnostics')) {
         if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
             throw new GradleException('Stack diagnostics require an isolated game process')
