@@ -1,14 +1,14 @@
 {
-  "source_head": "4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b",
-  "tested_merge": "6eb93506b3dacd89c5fb45175d95245f409d610f",
-  "run_id": 53230712715,
-  "run": "https://github.com/VelowGaw/VelowClient/actions/runs/53230712715",
-  "candidate_artifact_id": 18437848761,
+  "source_head": "a6215f4b797c74cb2d2544e2a93b40ffbff0b47b",
+  "tested_merge": "4981e230ccc26ba9197b890f60d320c0f33e5d9c",
+  "run_id": 53293634293,
+  "run": "https://github.com/VelowGaw/VelowClient/actions/runs/53293634293",
+  "candidate_artifact_id": 18464197239,
   "schema": 1,
   "code_gate_passed": true,
   "visual_reviewed": false,
   "release_ready": false,
-  "archive_parent": "4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b",
+  "archive_parent": "a6215f4b797c74cb2d2544e2a93b40ffbff0b47b",
   "jar_file": "VelowClient-2.0.jar",
   "jar_sha256": "0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8",
   "unit_test_executions": 760,
@@ -101,80 +101,80 @@
       "source_artifact": "game-1.21.1",
       "source_path": "boost-optimizer.png",
       "archive_path": "docs/2.0/jakarta/1.21.1-boost-optimizer.png",
-      "sha256": "2acb33f2187b54ab16d42ae0859e697b02094ca80d50225a50f6b1a5770cf4c3",
+      "sha256": "f89a59b5d239e4161882bfd429cca91e75e71407e97decb3888068fdb7c8de40",
       "width": 1920,
       "height": 1080,
-      "bytes": 186538
+      "bytes": 186406
     },
     {
       "minecraft": "1.21.1",
       "source_artifact": "game-1.21.1",
       "source_path": "modules.png",
       "archive_path": "docs/2.0/jakarta/1.21.1-modules.png",
-      "sha256": "24d434534dc3bdf5b9d0631d3525a2d1540cccfe87204c448fe5f37fb98e1e9c",
+      "sha256": "1ee36d13122f50122335203c8ebda2c09c804f1015426d087fb1cc7a450831c5",
       "width": 1920,
       "height": 1080,
-      "bytes": 155957
+      "bytes": 156094
     },
     {
       "minecraft": "1.21.1",
       "source_artifact": "game-1.21.1",
       "source_path": "boost-optimizer-720.png",
       "archive_path": "docs/2.0/jakarta/1.21.1-boost-optimizer-720.png",
-      "sha256": "f60a3408e0ae004528cc7e667b12ba1b64bb86bb6920a0b390c21a3753b3df84",
+      "sha256": "76820b547726b0d41da4a79a22345a5c6f0de9797d57be0daf3da74f5a780d72",
       "width": 1280,
       "height": 720,
-      "bytes": 95193
+      "bytes": 95267
     },
     {
       "minecraft": "1.21.1",
       "source_artifact": "game-1.21.1",
       "source_path": "modules-720.png",
       "archive_path": "docs/2.0/jakarta/1.21.1-modules-720.png",
-      "sha256": "973d35f2bca8b55d0cc3a7e60ec1142ebb39e610c0acff220ab46efb68533b81",
+      "sha256": "6fff5b1202033de2269a6563a793984418bd8072eaa1bfabadfb435ae6cbce47",
       "width": 1280,
       "height": 720,
-      "bytes": 80112
+      "bytes": 80061
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "boost-optimizer.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-boost-optimizer.png",
-      "sha256": "7f45909093dca71db2bf33f0f666728ff4a5d6ed21bcefe404fabd64fa4b9330",
+      "sha256": "83b568091fcc806841e58c8f4dc732b94052865e2357ad238025c4a469c1ceaa",
       "width": 1920,
       "height": 1080,
-      "bytes": 198380
+      "bytes": 198323
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "modules.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-modules.png",
-      "sha256": "21a1cd96e32466931b32ff34620265d1093daad5effee18872a77eb363d7739d",
+      "sha256": "5c6b381b919b5b5cecb1d1608b0a86ee31043aea52b836d2ce39ee94f5af24d9",
       "width": 1920,
       "height": 1080,
-      "bytes": 175514
+      "bytes": 175439
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "boost-optimizer-720.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-boost-optimizer-720.png",
-      "sha256": "25986ae2e55203e44ee965c909389c0664c4ae68ad7070f2393c3ee7ac3918d8",
+      "sha256": "e43bbd06289e1135b7819ff87f7a9e508a4d47cac894b2efe882283a7cccdb6b",
       "width": 1280,
       "height": 720,
-      "bytes": 101807
+      "bytes": 101722
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "modules-720.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-modules-720.png",
-      "sha256": "36f4eb53d620ddecc96168f6c8bc2b4ff22e48df1c24daf9759fde05f264bbaa",
+      "sha256": "4c6dbfae1ec03e376e99be6353ff2441031383a942949a159ada8e06c406050d",
       "width": 1280,
       "height": 720,
-      "bytes": 90616
+      "bytes": 90586
     },
     {
       "minecraft": "1.21.4",
@@ -191,90 +191,90 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetics.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics.png",
-      "sha256": "11b46fdb7d6c9a4cf5b66dbdc3b849d265b514e55ee2e4019d3ad0ab9060a48e",
+      "sha256": "af427b96b8fecad220cbebff3e6a51d32f407f249e69ebb534ced4bc1d7ebd4c",
       "width": 1920,
       "height": 1080,
-      "bytes": 307675
+      "bytes": 307833
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "mods.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-mods.png",
-      "sha256": "9edcd660eed1310aa3eaf7ac3105fc5248fcb5985dffdebcf1cdfd21f68d7298",
+      "sha256": "f062958cd6ae259112538430e7540639458e5afbf693cff1d13295e89599cb64",
       "width": 1920,
       "height": 1080,
-      "bytes": 329970
+      "bytes": 329967
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "fps-boost.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-fps-boost.png",
-      "sha256": "3f9b5d90d0c3471b35331c0a8347d9a8f01d1d78c2045e6a2b4353dc3fadf68f",
+      "sha256": "725b22259eb7a4f3a4b8f1fc9e1cd6b6f55bba5c018e2a1867aa6e5e11225e17",
       "width": 1920,
       "height": 1080,
-      "bytes": 168157
+      "bytes": 167993
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "adaptive-fps.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-adaptive-fps.png",
-      "sha256": "f785eff87a170931d8f16024b0c2f6ef53fcc6014b48bb7881d855eca9a50cf2",
+      "sha256": "c96b5d6ee725586b4f284d25d78a468c2a11787827297511ec4e4ecd54c0a5f6",
       "width": 1920,
       "height": 1080,
-      "bytes": 168070
+      "bytes": 168024
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "velow-ui.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-velow-ui.png",
-      "sha256": "04a036d374d6349301fbebe819da3a65d2273f4a2f910fe2f7974dbf2b4aa59a",
+      "sha256": "e1b710281d3e8ead94df8f601fa7244039048bea63df3b1ff11530e796423800",
       "width": 1920,
       "height": 1080,
-      "bytes": 197832
+      "bytes": 197817
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "hud-editor.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-hud-editor.png",
-      "sha256": "a89bbe48801fa26a212d4580e720700b78fed8c3a1ad10c11779156989be0b29",
+      "sha256": "9e6ceb99708e9c540bfe6b011d6bd524f82a34b814f679464d1c721b846b445f",
       "width": 1920,
       "height": 1080,
-      "bytes": 121807
+      "bytes": 122344
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "hud-100.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-hud-100.png",
-      "sha256": "2744d1e0c3fc2657c9b6e39e15d22c9475db1e45995746ea8339a52b5106344c",
+      "sha256": "d9563a0e78debf0b93e16ed7c244b7eadc57999c91730712031df6cdabff91a9",
       "width": 1920,
       "height": 1080,
-      "bytes": 275621
+      "bytes": 276791
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "hud-75.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-hud-75.png",
-      "sha256": "75b95cc151e1845f6e2266a98d1ea147a75dd53052ee4feade0a12edc5450925",
+      "sha256": "a367aab35b62614d4686455d04a3119e1b171d2f9a2c0ac1f80d7f705e8c1a79",
       "width": 1920,
       "height": 1080,
-      "bytes": 270062
+      "bytes": 271211
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "hud-50.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-hud-50.png",
-      "sha256": "d86255c11257ce6614fb0998568d7706d53856cff1242b291e879ee44c594275",
+      "sha256": "8460b4c2c712d64f6fefeab8758d6c8e57ac1533e18b1349268c14cde269d490",
       "width": 1920,
       "height": 1080,
-      "bytes": 265494
+      "bytes": 267103
     },
     {
       "minecraft": "1.21.4",
@@ -311,310 +311,310 @@
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-settings.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-settings.png",
-      "sha256": "f935fc27833d9d7ed5592494d2ad055ff8aa32c5c733bcef1e016acdc23c034b",
+      "sha256": "c71d18b1df8cfb25c22bf5ef0f5203a07294e2eca5863a9f614eb9002368cec2",
       "width": 1920,
       "height": 1080,
-      "bytes": 114186
+      "bytes": 114172
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "search.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-search.png",
-      "sha256": "a854ab5df0834537575a888d757e3c25171db6e2c534755119359b8381034cba",
+      "sha256": "9a221a9a749673b9e29a8d17fe6f452fef327500506790ca3de52f972d018574",
       "width": 1920,
       "height": 1080,
-      "bytes": 148913
+      "bytes": 148931
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "reset.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-reset.png",
-      "sha256": "d009aa9c8be7ea60ceef77919fb1df9412929f94659e4074fbb10c53a72fe009",
+      "sha256": "8690b0211c3c97de94bcd6a55d20f4fe02f1ec061813ca0bee3304790d02d068",
       "width": 1920,
       "height": 1080,
-      "bytes": 153786
+      "bytes": 153827
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "ui-gui-1.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-ui-gui-1.png",
-      "sha256": "0117030d9a8f358b3d1e2105e6ae4dab2a3009e03d699e788fc4f5122d84fc0b",
+      "sha256": "12c10252911447914bcdaedde0ebd756723917ded51c1662720d92a933fc6ee8",
       "width": 1920,
       "height": 1080,
-      "bytes": 193004
+      "bytes": 193078
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "ui-gui-3.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-ui-gui-3.png",
-      "sha256": "e320cebac9889dbcf22003cd5435c75b522b3a3f6a16b0db8a052fe3d6e471c6",
+      "sha256": "ff1410c47f7b91996e72ee9df7845c8a6b847af83984fdc85584d0ae900140a7",
       "width": 1920,
       "height": 1080,
-      "bytes": 82420
+      "bytes": 193065
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "players.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-players.png",
-      "sha256": "90071afed313b8ce6138270a1c762f4dfe76aad4d5126466a9d77db4b3bfb062",
+      "sha256": "c7849ceba93caf0d010dc1e7a2b70b1935c4db453ab08a89cd6e1f64cd2bf93e",
       "width": 1920,
       "height": 1080,
-      "bytes": 188934
+      "bytes": 189047
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-slate.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-slate.png",
-      "sha256": "950613541271453ee9e41f41b6536f78d170e4fc854a1ca23e788be8670733b7",
+      "sha256": "8de8d0f5cbe3aa825a099217a6b62576514fb75d7debf69b52bc21947f0d4f66",
       "width": 1920,
       "height": 1080,
-      "bytes": 146487
+      "bytes": 146548
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-mist.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-mist.png",
-      "sha256": "267c4b01494adb5419a41519353a15a76acd46f32fba43a51e8868a21772455b",
+      "sha256": "4c0b34c241883ca6315e723c89f474a3e0b89e244831f610fc2329fc47c3d2be",
       "width": 1920,
       "height": 1080,
-      "bytes": 146666
+      "bytes": 146537
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-ocean.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-ocean.png",
-      "sha256": "75e3ba57fe7d8449db333a3d395a2cbee7aada9a679dc04f7d86fd124bd4a009",
+      "sha256": "87f747830d538d345c1e59065f4d78c31d50f4a2d80402a8ab30a5dbafb01a23",
       "width": 1920,
       "height": 1080,
-      "bytes": 147268
+      "bytes": 147167
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-iris.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-iris.png",
-      "sha256": "481f6fd65ce5d4a3c44a6de2986c82ebf07f1297837f4cefa2fd3baa0b3339d2",
+      "sha256": "ed784718a8f4bfbaed092996947a64e5cd3cbef05ab38ab2e0f37f07812fc212",
       "width": 1920,
       "height": 1080,
-      "bytes": 146969
+      "bytes": 146986
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-rose.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-rose.png",
-      "sha256": "b1102ae5c54e2f769026a20af086fe59350e9d211598804de8315f67a8112a69",
+      "sha256": "11702f5be3d1589688fb688507d954a2d042424c18d769d507e6a93c55e04973",
       "width": 1920,
       "height": 1080,
-      "bytes": 146752
+      "bytes": 146548
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-sage.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-sage.png",
-      "sha256": "571be0cd47bbfec2b46285cbb96a48797a7a6942d80fce793d7b292515422036",
+      "sha256": "7dfbe952b92267fadf4fdbc4ed2624c9aa82896216d0993f52f9c910d0f1d23d",
       "width": 1920,
       "height": 1080,
-      "bytes": 146774
+      "bytes": 146765
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-clay.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-clay.png",
-      "sha256": "dccbe03f4c5f2afd5f533a312fc45e72c1f31ca0cc1bb353168716ca441c0f19",
+      "sha256": "f02faffff4ab57f823c9dc6a61b4479bcd2f674b58872c681e185d3a1b67b364",
       "width": 1920,
       "height": 1080,
-      "bytes": 146668
+      "bytes": 146519
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "theme-graphite.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-theme-graphite.png",
-      "sha256": "4ff5b25ba2a4fc5981b245c6d45b80d5db77d805cd6f741a6162e55b9cead4d9",
+      "sha256": "7088cf0016326a90686ee1de1b01a671d2cbd7b9c6ec15770033ef005cf9676d",
       "width": 1920,
       "height": 1080,
-      "bytes": 146321
+      "bytes": 146221
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "hud-layout.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-hud-layout.png",
-      "sha256": "10a7e42e9b3a9304c11924f5ff4e865452d17119b4736e1aaedfe5eb2dc47e11",
+      "sha256": "5d0ceeac1ff9a0db17c634e1cde68b10fd5791144f6f21c04f5fa1dd7bb41bc2",
       "width": 720,
       "height": 480,
-      "bytes": 94544
+      "bytes": 96476
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "hud.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-hud.png",
-      "sha256": "7573bf3a41f0c20b054fcdb17df9d601a56a33e6b8835aeeeb25e17817c3a24d",
+      "sha256": "7b9b593f0eef751368d4fe2f24a12570eb3a90e5a21870aaf3951cfca1f1b18e",
       "width": 720,
       "height": 480,
-      "bytes": 139570
+      "bytes": 140805
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "monitor-ready.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-monitor-ready.png",
-      "sha256": "eaf27d4fa163e9ce2b8da46a84420cfbd8f65642fd0b9ecffb6a2fa80fefc24a",
+      "sha256": "e424ab99a0c258ddeb37f6c883d74a97481ff17976360c576cde59e4996a5c10",
       "width": 720,
       "height": 480,
-      "bytes": 69657
+      "bytes": 69615
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "players-compact.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-players-compact.png",
-      "sha256": "d9ec0ca2e7b644c1eb82e9f9b8774762bf598d079d0eec045948addc8e2ccf89",
+      "sha256": "923813b1a206283a506b170a1ad8f3e8ecf6c078105dadaa837e3dc008d5a3da",
       "width": 720,
       "height": 480,
-      "bytes": 85844
+      "bytes": 85977
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "badges.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-badges.png",
-      "sha256": "28635d14993f2c7cb58b3c7e63fc8a4c415e4e97228c5fb8b92c98629b6fabbf",
+      "sha256": "e7ecd45dc096541a3be4ca9ed94081a5c267c27f8d39511bc635f6447a3480b8",
       "width": 720,
       "height": 480,
-      "bytes": 86235
+      "bytes": 87337
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "both-left.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-both-left.png",
-      "sha256": "9b221cafe5a0aa9edca3cfe90b339a8d8f7b0e52de58f9135d9302a736264332",
+      "sha256": "1de3b41ebf30d587fe15b2f21034774b31693635680832ba5e1b9d7dc626738f",
       "width": 720,
       "height": 480,
-      "bytes": 85813
+      "bytes": 86987
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "nametag-left.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-nametag-left.png",
-      "sha256": "27ea049e80e5b9bf1d81e93281f1e6dec63368b4f4840238c1eda076fa8e0208",
+      "sha256": "fad1fad524e13752fa86d76ea85034f84c6751bf5885a9a21a990cd701fc021a",
       "width": 720,
       "height": 480,
-      "bytes": 86265
+      "bytes": 87238
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "tab-left.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-tab-left.png",
-      "sha256": "9034f556cd77dcf5c7062a7685de571fb97635bb262734afb43ab20705ed1908",
+      "sha256": "90318ea88c5af9fa6e6c5c788a28c283bc5c5ef52f6107a217c8ac75c96c2f22",
       "width": 720,
       "height": 480,
-      "bytes": 85824
+      "bytes": 86974
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-background.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-background.png",
-      "sha256": "68915829c4274d38ee163a15e9c0f1dd9b8671aaadb669a7fcd18cd5ac9c2c25",
+      "sha256": "5eff0b3562200ce754fa4ca5666078d3a8c2da55b9d6a50e84263ef67e2ae4cf",
       "width": 720,
       "height": 480,
-      "bytes": 52603
+      "bytes": 53533
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-vanilla.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-vanilla.png",
-      "sha256": "e047e9e81d9a2eab88615ce85697bd9418a2f04a2b53e8fe31cc938fe1b370bb",
+      "sha256": "8d0cad4f6208781c8e656b492e4fa623b3b5406339dab00143c5aa5cebb5a517",
       "width": 720,
       "height": 480,
-      "bytes": 143277
+      "bytes": 141464
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-cross.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-cross.png",
-      "sha256": "d965ada104bcff8e13bd734ca7520909731148b74a314e44e06b4087149b2a9d",
+      "sha256": "369119e52260056baf62ef0004abee16e0fc2a70f0a627c00adcbebcb3fbc649",
       "width": 720,
       "height": 480,
-      "bytes": 137746
+      "bytes": 139991
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-dot.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-dot.png",
-      "sha256": "80d02ade76d32c02f97d15e26ea4c5a53f8cc63826fff88dad6e4e2af404bc92",
+      "sha256": "1de2dbe29c1b457dcf62c507c1b216234a26c3ec46ab599e1f51c2ab29ee712b",
       "width": 720,
       "height": 480,
-      "bytes": 133486
+      "bytes": 134264
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-circle.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-circle.png",
-      "sha256": "7f6ad468579159997a1a1f14fa84cf22f16077420edc6feefd80909f365f9736",
+      "sha256": "d2997113b605bcc3b403181cf5778ceba2650be17109b15e7428b67040551b27",
       "width": 720,
       "height": 480,
-      "bytes": 130249
+      "bytes": 131414
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-square.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-square.png",
-      "sha256": "8194ad7b0c7df555d129da659b18614d436f719a20f87afd8a31361908321acf",
+      "sha256": "66ee5cd80ff740049dbec7dbf8fc89223fa55e4c58fdb23bb35a69dbf9cb9cfb",
       "width": 720,
       "height": 480,
-      "bytes": 126620
+      "bytes": 128280
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-color.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-color.png",
-      "sha256": "528336620c38311c330e1c57e696ad606a7f07d957e0ee4fe0db8d54730e39ac",
+      "sha256": "33b66533e6e74a507f904a14038ac305606b8db1e391eca75278f5974e719f24",
       "width": 720,
       "height": 480,
-      "bytes": 122530
+      "bytes": 124118
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-restored.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-restored.png",
-      "sha256": "fbc9a0fe28909e8778bd87b19aa5b7e7b2915d4ee3b04d92e3e5d4109e3362d1",
+      "sha256": "df26ae46bf906f768580fdf91ea7733cf8a0d8df01ecadc3cdf5818ee7879aff",
       "width": 720,
       "height": 480,
-      "bytes": 120208
+      "bytes": 119522
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-third.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-third.png",
-      "sha256": "7561afc550371da9b1e10c8cc06c93e0a6709adb9f669b1506fc924a40c346d4",
+      "sha256": "f803b014924641eeff8ba92d6abb99b3023dd95d7c010ba9a39195d59762f399",
       "width": 720,
       "height": 480,
-      "bytes": 49342
+      "bytes": 50972
     },
     {
       "minecraft": "1.21.4",
@@ -631,50 +631,50 @@
       "source_artifact": "game-1.21.4",
       "source_path": "crosshair-menu.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-crosshair-menu.png",
-      "sha256": "ece70e39d005e173b20d2c545b0982c6b5d74b44e71f9c1555e2b389d29b76e3",
+      "sha256": "fd75380b0cf2812f2c62059576c0c2815a3054608c10f560403f7e9479d98d09",
       "width": 720,
       "height": 480,
-      "bytes": 77739
+      "bytes": 76991
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "pair/host.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-pair-host.png",
-      "sha256": "f87df6fc2e84d8339d98323fb7c12c110bed593b5c3b6635651265cde903fd0e",
+      "sha256": "0c3471b958d4a25b1cccb15ddd5f4147e11d978c951aa20810c6ff7ee77a761c",
       "width": 1280,
       "height": 720,
-      "bytes": 172073
+      "bytes": 169036
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "pair/guest/guest.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-pair-guest-guest.png",
-      "sha256": "debd362783b667dc607464a158afde4f4d9e92fe5da676d368a024ee266eaf1f",
+      "sha256": "3e7ee9f5217e654b74bd6823fef9623f9ef4c7466490f9c3b6f3c13a4f4c0bae",
       "width": 1280,
       "height": 720,
-      "bytes": 165464
+      "bytes": 293195
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetics-capes-1080-gui1.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-capes-1080-gui1.png",
-      "sha256": "439970dc0b206b335d62d378555ed406f854288a1831714b07697a6bdabb65d3",
+      "sha256": "70b320b5ac0889e062399a2d69103cf9679f7ffb3de2be4b9eb9f3d3678b18c6",
       "width": 1920,
       "height": 1080,
-      "bytes": 299056
+      "bytes": 299057
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetics-capes-720-gui1.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-capes-720-gui1.png",
-      "sha256": "7e7d605bd2d564fb50868f2dd8e779e0b388c96b6eb2bdd6fbfad2c87114fb46",
+      "sha256": "be28287dd4afae0810a24c1bc7871c9106d1b87c2abd58bb14746bcfadb99a7b",
       "width": 1280,
       "height": 720,
-      "bytes": 227183
+      "bytes": 227188
     },
     {
       "minecraft": "1.21.4",
@@ -691,17 +691,17 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetics-capes-1080-gui3.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-capes-1080-gui3.png",
-      "sha256": "d52490d07e0ca37031cbfb33164bf30934c98fb176af73049e49b07cc37a95da",
+      "sha256": "c1fc95409f6922f5e09c03888559ff1f29223c337517754b3758762b2c0949cb",
       "width": 1920,
       "height": 1080,
-      "bytes": 298746
+      "bytes": 298764
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetics-equipped-1080-gui3.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-equipped-1080-gui3.png",
-      "sha256": "2bdadc5d88bdcf7714a9b7999539dbcaebc4ba371d644e489541341947113826",
+      "sha256": "736a3558a75587b9fea6c62f685587e7c6d2422ad2256d283350c2308f1665d9",
       "width": 1920,
       "height": 1080,
       "bytes": 299810
@@ -711,7 +711,7 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetics-save-failed.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-save-failed.png",
-      "sha256": "2201cc1d5fc4df909e9fce7443736d783e8803c1152e2dcd2c16531ed539f6fa",
+      "sha256": "c83656840b8b2a11b12b8674729b3b2a0d60e72c0ca07e1edf442a9900811d4b",
       "width": 1920,
       "height": 1080,
       "bytes": 303531
@@ -721,27 +721,27 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-vanilla-front-a.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-vanilla-front-a.png",
-      "sha256": "747a26e2ed20c6e9b7294b52ee41126760c2ca4d90ce6446ab1b5e5efe09800f",
+      "sha256": "228314f33f81406fe8be72b8704e750e84b059853c6aa65e763b1fb81a7b1eda",
       "width": 1920,
       "height": 1080,
-      "bytes": 88303
+      "bytes": 88290
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-vanilla-front.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-vanilla-front.png",
-      "sha256": "1ad539ae3768b447b95108f3db44beee1b6d524610e240dd302101b1005b7b52",
+      "sha256": "66a5fce4434efdbbe50ea484569ccbaf1d3b77b6c0d64c5f062b0b9545e85d23",
       "width": 1920,
       "height": 1080,
-      "bytes": 88309
+      "bytes": 88299
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-vanilla-back-a.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-vanilla-back-a.png",
-      "sha256": "1224dde18ef452c176ec861432685d86a5d20ff95852a3528c10a3721af0ab25",
+      "sha256": "799af314d6de3868f02a38dd10e8413e18681ddf70f4b3bcd31b127a5a58d63b",
       "width": 1920,
       "height": 1080,
       "bytes": 88040
@@ -751,47 +751,47 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-vanilla-back.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-vanilla-back.png",
-      "sha256": "5c96b8298b8efe062c1a83f6a768c112934f1375dfcc1ec7b0cff21415b6432f",
+      "sha256": "390297be3e7890f23587e4712fa352b217aeaf6257c5042d992197f868b2f5b5",
       "width": 1920,
       "height": 1080,
-      "bytes": 88032
+      "bytes": 88045
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-velocity.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-velocity.png",
-      "sha256": "101b2fe5881bf4da1d60718b40a7b8954e034834e54231b3674ad5ec93bac699",
+      "sha256": "f9e63a095a6f3dfd9129fb1d50572ef139f4d98beddbb82475b5f64783fa74a0",
       "width": 1920,
       "height": 1080,
-      "bytes": 87354
+      "bytes": 87342
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-aurora.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-aurora.png",
-      "sha256": "137c2bf5a83a7d392c5a578d8368b5ac93777628e6776fe7839cc039f331e192",
+      "sha256": "83970416b83c1fa5aaf90ff194e66971b4263274d777ed09f76398afcfce4d45",
       "width": 1920,
       "height": 1080,
-      "bytes": 87471
+      "bytes": 87470
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-ember.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-ember.png",
-      "sha256": "a217207e8b8d6906557755bb134c3c626db213b4fcc0a49c8696c809c7bf7ddc",
+      "sha256": "4586577e41ad67a5fdff2e8c67e3e63553d87e6bfcadc543573eb43311fd6305",
       "width": 1920,
       "height": 1080,
-      "bytes": 87414
+      "bytes": 87418
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-lunar.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-lunar.png",
-      "sha256": "025bad3774e50859d3940048d3023848b2fb385145a90b9f4bef90e9e1dd4940",
+      "sha256": "efb4ad01b5e03746a1c92dde3b5a2a999c24fe190c38eddda244ec516c6cd45c",
       "width": 1920,
       "height": 1080,
       "bytes": 87409
@@ -801,160 +801,160 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-tidal.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-tidal.png",
-      "sha256": "20a8a91c4a088c3d7b0194970ebe5706238b5b63f2ee454dadfb97876c46a8b5",
+      "sha256": "6f52fae58ed564fabef097d821aeb99fb75feca7a86470434f4438728ed38ce7",
       "width": 1920,
       "height": 1080,
-      "bytes": 87455
+      "bytes": 87446
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-verdant.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-verdant.png",
-      "sha256": "e497098dd5d3b429bd8c054cabc16281ef50aece575b7c897cc2ef1d9b8bf942",
+      "sha256": "4e98d59550f68ba78684374147117f9d396fdfeccc34de4eab6aef6e3a29ef3d",
       "width": 1920,
       "height": 1080,
-      "bytes": 87401
+      "bytes": 87407
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-solar.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-solar.png",
-      "sha256": "8995120a60e54b3283d2930d8fc4b845c75d644e876c45f4bb6ef463eea43348",
+      "sha256": "17eead6bab4cf1c610944474772a0524570d86ab1f12045da40c2cb99ba00094",
       "width": 1920,
       "height": 1080,
-      "bytes": 87377
+      "bytes": 87379
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-prism.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-prism.png",
-      "sha256": "8d089bfeff4d11b1d8e65e72385966bfb7bde8333d89df8135651036de165776",
+      "sha256": "b6ef7802c26f53571d395aaf9077b690a217f0884a47b6e678e6979e1a463d83",
       "width": 1920,
       "height": 1080,
-      "bytes": 87458
+      "bytes": 87453
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-glacier.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-glacier.png",
-      "sha256": "14ab031fe71d306b95dd1efdaa338d0f5b46bdec677fa92e8109f16d85810092",
+      "sha256": "61d1f9f56aaa91da879a15e5346a76fd9cd5d93556bba0d0d61527087ce58a28",
       "width": 1920,
       "height": 1080,
-      "bytes": 87368
+      "bytes": 87365
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-item-circuit.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-item-circuit.png",
-      "sha256": "9a0bfe6968cef2cf8d9297986403832a7e775036e23311b9ad1d6c58397d54f7",
+      "sha256": "c6e1c94dd150310c80ec67fb6b2dc34bfa67ccba82aff756c38e11052cf2e790",
       "width": 1920,
       "height": 1080,
-      "bytes": 87375
+      "bytes": 87359
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-pose-crouch-baseline.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-pose-crouch-baseline.png",
-      "sha256": "502e15e3931ead4b6eeaa6eb60dd9f9249fd0532518109f0268b6672be8f8ff0",
+      "sha256": "95515ed1e8a03e9d03b4f8ad659551fff80137820cded7cf923c77c49df40d27",
       "width": 1920,
       "height": 1080,
-      "bytes": 88403
+      "bytes": 88392
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-pose-crouch.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-pose-crouch.png",
-      "sha256": "6dd4ed0d4605a10cdfc0b596a02068b9f7653c06b9a649a975c0a3a79d371b2e",
+      "sha256": "bd17b1d1a2a20a5852287ff614d39caf0abefb8107a17a694c15526fdfb0bc0e",
       "width": 1920,
       "height": 1080,
-      "bytes": 87536
+      "bytes": 87548
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-pose-look-baseline.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-pose-look-baseline.png",
-      "sha256": "0b51154d591a0ee137d333b2473c7b00e5cfe3aa960052e131d8f2a396d5ad3d",
+      "sha256": "187953996b7964d7c089255313c800e00d80a2bdd8bce9f63cb972cdae7b51ea",
       "width": 1920,
       "height": 1080,
-      "bytes": 127582
+      "bytes": 127559
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-pose-look.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-pose-look.png",
-      "sha256": "68f16c59891b9fab2aed388873a93427565cd1ca633fb3966169ae6601053150",
+      "sha256": "b82781083b491cf63f5249d5c5021f9acc107e163f3488d0195e2f01e71b2f16",
       "width": 1920,
       "height": 1080,
-      "bytes": 127161
+      "bytes": 127177
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-guard-helmet-baseline.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-guard-helmet-baseline.png",
-      "sha256": "445d0e115e6b3cf4f30d74b85f3bb6b11ad888935e05aca868e7b924b1c2176d",
+      "sha256": "5bc71a49680bcb355c85283700581259e010ff49f44442a201da82a21c30fb11",
       "width": 1920,
       "height": 1080,
-      "bytes": 88041
+      "bytes": 88053
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-guard-helmet.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-guard-helmet.png",
-      "sha256": "9daf1116e6ec72848e7a0a9fd7a651bc4b422045f6925aa5d371ecc6507acf66",
+      "sha256": "68fade1c4ec021dd3b2ce8241e5600a18840051a4b57649a27d842837020f2d1",
       "width": 1920,
       "height": 1080,
-      "bytes": 87372
+      "bytes": 87355
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-guard-chest-baseline.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-guard-chest-baseline.png",
-      "sha256": "de9f49c4566486aec0e14727f5ba18fb35139d198722f4e7a4a55e0914727beb",
+      "sha256": "3f50b1721c00bb30c15c4d8c096e0162d3d3dcb0b59f4de544db5ce891303f31",
       "width": 1920,
       "height": 1080,
-      "bytes": 87870
+      "bytes": 87888
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-guard-chest.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-guard-chest.png",
-      "sha256": "893a9966adec795959f9e71970a28b39fd2f744008fd8cb23fecb9c61b4006e5",
+      "sha256": "d08685ef10580dbe86dbe7b0dc9c92064592078eb1472d5154adddbeb9aa38ba",
       "width": 1920,
       "height": 1080,
-      "bytes": 87518
+      "bytes": 87526
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-guard-elytra-baseline.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-guard-elytra-baseline.png",
-      "sha256": "06edc574e482e6cc4de379880b9994ec3fde804b752d09fa59e3ee3b1b360e06",
+      "sha256": "89aeaf165a232c08004ceb252901053a934fb364a57fe3837f2c0474ec2b3fef",
       "width": 1920,
       "height": 1080,
-      "bytes": 91095
+      "bytes": 91097
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-guard-elytra.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-guard-elytra.png",
-      "sha256": "bed77b50b93df77edf4010cbff209671acbdd9886f3f9253e92b284a6b757e4f",
+      "sha256": "d19e55edba1a3d7c5fa9cab64453796bda8912d6424c3a188d18e6791ea6cb1d",
       "width": 1920,
       "height": 1080,
-      "bytes": 91099
+      "bytes": 91105
     },
     {
       "minecraft": "1.21.4",
@@ -1021,26 +1021,36 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-restored-front.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-restored-front.png",
-      "sha256": "d944b82b697e5f2d57226744f2b6168658bce953eecbf7ff7a96cb4d96fdd0d6",
+      "sha256": "d5da497d7b63ddd63c2018c21aeaf99280568ed14b07a1f5dcf37203f8f2a64a",
       "width": 1920,
       "height": 1080,
-      "bytes": 88302
+      "bytes": 88290
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-render-restored-back.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-render-restored-back.png",
-      "sha256": "54eb91b5861c01ea39f7e9f321fb67523fe55d21c1ade90f2c8cfc7fb4a2e572",
+      "sha256": "5c96b8298b8efe062c1a83f6a768c112934f1375dfcc1ec7b0cff21415b6432f",
       "width": 1920,
       "height": 1080,
-      "bytes": 88046
+      "bytes": 88032
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-vanilla-a.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-vanilla-a.png",
+      "sha256": "09d45d20a36a4557a3b93a46361c90a5696207b48df6ba2f739b69d11cbe58b6",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 88288
+    },
+    {
+      "minecraft": "1.21.4",
+      "source_artifact": "game-1.21.4",
+      "source_path": "cosmetic-volume-front-vanilla-b.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-vanilla-b.png",
       "sha256": "747a26e2ed20c6e9b7294b52ee41126760c2ca4d90ce6446ab1b5e5efe09800f",
       "width": 1920,
       "height": 1080,
@@ -1049,52 +1059,42 @@
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-front-vanilla-b.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-vanilla-b.png",
-      "sha256": "52c1638690f79b5cdfc9efa81540bd2984fcc7f1132afe827823442a24db3a67",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 88285
-    },
-    {
-      "minecraft": "1.21.4",
-      "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-velocity.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-velocity.png",
-      "sha256": "3e5bdff35df633742e1976da81c3d46303f1019546c2b0978fb5364ca91c449b",
+      "sha256": "8a464f028db39dbc527efb5829f0b495f2fecb5912c3bc4341c4281e4a8d6695",
       "width": 1920,
       "height": 1080,
-      "bytes": 88409
+      "bytes": 88413
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-aurora.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-aurora.png",
-      "sha256": "d81a826b4db4401bb599b8e4dbbd52d2ed4a33775b5441e2d38ebe45c06c636f",
+      "sha256": "68c45406e9e686ea225750ea299185160e35420469d5ae0b8144f9d46a25db26",
       "width": 1920,
       "height": 1080,
-      "bytes": 88475
+      "bytes": 88456
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-ember.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-ember.png",
-      "sha256": "124be6923880f08f748763eb4a9de0ae8b24c1dac7d0062a78f6b7d46fd0bea5",
+      "sha256": "dba980d08ec5ee0a69b3b30b86e4de63e24695a0f4732302abe4c3288f1e94b5",
       "width": 1920,
       "height": 1080,
-      "bytes": 88399
+      "bytes": 88381
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-lunar.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-lunar.png",
-      "sha256": "00ef9e3a0e433da605b9a2ded029fa10008cba1009212e96b98ba63d2ab266a9",
+      "sha256": "8737580d2eb6b58cda9d51db77f0fe1b0eea23af41ebfe72e6b8d5f6e492c515",
       "width": 1920,
       "height": 1080,
-      "bytes": 88388
+      "bytes": 88397
     },
     {
       "minecraft": "1.21.4",
@@ -1111,117 +1111,137 @@
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-verdant.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-verdant.png",
-      "sha256": "e480041ca99a02f9407ff647c69c49ae9261c6e312b2df0f75ef5ac86fc761fa",
+      "sha256": "9d9212dfe1cd130bf8aea0866bb77801986a6843b529fe3283ed222945c8a090",
       "width": 1920,
       "height": 1080,
-      "bytes": 88407
+      "bytes": 88408
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-solar.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-solar.png",
-      "sha256": "c77a4d8a4ee366eda33992c69ff102e2298cb8a2b2c985428c134d3c9a17791e",
+      "sha256": "4d496c088701f66869a55df22b5f270eb73f7ba0ddc4e79504f21486b6f8fb77",
       "width": 1920,
       "height": 1080,
-      "bytes": 88440
+      "bytes": 88427
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-prism.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-prism.png",
-      "sha256": "3bdf5679423fc73b3c1d0589775552734e11651ef574cff863778460bb55de28",
+      "sha256": "88c8e918c3c13be266555ba251a4e968b5b8754adb0a14346544e83c2c6ac1db",
       "width": 1920,
       "height": 1080,
-      "bytes": 88437
+      "bytes": 88466
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-glacier.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-glacier.png",
-      "sha256": "b05d8cda0d05850446dfca8b746a01f2b75b978f3e8134d7b0e13664d365f334",
+      "sha256": "ef9a3c5badbf13863252c43889f72d9b96b269dc805cd35800c1a0382d7614b9",
       "width": 1920,
       "height": 1080,
-      "bytes": 88418
+      "bytes": 88420
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-item-circuit.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-item-circuit.png",
-      "sha256": "f6fbf49342effbef68908669ae8d157262a4f6f81ed268849df4fd7fa9826aee",
+      "sha256": "f53fa4e03d3241c4154cb60ece2079bd29dcf6138f7f9ca78e21b039174dc525",
       "width": 1920,
       "height": 1080,
-      "bytes": 88363
+      "bytes": 88380
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-front-restored.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-front-restored.png",
-      "sha256": "8777b256adfbbad737f5896b7147d7e7e3f5a56c9353ce3533238d8f9c13860a",
+      "sha256": "f1414abc05d28918784df230c70137c4243faeb2925dc18d6e4e8cd333c5f7d7",
       "width": 1920,
       "height": 1080,
-      "bytes": 88294
+      "bytes": 88302
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-vanilla-a.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-vanilla-a.png",
-      "sha256": "b754c4ccf90d5fdd99549359b8268c77c7415f1fa7881dff568bfc19f2462167",
+      "sha256": "af07ae2ed330e7f040c2bad7cf60d9225e6ca86fae574a54a8aba093ed622772",
       "width": 1920,
       "height": 1080,
-      "bytes": 86034
+      "bytes": 86048
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-vanilla-b.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-vanilla-b.png",
-      "sha256": "fb9e8df50bfa61f22fe1866151fa45e4780cfd4ce56fa8698ccf339f14e698ef",
+      "sha256": "912da409065dd811fb83f62d09e588078bde910ecfde8ba2aee2a648cc580d3a",
       "width": 1920,
       "height": 1080,
-      "bytes": 86028
+      "bytes": 86037
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-velocity.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-velocity.png",
-      "sha256": "95a58b2cccaf2c88b2eb988ef5569442aeb3f00e9e60657bb18311b1f28ac907",
+      "sha256": "46d6abaad5ffc5548b04563c64fa17ffbb1e6e1396eb37ea4980c5574768186d",
       "width": 1920,
       "height": 1080,
-      "bytes": 86810
+      "bytes": 86819
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-aurora.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-aurora.png",
-      "sha256": "0ca5b70ca9033e2da223aabd17acc8beab3f297f0334ba2663f8d6aca2be7a71",
+      "sha256": "4ffd7db25f4526be5c9f6cebde12b0f20a1e4cca204e3fe28c3d27e69afe6d80",
       "width": 1920,
       "height": 1080,
-      "bytes": 86869
+      "bytes": 86881
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-ember.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-ember.png",
-      "sha256": "e146f45c576bd651d59ee3f6f4dddeb503905af8a7aef84262a47de4f29c8015",
+      "sha256": "8c01c17f4e9ac4a49c7693a7d9b33ecd2933c7533c9d44e0ba28b23f50ef6fcd",
       "width": 1920,
       "height": 1080,
-      "bytes": 86876
+      "bytes": 86881
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-lunar.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-lunar.png",
-      "sha256": "dcfdf524cb6f0efff50eb699e5199dfddce0e4c77a93d95a6ff8bff1c7557945",
+      "sha256": "776df2235b5ac693a90e872fccdba0600e2f6cf90f81cb565c726b9b78685ab6",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 86854
+    },
+    {
+      "minecraft": "1.21.4",
+      "source_artifact": "game-1.21.4",
+      "source_path": "cosmetic-volume-side-item-tidal.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-tidal.png",
+      "sha256": "b51717a001e78f1379ca27d85ab30438df32a5df7fbffe09f7a5bc68b7c8dc0a",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 86938
+    },
+    {
+      "minecraft": "1.21.4",
+      "source_artifact": "game-1.21.4",
+      "source_path": "cosmetic-volume-side-item-verdant.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-verdant.png",
+      "sha256": "d320bfaf56ec2c58e8fb9d308cbb2b2b344deacbb999b6ad48f40c8833d28da8",
       "width": 1920,
       "height": 1080,
       "bytes": 86842
@@ -1229,119 +1249,109 @@
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-side-item-tidal.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-tidal.png",
-      "sha256": "da7cbf266106f8501a450cf43f7a740a2043c12f81e2b425c087cbe249191c6f",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 86935
-    },
-    {
-      "minecraft": "1.21.4",
-      "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-side-item-verdant.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-verdant.png",
-      "sha256": "543f4d062b83b240fd97a416cc6c54e237038ddea74fd9c06fcd774ef66deac9",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 86853
-    },
-    {
-      "minecraft": "1.21.4",
-      "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-solar.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-solar.png",
-      "sha256": "c19c77229d5ff027e530919ef8e0a3c2968f73020719a0277a96e3407dc439d4",
+      "sha256": "4e65b156c47be8dd52ffc421221bf8faf88184e5dc2e9a218ff0b8cecb9e4312",
       "width": 1920,
       "height": 1080,
-      "bytes": 86822
+      "bytes": 86837
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-prism.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-prism.png",
-      "sha256": "2cc0f7a49913582f91e3701a188cbada1f1819cc048b3e92366aa1b3b7951567",
+      "sha256": "952be09f88f0e1af335e2c8863e2b64a2bcd52e273444a62ba56caba7c8e65f3",
       "width": 1920,
       "height": 1080,
-      "bytes": 86940
+      "bytes": 86938
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-glacier.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-glacier.png",
-      "sha256": "f6c04ebe44dd997ec7e7fec7c1d4dda5ab63b1ecf515b288927933e2d0dbeeff",
+      "sha256": "e58ca6f15ca096110dda9aa18eabcda6e9acc4719513d287bf5bb8dafb8444d2",
       "width": 1920,
       "height": 1080,
-      "bytes": 86806
+      "bytes": 86791
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-item-circuit.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-item-circuit.png",
-      "sha256": "1779eabe56b9d7cedad4aaac616e02ca963d80ddcde47e23bfcef3d1932f27e1",
+      "sha256": "5a34af34a206f85e5000fd7e1fd8f007763b2e666262480e2a64383efc5c8973",
       "width": 1920,
       "height": 1080,
-      "bytes": 86861
+      "bytes": 86843
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-side-restored.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-side-restored.png",
-      "sha256": "f2152f59a01adc8ab0e494df9eece12b1d63b3dd90b07b829c25ca19eda7c817",
+      "sha256": "4f30baa2a5f240653eb377e6d70ead5cdfcc8e7068c69101f1057fb0f8ca6b6f",
       "width": 1920,
       "height": 1080,
-      "bytes": 86039
+      "bytes": 86052
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-vanilla-a.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-vanilla-a.png",
-      "sha256": "08c257195bc9890769adaffddda557b9ba5eb7969e4937b5526a595840b2f140",
+      "sha256": "c6c517549f0565dd8655983e4258ebaae26eb78f46232a6aa8a60be99017e332",
       "width": 1920,
       "height": 1080,
-      "bytes": 88029
+      "bytes": 88051
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-vanilla-b.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-vanilla-b.png",
-      "sha256": "5c96b8298b8efe062c1a83f6a768c112934f1375dfcc1ec7b0cff21415b6432f",
+      "sha256": "df075e5120238ccb3ab0844a448f1b4852d10ba0920f42ff65e51ca2aff3f8f5",
       "width": 1920,
       "height": 1080,
-      "bytes": 88032
+      "bytes": 88037
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-item-velocity.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-velocity.png",
-      "sha256": "c1186057bec62c84332972a876cffacb6795bec9795e8a9fded682b3c9ed4b14",
+      "sha256": "40cb8ddc33b13669fc1a025b27dd3d89668a8b5316c791f2a92be3744624b4cd",
       "width": 1920,
       "height": 1080,
-      "bytes": 87338
+      "bytes": 87344
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-item-aurora.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-aurora.png",
-      "sha256": "fdd79bb98eeeab410364f9ff66929c312d6ed1c4a136ee8dfac9e9e4aee9eab8",
+      "sha256": "9c8c160a6d4457b16bdaaf4289a8fa32ce6188d7d6c50070184840349fbae1a3",
       "width": 1920,
       "height": 1080,
-      "bytes": 87455
+      "bytes": 87458
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-item-ember.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-ember.png",
-      "sha256": "4ad0a80f02f245d8324c26d888b1bb23b2dccf255127e662af71693301d4119b",
+      "sha256": "4586577e41ad67a5fdff2e8c67e3e63553d87e6bfcadc543573eb43311fd6305",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 87418
+    },
+    {
+      "minecraft": "1.21.4",
+      "source_artifact": "game-1.21.4",
+      "source_path": "cosmetic-volume-back-item-lunar.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-lunar.png",
+      "sha256": "efb4ad01b5e03746a1c92dde3b5a2a999c24fe190c38eddda244ec516c6cd45c",
       "width": 1920,
       "height": 1080,
       "bytes": 87409
@@ -1349,19 +1359,39 @@
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-back-item-lunar.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-lunar.png",
-      "sha256": "e9fda0882ae80dfddd955996370b16940f7fff9e3b7c1e3d37802ba8f27c9929",
+      "source_path": "cosmetic-volume-back-item-tidal.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-tidal.png",
+      "sha256": "72260b8b41988071e635fa9fe74e5ff52d8cd5d51e8bd8d18f1c13b3522581fe",
       "width": 1920,
       "height": 1080,
-      "bytes": 87397
+      "bytes": 87445
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-back-item-tidal.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-tidal.png",
-      "sha256": "6f52fae58ed564fabef097d821aeb99fb75feca7a86470434f4438728ed38ce7",
+      "source_path": "cosmetic-volume-back-item-verdant.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-verdant.png",
+      "sha256": "c70d06fdd9e8ed3cb6d3fb80c8659185893f430b8e7fe59ac48d8ca7beca6850",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 87401
+    },
+    {
+      "minecraft": "1.21.4",
+      "source_artifact": "game-1.21.4",
+      "source_path": "cosmetic-volume-back-item-solar.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-solar.png",
+      "sha256": "15657d55c589544d50ee19f180b928d55730d4e3ab35e172fc61a53765aefe19",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 87383
+    },
+    {
+      "minecraft": "1.21.4",
+      "source_artifact": "game-1.21.4",
+      "source_path": "cosmetic-volume-back-item-prism.png",
+      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-prism.png",
+      "sha256": "d113c4fcda88cf12d996e35eac895164a877c99ed7ae5e1d5cc3d5c55e2d7be8",
       "width": 1920,
       "height": 1080,
       "bytes": 87446
@@ -1369,142 +1399,112 @@
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-back-item-verdant.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-verdant.png",
-      "sha256": "ed02410d6d7572e955b6173c5bb63167f7f7a3e8f350916f86f183f15e46ec60",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 87406
-    },
-    {
-      "minecraft": "1.21.4",
-      "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-back-item-solar.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-solar.png",
-      "sha256": "8c6d88fc6683918d1db1afa85b8ea081ba9e7d68312b9b5a97226dfff8bdcf0f",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 87375
-    },
-    {
-      "minecraft": "1.21.4",
-      "source_artifact": "game-1.21.4",
-      "source_path": "cosmetic-volume-back-item-prism.png",
-      "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-prism.png",
-      "sha256": "ed4e0db3c7fe736ba3febb1a02c64bd09fe33b8d4b5fb598abffebd2e628c8a1",
-      "width": 1920,
-      "height": 1080,
-      "bytes": 87455
-    },
-    {
-      "minecraft": "1.21.4",
-      "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-item-glacier.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-glacier.png",
-      "sha256": "4f5b927d923d35134b7155ebb04e5cbaba1d9937a4fbde3d8f442a617229efe8",
+      "sha256": "9de5d7644a63c3bcb4578874cfb93561518b6fd4e715bec6946ea3f7b6966207",
       "width": 1920,
       "height": 1080,
-      "bytes": 87347
+      "bytes": 87356
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-item-circuit.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-item-circuit.png",
-      "sha256": "21c13ff2e445de79523fbb1f0b14267498b85e699738a83bf3bd0d38cb6fbaac",
+      "sha256": "621afba769b3cb78e97e0c84609d8a9f2b4260a2ebb0f1d8285d34cf1a305f7d",
       "width": 1920,
       "height": 1080,
-      "bytes": 87368
+      "bytes": 87356
     },
     {
       "minecraft": "1.21.4",
       "source_artifact": "game-1.21.4",
       "source_path": "cosmetic-volume-back-restored.png",
       "archive_path": "docs/2.0/jakarta/1.21.4-cosmetic-volume-back-restored.png",
-      "sha256": "012da539d0d0e38f42fd30d5a7a0350a7c20bf8014aa1a23ac73d756c561d211",
+      "sha256": "390297be3e7890f23587e4712fa352b217aeaf6257c5042d992197f868b2f5b5",
       "width": 1920,
       "height": 1080,
-      "bytes": 88034
+      "bytes": 88045
     },
     {
       "minecraft": "1.21.11",
       "source_artifact": "game-1.21.11",
       "source_path": "boost-optimizer.png",
       "archive_path": "docs/2.0/jakarta/1.21.11-boost-optimizer.png",
-      "sha256": "e1d2a21350505282d365799cbc6a4f1705d8d39af6cb76ab762d7fdcb8d44ea9",
+      "sha256": "8dc70d01245e9f0c036ca8ce3809fe63e78409a167bf08a746ed8399e9d81966",
       "width": 1920,
       "height": 1080,
-      "bytes": 526025
+      "bytes": 520106
     },
     {
       "minecraft": "1.21.11",
       "source_artifact": "game-1.21.11",
       "source_path": "modules.png",
       "archive_path": "docs/2.0/jakarta/1.21.11-modules.png",
-      "sha256": "2a42cdb28dc68c6fdeba82e14f4afb0dcb8867d69e0ac446dc73fe513078f476",
+      "sha256": "1e49dd33b304528b4361ce25f2fa390085709c4291108973efff07c37711878f",
       "width": 1920,
       "height": 1080,
-      "bytes": 499048
+      "bytes": 495652
     },
     {
       "minecraft": "1.21.11",
       "source_artifact": "game-1.21.11",
       "source_path": "boost-optimizer-720.png",
       "archive_path": "docs/2.0/jakarta/1.21.11-boost-optimizer-720.png",
-      "sha256": "12d275b51a00652e8a72a74b79fca4fa99e93935199827f047a0e13e19cc89be",
+      "sha256": "5e3ac7ce6d0c694743d4eaf5d631ac6c8a5f20d9ed1b9d7fcc3e3ea22df44fc5",
       "width": 1280,
       "height": 720,
-      "bytes": 262564
+      "bytes": 261145
     },
     {
       "minecraft": "1.21.11",
       "source_artifact": "game-1.21.11",
       "source_path": "modules-720.png",
       "archive_path": "docs/2.0/jakarta/1.21.11-modules-720.png",
-      "sha256": "f6b50d2ee2289da018d07f7c190ac91d0757be5d3e90c3c03f19e68251b9c45e",
+      "sha256": "a3ba8f5c05bc6f34d016f6e0dbda155c316cae6ed0f9faa34e31dcaa183f363c",
       "width": 1280,
       "height": 720,
-      "bytes": 251278
+      "bytes": 251109
     },
     {
       "minecraft": "26.3",
       "source_artifact": "game-26.3",
       "source_path": "boost-optimizer.png",
       "archive_path": "docs/2.0/jakarta/26.3-boost-optimizer.png",
-      "sha256": "56dbfa1aee271050bd99614592695b545943298265c17b0ae4712752ecea82f3",
+      "sha256": "9b993b3c8ed587513f55a852ab2ad46b2f561c376954ff8ea052e33119410cdf",
       "width": 1920,
       "height": 1080,
-      "bytes": 836129
+      "bytes": 828631
     },
     {
       "minecraft": "26.3",
       "source_artifact": "game-26.3",
       "source_path": "modules.png",
       "archive_path": "docs/2.0/jakarta/26.3-modules.png",
-      "sha256": "c4a9d543ce1ce9298af8c88bafe3f21aace8474512f7697bde63f94795cadd45",
+      "sha256": "1c79fccdd9951e28a72f377e94236b9c30c3b286453ccb3d73924e7fdf7fd56a",
       "width": 1920,
       "height": 1080,
-      "bytes": 792002
+      "bytes": 824254
     },
     {
       "minecraft": "26.3",
       "source_artifact": "game-26.3",
       "source_path": "boost-optimizer-720.png",
       "archive_path": "docs/2.0/jakarta/26.3-boost-optimizer-720.png",
-      "sha256": "90a0c04d3a779d4b73b1dfa5c35fa09b0ab9df7a7f3e92761bed75f881b732fb",
+      "sha256": "9f350d4b8ecfaa8371a226566df17cd6a991159ae98f92014122bf0a6be20260",
       "width": 1280,
       "height": 720,
-      "bytes": 405430
+      "bytes": 410969
     },
     {
       "minecraft": "26.3",
       "source_artifact": "game-26.3",
       "source_path": "modules-720.png",
       "archive_path": "docs/2.0/jakarta/26.3-modules-720.png",
-      "sha256": "e1662d14c443db073481d2f2f92c4e6fee1a7edeee29e500435771db2131333a",
+      "sha256": "7109a3e228085caaf92e3d374067b412d70b02ac73513adde72b093ff4ced4cd",
       "width": 1280,
       "height": 720,
-      "bytes": 393952
+      "bytes": 403408
     }
   ],
   "cosmetic_render": {
@@ -1514,7 +1514,7 @@
     "source_path": "cosmetics-render-check.json",
     "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-render-check.json",
     "source_jar_sha256": "0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8",
-    "sha256": "d4ffa9a287995a83ee71d680003d44ab37eb70e3d3830b75f49e3777eaec6bae",
+    "sha256": "ffb0e535db70fb382e8390db7bc509e7366bea799002a78e926c36f1931bc21f",
     "bytes": 14792,
     "summary": {
       "catalog_items": 10,
@@ -1533,8 +1533,8 @@
     "source_path": "cosmetics-volume-check.json",
     "archive_path": "docs/2.0/jakarta/1.21.4-cosmetics-volume-check.json",
     "source_jar_sha256": "0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8",
-    "sha256": "f4ab9813d10bd79b0a57af3b140c192b59818effa6e51180eb142f43a8eb7233",
-    "bytes": 17580,
+    "sha256": "79567abd2fdb45f60d6ef7de226ca91a5fe534ebcc8fb9df01f71c99808863da",
+    "bytes": 17582,
     "summary": {
       "capes": 10,
       "views": [

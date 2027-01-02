@@ -48,9 +48,9 @@ Fixture BOOST memiliki p95/p99 lebih rendah pada lima engine dalam baseline ini.
 <!-- VELOW_PRODUCTION_UI:START -->
 ## PNG produksi asli — arsip otomatis
 
-Gate kode produksi lulus untuk source `4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b`; merge yang diuji `6eb93506b3dacd89c5fb45175d95245f409d610f`.
+Gate kode produksi lulus untuk source `a6215f4b797c74cb2d2544e2a93b40ffbff0b47b`; merge yang diuji `4981e230ccc26ba9197b890f60d320c0f33e5d9c`.
 
-[Run 53230712715](https://github.com/VelowGaw/VelowClient/actions/runs/53230712715) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
+[Run 53293634293](https://github.com/VelowGaw/VelowClient/actions/runs/53293634293) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
 
 SHA-256 JAR: `0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8`.
 
@@ -131,7 +131,7 @@ Seluruh 10 gambar adalah cape pada pemain third person dari JAR produksi yang sa
 
 All ten thumbnails link unchanged 1920×1080 back-view framebuffer PNGs. The exact-JAR validator recomputes player-region pixels, PNG hashes, equipment/visibility guards and Vanilla restoration; manual visual review remains pending.
 
-[JSON render asli / Original render JSON](1.21.4-cosmetics-render-check.json) · SHA-256 JSON: <code>d4ffa9a287995a83ee71d680003d44ab37eb70e3d3830b75f49e3777eaec6bae</code>.
+[JSON render asli / Original render JSON](1.21.4-cosmetics-render-check.json) · SHA-256 JSON: <code>ffb0e535db70fb382e8390db7bc509e7366bea799002a78e926c36f1931bc21f</code>.
 
 **Limits / Batas:** local-player CI software rendering only. Single-timestamp PNGs do not establish animation quality. Peer, group and cross-version cosmetic synchronization are not implemented or claimed. These PNGs establish no Android/MobileGlues fix, physical-device compatibility, GPU performance or device FPS gain.
 
@@ -183,7 +183,7 @@ Ten capes are captured from front, side and back, with two controls and Vanilla 
 
 **Manual review of cape proportions and texture detail remains pending.** These local-player CI captures establish no continuous animation quality, peer visibility, FPS, GPU cost, physical-device performance or Android/MobileGlues blackscreen fix.
 
-[Original three-angle JSON](1.21.4-cosmetics-volume-check.json) · SHA-256 <code>f4ab9813d10bd79b0a57af3b140c192b59818effa6e51180eb142f43a8eb7233</code>.
+[Original three-angle JSON](1.21.4-cosmetics-volume-check.json) · SHA-256 <code>79567abd2fdb45f60d6ef7de226ca91a5fe534ebcc8fb9df01f71c99808863da</code>.
 
 | Cape | Slot | Front | Side | Back |
 | --- | --- | --- | --- | --- |
