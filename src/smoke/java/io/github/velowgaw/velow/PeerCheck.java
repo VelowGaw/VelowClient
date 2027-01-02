@@ -19,7 +19,7 @@ final class PeerCheck {
     private final PeerCheckSession session=new PeerCheckSession();
     private final boolean host=session.host;
     private boolean creating, started, placed, done;
-    private int lastBit = -1;
+    private int lastBit = -1, observationTicks;
 
     void start() {
         if (!"true".equals(System.getenv("GITHUB_ACTIONS"))) throw new AssertionError("CI only");
@@ -32,6 +32,10 @@ final class PeerCheck {
 
     private void tick(MinecraftClient client) throws IOException {
         if (done) return;
+        if (++observationTicks%40==0) {
+            String peers=client.world==null?"no-world":client.world.getPlayers().stream().map(p->p.getGameProfile().getName()+"@"+p.getX()+","+p.getY()+","+p.getZ()+" parts="+p.getDataTracker().get(PlayerPartsAccess.velow$modelParts())).collect(java.util.stream.Collectors.joining(";"));
+            System.out.println("Peer observation: role="+session.role+" tick="+observationTicks+" status="+Badges.status()+" screen="+client.currentScreen+" overlay="+client.getOverlay()+" detected="+Badges.detected()+" peers="+peers);
+        }
         if (session.finished(client.currentScreen)) {
             done = true;
             client.scheduleStop();
