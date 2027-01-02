@@ -399,6 +399,14 @@ public final class HudCheck {
                 var image=ImageIO.read(imagePath.toFile());
                 if(image==null || image.getWidth()!=1920 || image.getHeight()!=1080)
                     throw new AssertionError("FPS settings capture must be 1920x1080");
+                int customPixels=0;
+                for(int y=0;y<image.getHeight() && customPixels<128;y+=2)
+                    for(int x=0;x<image.getWidth() && customPixels<128;x+=2)
+                        if((image.getRGB(x,y)&0xffffff)==0x18d25a)customPixels++;
+                if(customPixels<128){
+                    if(++fpsCaptureWait>100)throw new AssertionError("FPS settings custom color was never painted");
+                    Files.delete(imagePath);capture.accept("fps-settings.png");ui--;return;
+                }
             }catch(IOException e){throw new UncheckedIOException(e);}
             ui=0;click.accept("Close");
         }
