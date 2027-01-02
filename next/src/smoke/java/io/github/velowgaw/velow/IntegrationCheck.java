@@ -66,7 +66,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     }
     private void tick(Minecraft game) {
         if (done) return;
-        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS+CosmeticRenderCheck.STAGE_CONVERGENCE_TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.RENDER_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS+CosmeticRenderCheck.STAGE_CONVERGENCE_TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         if (!uiResizeReady(game)) return;
         if(StackRenderScene.diagnosticsRequested()){

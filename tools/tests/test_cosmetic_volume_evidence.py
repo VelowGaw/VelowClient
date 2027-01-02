@@ -26,7 +26,7 @@ def write_fixture(game, minecraft='1.21.4', digest=DIGEST, noisy=False):
     for expected, picture in zip(evidence.SCENARIOS, evidence.PICTURES):
         row = copy.deepcopy(expected)
         if row['expect'] == 'VISIBLE':
-            data = fixture_png(1 + [item for item, _ in evidence.ACCESSORIES].index(row['itemId']))
+            data = fixture_png(1 + [item for item, _ in evidence.CAPES].index(row['itemId']))
             changed = 100
         elif row['reference'] is None:
             data, changed = fixture_png(), 0
@@ -39,7 +39,7 @@ def write_fixture(game, minecraft='1.21.4', digest=DIGEST, noisy=False):
         (game / row['file']).write_bytes(data)
         frames.append(row)
     report = dict(schema=1, engine=minecraft, java=java_level(minecraft), sourceJarSha256=digest,
-                  accessoryCount=22, views=list(evidence.VIEWS), seconds=0, reducedMotion=False,
+                  capeCount=10, views=list(evidence.VIEWS), seconds=0, reducedMotion=False,
                   measurement=evidence.MEASUREMENT, frames=frames, passed=True)
     (game / 'cosmetics-volume-check.json').write_text(json.dumps(report))
     return report
@@ -65,25 +65,25 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
     def row(self, report, name):
         return next(row for row in report['frames'] if row['name'] == name)
 
-    def test_all_22_accessories_three_angles_controls_and_restoration_are_required(self):
-        self.assertEqual(75, len(evidence.PICTURES))
-        self.assertEqual(22, len(evidence.ACCESSORIES))
+    def test_all_ten_capes_three_angles_controls_and_restoration_are_required(self):
+        self.assertEqual(39, len(evidence.PICTURES))
+        self.assertEqual(10, len(evidence.CAPES))
         self.assertEqual(['FRONT', 'SIDE', 'BACK'], list(evidence.VIEWS))
-        self.assertEqual(44, sum(row['expect'] == 'VISIBLE' for row in evidence.SCENARIOS))
-        self.assertEqual(22, sum(row['expect'] == 'SAMPLE' for row in evidence.SCENARIOS))
+        self.assertEqual(10, sum(row['expect'] == 'VISIBLE' for row in evidence.SCENARIOS))
+        self.assertEqual(20, sum(row['expect'] == 'SAMPLE' for row in evidence.SCENARIOS))
         for minecraft in RELEASE_TARGETS:
             report = write_fixture(self.game, minecraft)
             result = evidence.measurement(self.game, minecraft, DIGEST)
             self.assertEqual(report, result['raw'])
-            self.assertEqual(22, result['summary']['side_items_visible'])
+            self.assertEqual(10, result['summary']['back_items_visible'])
             self.assertTrue(result['summary']['manual_visual_review_pending'])
             self.assertTrue(result['summary']['local_player_only'])
 
-    def test_occluded_front_and_back_samples_may_have_zero_pixels_but_primary_views_must_render(self):
+    def test_occluded_front_and_side_samples_may_have_zero_pixels_but_primary_views_must_render(self):
         result = self.read()
         self.assertEqual(22, sum(row['expect'] == 'SAMPLE' and row['changedPixels'] == 0
                                  for row in result['raw']['frames']))
-        for name in ('front-item-crown', 'side-item-crown', 'side-item-turtle_shell', 'back-item-feather'):
+        for name in ('back-item-velocity', 'back-item-aurora', 'back-item-ember', 'back-item-circuit'):
             write_fixture(self.game)
             report = copy.deepcopy(self.report)
             row = self.row(report, name)
@@ -95,7 +95,7 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
 
     def test_wrong_scope_jar_engine_java_pose_counts_and_boolean_numbers_are_rejected(self):
         for key, value in (('schema', True), ('engine', '26.3'), ('sourceJarSha256', '0'*64), ('java', 25),
-                           ('accessoryCount', 21), ('views', ['SIDE', 'FRONT', 'BACK']), ('seconds', True),
+                           ('capeCount', 9), ('views', ['SIDE', 'FRONT', 'BACK']), ('seconds', True),
                            ('seconds', .1), ('seconds', float('nan')), ('reducedMotion', True),
                            ('measurement', 'Hardware FPS or continuous smoothness proved'), ('passed', 1)):
             report = copy.deepcopy(self.report)
@@ -107,7 +107,7 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
     def test_exact_frame_order_ids_slots_angles_expectations_and_references_cannot_change(self):
         for change in ('missing', 'extra', 'duplicate', 'id', 'slot', 'view', 'expect', 'reference', 'null-field'):
             report = copy.deepcopy(self.report)
-            row = self.row(report, 'side-item-crown')
+            row = self.row(report, 'back-item-velocity')
             if change == 'missing': report['frames'].pop()
             if change == 'extra': report['frames'].append(copy.deepcopy(row))
             if change == 'duplicate': report['frames'][3] = report['frames'][2]
@@ -135,7 +135,7 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
     def test_original_hash_crc_dimensions_path_and_pixel_types_are_checked(self):
         for change in ('hash', 'crc', 'size', 'path', 'boolean-width', 'boolean-pixels'):
             report = copy.deepcopy(self.report)
-            row = self.row(report, 'side-item-crown')
+            row = self.row(report, 'back-item-velocity')
             original = fixture_png(1)
             if change == 'hash': (self.game / row['file']).write_bytes(original+b'tamper')
             if change == 'crc': self.replace_image(row, original[:-1]+bytes([original[-1]^1]))
@@ -151,13 +151,13 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     self.read()
             finally:
-                (self.game / 'cosmetic-volume-side-item-crown.png').write_bytes(original)
+                (self.game / 'cosmetic-volume-back-item-velocity.png').write_bytes(original)
 
     def test_pixels_and_baseline_noise_are_recomputed_instead_of_trusting_reported_counts(self):
         for name, field, value in (('front-vanilla-b', 'noiseThreshold', 12),
-                                   ('side-item-crown', 'changedPixels', 101),
-                                   ('side-item-crown', 'noiseThreshold', 1),
-                                   ('front-item-feather', 'changedPixels', 100)):
+                                   ('back-item-velocity', 'changedPixels', 101),
+                                   ('back-item-velocity', 'noiseThreshold', 1),
+                                   ('front-item-velocity', 'changedPixels', 100)):
             report = copy.deepcopy(self.report)
             self.row(report, name)[field] = value
             self.save(report)
@@ -165,7 +165,7 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
                 self.read()
         report = write_fixture(self.game, noisy=True)
         result = self.read()
-        self.assertEqual(75, self.row(result['raw'], 'side-item-crown')['noiseThreshold'])
+        self.assertEqual(75, self.row(result['raw'], 'back-item-velocity')['noiseThreshold'])
         report = copy.deepcopy(report)
         row = self.row(report, 'side-restored')
         self.replace_image(row, fixture_png(1))
@@ -182,7 +182,7 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
             image.save(output, format='PNG')
             return output.getvalue()
         for name, count, error in (('front-vanilla-b', 97, 'control scene is moving'),
-                                   ('side-item-crown', 12, 'not visible'),
+                                   ('back-item-velocity', 12, 'not visible'),
                                    ('side-restored', 65, 'restoration changed')):
             report = copy.deepcopy(self.report)
             row = self.row(report, name)
@@ -195,13 +195,13 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
             finally:
                 write_fixture(self.game)
 
-    def test_side_images_for_distinct_accessories_cannot_be_identical(self):
+    def test_back_images_for_distinct_capes_cannot_be_identical(self):
         report = copy.deepcopy(self.report)
-        a = self.row(report, 'side-item-crown')
-        b = self.row(report, 'side-item-cat_ears')
+        a = self.row(report, 'back-item-velocity')
+        b = self.row(report, 'back-item-aurora')
         self.replace_image(b, (self.game / a['file']).read_bytes())
         self.save(report)
-        with self.assertRaisesRegex(ValueError, 'duplicate side-view'):
+        with self.assertRaisesRegex(ValueError, 'duplicate back-view'):
             self.read()
 
     def test_missing_duplicate_nonfinite_and_unknown_json_fields_are_rejected(self):

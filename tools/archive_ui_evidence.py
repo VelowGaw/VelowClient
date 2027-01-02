@@ -12,14 +12,10 @@ import zlib
 
 from cosmetic_evidence import (CATALOG as RENDER_CATALOG, DIMENSIONS as RENDER_DIMENSIONS,
                                PICTURES as RENDER_FRAMES, SCENARIOS as RENDER_SCENARIOS,
-                               measurement as cosmetic_measurement,
-                               ANIMATION_PICTURES as ANIMATION_FRAMES,
-                               ANIMATION_IDS, PHASE_SECONDS, REDUCED_PHASE_SECONDS)
-
-from cosmetic_animation_cost import measurement as cosmetic_cost_measurement
+                               measurement as cosmetic_measurement)
 
 from cosmetic_volume_evidence import (measurement as cosmetic_volume_measurement, PICTURES as VOLUME_FRAMES,
-                                      ACCESSORIES as VOLUME_ACCESSORIES, VIEWS as VOLUME_VIEWS)
+                                      CAPES as VOLUME_CAPES, VIEWS as VOLUME_VIEWS)
 
 REPOSITORY = 'VelowGaw/VelowClient'
 BRANCH = 'feat/velowclient-2.0'
@@ -80,8 +76,7 @@ EXTRA_PICTURES = {
     'pair/guest/guest': (1280, 720),
 }
 # Menu previews are separate evidence from actual third-person player rendering.
-WARDROBE_CATEGORIES = (('capes', 'Jubah / Capes'), ('heads', 'Kepala / Heads'),
-                      ('backs', 'Punggung / Backs'), ('wings', 'Sayap / Wings'))
+WARDROBE_CATEGORIES = (('capes', 'Jubah / Capes'),)
 WARDROBE_VIEWS = ((1080, 1), (720, 1), (720, 3), (1080, 3))
 WARDROBE_PICTURES = {
     f'cosmetics-{category}-{resolution}-gui{scale}':
@@ -92,13 +87,8 @@ WARDROBE_PICTURES = {
 EXTRA_PICTURES |= WARDROBE_PICTURES
 # Actual player frames remain distinct from wardrobe/menu captures.
 RENDER_PICTURES = dict.fromkeys(RENDER_FRAMES, RENDER_DIMENSIONS)
-ANIMATION_PICTURES = dict.fromkeys(ANIMATION_FRAMES, RENDER_DIMENSIONS)
 VOLUME_PICTURES = dict.fromkeys(VOLUME_FRAMES, RENDER_DIMENSIONS)
-RENDER_LABELS = {
-    'crystal': 'Crystal Crest', 'feather': 'Feather Wings', 'dragon': 'Dragon Wings',
-    'butterfly': 'Butterfly Wings', 'mechanical': 'Mechanical Wings',
-    'crystal_wings': 'Crystal Wings', 'phoenix': 'Phoenix Wings',
-}
+RENDER_LABELS = {}
 START = '<!-- VELOW_PRODUCTION_UI:START -->'
 END = '<!-- VELOW_PRODUCTION_UI:END -->'
 
@@ -163,133 +153,54 @@ def wardrobe_gallery():
 
 
 def render_gallery(verified):
-    """Display every verified catalog item, using the fixture's single captured angle."""
+    """Display every verified cape and the unchanged guard/pose captures."""
     report = verified['cosmetic_render']
-    lines = [f'### 32 model pemain lokal / Local player models — Minecraft {REPRESENTATIVE}', '',
-             'Seluruh 32 gambar di bawah adalah capture **model pemain third person** dari JAR produksi '
-             'yang sama, bukan atlas atau menu wardrobe. Aksesori kepala difoto dari depan; '
-             'cape, punggung dan sayap dari belakang sesuai fixture. Setiap item hanya mempunyai '
-             'satu sudut capture; gambar tidak membuktikan kedua sudut.', '',
-             'All 32 thumbnails link unchanged 1920×1080 framebuffer PNGs. Head accessories use the '
-             'front view; capes, back accessories and wings use the back view. The exact-JAR validator '
-             'recomputes player-region pixels, PNG hashes, equipment/visibility guards and Vanilla '
-             'restoration; manual visual review remains pending.', '',
+    lines = [f'### 10 jubah lokal / Local capes — Minecraft {REPRESENTATIVE}', '',
+             'Seluruh 10 gambar adalah cape pada pemain third person dari JAR produksi yang sama. '
+             'Aksesori kepala, punggung dan sayap telah dihapus sesuai permintaan pengguna.', '',
+             'All ten thumbnails link unchanged 1920×1080 back-view framebuffer PNGs. '
+             'The exact-JAR validator recomputes player-region pixels, PNG hashes, equipment/visibility '
+             'guards and Vanilla restoration; manual visual review remains pending.', '',
              f'[JSON render asli / Original render JSON]({Path(report["archive_path"]).name}) · '
-             f'SHA-256 JSON: `{report["sha256"]}`.', '',
+             f'SHA-256 JSON: <code>{report["sha256"]}</code>.', '',
              '**Limits / Batas:** local-player CI software rendering only. Single-timestamp PNGs do not '
-             'establish animation quality; the separate phase snapshots below test visible motion and '
-             'stable reduced-motion poses. Peer, group and cross-version cosmetic synchronization '
+             'establish animation quality. Peer, group and cross-version cosmetic synchronization '
              'are not implemented or claimed. These PNGs establish no Android/MobileGlues fix, '
-             'physical-device compatibility, GPU performance or device FPS gain. '
-             'Hasil ini bukan bukti FPS HP/PC fisik; blackscreen Android tetap belum terselesaikan.', '',
-             '| Item | Slot | Sudut / View | Model pemain / Player model |',
-             '| --- | --- | --- | --- |']
-    by_name = {row['name']: row for row in RENDER_SCENARIOS}
+             'physical-device compatibility, GPU performance or device FPS gain.', '',
+             '| Cape | Slot | Sudut / View | Model pemain / Player model |', '| --- | --- | --- | --- |']
     for item, slot in RENDER_CATALOG:
-        scenario = by_name['item-'+item]
-        label = RENDER_LABELS.get(item, item.replace('_', ' ').title())
-        view = scenario['view']
+        label = item.replace('_', ' ').title()
         target = f'{REPRESENTATIVE}-cosmetic-render-item-{item}.png'
-        title = f'{label}: actual local player, {view}, 1920×1080'
-        lines.append(f'| {label} | {slot} | {view} | '
+        title = f'{label}: actual local player, BACK, 1920×1080'
+        lines.append(f'| {label} | {slot} | BACK | '
                      f'<a href="{target}"><img src="{target}" alt="{title}" width="320"></a> |')
-    lines += ['', '#### 23 frame pembanding, safeguard dan pemulihan / Reference and guard frames', '',
-              'Frame asli berikut mencakup baseline Vanilla, gabungan empat slot, dua pose, '
-              'enam safeguard perlengkapan/visibilitas beserta pembanding, dan pemulihan Vanilla.', '',
+    lines += ['', '#### 22 frame pembanding, safeguard dan pemulihan / Reference and guard frames', '',
+              'Kontrol Vanilla, dua pose, enam safeguard perlengkapan/visibilitas dan pemulihan Vanilla. '
+              'Helmet/chest armor must retain the cape; elytra, invisibility, spectator and first-person views hide it.', '',
               '| Skenario / Scenario | Sudut / View | Guard | Harapan / Expected | PNG asli |',
               '| --- | --- | --- | --- | --- |']
     for scenario, picture in zip(RENDER_SCENARIOS, RENDER_FRAMES):
-        if scenario['name'].startswith('item-'):
-            continue
-        target = f'{REPRESENTATIVE}-{picture}.png'
-        lines.append(f'| {scenario["name"]} | {scenario["view"]} | {scenario["guard"]} | '
-                     f'{scenario["expect"]} | [1920×1080 PNG]({target}) |')
+        if not scenario['name'].startswith('item-'):
+            lines.append(f'| {scenario["name"]} | {scenario["view"]} | {scenario["guard"]} | '
+                         f'{scenario["expect"]} | [1920×1080 PNG]({REPRESENTATIVE}-{picture}.png) |')
     return lines + ['']
 
 
-def animation_gallery(verified):
-    """Expose each unmodified phase image; discrete snapshots are not a real-time animation benchmark."""
-    summary = verified['cosmetic_render']['summary']
-    lines = [f'### Fase animasi / Animation phases — Minecraft {REPRESENTATIVE}', '',
-             f'{summary["animation_items"]} model bergerak, {summary["animation_frames"]} PNG asli: '
-             'empat fase waktu untuk gerakan penuh, dua fase untuk pose reduced motion, '
-             'serta empat kontrol Vanilla. Klik waktu untuk gambar framebuffer penuh.', '',
-             'The validator recomputes temporal pixels and requires visible model motion, visible '
-             'stable reduced-motion poses and unchanged control scenes from the same production JAR. '
-             'Discrete phase snapshots do not establish continuous smoothness, animation overhead, '
-             'FPS, GPU time or physical-device performance. Manual visual review remains pending.', '',
-             '| Item | Gerakan penuh / Full motion (seconds) | Reduced motion (seconds) |',
-             '| --- | --- | --- |']
-    for item in ANIMATION_IDS:
-        label = RENDER_LABELS.get(item, item.replace('_', ' ').title())
-        samples = []
-        for mode, phases in (('full', PHASE_SECONDS), ('reduced', REDUCED_PHASE_SECONDS)):
-            samples.append(' · '.join(
-                f'[{seconds:g}s]({REPRESENTATIVE}-cosmetic-animation-item-{item}-{mode}-{index}.png)'
-                for index, seconds in enumerate(phases)))
-        lines.append(f'| {label} | {samples[0]} | {samples[1]} |')
-    lines += ['', 'Kontrol Vanilla / Vanilla controls: ' + ' · '.join(
-        f'[{view.upper()} {sample}]({REPRESENTATIVE}-cosmetic-animation-control-{view}-{sample}.png)'
-        for view in ('front', 'back') for sample in ('a', 'b')), '']
-    return lines
-
-
-
-def policy_cost_gallery(verified):
-    """Report policy batches with original data links; no draw/GPU/FPS inference."""
-    lines = ['### Biaya kebijakan pose / Pose-policy cost', '',
-             'Pengukuran ini hanya loop kebijakan pose dengan objek Pose yang dicache. '
-             'Baseline dan disabled menjalankan jalur loop/checksum yang sama; disabled bukan '
-             'pengukuran total biaya cosmetics ketika dimatikan. Full dan reduced menambahkan '
-             'pemanggilan kebijakan pose. Seluruh hasil, termasuk regresi, dipertahankan.', '',
-             'Render-thread policy microbenchmark only: four rounds with alternating ABBA/BAAB, '
-             '8 raw samples per phase, 128 logical frames × 13 profiles × 3 locomotion cases per sample. '
-             'The table shows p95 per batch, not per rendered frame, paired overhead or FPS. '
-             'Baseline and disabled intentionally use identical loop/checksum paths. '
-             'Timer and counter-read overhead is retained. Unsupported counters are shown as unavailable.', '',
-             '**Excludes geometry transforms, draw submission, GPU time, FPS and physical-device performance.** '
-             'This benchmark does not establish animation smoothness, renderer optimization or an Android blackscreen fix.', '',
-             '| Minecraft | Mode | Raw samples | Elapsed p95 (µs/batch) | Thread CPU p95 (µs/batch) | Allocation p95 (bytes/batch) | Original JSON |',
-             '| --- | --- | --- | --- | --- | --- | --- |']
-    for entry in verified['cosmetic_animation_policy_cost']:
-        target = Path(entry['archive_path']).name
-        for mode in ('baseline', 'disabled', 'full', 'reduced'):
-            metrics = entry['summary'][mode]
-            elapsed = f'{metrics["elapsed_ns"]["p95"] / 1000:.3f}'
-            cpu = 'unavailable' if metrics['cpu_ns'] is None else f'{metrics["cpu_ns"]["p95"] / 1000:.3f}'
-            allocated = 'unavailable' if metrics['allocated_bytes'] is None else str(metrics['allocated_bytes']['p95'])
-            lines.append(f'| {entry["minecraft"]} | {mode} | {metrics["samples"]} | '
-                         f'{elapsed} | {cpu} | {allocated} | [raw JSON]({target}) |')
-    lines += ['', 'Every linked JSON is copied unchanged from the same run and exact production JAR. '
-              'Engine, Java/runtime, render-thread provenance, workload, raw sample order and escaped '
-              'checksums are revalidated before archival; verification.json records each file hash.', '']
-    return lines
-
-
-
 def volume_gallery(verified):
-    """Display unchanged primary and side angles for every accessory, with honest occlusion limits."""
+    """Display original front/side/back cape frames without claiming mesh depth."""
     entry = verified['cosmetic_volume']
     target = Path(entry['archive_path']).name
-    lines = [f'### Bentuk dan volume / Three-angle accessories — Minecraft {REPRESENTATIVE}', '',
-             'Setiap aksesori memiliki gambar depan, samping dan belakang dari JAR serta pose waktu '
-             'yang sama. Semua 22 aksesori wajib terlihat dari samping; tampilan depan kepala dan '
-             'belakang punggung/sayap juga wajib terlihat. Sudut lain dapat tertutup badan pemain '
-             'dan tetap diarsipkan dengan selisih piksel mentah.', '',
-             'Original 1920×1080 front/side/back PNGs, not generated concept art or resized source files. '
-             'The occluded front/back views retain their raw pixel differences. '
-             'The validator checks two controls per angle, all 22 side views, primary views, exact JAR '
-             'and PNG hashes, fixed pixel thresholds and Vanilla restoration. '
-             '**Manual review of volume, shape quality, proportions and texture detail remains pending.** '
-             'Visible side pixels alone do not prove mesh topology or visual quality; geometry tests '
-             'and manual front/side/back inspection remain separate evidence.', '',
-             'These fixed-time local-player CI software-rendering captures do not establish continuous '
-             'animation smoothness, peer cosmetics, FPS, GPU cost, physical-device performance or an '
-             'Android/MobileGlues blackscreen fix.', '',
-             f'[Original volume JSON]({target}) · SHA-256 <code>{entry["sha256"]}</code>.', '',
-             '| Accessory | Slot | Front | Side | Back |', '| --- | --- | --- | --- | --- |']
-    for item, slot in VOLUME_ACCESSORIES:
-        label = RENDER_LABELS.get(item, item.replace('_', ' ').title())
+    lines = [f'### Tiga sudut cape / Three-angle capes — Minecraft {REPRESENTATIVE}', '',
+             'Ten capes are captured from front, side and back, with two controls and Vanilla restoration '
+             'for every angle. Back views must render; occluded front/side views retain raw pixel differences. '
+             'Original 1920×1080 PNGs and exact-JAR/hash/pixel validation are retained.', '',
+             '**Manual review of cape proportions and texture detail remains pending.** '
+             'These local-player CI captures establish no continuous animation quality, peer visibility, '
+             'FPS, GPU cost, physical-device performance or Android/MobileGlues blackscreen fix.', '',
+             f'[Original three-angle JSON]({target}) · SHA-256 <code>{entry["sha256"]}</code>.', '',
+             '| Cape | Slot | Front | Side | Back |', '| --- | --- | --- | --- | --- |']
+    for item, slot in VOLUME_CAPES:
+        label = item.replace('_', ' ').title()
         cells = []
         for view in VOLUME_VIEWS:
             target = f'{REPRESENTATIVE}-cosmetic-volume-{view.lower()}-item-{item}.png'
@@ -328,7 +239,7 @@ def gallery(readme, verified):
     for name, (width, height) in EXTRA_PICTURES.items():
         target = name.replace('/', '-')
         lines.append(f'| {name} | {width}×{height} | [PNG asli]({REPRESENTATIVE}-{target}.png) |')
-    lines += [''] + render_gallery(verified) + animation_gallery(verified) + volume_gallery(verified) + policy_cost_gallery(verified) + wardrobe_gallery()
+    lines += [''] + render_gallery(verified) + volume_gallery(verified) + wardrobe_gallery()
     lines += ['![Home produksi asli 1.21.4](1.21.4-home.png)', '',
               '![Cosmetics produksi asli 1.21.4](1.21.4-cosmetics.png)', '',
               '![Editor HUD produksi asli 1.21.4](1.21.4-hud-editor.png)', '',
@@ -355,9 +266,8 @@ def checkpoint(text, verified):
                f'Gate JAR produksi, {verified["unit_test_executions"]} eksekusi Java dan '
                f'{verified["required_captures"]} capture wajib lulus. Dua klien per engine; '
                f'{len(verified["images"])} PNG asli di docs/2.0/jakarta/, termasuk seluruh tampilan '
-               f'tambahan {REPRESENTATIVE}, 55 frame pemain lokal, 32 item kosmetik dan '
-               f'{len(ANIMATION_PICTURES)} snapshot fase animasi serta '
-               f'{len(VOLUME_PICTURES)} capture aksesori depan/samping/belakang. '
+               f'tambahan {REPRESENTATIVE}, 32 frame render sepuluh cape dan '
+               f'{len(VOLUME_PICTURES)} capture cape depan/samping/belakang. '
                'Validasi piksel/hash lulus; review visual manual dan ketajaman font belum dinilai; '
                'rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip '
                f'bukan source kode yang diuji.\n{end}')
@@ -394,27 +304,6 @@ def prepare_archive(root, info):
         raise ValueError('Incomplete five-engine candidate evidence')
     files = {f'{ARCHIVE}/release-evidence.json': raw_report,
              f'{ARCHIVE}/jar.sha256': checksum}
-    policy_costs = []
-    for mc in VERSIONS:
-        cost_game = root / 'evidence' / f'game-{mc}'
-        cost_path = cost_game / 'cosmetics-animation-cost.json'
-        try:
-            raw_cost = cost_path.read_bytes()
-        except OSError as failure:
-            raise ValueError(mc+': missing cosmetic pose-policy cost report') from failure
-        cost = cosmetic_cost_measurement(cost_game, mc, digest)
-        if cost_path.read_bytes() != raw_cost:
-            raise ValueError('Cosmetic pose-policy cost report changed during validation: '+mc)
-        engine = next(row for row in engines if row['minecraft'] == mc)
-        if engine.get('cosmetic_animation_policy_cost') != cost:
-            raise ValueError('Archived cosmetic policy cost differs from candidate evidence: '+mc)
-        target = f'{ARCHIVE}/{mc}-cosmetics-animation-cost.json'
-        files[target] = raw_cost
-        policy_costs.append(dict(minecraft=mc, java=cost['raw']['java'],
-                                 source_artifact=f'game-{mc}', source_path=cost_path.name,
-                                 archive_path=target, source_jar_sha256=digest,
-                                 sha256=hashlib.sha256(raw_cost).hexdigest(), bytes=len(raw_cost),
-                                 summary=cost['summary'], scope=cost['scope']))
     game = root / 'evidence' / f'game-{REPRESENTATIVE}'
     render_path = game / 'cosmetics-render-check.json'
     try:
@@ -431,8 +320,7 @@ def prepare_archive(root, info):
                          source_path=render_path.name, archive_path=render_target,
                          source_jar_sha256=digest, sha256=hashlib.sha256(raw_render).hexdigest(),
                          bytes=len(raw_render), summary=measured['summary'])
-    render_records = {row['file']: row for row in
-                      measured['raw']['frames'] + measured['raw']['animations']['frames']}
+    render_records = {row['file']: row for row in measured['raw']['frames']}
     volume_path = game / 'cosmetics-volume-check.json'
     try:
         raw_volume = volume_path.read_bytes()
@@ -457,12 +345,12 @@ def prepare_archive(root, info):
         game = root / 'evidence' / f'game-{mc}'
         if (game / 'jar.sha256').read_bytes() != checksum:
             raise ValueError(f'{mc}: captures use a different JAR')
-        selected = PICTURES | (EXTRA_PICTURES | RENDER_PICTURES | ANIMATION_PICTURES | VOLUME_PICTURES
+        selected = PICTURES | (EXTRA_PICTURES | RENDER_PICTURES | VOLUME_PICTURES
                                if mc == REPRESENTATIVE else {})
         for name, dimensions in selected.items():
             path = game / f'{name}.png'
             data = path.read_bytes()
-            if mc == REPRESENTATIVE and name in RENDER_PICTURES | ANIMATION_PICTURES:
+            if mc == REPRESENTATIVE and name in RENDER_PICTURES:
                 record = render_records[f'{name}.png']
                 if hashlib.sha256(data).hexdigest() != record['sha256']:
                     raise ValueError('Cosmetic render PNG changed after validation: '+name)
@@ -485,22 +373,14 @@ def prepare_archive(root, info):
                     engines=[{key: row[key] for key in ('minecraft', 'java', 'unit_tests',
                               'screenshots', 'peer_clients', 'terrain_verified')} for row in engines],
                     images=pictures, cosmetic_render=render_report, cosmetic_volume=volume_report,
-                    cosmetic_animation_policy_cost=policy_costs,
                     scope='Exact-JAR production gate and original PNG provenance only; '
-                          'font sharpness has not been visually reviewed. Wardrobe captures are detached 3D menu previews; '
-                          'all 32 actual local-player models, 55 original frames, 76 animation phase snapshots and '
-                          'the raw render JSON were validated against the exact production JAR with recomputed '
-                          'pixels and hashes. Temporal snapshots establish visible motion and stable reduced-motion '
-                          'poses, not continuous smoothness or measured rendering overhead. '
-                          'Five unchanged pose-policy cost JSONs include raw ABBA/BAAB render-thread '
-                          'CPU/allocation samples; baseline and disabled have identical bookkeeping paths. '
-                          'Policy batches exclude geometry transforms, draws, GPU time and FPS. '
-                          '75 separate accessory front/side/back frames retain raw occluded views and '
-                          'require every side and primary view to render; volume and shape quality still '
-                          'require manual visual review. '
-                          'Peer/group/cross-version cosmetic synchronization is unfinished. '
-                          'The generated documentation commit is not the tested source commit. Android/MobileGlues '
-                          'compatibility, physical GPUs and physical-device FPS gains remain unverified.')
+                           'font sharpness has not been visually reviewed. Wardrobe captures are detached 3D menu previews; '
+                           'ten local capes, 32 render/guard/pose/restoration frames and 39 three-angle frames '
+                           'were validated against the exact production JAR with recomputed pixels and hashes. '
+                           'Manual review of cape scale and texture remains pending. '
+                           'Peer/group/cross-version cape synchronization is unfinished. '
+                           'The generated documentation commit is not the tested source commit. Android/MobileGlues '
+                           'compatibility, physical GPUs and physical-device FPS gains remain unverified.')
     files[f'{ARCHIVE}/verification.json'] = (json.dumps(verified, indent=2) + '\n').encode()
     readme = (root / ARCHIVE / 'README.md').read_bytes().decode('utf-8')
     readme = readme.replace('**Status revisi ini: menunggu CI untuk commit baru.**',

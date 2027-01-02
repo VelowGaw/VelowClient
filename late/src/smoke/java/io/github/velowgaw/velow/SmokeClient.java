@@ -63,7 +63,7 @@ public final class SmokeClient implements ClientModInitializer {
                 });
     }
     private void tick(MinecraftClient c){
-        if(done)return;if(++ticks>4000+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
+        if(done)return;if(++ticks>4000+CosmeticRenderCheck.RENDER_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)throw new AssertionError("1.21.11 timeout: "+c.currentScreen);
         if(c.getOverlay()!=null)return;Screen s=c.currentScreen;
         if(!resizeReady(c))return;
         if(hud==null)hud=new HudCheck();

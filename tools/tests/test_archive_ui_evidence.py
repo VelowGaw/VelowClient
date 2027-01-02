@@ -15,7 +15,6 @@ import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import archive_ui_evidence as archive
 from test_cosmetic_evidence import write_fixture as write_cosmetic_fixture
-from test_cosmetic_animation_cost import write_fixture as write_cosmetic_cost_fixture
 from test_cosmetic_volume_evidence import write_fixture as write_cosmetic_volume_fixture
 
 SOURCE = '1' * 40
@@ -95,9 +94,6 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             game = self.root / 'evidence' / f'game-{mc}'
             game.mkdir(parents=True)
             (game / 'jar.sha256').write_bytes(self.checksum)
-            write_cosmetic_cost_fixture(game, mc, digest)
-            engine = next(row for row in self.report['engines'] if row['minecraft'] == mc)
-            engine['cosmetic_animation_policy_cost'] = archive.cosmetic_cost_measurement(game, mc, digest)
             selected = archive.PICTURES | (archive.EXTRA_PICTURES if mc == archive.REPRESENTATIVE else {})
             for name, dimensions in selected.items():
                 image = game / f'{name}.png'
@@ -195,7 +191,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
 
     def test_original_bytes_and_code_provenance_are_preserved(self):
         files, verified = archive.prepare_archive(self.root, self.info())
-        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + 7 + len(archive.VERSIONS) + 76, len(files))
+        self.assertEqual(len(verified['images']) + 8, len(files))
         for mc in archive.VERSIONS:
             for name, dimensions in archive.PICTURES.items():
                 original = self.fullhd if dimensions == (1920, 1080) else self.hd
@@ -212,12 +208,8 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertEqual(len(self.render_bytes), render['bytes'])
         self.assertEqual(verified['jar_sha256'], render['source_jar_sha256'])
         self.assertEqual(21, render['java'])
-        self.assertEqual(32, render['summary']['catalog_items'])
-        self.assertEqual(55, render['summary']['frames'])
-        self.assertEqual(12, render['summary']['animation_items'])
-        self.assertEqual(76, render['summary']['animation_frames'])
-        self.assertTrue(render['summary']['temporal_snapshots_only'])
-        self.assertTrue(render['summary']['reduced_motion_stable'])
+        self.assertEqual(10, render['summary']['catalog_items'])
+        self.assertEqual(32, render['summary']['frames'])
         self.assertTrue(render['summary']['local_player_only'])
         self.assertEqual(SOURCE, verified['source_head'])
         self.assertEqual(MERGE, verified['tested_merge'])
@@ -225,7 +217,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertFalse(verified['visual_reviewed'])
         self.assertFalse(verified['release_ready'])
         self.assertTrue(verified['code_gate_passed'])
-        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + len(archive.VOLUME_PICTURES), len(verified['images']))
+        self.assertEqual(len(archive.PICTURES)*len(archive.VERSIONS) + len(archive.EXTRA_PICTURES) + len(archive.RENDER_PICTURES) + len(archive.VOLUME_PICTURES), len(verified['images']))
         for image in verified['images']:
             original = (self.root / 'evidence' / image['source_artifact'] / image['source_path']).read_bytes()
             self.assertEqual(original, files[image['archive_path']])
@@ -289,10 +281,10 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         }
         wardrobe = {
             f'cosmetics-{category}-{resolution}-gui{scale}'
-            for category in ('capes', 'heads', 'backs', 'wings')
+            for category in ('capes',)
             for resolution in (720, 1080) for scale in (1, 3)
         } | {'cosmetics-equipped-1080-gui3', 'cosmetics-save-failed'}
-        self.assertEqual(18, len(wardrobe))
+        self.assertEqual(6, len(wardrobe))
         self.assertEqual(wardrobe, set(archive.WARDROBE_PICTURES))
         expected |= wardrobe
         self.assertEqual('1.21.4', archive.REPRESENTATIVE)
@@ -339,7 +331,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         self.assertIn('Wardrobe captures are detached 3D menu previews', verified['scope'])
         self.assertFalse(verified['visual_reviewed'])
         self.assertFalse(verified['release_ready'])
-        self.assertEqual(18 + 32 + 66, readme.count('<img src="'))
+        self.assertEqual(6 + 10 + 30, readme.count('<img src="'))
         for name, dimensions in archive.WARDROBE_PICTURES.items():
             target = f'{archive.REPRESENTATIVE}-{name}.png'
             self.assertIn(f'href="{target}"', readme)
@@ -371,19 +363,19 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         with patch.object(archive, 'cosmetic_measurement', wraps=archive.cosmetic_measurement) as measure:
             files, verified = archive.prepare_archive(self.root, self.info())
         measure.assert_called_once_with(self.render_game, archive.REPRESENTATIVE, self.report['sha256'])
-        self.assertEqual(55, len(archive.RENDER_PICTURES))
+        self.assertEqual(32, len(archive.RENDER_PICTURES))
         self.assertTrue(set(archive.RENDER_PICTURES).isdisjoint(archive.EXTRA_PICTURES))
-        self.assertEqual(55, sum(row['source_path'].startswith('cosmetic-render-')
+        self.assertEqual(32, sum(row['source_path'].startswith('cosmetic-render-')
                                  for row in verified['images']))
-        self.assertEqual(148 + len(archive.ANIMATION_PICTURES) + len(archive.VERSIONS) + 76, len(files))
+        self.assertEqual(len(verified['images']) + 8, len(files))
 
     def test_complete_named_gallery_uses_each_real_player_png_at_its_captured_angle(self):
         files, verified = archive.prepare_archive(self.root, self.info())
         readme = files[f'{archive.ARCHIVE}/README.md'].decode()
         section = '\n'.join(archive.render_gallery(verified))
         self.assertIn(section, readme)
-        self.assertEqual(32, section.count('<img src="'))
-        self.assertEqual(23, section.count('[1920×1080 PNG]('))
+        self.assertEqual(10, section.count('<img src="'))
+        self.assertEqual(22, section.count('[1920×1080 PNG]('))
         for item, slot in archive.RENDER_CATALOG:
             with self.subTest(item=item):
                 label = archive.RENDER_LABELS.get(item, item.replace('_', ' ').title())
@@ -398,8 +390,8 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         for scenario, picture in zip(archive.RENDER_SCENARIOS, archive.RENDER_FRAMES):
             if not scenario['name'].startswith('item-'):
                 self.assertIn(f']({archive.REPRESENTATIVE}-{picture}.png)', section)
-        self.assertIn('Crystal Crest', section)
-        self.assertIn('Crystal Wings', section)
+        self.assertNotIn('Crystal Crest', section)
+        self.assertNotIn('Crystal Wings', section)
         for limit in ('local-player CI software rendering only', 'Single-timestamp PNGs do not', 'establish animation quality',
                       'cross-version cosmetic synchronization', 'device FPS gain', 'manual visual review remains pending'):
             self.assertIn(limit, section)
@@ -438,7 +430,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
         for change in ('missing', 'duplicate-json-key', 'nonfinite-json', 'hash', 'dimensions', 'pixel-count', 'hidden-item'):
             with self.subTest(change=change):
                 report = copy.deepcopy(self.render_report)
-                row = next(row for row in report['frames'] if row['name'] == 'item-crown')
+                row = next(row for row in report['frames'] if row['name'] == 'item-velocity')
                 image = self.render_game / row['file']
                 original = image.read_bytes()
                 text = self.render_bytes.decode()
@@ -457,7 +449,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
                     elif change == 'pixel-count':
                         row['changedPixels'] += 1
                     else:
-                        baseline = self.render_game / 'cosmetic-render-vanilla-front.png'
+                        baseline = self.render_game / 'cosmetic-render-vanilla-back.png'
                         image.write_bytes(baseline.read_bytes())
                         row['sha256'] = hashlib.sha256(image.read_bytes()).hexdigest()
                         row['changedPixels'] = 0
@@ -474,19 +466,15 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
     def test_report_or_frame_changing_after_measurement_cannot_be_archived(self):
         actual_measurement = archive.cosmetic_measurement
         report_path = self.render_game / 'cosmetics-render-check.json'
-        image_path = self.render_game / 'cosmetic-render-item-crown.png'
+        image_path = self.render_game / 'cosmetic-render-item-velocity.png'
         original_image = image_path.read_bytes()
-        animation_path = self.render_game / 'cosmetic-animation-item-halo-full-1.png'
-        original_animation = animation_path.read_bytes()
-        for change in ('report', 'frame', 'animation'):
+        for change in ('report', 'frame'):
             def mutate_after_validation(*args):
                 result = actual_measurement(*args)
                 if change == 'report':
                     report_path.write_bytes(self.render_bytes+b' ')
-                elif change == 'frame':
-                    image_path.write_bytes(original_image+b'changed')
                 else:
-                    animation_path.write_bytes(original_animation+b'changed')
+                    image_path.write_bytes(original_image+b'changed')
                 return result
             api = FakeGitHub()
             try:
@@ -497,69 +485,13 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             finally:
                 report_path.write_bytes(self.render_bytes)
                 image_path.write_bytes(original_image)
-                animation_path.write_bytes(original_animation)
-
-    def test_all_original_temporal_frames_are_archived_linked_and_limited_to_their_measurement_scope(self):
-        files, verified = archive.prepare_archive(self.root, self.info())
-        self.assertEqual(76, len(archive.ANIMATION_PICTURES))
-        self.assertTrue(set(archive.ANIMATION_PICTURES).isdisjoint(archive.RENDER_PICTURES))
-        self.assertTrue(set(archive.ANIMATION_PICTURES).isdisjoint(archive.EXTRA_PICTURES))
-        section = '\n'.join(archive.animation_gallery(verified))
-        readme = files[f'{archive.ARCHIVE}/README.md'].decode()
-        self.assertIn(section, readme)
-        self.assertEqual(24, section.count('| [0s]('))
-        for name in archive.ANIMATION_PICTURES:
-            with self.subTest(name=name):
-                target = f'{archive.REPRESENTATIVE}-{name}.png'
-                self.assertIn(f']({target})', section)
-                original = (self.render_game / f'{name}.png').read_bytes()
-                self.assertEqual(original, files[f'{archive.ARCHIVE}/{target}'])
-                image = next(row for row in verified['images'] if row['source_path'] == name+'.png')
-                self.assertEqual(hashlib.sha256(original).hexdigest(), image['sha256'])
-                self.assertEqual((1920, 1080), (image['width'], image['height']))
-        for limit in ('Discrete phase snapshots do not establish continuous smoothness',
-                      'animation overhead', 'physical-device performance', 'Manual visual review remains pending'):
-            self.assertIn(limit, section)
-        self.assertNotIn('wing animation remains unfinished', readme)
-        self.assertNotIn('Wings have a static pose', verified['scope'])
-        self.assertFalse(verified['release_ready'])
-
-    def test_every_temporal_png_is_required_before_any_github_mutation(self):
-        for name in archive.ANIMATION_PICTURES:
-            with self.subTest(name=name):
-                path = self.render_game / f'{name}.png'
-                original = path.read_bytes()
-                path.unlink()
-                api = FakeGitHub()
-                try:
-                    with self.assertRaisesRegex(ValueError, 'missing original temporal screenshot'):
-                        archive.publish(self.root, self.event, self.env, api)
-                    self.assertEqual([], api.writes())
-                finally:
-                    path.write_bytes(original)
-
-    def test_wrong_temporal_provenance_or_scope_prevents_all_github_writes(self):
-        path = self.render_game / 'cosmetics-render-check.json'
-        for field, value in (('sourceJarSha256', '0'*64), ('measurement', '60 FPS everywhere'),
-                             ('phaseSeconds', [0, .6, 1.65, 2.5]), ('passed', 1)):
-            with self.subTest(field=field):
-                report = copy.deepcopy(self.render_report)
-                report['animations'][field] = value
-                path.write_text(json.dumps(report))
-                api = FakeGitHub()
-                try:
-                    with self.assertRaisesRegex(ValueError, 'cosmetic render evidence'):
-                        archive.publish(self.root, self.event, self.env, api)
-                    self.assertEqual([], api.writes())
-                finally:
-                    path.write_bytes(self.render_bytes)
 
     def test_publication_uses_tested_parent_only_and_nonforced_development_ref(self):
         api = FakeGitHub()
         result = archive.publish(self.root, self.event, self.env, api)
         self.assertIsInstance(result, str)
         blobs = [data for method, path, data in api.writes() if path == 'git/blobs']
-        self.assertEqual(141 + len(archive.ANIMATION_PICTURES) + 7 + len(archive.VERSIONS) + 76, len(blobs))
+        self.assertEqual(len(archive.PICTURES)*len(archive.VERSIONS) + len(archive.EXTRA_PICTURES) + len(archive.RENDER_PICTURES) + len(archive.VOLUME_PICTURES) + 8, len(blobs))
         raw = [base64.b64decode(blob['content']) for blob in blobs]
         self.assertIn(self.fullhd, raw)
         self.assertIn(self.report_bytes, raw)
@@ -585,116 +517,24 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             archive.gallery('keep\n' + archive.START, verified)
 
 
-    def test_all_five_policy_cost_reports_are_preserved_with_hashes_and_candidate_provenance(self):
-        files, verified = archive.prepare_archive(self.root, self.info())
-        costs = verified['cosmetic_animation_policy_cost']
-        self.assertEqual(list(archive.VERSIONS), [entry['minecraft'] for entry in costs])
-        for entry in costs:
-            mc = entry['minecraft']
-            original = (self.root / 'evidence' / f'game-{mc}' / 'cosmetics-animation-cost.json').read_bytes()
-            self.assertEqual(original, files[entry['archive_path']])
-            self.assertEqual(hashlib.sha256(original).hexdigest(), entry['sha256'])
-            self.assertEqual(len(original), entry['bytes'])
-            self.assertEqual(self.report['sha256'], entry['source_jar_sha256'])
-            self.assertEqual(f'game-{mc}', entry['source_artifact'])
-            self.assertEqual('cosmetics-animation-cost.json', entry['source_path'])
-            self.assertEqual(400, entry['summary']['full']['elapsed_ns']['p95'])
-        section = '\n'.join(archive.policy_cost_gallery(verified))
-        readme = files[f'{archive.ARCHIVE}/README.md'].decode()
-        self.assertIn(section, readme)
-        for entry in costs:
-            self.assertIn(f']({Path(entry["archive_path"]).name})', section)
-        self.assertIn('Baseline and disabled intentionally use identical loop/checksum paths', section)
-        self.assertIn('not per rendered frame, paired overhead or FPS', section)
-        self.assertIn('Excludes geometry transforms, draw submission, GPU time, FPS and physical-device performance', section)
-        self.assertIn('raw ABBA/BAAB', verified['scope'])
-        self.assertFalse(verified['release_ready'])
 
-    def test_every_raw_policy_cost_file_is_required_and_revalidated_before_github_writes(self):
-        for mc in archive.VERSIONS:
-            path = self.root / 'evidence' / f'game-{mc}' / 'cosmetics-animation-cost.json'
-            original = path.read_bytes()
-            for invalid in (None, b'not-json'):
-                api = FakeGitHub()
-                try:
-                    if invalid is None:
-                        path.unlink()
-                    else:
-                        path.write_bytes(invalid)
-                    with self.subTest(mc=mc, invalid=invalid), self.assertRaises(ValueError):
-                        archive.publish(self.root, self.event, self.env, api)
-                    self.assertEqual([], api.writes())
-                finally:
-                    path.write_bytes(original)
-            data = json.loads(original)
-            data['sourceJarSha256'] = '0' * 64
-            path.write_text(json.dumps(data))
-            api = FakeGitHub()
-            try:
-                with self.assertRaisesRegex(ValueError, 'cosmetic animation cost'):
-                    archive.publish(self.root, self.event, self.env, api)
-                self.assertEqual([], api.writes())
-            finally:
-                path.write_bytes(original)
 
-    def test_policy_cost_mutation_after_validation_and_candidate_disagreement_prevent_writes(self):
-        actual = archive.cosmetic_cost_measurement
-        game = self.root / 'evidence' / 'game-1.21.4'
-        path = game / 'cosmetics-animation-cost.json'
-        original = path.read_bytes()
-        def mutate(*args):
-            value = actual(*args)
-            if args[1] == '1.21.4':
-                path.write_bytes(original+b' ')
-            return value
-        api = FakeGitHub()
-        try:
-            with patch.object(archive, 'cosmetic_cost_measurement', side_effect=mutate):
-                with self.assertRaisesRegex(ValueError, 'changed during validation'):
-                    archive.publish(self.root, self.event, self.env, api)
-            self.assertEqual([], api.writes())
-        finally:
-            path.write_bytes(original)
-        data = json.loads(original)
-        data['samples'][0]['elapsed_ns'] += 1
-        path.write_text(json.dumps(data))
-        api = FakeGitHub()
-        with self.assertRaisesRegex(ValueError, 'differs from candidate evidence'):
-            archive.publish(self.root, self.event, self.env, api)
-        self.assertEqual([], api.writes())
-
-    def test_policy_cost_gallery_reports_unavailable_counters_without_false_zeroes(self):
-        for mc in archive.VERSIONS:
-            game = self.root / 'evidence' / f'game-{mc}'
-            path = game / 'cosmetics-animation-cost.json'
-            raw = json.loads(path.read_text())
-            raw['capabilities'] = dict(threadCpuTime=False, threadAllocatedBytes=False)
-            for row in raw['samples']:
-                row['cpu_ns'] = row['allocated_bytes'] = None
-            path.write_text(json.dumps(raw))
-            engine = next(row for row in self.report['engines'] if row['minecraft'] == mc)
-            engine['cosmetic_animation_policy_cost'] = archive.cosmetic_cost_measurement(game, mc, self.report['sha256'])
-        (self.root / 'dist/release-evidence.json').write_text(json.dumps(self.report))
-        files, verified = archive.prepare_archive(self.root, self.info())
-        section = '\n'.join(archive.policy_cost_gallery(verified))
-        self.assertEqual(40, section.count('| unavailable'))
-        self.assertIn(section, files[f'{archive.ARCHIVE}/README.md'].decode())
 
 
     def test_all_three_angles_are_archived_unchanged_with_volume_json_and_honest_gallery(self):
         files, verified = archive.prepare_archive(self.root, self.info())
-        self.assertEqual(75, len(archive.VOLUME_PICTURES))
+        self.assertEqual(39, len(archive.VOLUME_PICTURES))
         self.assertTrue(set(archive.VOLUME_PICTURES).isdisjoint(archive.RENDER_PICTURES))
         volume = verified['cosmetic_volume']
-        self.assertEqual(75, volume['summary']['frames'])
-        self.assertEqual(22, volume['summary']['side_items_visible'])
+        self.assertEqual(39, volume['summary']['frames'])
+        self.assertEqual(10, volume['summary']['back_items_visible'])
         self.assertEqual(self.volume_bytes, files[volume['archive_path']])
         self.assertEqual(hashlib.sha256(self.volume_bytes).hexdigest(), volume['sha256'])
         self.assertEqual(verified['jar_sha256'], volume['source_jar_sha256'])
         section = '\n'.join(archive.volume_gallery(verified))
         readme = files[f'{archive.ARCHIVE}/README.md'].decode()
         self.assertIn(section, readme)
-        self.assertEqual(66, section.count('<img src="'))
+        self.assertEqual(30, section.count('<img src="'))
         for name in archive.VOLUME_PICTURES:
             original = (self.render_game / (name+'.png')).read_bytes()
             target = f'{archive.REPRESENTATIVE}-{name}.png'
@@ -703,8 +543,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             image = next(row for row in verified['images'] if row['source_path'] == name+'.png')
             self.assertEqual(hashlib.sha256(original).hexdigest(), image['sha256'])
             self.assertEqual((1920, 1080), (image['width'], image['height']))
-        for limit in ('Manual review of volume, shape quality, proportions and texture detail remains pending',
-                      'Visible side pixels alone do not prove mesh topology or visual quality',
+        for limit in ('Manual review of cape proportions and texture detail remains pending',
                       'occluded', 'physical-device performance', 'blackscreen fix'):
             self.assertIn(limit, section)
         self.assertFalse(verified['visual_reviewed'])
@@ -735,7 +574,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
     def test_volume_png_report_mutation_and_candidate_disagreement_prevent_publication(self):
         actual = archive.cosmetic_volume_measurement
         report_path = self.render_game / 'cosmetics-volume-check.json'
-        image_path = self.render_game / 'cosmetic-volume-side-item-crown.png'
+        image_path = self.render_game / 'cosmetic-volume-side-item-velocity.png'
         original = image_path.read_bytes()
         for change in ('report', 'image'):
             def mutate(*args):

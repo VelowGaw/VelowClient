@@ -1,4 +1,4 @@
-"""Validate original three-angle accessory PNGs; visual quality and hardware gains remain separate."""
+"""Validate original three-angle cape PNGs; visual quality and hardware gains remain separate."""
 import hashlib
 import json
 from pathlib import Path
@@ -8,8 +8,8 @@ from cosmetic_evidence import CATALOG, DIMENSIONS, _frame, _different, _unique, 
 from universal import RELEASE_TARGETS, java_level
 
 VIEWS = ('FRONT', 'SIDE', 'BACK')
-ACCESSORIES = tuple((item, slot) for item, slot in CATALOG if slot != 'CAPE')
-MEASUREMENT = 'Fixed-time front, side and back production-JAR PNGs show accessory silhouettes and depth; occluded views retain raw differences. CI software rendering does not establish FPS, GPU cost or physical-device performance'
+CAPES = CATALOG
+MEASUREMENT = 'Front, side and back production-JAR PNGs show local capes; back views must render and occluded front/side views retain raw differences. CI software rendering does not establish FPS, GPU cost or physical-device performance'
 
 
 def _scenarios():
@@ -19,8 +19,8 @@ def _scenarios():
         a, b = prefix + '-vanilla-a', prefix + '-vanilla-b'
         rows.append(dict(name=a, view=view, itemId=None, slot=None, reference=None, expect='BASELINE'))
         rows.append(dict(name=b, view=view, itemId=None, slot=None, reference=a, expect='BASELINE'))
-        for item, slot in ACCESSORIES:
-            visible = view == 'SIDE' or view == 'FRONT' and slot == 'HEAD' or view == 'BACK' and slot in ('BACK', 'WINGS')
+        for item, slot in CAPES:
+            visible = view == 'BACK'
             rows.append(dict(name=prefix + '-item-' + item, view=view, itemId=item, slot=slot,
                              reference=b, expect='VISIBLE' if visible else 'SAMPLE'))
         rows.append(dict(name=prefix + '-restored', view=view, itemId=None, slot=None, reference=b, expect='HIDDEN'))
@@ -29,7 +29,7 @@ def _scenarios():
 
 SCENARIOS = _scenarios()
 PICTURES = tuple('cosmetic-volume-' + row['name'] for row in SCENARIOS)
-TOP_KEYS = {'schema', 'engine', 'java', 'sourceJarSha256', 'accessoryCount', 'views', 'seconds',
+TOP_KEYS = {'schema', 'engine', 'java', 'sourceJarSha256', 'capeCount', 'views', 'seconds',
             'reducedMotion', 'measurement', 'frames', 'passed'}
 FRAME_KEYS = {'name', 'view', 'itemId', 'slot', 'reference', 'file', 'sha256', 'width', 'height',
               'changedPixels', 'noiseThreshold', 'expect', 'passed'}
@@ -43,7 +43,7 @@ def verify(report, game, minecraft, sha256):
         fail('invalid expected engine or JAR')
     if type(report) is not dict or set(report) != TOP_KEYS:
         fail('invalid report schema')
-    for key, expected in (('schema', 1), ('java', java_level(minecraft)), ('accessoryCount', 22)):
+    for key, expected in (('schema', 1), ('java', java_level(minecraft)), ('capeCount', 10)):
         if type(report[key]) is not int or report[key] != expected:
             fail('wrong ' + key)
     if report['engine'] != minecraft or report['sourceJarSha256'] != sha256:
@@ -55,9 +55,9 @@ def verify(report, game, minecraft, sha256):
     if report['measurement'] != MEASUREMENT or report['passed'] is not True:
         fail('wrong scope or failed evidence')
     frames = report['frames']
-    if type(frames) is not list or len(frames) != 75:
-        fail('need all 75 original three-angle frames')
-    references, noise, side_hashes = {}, {}, set()
+    if type(frames) is not list or len(frames) != 39:
+        fail('need all 39 original three-angle frames')
+    references, noise, back_hashes = {}, {}, set()
     for row, expected, picture in zip(frames, SCENARIOS, PICTURES):
         if type(row) is not dict or set(row) != FRAME_KEYS:
             fail('wrong frame fields')
@@ -87,16 +87,16 @@ def verify(report, game, minecraft, sha256):
             if reference is not None:
                 noise[view] = changed
         elif expected['expect'] == 'VISIBLE' and changed <= threshold:
-            fail('required side or primary-view accessory is not visible: ' + expected['name'])
+            fail('required back-view cape is not visible: ' + expected['name'])
         elif expected['expect'] == 'HIDDEN' and changed > max(64, threshold):
             fail('Vanilla restoration changed: ' + expected['name'])
-        if view == 'SIDE' and expected['itemId'] is not None:
-            if region_hash in side_hashes:
-                fail('duplicate side-view image for distinct accessories')
-            side_hashes.add(region_hash)
-    return {'raw': report, 'summary': {'accessories': 22, 'views': list(VIEWS), 'frames': 75,
-                                      'required_visible_frames': 44, 'occlusion_record_only_frames': 22,
-                                      'side_items_visible': 22, 'restored_vanilla': True,
+        if view == 'BACK' and expected['itemId'] is not None:
+            if region_hash in back_hashes:
+                fail('duplicate back-view image for distinct capes')
+            back_hashes.add(region_hash)
+    return {'raw': report, 'summary': {'capes': 10, 'views': list(VIEWS), 'frames': 39,
+                                      'required_visible_frames': 10, 'occlusion_record_only_frames': 20,
+                                      'back_items_visible': 10, 'restored_vanilla': True,
                                       'local_player_only': True, 'manual_visual_review_pending': True}}
 
 

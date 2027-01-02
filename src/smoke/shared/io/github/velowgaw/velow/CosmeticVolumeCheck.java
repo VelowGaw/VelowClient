@@ -19,13 +19,13 @@ import java.util.Locale;
 import java.util.Map;
 import javax.imageio.ImageIO;
 
-/** Isolated test driver: three actual player views supplement, never replace, the 131 render/motion frames. */
+/** Isolated test driver: three actual cape/player views supplement the cape render and restoration checks. */
 public final class CosmeticVolumeCheck {
-    public static final int TICK_BUDGET=75*24;
+    public static final int TICK_BUDGET=39*24;
     public enum Angle { FRONT,SIDE,BACK }
     private enum Expect { BASELINE,VISIBLE,SAMPLE,HIDDEN }
     private record Scenario(String name,Angle angle,Item item,String reference,Expect expect) {}
-    private static final String MEASUREMENT="Fixed-time front, side and back production-JAR PNGs show accessory silhouettes and depth; occluded views retain raw differences. CI software rendering does not establish FPS, GPU cost or physical-device performance";
+    private static final String MEASUREMENT="Front, side and back production-JAR PNGs show local capes; back views must render and occluded front/side views retain raw differences. CI software rendering does not establish FPS, GPU cost or physical-device performance";
     private final CosmeticRenderCheck.Driver driver;
     private final String sourceJarSha256;
     private final Runnable restoreOnFailure;
@@ -38,20 +38,19 @@ public final class CosmeticVolumeCheck {
 
     public CosmeticVolumeCheck(CosmeticRenderCheck.Driver driver,String sourceJarSha256,Runnable restoreOnFailure) {
         this.driver=driver;this.sourceJarSha256=sourceJarSha256;this.restoreOnFailure=restoreOnFailure;
-        var items=CosmeticCatalog.all().stream().filter(item->item.slot()!=Slot.CAPE).toList();
-        if(items.size()!=22)throw new AssertionError("Expected exactly 22 volumetric accessories");
+        var items=CosmeticCatalog.all();
+        if(items.size()!=10)throw new AssertionError("Expected exactly ten capes");
         for(Angle angle:Angle.values()) {
             String prefix=angle.name().toLowerCase(Locale.ROOT);
             scenarios.add(new Scenario(prefix+"-vanilla-a",angle,null,null,Expect.BASELINE));
             scenarios.add(new Scenario(prefix+"-vanilla-b",angle,null,prefix+"-vanilla-a",Expect.BASELINE));
             for(Item item:items) {
-                boolean required=angle==Angle.SIDE || angle==Angle.FRONT&&item.slot()==Slot.HEAD
-                        || angle==Angle.BACK&&item.slot()!=Slot.HEAD;
+                boolean required=angle==Angle.BACK;
                 scenarios.add(new Scenario(prefix+"-item-"+item.id(),angle,item,prefix+"-vanilla-b",required?Expect.VISIBLE:Expect.SAMPLE));
             }
             scenarios.add(new Scenario(prefix+"-restored",angle,null,prefix+"-vanilla-b",Expect.HIDDEN));
         }
-        if(scenarios.size()!=75)throw new AssertionError("Volume capture contract changed");
+        if(scenarios.size()!=39)throw new AssertionError("Volume capture contract changed");
     }
     public boolean tick() {
         if(done)return true;
@@ -64,7 +63,6 @@ public final class CosmeticVolumeCheck {
             var wardrobe=ClientTools.OPTIONS.cosmetics();
             for(Slot slot:Slot.values())wardrobe.clear(slot);
             if(scenario.item!=null&&!wardrobe.select(scenario.item))throw new AssertionError("Volume fixture selection failed: "+scenario.name);
-            wardrobe.reducedMotion(false);
             for(Slot slot:Slot.values())if(wardrobe.selected(slot)!=(scenario.item!=null&&scenario.item.slot()==slot?scenario.item:null))
                 throw new AssertionError("Unexpected volume fixture selection: "+scenario.name+" / "+slot);
             driver.volumeScene(scenario.angle);
@@ -100,7 +98,7 @@ public final class CosmeticVolumeCheck {
                 if(baseline==null)throw new AssertionError("Volume reference missing: "+scenario.name);
                 changed=different(image,baseline);threshold=Math.max(12,baselineNoise*3);
                 if(scenario.expect==Expect.VISIBLE&&changed<=threshold)
-                    throw new AssertionError("Accessory missing in required volume view: "+scenario.name+", changed="+changed+", required>"+threshold);
+                    throw new AssertionError("Cape missing in required back view: "+scenario.name+", changed="+changed+", required>"+threshold);
                 if(scenario.expect==Expect.HIDDEN&&changed>Math.max(64,threshold))
                     throw new AssertionError("Volume view did not restore Vanilla: "+scenario.name+", changed="+changed);
             }
@@ -123,10 +121,10 @@ public final class CosmeticVolumeCheck {
         return changed;
     }
     private void writeEvidence() {
-        if(records.size()!=75)throw new AssertionError("Incomplete volume frames");
+        if(records.size()!=39)throw new AssertionError("Incomplete volume frames");
         var report=new LinkedHashMap<String,Object>();
         report.put("schema",1);report.put("engine",driver.engine());report.put("java",Runtime.version().feature());
-        report.put("sourceJarSha256",sourceJarSha256);report.put("accessoryCount",22);
+        report.put("sourceJarSha256",sourceJarSha256);report.put("capeCount",10);
         report.put("views",new String[]{"FRONT","SIDE","BACK"});report.put("seconds",0);report.put("reducedMotion",false);
         report.put("measurement",MEASUREMENT);report.put("frames",records);report.put("passed",true);
         try { Files.writeString(Path.of("cosmetics-volume-check.json"),new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(report)+System.lineSeparator()); }
