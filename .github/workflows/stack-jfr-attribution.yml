@@ -1,0 +1,107 @@
+name: Attribute existing stack JFR evidence
+on:
+  push:
+    branches: [diagnostic/stack-jfr-attribution]
+    paths: [.github/workflows/stack-jfr-attribution.yml, tools/stack_jfr_attribution.py, tools/tests/test_stack_jfr_attribution.py]
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Existing production workflow run ID
+        default: '53222894501'
+        required: true
+      artifact_id:
+        description: Existing stack diagnostic artifact ID
+        default: '18435209970'
+        required: true
+      source_sha:
+        description: Exact production source SHA
+        default: '52bbd9ca8907f780e15d459ab1158a8fef83944b'
+        required: true
+      jar_sha256:
+        description: Exact production JAR SHA-256
+        default: 'd7c0f8589de6e27a8f6dc7f4f8f30406475efea799ff54314f33f6e4142f4daf'
+        required: true
+      retained_source:
+        description: Source revision defining retained production classes
+        default: '4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b'
+        required: true
+      minecraft:
+        description: Engine from the existing diagnostic
+        type: choice
+        options: ['1.21.4', '26.3']
+        default: '1.21.4'
+        required: true
+      label:
+        description: Accurate scope label for the existing evidence
+        default: historical-52bb-before-cape-only
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: existing-stack-jfr-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  attribute:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ inputs.source_run || '53222894501' }}
+      ARTIFACT_ID: ${{ inputs.artifact_id || '18435209970' }}
+      SOURCE_SHA: ${{ inputs.source_sha || '52bbd9ca8907f780e15d459ab1158a8fef83944b' }}
+      JAR_SHA256: ${{ inputs.jar_sha256 || 'd7c0f8589de6e27a8f6dc7f4f8f30406475efea799ff54314f33f6e4142f4daf' }}
+      RETAINED_SOURCE: ${{ inputs.retained_source || '4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b' }}
+      MINECRAFT: ${{ inputs.minecraft || '1.21.4' }}
+      EVIDENCE_LABEL: ${{ inputs.label || 'historical-52bb-before-cape-only' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.minecraft == '26.3' && '25' || '21' }}
+      - name: Test phase filtering, retained methods, inclusive counts and missing weights
+        run: |
+          python3 -m unittest discover -s tools/tests -p test_stack_jfr_attribution.py -v
+          python3 -O -m unittest discover -s tools/tests -p test_stack_jfr_attribution.py -v
+      - name: Verify original artifact and retained source provenance
+        run: |
+          python3 tools/stack_jfr_attribution.py metadata \
+            --source-run "$SOURCE_RUN" --artifact-id "$ARTIFACT_ID" \
+            --source-sha "$SOURCE_SHA" --jar-sha256 "$JAR_SHA256" \
+            --retained-source "$RETAINED_SOURCE" --minecraft "$MINECRAFT" --output attribution
+      - uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ env.ARTIFACT_ID }}
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          path: existing
+      - name: Export original JFR sample events without launching Minecraft
+        run: |
+          test -s existing/diagnostics/current-profile/stack-profile.jfr
+          "$JAVA_HOME/bin/jfr" print --json --stack-depth 64 \
+            --events jdk.ExecutionSample,jdk.NativeMethodSample,jdk.ObjectAllocationSample \
+            existing/diagnostics/current-profile/stack-profile.jfr > attribution/events.json
+      - name: Attribute retained source observations and preserve timing regressions
+        run: |
+          python3 tools/stack_jfr_attribution.py analyze \
+            --source-run "$SOURCE_RUN" --artifact-id "$ARTIFACT_ID" \
+            --source-sha "$SOURCE_SHA" --jar-sha256 "$JAR_SHA256" \
+            --retained-source "$RETAINED_SOURCE" --minecraft "$MINECRAFT" \
+            --label "$EVIDENCE_LABEL" --output attribution \
+            --profile existing/diagnostics/current-profile/diagnostic.json --events attribution/events.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: existing-stack-jfr-attribution
+          retention-days: 90
+          if-no-files-found: error
+          path: |
+            attribution/
+            existing/diagnostics/baseline-timing/diagnostic.json
+            existing/diagnostics/current-timing/diagnostic.json
+            existing/diagnostics/current-profile/diagnostic.json
+            existing/diagnostics/current-profile/stack-profile.jfr
+            existing/diagnostics/current-profile/jfr-summary.txt
+            existing/diagnostics/comparison.md
