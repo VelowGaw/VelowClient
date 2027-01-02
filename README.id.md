@@ -1,6 +1,6 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="Logo VelowClient"></p>
 
-> Fokus pengembangan, 2 Januari 2027: sepuluh cape, optimasi dan fitur penting. Perubahan HUD/Monitor/rekaman FPS dan pengurangan kerja CPU partikel lulus preflight lima engine [53300017099](https://github.com/VelowGaw/VelowClient/actions/runs/53300017099); uji game revisi baru masih menunggu. Build cape sebelumnya lulus produksi penuh [53293634293](https://github.com/VelowGaw/VelowClient/actions/runs/53293634293). [Penjelasan FPS dan contoh lama yang diberi label](docs/2.0/optimization/fps-recordings.md) · [Perbaikan serta regresi terukur](docs/2.0/optimization/cape-only-4ffacfb.md). Hasil perangkat fisik, loading Android dan rilis stabil belum terverifikasi.
+> Fokus, 2 Januari 2027: sepuluh cape, optimasi dan fitur penting. HUD/Monitor/rekaman FPS lulus lima game serta gate kandidat pada [source uji 3336fcf](https://github.com/VelowGaw/VelowClient/actions/runs/53305372654). [Preview FPS asli dan rekaman mentah](docs/2.0/fps-four-engines/README.md) · [Arti angka FPS](docs/2.0/optimization/fps-recordings.md). UI masih perlu perbaikan keterbacaan; loading Android dan performa HP/PC/laptop fisik belum terverifikasi. Belum rilis.
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Optimasi performa · HUD kustom · Utilitas gameplay opsional<br><strong>Dalam pengembangan — belum dirilis</strong><br><a href="README.md">English</a> · <a href="docs/2.0/README.md">Pengujian & kekurangan</a></p>
 
@@ -40,6 +40,10 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 
 ## Preview asli dan bukti FPS
 
+![Pengaturan FPS asli Minecraft 1.21.4](docs/2.0/fps-four-engines/1.21.4/fps-settings.png)
+
+[Foto empat engine dan asal source/JAR](docs/2.0/fps-four-engines/README.md). Arsip mempertahankan HUD bertumpuk, footer Monitor kecil dan foto keadaan awal 26.3. Pengujian piksel lanjutan 3336fcf lolos pada kelima versi; foto CI tidak membuktikan FPS perangkat asli.
+
 [Seluruh 52 screenshot asli: menu utama, Cosmetics, HUD, settings, pemain dan delapan tema](docs/2.0/ui/README.md). Screenshot pada tautan tersebut menampilkan UI lama. Koleksi sekarang hanya cape; sinkronisasi cape jarak jauh belum selesai.
 
 ![UI modul produksi terbaru, 1.21.4 pada 1080p](docs/2.0/jakarta/1.21.4-modules.png)
@@ -48,13 +52,10 @@ Revisi menu terbaru memakai [Plus Jakarta Sans](src/main/resources/assets/velowc
 
 ## Status yang sebenarnya
 
-- Checkpoint `15912d4`: lima launch, peer dua klien per engine, 700 eksekusi Java, 242 capture wajib dan gate kandidat lulus. Diagnostik panjang 26.3 lulus; 1.21.4 gagal pada guard waktu driver sehingga workflow keseluruhan gagal. Revisi timeout/label HUD dan arsip lengkap memerlukan hasil Actions sendiri. [Screenshot dan asal source/JAR](docs/2.0/jakarta/README.md).
-- [Checkpoint `b3014c6` lulus produksi pada lima engine](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 eksekusi tes Java, 83 tes Python normal dan `-O`, 232 foto wajib dan dua klien nyata per versi. Perbandingan HUD Full HD mencakup 50/75/100%. Hasil ini mendahului revisi Jakarta; CI revisi baru dicatat [terpisah](docs/2.0/jakarta/README.md).
-- **Belum rilis dan belum lengkap:** [inventaris 41 modul](docs/2.0/feature-parity.json) mencatat fitur/pengaturan yang masih kurang. Bukan penggabungan penuh.
-- Pengaturan zoom dan koreksi input engine lama lulus [semua lima launch produksi serta candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Bukti zoom terpisah](docs/2.0/zoom/README.md); bukan klaim FPS naik atau parity penuh.
-- Build dan uji JAR dijalankan di GitHub Actions. Pengujian partikel baru menyimpan sampel durasi/alokasi mentah, memeriksa **64 permintaan identik → satu partikel**, dan mempertahankan efek dekat/pertarungan. Itu uji skenario khusus, **bukan kenaikan FPS 64×**.
-- [Uji produksi lima versi sudah lulus](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232): 430 eksekusi test Java, 59 test Python (normal dan `-O`), 97 capture wajib. Median alokasi burst asap turun 92,53%; regresi menu/skenario tertentu tetap [dicatat](docs/2.0/PERFORMANCE.md#hasil-terverifikasi-30-desember-2026).
-- CI Linux software-rendering tidak membuktikan performa HP atau GPU PC. Rilis tetap menunggu kelengkapan fitur, validasi gameplay/tag dan benchmark fisik yang sebanding. [Bukti dan kekurangan terbaru](docs/2.0/README.md).
+- Source 3336fcf lulus lima build/tes, lima game, dua klien per engine dan gate kandidat pada 53305372654. Diagnostik panjang dilewati pada run isolasi tersebut; kedua diagnostik source produksi d783 pada 53300862474 sudah lulus. Hasil yang memburuk tetap dicatat.
+- Inventaris lengkap tetap 41: 13 implementasi, 19 parsial, 8 belum ada, 1 layanan eksternal. Waypoints dan Block Overlay masih branch terpisah; belum dihitung selesai.
+- Contoh FPS lama yang sangat singkat: rata-rata 82,1 → 108,7 FPS, terendah sesaat 52,3 → 70,9 FPS, puncak 91,6 → 124,9 FPS. Hanya 120 interval per kondisi, sekitar satu detik rendering software; OFF tetap memuat Velow. [Konteks dan batas](docs/2.0/optimization/fps-recordings.md). Bukan hasil HP/PC atau Minecraft tanpa mod.
+- Rilis menunggu fitur/pengaturan/UI yang lengkap, cape/akun/grup/lintas versi, terrain engine baru, blackscreen MojoExtended/MobileGlues dan benchmark fisik yang sebanding. [Progres dan bukti](PROGRESS.md).
 
 [Changelog](CHANGELOG.md) · [Catatan sesi berikutnya](docs/2.0/SESSION-HANDOFF.md) · [PR pengembangan 2.0](https://github.com/VelowGaw/VelowClient/pull/3) · Stabil terakhir: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
 

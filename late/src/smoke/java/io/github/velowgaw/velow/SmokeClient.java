@@ -108,6 +108,8 @@ public final class SmokeClient implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(s);
             }
+            if(hubTicks==2){press(s,"FPS");clickModuleControl(c,"Settings · FPS");}
+            if(hubTicks==3)press(s,"FPS");
             if(hubTicks==5 && !hud.modulesGallery(name->capture(c,name),()->resize(c,1280,720),
                     ()->resize(c,1920,1080))){hubTicks--;return;}
             if(hubTicks==6)clickModuleControl(c,"Settings · Coordinates");
@@ -402,7 +404,8 @@ public final class SmokeClient implements ClientModInitializer {
         var before=ClientTools.OPTIONS.position(Feature.FPS);
         int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight();
         var info=new net.minecraft.client.input.MouseInput(0,0);
-        var press=new net.minecraft.client.gui.Click(before.pixelX(w,80)+6,before.pixelY(h,22)+6,info);
+        var bounds=HudCheck.bounds(Feature.FPS,w,h);
+        var press=new net.minecraft.client.gui.Click(bounds.x()+6,bounds.y()+6,info);
         if(!c.currentScreen.mouseClicked(press,false))throw new AssertionError("Default top-row HUD cannot be selected");
         var move=new net.minecraft.client.gui.Click(w/3.0,h/2.0,info);
         if(!c.currentScreen.mouseDragged(move,20,20))throw new AssertionError("1.21.11 HUD drag not handled");
@@ -413,9 +416,11 @@ public final class SmokeClient implements ClientModInitializer {
             if(!io.github.velowgaw.velow.modules.Modules.load(Path.of("config/velowclient-modules.properties")).position(Feature.FPS).equals(after))throw new AssertionError("HUD drag not persisted");
         }catch(IOException e){throw new UncheckedIOException(e);}
         press(c.currentScreen,"Grid");press(c.currentScreen,"Snap");
-        double rx=after.pixelX(w,80)+77,ry=after.pixelY(h,22)+19;
-        var grip=new net.minecraft.client.gui.Click(rx,ry,info);var end=new net.minecraft.client.gui.Click(rx+16,ry+4,info);
-        if(!c.currentScreen.mouseClicked(grip,false) || !c.currentScreen.mouseDragged(end,16,4))throw new AssertionError("FPS resize handle not reachable");
+        bounds=HudCheck.bounds(Feature.FPS,w,h);
+        double rx=bounds.x()+bounds.width()-3,ry=bounds.y()+bounds.height()-3;
+        double dx=bounds.width()*.2,dy=bounds.height()*.2;
+        var grip=new net.minecraft.client.gui.Click(rx,ry,info);var end=new net.minecraft.client.gui.Click(rx+dx,ry+dy,info);
+        if(!c.currentScreen.mouseClicked(grip,false) || !c.currentScreen.mouseDragged(end,dx,dy))throw new AssertionError("FPS resize handle not reachable");
         c.currentScreen.mouseReleased(end);HudCheck.resized();
     }
     private static void checkWorld(MinecraftClient c){

@@ -62,7 +62,7 @@
       "source": "FPSModule",
       "replacement": "FPS",
       "status": "partial",
-      "gap": "Current/rolling average/minimum FPS HUD controls and appearance use cached tick-owned strings; 60-second export includes weighted average, instantaneous min/peak, 1% low, raw intervals and runtime/JAR provenance. Isolated five-engine compile/contracts passed; combined actual runtime/pixel checks and physical-device parity remain pending."
+      "gap": "Current/average/minimum and appearance controls plus schema 2 raw FPS/runtime/JAR recorder passed isolated five-engine actual games and candidate gate 53305372654. Edited-color pixels are required. Narrow-screen HUD overlaps/readability, complete reference behavior and physical-device parity remain unfinished."
     },
     {
       "source": "Keystrokes",

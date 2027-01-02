@@ -1,6 +1,6 @@
 <p align="center"><img src="src/main/resources/assets/velowclient/icon.png" width="76" alt="VelowClient logo"></p>
 
-> Development scope, 2 January 2027: ten capes, optimization and important features. The new FPS HUD/Monitor/recording and ambient CPU changes passed combined five-engine preflight [53300017099](https://github.com/VelowGaw/VelowClient/actions/runs/53300017099); actual-game verification for this revision is pending. The previous cape-only build passed full production [53293634293](https://github.com/VelowGaw/VelowClient/actions/runs/53293634293). [FPS definitions and a labelled historical example](docs/2.0/optimization/fps-recordings.md) · [Recorded improvements and regressions](docs/2.0/optimization/cape-only-4ffacfb.md). Physical-device performance, Android loading and stable release remain unverified.
+> Scope, 2 January 2027: ten capes, optimization and important features. FPS HUD/Monitor/recording passed five games and the candidate gate on [isolated source 3336fcf](https://github.com/VelowGaw/VelowClient/actions/runs/53305372654). [Original FPS previews/raw records](docs/2.0/fps-four-engines/README.md) · [FPS definitions](docs/2.0/optimization/fps-recordings.md). UI readability, Android loading and physical-device performance remain unfinished. Unreleased.
 <h1 align="center">VelowClient 2.0</h1>
 <p align="center">Performance controls · Customizable HUD · Opt-in gameplay utilities<br><strong>In development — not released</strong><br><a href="README.id.md">Bahasa Indonesia</a> · <a href="docs/2.0/README.md">Testing & remaining work</a></p>
 
@@ -38,6 +38,10 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 
 ## Original previews and FPS evidence
 
+![Actual Minecraft 1.21.4 FPS settings](docs/2.0/fps-four-engines/1.21.4/fps-settings.png)
+
+[Four-engine originals and source/JAR provenance](docs/2.0/fps-four-engines/README.md). The archive preserves narrow HUD overlaps, small Monitor text and the original 26.3 default-state capture. Stricter edited-pixel verification passed all five engines on 3336fcf; CI screenshots do not establish physical-device FPS.
+
 [All 52 original captures: Home, Cosmetics, HUD, settings, Players and eight themes](docs/2.0/ui/README.md). The linked screenshots show an older UI. The current collection is cape-only; remote cape synchronization remains unfinished.
 
 ![Current production module UI, 1.21.4 at 1080p](docs/2.0/jakarta/1.21.4-modules.png)
@@ -46,14 +50,10 @@ In a world, choose **Monitor → Record 60 s**, resume gameplay and return to **
 
 ## Actual status
 
-- Checkpoint `15912d4`: five launches, two peers per engine, 700 Java executions, 242 required captures and the candidate gate passed. Extended 26.3 diagnostics passed; 1.21.4 hit a driver timeout, so the full workflow failed. The timeout/HUD-label/full-gallery revision needs its own Actions results. [Screenshots and source/JAR provenance](docs/2.0/jakarta/README.md).
-- [Checkpoint `b3014c6` passed production on all five engines](https://github.com/VelowGaw/VelowClient/actions/runs/52907004050): 700 Java test executions, 83 Python tests normally and with `-O`, 232 required captures, and two actual clients per version. Full HD HUD comparisons cover 50/75/100%. This predates the Jakarta revision; its CI status is tracked [separately](docs/2.0/jakarta/README.md).
-- [Five in-world stack comparisons](docs/2.0/stacks/five/README.md) recorded lower median and p95 intervals in each version. The p99 increased on 1.21.1 and 26.3. [Earlier results](docs/2.0/stacks/README.md) include slower chunk, projectile and native menu measurements.
-- **Unreleased and incomplete:** the [41-module inventory](docs/2.0/feature-parity.json) records unfinished features/settings. This is not full feature parity.
-- Configurable zoom and its older-engine input fix passed [all five production launches and the candidate gate](https://github.com/VelowGaw/VelowClient/actions/runs/52663976584). [Separate zoom evidence](docs/2.0/zoom/README.md); not an FPS or full-parity claim.
-- GitHub Actions builds and runs the production JAR. New particle checks retain raw duration/allocation samples, require **64 identical requests → one particle**, and separately check nearby/combat effects. That is a specific fixture, **not 64× FPS**.
-- [Five-version production validation passed](https://github.com/VelowGaw/VelowClient/actions/runs/52653540232): 430 Java test executions, 59 Python tests (normal and `-O`), 97 required captures. Median smoke-burst allocation fell 92.53%; menu/specific-scene regressions remain [documented](docs/2.0/PERFORMANCE.md#hasil-terverifikasi-30-desember-2026).
-- Linux software rendering cannot establish Android or desktop-GPU gains. Release remains blocked on feature parity, gameplay/badge checks and matched physical-device measurements. [Evidence and remaining work](docs/2.0/README.md).
+- Source 3336fcf passed five builds/tests, five games, two clients per engine and the candidate gate in 53305372654. Long diagnostics were skipped on that isolated dispatch; both original d783 diagnostics passed in 53300862474. Adverse results remain recorded.
+- All 41 inventory entries remain: 13 implemented, 19 partial, 8 pending, 1 external-service. Waypoints and Block Overlay remain isolated and are not counted complete.
+- Historical short example: average 82.1 → 108.7 FPS, instantaneous minimum 52.3 → 70.9 FPS, peak 91.6 → 124.9 FPS. Each condition has 120 pooled intervals, about one second of software-rendered CI; OFF still includes Velow. [Definitions and limits](docs/2.0/optimization/fps-recordings.md). This is neither physical-device FPS nor clean unmodded Minecraft.
+- Stable release requires complete features/settings/UI, remote cape/account/group/cross-version proof, newer-engine terrain, the unresolved MojoExtended/MobileGlues loading report and matched physical-device benchmarks. [Progress and evidence](PROGRESS.md).
 
 [Changelog](CHANGELOG.md) · [New-session handoff](docs/2.0/SESSION-HANDOFF.md) · [2.0 development PR](https://github.com/VelowGaw/VelowClient/pull/3) · Last stable: [1.6](https://github.com/VelowGaw/VelowClient/releases/tag/v1.6).
 
