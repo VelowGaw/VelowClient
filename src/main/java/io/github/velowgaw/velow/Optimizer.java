@@ -36,17 +36,33 @@ public final class Optimizer {
     }
     public static void beginTick() { AUDIO.begin(); }
 
+    public static int stackCopies(ItemEntity item, int original) {
+        if (original <= 2 || !SETTINGS.enabled(STACKS) || !item.isOnGround()) return original;
+        var client = MinecraftClient.getInstance();
+        var camera = client.gameRenderer.getCamera();
+        if (!camera.isReady() || item.getWorld() != client.world) return original;
+        double distance = item.squaredDistanceTo(camera.getPos());
+        if (!(distance > 36) || !Double.isFinite(distance)) return original;
+        var velocity = item.getVelocity();
+        double speed = velocity.horizontalLengthSquared();
+        if (speed > .0004 || Math.abs(velocity.y) > .12) return original;
+        var stack = item.getStack();
+        if (stack.isEmpty() || !StackData.plain(stack) || item.hasCustomName() || item.hasPassengers()
+                || item.hasVehicle() || item.isOnFire() || item.isInvisible() || client.hasOutline(item)) return original;
+        return BUDGET.stackCopies(original, distance, speed, velocity.y);
+    }
+
     public static boolean skip(Entity e, double cameraX, double cameraY, double cameraZ) {
         if (!filterEntities) return false;
         var type = e.getType();
-        boolean decor = decorations && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
         boolean drop = (drops || items) && (e instanceof ItemEntity || e instanceof ExperienceOrbEntity);
-        boolean cart = carts && (e instanceof AbstractMinecartEntity || e instanceof TntEntity);
-        boolean stand = (stands || decorations) && e instanceof ArmorStandEntity;
-        boolean shot = projectiles && e instanceof ProjectileEntity;
-        if (!drop && !decor && !cart && !stand && !shot) return false;
+        boolean decor = !drop && decorations && (type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME || type == EntityType.PAINTING);
+        boolean cart = !drop && carts && (e instanceof AbstractMinecartEntity || e instanceof TntEntity);
+        if (!drop && !decor && !cart && !((stands || decorations) && e instanceof ArmorStandEntity)
+                && !(projectiles && e instanceof ProjectileEntity)) return false;
         double distance = e.squaredDistanceTo(cameraX, cameraY, cameraZ);
-        if (distance <= 16 || e.hasCustomName() || e.hasPassengers() || e.hasVehicle() || e.isOnFire()
+        if (!(distance > 16) || !Double.isFinite(distance) || (drop && !drops && !BUDGET.skipItem(distance))
+                || e.hasCustomName() || e.hasPassengers() || e.hasVehicle() || e.isOnFire()
                 || e.isInvisible() || MinecraftClient.getInstance().hasOutline(e)) return false;
 
         Object kind = type;
@@ -59,8 +75,9 @@ public final class Optimizer {
                 kind = stack.getItem();
             } else if (e instanceof ExperienceOrbEntity orb) variant = orb.getOrbSize();
             if (BUDGET.skipItem(distance)) return true;
-            if (!drops || !e.isOnGround() || e.getVelocity().horizontalLengthSquared() > 0.0004
-                    || Math.abs(e.getVelocity().y) > 0.12) return false;
+            var motion = e.getVelocity();
+            if (!drops || !e.isOnGround() || !(motion.horizontalLengthSquared() <= 0.0004)
+                    || !(Math.abs(motion.y) <= 0.12)) return false;
             precision = BUDGET.tier() == 0 ? 2 : 1;
         } else if (cart) {
             if (e.getVelocity().lengthSquared() > 0.0025) return false;
@@ -75,7 +92,7 @@ public final class Optimizer {
             precision = 8;
             variant = (armor.isSmall() ? 1 : 0) | (armor.shouldShowArms() ? 2 : 0)
                     | (Math.floorMod(Math.round(armor.getYaw() / 5.0f), 72) << 2);
-        } else if (shot) {
+        } else if (e instanceof ProjectileEntity) {
             if (distance < 64) return false;
             if (type != EntityType.ARROW && type != EntityType.SPECTRAL_ARROW) {
                 var id = EntityType.getId(type);
@@ -88,8 +105,10 @@ public final class Optimizer {
             variant = (x + 512) << 20 | (y + 512) << 10 | (z + 512);
             precision = 8;
         } else return false;
-        return VISUALS.duplicate(kind, variant, MathHelper.floor(e.getX() * precision),
+        boolean duplicate = VISUALS.duplicate(kind, variant, MathHelper.floor(e.getX() * precision),
                 MathHelper.floor(e.getY() * precision), MathHelper.floor(e.getZ() * precision), e.getId());
+        if (drop && duplicate) BUDGET.duplicateDrop();
+        return duplicate;
     }
 
     private static boolean empty(ArmorStandEntity armor) {

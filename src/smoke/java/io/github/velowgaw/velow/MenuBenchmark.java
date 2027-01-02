@@ -9,14 +9,15 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.text.Text;
 
-/** Runs unchanged against the authorized published 1.5 JAR and the exact 1.6 candidate. */
+/** Runs unchanged against the authorized published 1.6 JAR and the exact 2.0 candidate. */
 final class MenuBenchmark extends Screen {
     private final Screen panel = new VelowScreen(null);
     private final MenuMetrics metrics = new MenuMetrics();
     private MenuBenchmark() { super(Text.literal("Velow menu benchmark")); }
     static void start() {
         ClientTickEvents.END_CLIENT_TICK.register(game -> {
-            if (game.getOverlay() == null && game.currentScreen instanceof TitleScreen) {
+            if (game.getOverlay() == null && (game.currentScreen instanceof TitleScreen
+                    || (game.currentScreen != null && game.currentScreen.getClass().getSimpleName().equals("HomeScreen")))) {
                 game.getWindow().setWindowedSize(720,480);
                 game.options.getEnableVsync().setValue(false); game.options.getMaxFps().setValue(260);
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);

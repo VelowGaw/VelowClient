@@ -3,11 +3,13 @@ import json
 import os
 import sys
 import tempfile
+from functools import lru_cache
+from types import MappingProxyType
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 LEGACY_TARGETS = ('1.20.1', '1.21.1', '1.21.4')
-RELEASE_TARGETS = (*LEGACY_TARGETS, '26.3')
+RELEASE_TARGETS = (*LEGACY_TARGETS, '1.21.11', '26.3')
 
 
 def java_level(mc):
@@ -19,8 +21,54 @@ def engine_contract(mc):
     entrypoints = {'client': ['io.github.velowgaw.velow.VelowClient']}
     if not native:
         entrypoints['main'] = ['io.github.velowgaw.velow.BadgeRelay']
-    return ('client' if native else '*', entrypoints,
-            ['velowclient26.mixins.json' if native else 'velowclient.mixins.json'])
+    mixin = 'velowclient26.mixins.json' if native else 'velowclient12111.mixins.json' if mc == '1.21.11' else 'velowclient.mixins.json'
+    return ('client' if native else '*', entrypoints, [mixin])
+
+
+def cosmetic_classes(mc):
+    # Only the cape policy and Vanilla-backed wardrobe preview remain.
+    classes = ('modules/CosmeticCatalog', 'modules/CosmeticCatalog$Slot', 'modules/CosmeticCatalog$Item',
+               'modules/CosmeticSettings', 'modules/CosmeticPlayers', 'modules/CosmeticPreviewState',
+               'ui/WardrobePreview')
+    return tuple('io/github/velowgaw/velow/' + name + '.class' for name in classes)
+
+
+def retired_accessory_class(name):
+    prefix = 'io/github/velowgaw/velow/'
+    return name.startswith(prefix) and name.endswith('.class') and (
+        name.startswith(prefix + 'cosmetics/') or
+        any(name.startswith(prefix + 'modules/' + retired) for retired in
+            ('CosmeticGeometry', 'CosmeticMesh', 'CosmeticAnimation')))
+
+
+@lru_cache(maxsize=1)
+def cosmetic_assets():
+    """The exact offline-generated resources required by the bundled local collection."""
+    import capes
+    import cosmetics
+    resources = {}
+    with tempfile.TemporaryDirectory(prefix='velow-cosmetic-contract-') as directory:
+        output = Path(directory)
+        capes.bake(output)
+        for file in sorted(output.iterdir()):
+            resources['assets/velowclient/textures/capes/' + file.name] = file.read_bytes()
+    for name, content in cosmetics.assets().items():
+        resources['assets/velowclient/textures/cosmetics/' + name] = content
+    if len(resources) != 12:
+        raise ValueError('Expected ten cape textures and two preview atlases')
+    return MappingProxyType(resources)
+
+
+def verify_cosmetic_assets(names, read):
+    """Reject absent, stale, duplicate or extra collection resources before they can ship."""
+    expected = cosmetic_assets()
+    prefixes = ('assets/velowclient/textures/capes/', 'assets/velowclient/textures/cosmetics/')
+    actual = [name for name in names if name.startswith(prefixes)]
+    if len(actual) != len(set(actual)) or set(actual) != set(expected):
+        raise ValueError('Packaged cosmetics do not match the ten-cape local collection')
+    for name, content in expected.items():
+        if read(name) != content:
+            raise ValueError(f'Packaged cosmetic texture or atlas differs from its baked definition: {name}')
 
 
 def assemble(targets, root=Path('.')):
@@ -35,7 +83,7 @@ def assemble(targets, root=Path('.')):
         manifest.pop(key, None)
     manifest.update(id='velowclient', name='VelowClient', version=version, jars=[],
                     icon='assets/velowclient/icon.png',
-                    description='Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.')
+                    description='Velow performance controls, customizable HUD and opt-in gameplay utilities for Minecraft Java.')
     manifest['depends'] = {'minecraft': targets, 'java': '>=17', 'fabric-api': '*',
                            'fabricloader': '>=' + props['loader_version'], 'velowclient_engine': '*'}
     engines = []
@@ -45,6 +93,10 @@ def assemble(targets, root=Path('.')):
             names = src.namelist()
             if len(names) != len(set(names)) or src.testzip() is not None:
                 raise ValueError(f'{mc}: corrupt or duplicate engine entries')
+            if any(retired_accessory_class(name) for name in names):
+                raise ValueError(f'{mc}: engine contains retired accessory classes')
+            if not set(cosmetic_classes(mc)).issubset(names):
+                raise ValueError(f'{mc}: missing production cosmetic classes')
             data = json.loads(src.read('fabric.mod.json'))
             java = java_level(mc)
             environment, entrypoints, mixins = engine_contract(mc)
@@ -54,13 +106,15 @@ def assemble(targets, root=Path('.')):
                     or data.get('depends') != expected or data.get('environment') != environment
                     or data.get('entrypoints') != entrypoints or data.get('mixins') != mixins):
                 raise ValueError(f'{mc}: engine metadata does not match the release')
-            if any(path.startswith('assets/') or path.endswith('.jar')
-                   or any(name in path for name in ('SmokeClient', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics'))
+            if any(path.startswith('assets/') or path.endswith('.jar') or path.endswith('Test.class')
+                    or any(name in path for name in ('SmokeClient', 'IntegrationCheck', 'RenderScene', 'ScenePlayer', 'PeerCheck', 'MenuBenchmark', 'MenuMetrics', 'ParticleBenchmark', 'ZoomCheck', 'CrosshairCheck', 'HudCheck', 'CosmeticRenderCheck', 'CosmeticVolumeCheck'))
                    for path in names):
                 raise ValueError(f'{mc}: engine contains shared resources, nested mods or test drivers')
         path = 'META-INF/jars/' + engine.name
         manifest['jars'].append({'file': path})
         engines.append((path, engine.read_bytes()))
+    verify_cosmetic_assets((file.relative_to(source).as_posix() for file in (source / 'assets').rglob('*')
+                            if file.is_file()), lambda name: (source / name).read_bytes())
     icon = (source / manifest['icon']).read_bytes()
     output = root / 'dist' / f'VelowClient-{version}.jar'
     output.parent.mkdir(exist_ok=True)
@@ -71,7 +125,13 @@ def assemble(targets, root=Path('.')):
             for path, content in engines:
                 jar.writestr(ZipInfo(path), content, ZIP_STORED)
             badge_icon = 'assets/velowclient/textures/font/icon.png'
+            # Keep historical assets in Git for older releases, outside the 2.0 download.
+            retired = {'plex-regular.ttf', 'plex-medium.ttf', 'geist-mono-medium.ttf',
+                       'inter-regular.ttf', 'inter-semibold.ttf', 'inter-medium.ttf', 'outfit.ttf',
+                       'poppins-regular.ttf', 'poppins-medium.ttf', 'poppins-semibold.ttf'}
             for file in sorted((source / 'assets').rglob('*')):
+                if file.parent == source / 'assets/velowclient/font' and file.name in retired:
+                    continue
                 if file.is_file() and file.relative_to(source).as_posix() != badge_icon:
                     jar.writestr(ZipInfo(file.relative_to(source).as_posix()), file.read_bytes(), ZIP_DEFLATED)
             jar.writestr(ZipInfo(badge_icon), icon, ZIP_DEFLATED)
@@ -92,3 +152,4 @@ if __name__ == '__main__':
     else:
         output = assemble(json.loads(sys.argv[1]))
         print(f'{output}: {len(RELEASE_TARGETS)} engines, {output.stat().st_size} bytes')
+

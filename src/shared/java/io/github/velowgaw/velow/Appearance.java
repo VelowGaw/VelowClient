@@ -10,7 +10,8 @@ import java.util.Properties;
 /** Shared menu preferences, independent of performance profiles and badge sharing. */
 public final class Appearance {
     public enum Theme {
-        SLATE(0x121417, 0x181b20, 0x181b20, 0x20252c, 0x262b33, 0xf1f5f9, 0x94a3b8, 0x5e81ac, 0x86b89a),
+        // Flat surfaces. Precomposite 8% white over the card to avoid a translucent pass per row.
+        SLATE(0x0f1115, 0x12151b, 0x161920, 0x1e232d, 0x292b32, 0xf1f5f9, 0xa0aec1, 0x38bdf8, 0x38bdf8),
         OCEAN(0x22313e, 0x283c4b, 0x304756, 0x395262, 0x4c6678, 0xe5eff5, 0xb5ccd8, 0x8ec8df, 0xa3d9cf),
         SAGE(0x29332f, 0x303d37, 0x3a493f, 0x46574a, 0x576c5c, 0xeaf0e8, 0xc0cebd, 0xb2cda6, 0xb6dace),
         IRIS(0x302c3d, 0x393447, 0x443e53, 0x504962, 0x655a79, 0xefebf5, 0xc9bfd9, 0xc1afe4, 0xaed9d1),
@@ -26,6 +27,7 @@ public final class Appearance {
             this.muted = opaque(muted); this.accent = opaque(accent); this.positive = opaque(positive);
         }
         private static int opaque(int value) { return value | 0xff000000; }
+        public int inactive() { return this == SLATE ? 0xff64748b : muted; }
     }
     public static final int MIN_UI_SCALE = 60, MAX_UI_SCALE = 160, DEFAULT_UI_SCALE = 100;
     private Theme theme = Theme.SLATE;

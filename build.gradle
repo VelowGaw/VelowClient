@@ -60,16 +60,34 @@ if (smoke) {
     sourceSets.main.resources.setSrcDirs(['src/smoke/resources'])
     base.archivesName = 'VelowTest'
     tasks.named('jar') {
-        include 'fabric.mod.json', '**/SmokeClient*.class', '**/RenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class'
+        include 'fabric.mod.json', '**/SmokeClient*.class', '**/IntegrationCheck*.class', '**/RenderScene*.class', '**/StackRenderScene*.class', '**/ScenePlayer*.class', '**/PeerCheck*.class', '**/MenuBenchmark*.class', '**/MenuMetrics*.class', '**/ParticleBenchmark*.class', '**/ZoomCheck*.class', '**/CrosshairCheck*.class', '**/HudCheck*.class', '**/CosmeticRenderCheck*.class', '**/CosmeticVolumeCheck*.class'
     }
     def api = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${target.api}"))
     api.transitive = false
     tasks.register('testUniversal', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        def testedJar = file(findProperty('testJar') ?: "dist/VelowClient-${mod_version}.jar").absolutePath
         javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaLevel) })
-        mods.setFrom(tasks.named('remapJar'), api, files(findProperty('testJar') ?: "dist/VelowClient-${mod_version}.jar"))
+        mods.setFrom(tasks.named('remapJar'), api, files(testedJar))
         useXVFB.set(false)
         programArgs.addAll('--username', 'Player123', '--accessToken', '0', '--version', project.mc)
         jvmArgs.addAll('-Xmx2G', '-Dvelow.expected=' + project.mc)
+        jvmArgs.add('-Dvelow.testJar='+testedJar)
+        if (project.hasProperty('stackDiagnostics')) {
+            if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
+                throw new GradleException('Stack diagnostics require an isolated game process')
+            def mode = findProperty('stackDiagnostics').toString()
+            def label = (findProperty('diagnosticLabel') ?: 'current').toString()
+            if (!(mode in ['timing', 'profile']) || !(label in ['baseline', 'current']))
+                throw new GradleException('Invalid stack diagnostic mode or label')
+            runDir.set(project.layout.projectDirectory.dir("run/stack-${label}-${mode}"))
+            jvmArgs.addAll('-Dvelow.stackDiagnostics=' + mode, '-Dvelow.diagnosticLabel=' + label)
+            jvmArgs.add('-Dvelow.diagnosticSha256=' + (findProperty('diagnosticSha256') ?: ''))
+            jvmArgs.add('-Dvelow.diagnosticSource=' + (findProperty('diagnosticSource') ?: ''))
+            jvmArgs.add('-Dvelow.expected=' + project.mc)
+            jvmArgs.add('-Xlog:gc*,safepoint:file=stack-gc.log:uptime,level,tags')
+            if (mode == 'profile')
+                jvmArgs.add('-XX:StartFlightRecording=filename=stack-profile.jfr,settings=profile,dumponexit=true,maxsize=128m')
+        }
         if (project.hasProperty('menuBenchmark')) {
             def label = findProperty('benchLabel') ?: 'current'
             runDir.set(project.layout.projectDirectory.dir("run/menu-${label}"))
@@ -77,8 +95,11 @@ if (smoke) {
             jvmArgs.add('-Dvelow.benchSha256=' + (findProperty('benchSha256') ?: ''))
         }
         if (project.hasProperty('peers')) {
+            programArgs.addAll('--width','1280','--height','720')
             runDir.set(project.layout.projectDirectory.dir('run/pair'))
             jvmArgs.add('-Dvelow.peers=host')
+        } else if (!project.hasProperty('menuBenchmark')) {
+            programArgs.addAll('--width','1920','--height','1080')
         }
     }
 }
@@ -93,3 +114,4 @@ processResources {
     }
     if (!smoke) exclude 'assets/**' // One shared copy is packaged at the root of the universal JAR.
 }
+

@@ -18,20 +18,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class ParticleManagerMixin {
     @Inject(method = "createParticle",at = @At("HEAD"),cancellable = true)
     private void velow$particle(ParticleOptions options,double x,double y,double z,double vx,double vy,double vz,CallbackInfoReturnable<Particle> cir) {
+        var type = options.getType();
+        boolean burst = type == ParticleTypes.EXPLOSION && VelowClient.SETTINGS.enabled(Settings.Option.BURSTS);
+        if (!burst) {
+            if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES)
+                    && !VelowClient.SETTINGS.enabled(Settings.Option.BEHIND)) return;
+            if (!velow$ambient(type)) return;
+        }
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         if (!camera.isInitialized()) return;
-        var type = options.getType();
         var pos = camera.position();
         double distance = pos.distanceToSqr(x,y,z);
-        if (type == ParticleTypes.EXPLOSION) {
+        if (burst) {
             if (VelowClient.BUDGET.skipBurst(distance)) cir.setReturnValue(null);
             return;
         }
-        if (!VelowClient.SETTINGS.enabled(Settings.Option.PARTICLES) && !VelowClient.SETTINGS.enabled(Settings.Option.BEHIND)) return;
-        if (!velow$ambient(type)) return;
-        var view = camera.forwardVector();
-        double forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
-        if (VelowClient.BUDGET.skipAmbient(distance,forward)) cir.setReturnValue(null);
+        double forward = 0;
+        if (VelowClient.BUDGET.needsAmbientForward(distance)) {
+            var view = camera.forwardVector();
+            forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
+        }
+        if (VelowClient.BUDGET.skipAmbient(type,distance,forward,x,y,z,vx,vy,vz)) cir.setReturnValue(null);
     }
     @Unique private static boolean velow$ambient(ParticleType<?> type) {
         return type == ParticleTypes.RAIN || type == ParticleTypes.SNOWFLAKE || type == ParticleTypes.ASH

@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "source": "user-provided local JAR",
+  "file": "fastclient-hud-1.21.11-latest.jar",
+  "sha256": "1dcfcbefd84cf613dd665daf9834809f68fd6943f3aa1c14fe98ee926aeb6fca",
+  "mod": {
+    "id": "fastclient-hud",
+    "version": "1.0.68",
+    "minecraft": "~1.21.11",
+    "metadata_license": "All-Rights-Reserved"
+  },
+  "bundled_license": "CC0-1.0",
+  "note": "Metadata and bundled license disagree. Velow implementation uses its own source, fonts and artwork; no FastClient code, assets or remote service is redistributed.",
+  "module_count": 41,
+  "modules": [
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.ArmorHUD",
+      "group": "hud",
+      "name": "ArmorHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.ArrayListModule",
+      "group": "hud",
+      "name": "ArrayListModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.BiomeHUD",
+      "group": "hud",
+      "name": "BiomeHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.CPSCounter",
+      "group": "hud",
+      "name": "CPSCounter"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.ChatTimestamps",
+      "group": "hud",
+      "name": "ChatTimestamps"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.ClockHUD",
+      "group": "hud",
+      "name": "ClockHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.ComboCounter",
+      "group": "hud",
+      "name": "ComboCounter"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.CoordinatesModule",
+      "group": "hud",
+      "name": "CoordinatesModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.DayCounter",
+      "group": "hud",
+      "name": "DayCounter"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.DirectionHUD",
+      "group": "hud",
+      "name": "DirectionHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.FPSModule",
+      "group": "hud",
+      "name": "FPSModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.Keystrokes",
+      "group": "hud",
+      "name": "Keystrokes"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.MemoryHUD",
+      "group": "hud",
+      "name": "MemoryHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.PackDisplay",
+      "group": "hud",
+      "name": "PackDisplay"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.PingDisplay",
+      "group": "hud",
+      "name": "PingDisplay"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.PotionHUD",
+      "group": "hud",
+      "name": "PotionHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.SaturationHUD",
+      "group": "hud",
+      "name": "SaturationHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.ServerInfoHUD",
+      "group": "hud",
+      "name": "ServerInfoHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.hud.SpeedHUD",
+      "group": "hud",
+      "name": "SpeedHUD"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.movement.SprintModule",
+      "group": "movement",
+      "name": "SprintModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.player.ToggleSneak",
+      "group": "player",
+      "name": "ToggleSneak"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.BlockOverlayModule",
+      "group": "render",
+      "name": "BlockOverlayModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.Crosshair",
+      "group": "render",
+      "name": "Crosshair"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.DamageIndicator",
+      "group": "render",
+      "name": "DamageIndicator"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.FastClientSkinsModule",
+      "group": "render",
+      "name": "FastClientSkinsModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.FullbrightModule",
+      "group": "render",
+      "name": "FullbrightModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.HitboxModule",
+      "group": "render",
+      "name": "HitboxModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.MotionBlurModule",
+      "group": "render",
+      "name": "MotionBlurModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.NametagIconModule",
+      "group": "render",
+      "name": "NametagIconModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.NoBossBar",
+      "group": "render",
+      "name": "NoBossBar"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.NoHurtCam",
+      "group": "render",
+      "name": "NoHurtCam"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.Particles",
+      "group": "render",
+      "name": "Particles"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.PingOverlay",
+      "group": "render",
+      "name": "PingOverlay"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.ScoreboardMod",
+      "group": "render",
+      "name": "ScoreboardMod"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.TimeChanger",
+      "group": "render",
+      "name": "TimeChanger"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.render.WaypointsModule",
+      "group": "render",
+      "name": "WaypointsModule"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.utility.AutoGG",
+      "group": "utility",
+      "name": "AutoGG"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.utility.AutoText",
+      "group": "utility",
+      "name": "AutoText"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.utility.Notifications",
+      "group": "utility",
+      "name": "Notifications"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.utility.ToolWarning",
+      "group": "utility",
+      "name": "ToolWarning"
+    },
+    {
+      "class": "net.fastclient.hud.modules.impl.utility.ZoomModule",
+      "group": "utility",
+      "name": "ZoomModule"
+    }
+  ]
+}

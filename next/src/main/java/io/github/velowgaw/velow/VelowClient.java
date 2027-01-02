@@ -26,6 +26,7 @@ public final class VelowClient implements ClientModInitializer {
     private Object world;
 
     @Override public void onInitializeClient() {
+        ClientTools.init();
         io.github.velowgaw.velow.ui.MenuAccess.init();
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("velowclient","menu"));
         open = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.velowclient.open",InputConstants.Type.KEYBOARD,InputConstants.KEY_RSHIFT,category));
@@ -34,12 +35,13 @@ public final class VelowClient implements ClientModInitializer {
     }
     public static boolean menuKey(KeyEvent key) { return open != null && open.matches(key); }
     public static boolean supports(Settings.Option option) {
-        return option != Settings.Option.CHUNKS && option != Settings.Option.DEBRIS;
+        return option != Settings.Option.CHUNKS;
     }
     public static String gameVersion() {
         return FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString();
     }
     private void tick(Minecraft client) {
+        ClientTools.tick(client);
         Badges.tick(client);
         Crowd.tick(client);
         if (world != client.level) { world = client.level; BUDGET.reset(); nextSample = 0; }
@@ -48,6 +50,9 @@ public final class VelowClient implements ClientModInitializer {
         }
         long now = System.nanoTime();
         int cap = client.options.framerateLimit().get();
+        if(BUDGET.capture().state()==FrameCapture.State.RECORDING)
+            BUDGET.capture().check(client.getWindow().getWidth(),client.getWindow().getHeight(),cap,
+                    client.options.enableVsync().get(),client.gui.hud.isHidden(),ClientTools.OPTIONS.hud());
         // The native window exposes no reliable refresh query: do not invent a refresh rate.
         if (nextSample == 0) { BUDGET.interrupt(); nextSample = now + 2_000_000_000L; }
         else if (now >= nextSample) { BUDGET.sample(client.getFps(),cap); nextSample = now + 1_000_000_000L; }

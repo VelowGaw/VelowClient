@@ -24,6 +24,27 @@ class RenderBudgetTest {
         for (int i = 0; i < seconds; i++) budget.sample(fps, 144);
     }
 
+    @Test void repeatedStackModelsAreOptionalAndNeverChangeTheActualStack(@TempDir Path root) throws IOException {
+        assertEquals(5,budget.stackCopies(5,64,0,0));
+        assertEquals(0,budget.frameCopies());
+        config.apply(BOOST); budget.reset();
+        assertEquals(5,budget.stackCopies(5,36,0,0));
+        assertEquals(5,budget.stackCopies(5,64,.001,0));
+        assertEquals(5,budget.stackCopies(5,64,0,-.13));
+        assertEquals(5,budget.stackCopies(5,Double.NaN,0,0));
+        assertEquals(5,budget.stackCopies(5,64,0,Double.NaN));
+        assertEquals(1,budget.stackCopies(1,64,0,0));
+        assertEquals(2,budget.stackCopies(2,64,0,0));
+        assertEquals(2,budget.stackCopies(5,64,0,0));
+        assertEquals(3,budget.frameCopies()); assertEquals(3,budget.pendingDraws());
+        budget.frame(1); assertEquals(0,budget.frameCopies()); assertEquals(3,budget.pendingDraws());
+        assertEquals(2,budget.stackCopies(5,64,0,0));
+        budget.sample(90,260); assertEquals(0,budget.frameCopies()); assertEquals(6,budget.lastDraws());
+        var file=root.resolve("old.properties"); Files.writeString(file,"DROPS=1\nDETAIL=1\n");
+        assertFalse(Settings.load(file).enabled(STACKS));
+        config.step(STACKS,1); assertEquals(5,budget.stackCopies(5,64,0,0));
+    }
+
     @Test void respondsToSustainedPressureAndGraduallyRecovers() {
         play(2, 35);
         assertEquals(0, budget.tier());
@@ -37,6 +58,26 @@ class RenderBudgetTest {
         assertEquals(1, budget.tier());
         play(8, 60);
         assertEquals(0, budget.tier());
+    }
+
+    @Test void frameDropCountIsIndependentOfMeshCopiesAndMonitorTotals(){
+        config.apply(BOOST);budget.reset();budget.frame(1);
+        for(int i=0;i<255;i++){budget.duplicateDrop();budget.skippedDraw();}
+        assertEquals(2,budget.stackCopies(5,64,0,0));
+        assertEquals(255,budget.frameDuplicateDrops());assertEquals(3,budget.frameCopies());
+        budget.frame(2);assertEquals(0,budget.frameDuplicateDrops());assertEquals(0,budget.frameCopies());
+        budget.sample(60,260);assertEquals(258,budget.lastDraws());
+        budget.duplicateDrop();budget.interrupt();assertEquals(0,budget.frameDuplicateDrops());
+    }
+
+    @Test void fpsReadoutUsesOnlyTheMostRecentThirtyValidGameplaySamples(){
+        assertEquals(0,budget.averageFps());assertEquals(0,budget.minimumFps());
+        play(1,19);play(1,60);play(3,0);budget.interrupt();
+        assertEquals(40,budget.averageFps());assertEquals(19,budget.minimumFps());
+        play(28,120);assertEquals(19,budget.minimumFps());
+        play(1,120);assertEquals(60,budget.minimumFps());assertEquals(118,budget.averageFps());
+        play(30,Integer.MAX_VALUE);assertEquals(Integer.MAX_VALUE,budget.averageFps());
+        budget.reset();assertEquals(0,budget.minimumFps());assertEquals(0,budget.averageFps());
     }
 
     @Test void ignoresPausesAndRespectsFpsCeilings() {
@@ -99,9 +140,29 @@ class RenderBudgetTest {
         assertEquals(120, budget.fps(0));
         assertEquals(91, budget.fps(29));
         assertEquals(0, budget.fps(30));
+        assertEquals(2, budget.tier()); // 120 is still below the effective 144 FPS target.
+        play(8,144);
         assertEquals(1, budget.tier());
         budget.reset();
         assertEquals(0, budget.samples());
+    }
+
+    @Test void boostPreservesCombatCuesAndAdaptsWithoutAddingACap(@TempDir Path root) throws IOException {
+        config.apply(MOBILE);config.step(GEAR,1);config.step(BADGES,1);config.step(TAB_SIDE,1);
+        config.apply(BOOST);budget.reset();
+        for(var o:java.util.List.of(GEAR,CHUNKS,PROJECTILES,BURSTS,CARTS,BADGES))assertFalse(config.enabled(o),o.name());
+        for(var o:java.util.List.of(PARTICLES,ITEMS,WEATHER,SHADOWS,DROPS,STACKS,STANDS,SOUNDS,CLOUDS,SIGNS,
+                SPAWNERS,DECOR,BEHIND,CROWD,DEBRIS,BLOCKS,MARKS,TAB_SIDE))assertTrue(config.enabled(o),o.name());
+        assertEquals(240,config.get(TARGET));assertEquals(0,config.get(GAME));
+        assertEquals(260,budget.cap(260,true,false));assertEquals(60,budget.cap(60,true,false));
+        for(int i=0;i<10;i++)budget.sample(60,60);
+        assertEquals(1,budget.tier());
+        for(int i=0;i<3;i++)budget.sample(150,260);
+        assertEquals(2,budget.tier());
+        for(int i=0;i<8;i++)budget.sample(240,260);
+        assertEquals(1,budget.tier());
+        var path=root.resolve("old.properties");Files.writeString(path,"TARGET=90\nPROJECTILES=1\n");
+        var saved=Settings.load(path);assertEquals(90,saved.get(TARGET));assertTrue(saved.enabled(PROJECTILES));
     }
 
     @Test void presetsRoundTripAndCorruptValuesFallBack(@TempDir Path root) throws IOException {

@@ -2,121 +2,80 @@ package io.github.velowgaw.velow.ui;
 
 import io.github.velowgaw.velow.Appearance;
 import io.github.velowgaw.velow.Badges;
+import io.github.velowgaw.velow.ClientTools;
+import io.github.velowgaw.velow.FrameCapture;
 import io.github.velowgaw.velow.RenderBudget;
 import io.github.velowgaw.velow.Settings.Option;
 import io.github.velowgaw.velow.Settings.Profile;
 import io.github.velowgaw.velow.VelowClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.resource.language.I18n;
-import net.minecraft.text.Text;
 import net.minecraft.util.Language;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 import static io.github.velowgaw.velow.VelowClient.*;
 import static io.github.velowgaw.velow.ui.Panel.*;
 
 /** Shared lightweight workspace. No decorative VFX, background blur or menu shaders. */
-public final class VelowScreen extends ScreenBase {
-    private enum Page {
-        RENDER(0), OPTIMIZER(14), WORLD(5), PLAYERS(2), FRAMES(1), PROFILES(9), APPEARANCE(4), MONITOR(3);
-        final int icon;
-        Page(int icon) { this.icon = icon; }
-    }
-    private final Screen parent;
+public final class VelowScreen extends Workspace {
     private final Motion motion = new Motion(System.nanoTime());
     private final List<Action> rows = new ArrayList<>();
     private final List<String> descriptions = new ArrayList<>();
     private final List<Action> controls = new ArrayList<>();
-    private final BoundedCache<String,String> labels = new BoundedCache<>(256,k -> I18n.translate("velow." + k));
-    private Page page = Page.RENDER;
-    private MenuViewport viewport;
-    private MenuLayout layout;
     private int scroll, rowCount, stride, lift, slide;
-    private boolean saved = true;
-    private String preset;
+    private String pageTitle, pageSummary;
+    private String captureStatus;
+    private String peerStatus,peerFooter;
+    private int lastDetected=-1;
+    private String[] monitorLines;
     private String query = "";
     private boolean searchFocused;
     private Action searchControl;
     private Action tooltipRow;
     private long tooltipSince;
     private boolean rendered;
-    private String version;
-    private int versionWidth;
-    private Language language;
     private List<net.minecraft.text.OrderedText> tooltipLines;
 
-    public VelowScreen(Screen parent) {
-        super(Text.literal("VelowClient"));
-        this.parent = parent;
-        updatePreset();
+    public VelowScreen(Screen parent) {super(parent,Page.RENDER);}
+    @Override boolean closing(){return motion.closing();}
+    @Override void navigate(Page target){
+        if(target==Page.MODULE){client.setScreen(new HubScreen(this));return;}
+        if(target==Page.HUD){client.setScreen(new HudEditorScreen(this));return;}
+        if(page!=target || !query.isEmpty()){
+            motion.select(target.ordinal(),System.nanoTime());
+            select(target);clearAndInit();
+        }
     }
-    private String tr(String key) { return labels.get(key); }
-    private static String key(Enum<?> item) { return item.name().toLowerCase(Locale.ROOT); }
-    private String title(Enum<?> item) { return tr(key(item)); }
+    VelowScreen select(Page target){
+        page=target;query="";scroll=0;searchFocused=false;return this;
+    }
     private String detail(int tier) { return tr("tier." + tier); }
 
     @Override protected void init() {
-        clearText(); labels.clear();
-        language = Language.getInstance(); updatePreset();
-        version = VelowClient.gameVersion();
-        versionWidth = textRenderer.getWidth(numbered(version));
-        viewport = MenuViewport.of(client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),width,height,LOOK.uiScale());
-        layout = MenuLayout.of(viewport.width(),viewport.height());
+        setupWorkspace();
+        peerStatus=null;
+        pageTitle = !query.isBlank() ? tr("search.results") : page==Page.APPEARANCE?tr("appearance.short"):title(page);
+        pageSummary = tr(key(page) + ".summary");
         rows.clear();
         controls.clear();
         descriptions.clear();
         tooltipRow = null;
-        int l = layout.left(), t = layout.top(), w = layout.width(), h = layout.height(), rail = layout.rail();
-        int nav = layout.navStride();
-        for (Page p : Page.values()) {
-            addDrawableChild(new Action(l + 8, layout.navY(p.ordinal()), rail - 16, nav - 2, title(p),
-                    (g,x,y,b,a,over) -> {
-                        var c = palette();
-                        if (p == page || over) box(g,x,y,b,a,p == page ? blend(c.sidebar,c.accent,.16f) : c.hover);
-                        if (p == page) g.fill(x,y + 4,x + 2,y + a - 4,c.accent);
-                        if (a >= 19) icon(g,p.icon,x + 8,y + (a - 11) / 2,11);
-                        fitHeading(g,title(p),x + (a >= 19 ? 25 : 8),y + (a - 8) / 2,b - (a >= 19 ? 28 : 12),p == page ? c.text : c.muted);
-                    }, () -> {
-                        if ((p != page || !query.isEmpty()) && !motion.closing()) {
-                            motion.select(p.ordinal(),System.nanoTime()); page = p; scroll = 0;
-                            query = ""; searchFocused = false; clearAndInit();
-                        }
-                    }));
-        }
-        addDrawableChild(new Action(l + w - 31,t + 12,20,20,tr("close"),
-                (g,x,y,b,a,over) -> {
-                    if (over) box(g,x,y,b,a,palette().hover);
-                    icon(g,12,x + 5,y + 5,10);
-                },this::close));
-        searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,tr("search"),
+        int l = layout.left(), t = layout.top(), w = layout.width(), h = layout.height();
+        String searchHint = tr("search"), focusedQuery = query + "|";
+        searchControl = addDrawableChild(new Action(layout.searchX(),layout.searchY(),layout.searchWidth(),20,searchHint,
                 (g,x,y,b,a,over) -> {
                     var c = palette();
-                    box(g,x,y,b,a,searchFocused ? c.accent : c.border);
-                    box(g,x + 1,y + 1,b - 2,a - 2,c.card);
-                    fit(g,query.isEmpty() && !searchFocused ? tr("search") : query + (searchFocused ? "|" : ""),x + 7,y + 6,b - 14,query.isEmpty() ? c.muted : c.text);
+                    rounded(g,x,y,b,a,searchFocused ? c.accent : c.border);
+                    rounded(g,x + 1,y + 1,b - 2,a - 2,c.card);
+                    fit(g,searchFocused ? focusedQuery : query.isEmpty() ? searchHint : query,x + 7,y + 6,b - 14,query.isEmpty() ? c.muted : c.text);
                 },() -> { searchFocused = true; setFocused(searchControl); }));
         if (searchFocused) { setFocused(searchControl); searchControl.setFocused(true); }
-        int scaleX = l + 8, scaleWidth = rail - 16, scaleY = layout.scaleY();
-        var smaller = addDrawableChild(new Action(scaleX,scaleY,22,22,tr("scale.smaller"),
-                (g,x,y,b,a,over) -> center(g,"−",x + b / 2,y + a / 2,
-                        LOOK.uiScale() == Appearance.MIN_UI_SCALE ? palette().border : over ? palette().text : palette().muted),
-                () -> resizeMenu(LOOK.uiScale() - 10)));
-        smaller.active = LOOK.uiScale() > Appearance.MIN_UI_SCALE;
-        addDrawableChild(new Action(scaleX + 22,scaleY,scaleWidth - 44,22,tr("scale.reset"),
-                (g,x,y,b,a,over) -> monoCenter(g,LOOK.uiScale() + "%",x + b / 2,y + a / 2,over ? palette().text : palette().muted),
-                () -> resizeMenu(Appearance.DEFAULT_UI_SCALE)));
-        var larger = addDrawableChild(new Action(scaleX + scaleWidth - 22,scaleY,22,22,tr("scale.larger"),
-                (g,x,y,b,a,over) -> center(g,"+",x + b / 2,y + a / 2,
-                        LOOK.uiScale() == Appearance.MAX_UI_SCALE ? palette().border : over ? palette().text : palette().muted),
-                () -> resizeMenu(LOOK.uiScale() + 10)));
-        larger.active = LOOK.uiScale() < Appearance.MAX_UI_SCALE;
+        String reset=labelWidth(tr("reset"))>78?tr("reset.short"):tr("reset");
         addDrawableChild(new Action(l + w - 96,t + h - 23,84,20,tr("reset"),
-                (g,x,y,b,a,over) -> fit(g,tr("reset"),x + 3,y + 6,b - 6,over ? palette().text : palette().muted),
+                (g,x,y,b,a,over) -> center(g,reset,x+b/2,y+a/2,over ? palette().text : palette().muted),
                 () -> {
                     // Reset never silently opts a player back into badge sharing.
                     SETTINGS.apply(Profile.VANILLA); LOOK.reset();
@@ -126,13 +85,13 @@ public final class VelowScreen extends ScreenBase {
         if (!query.isBlank()) options(Option.values());
         else switch (page) {
             case RENDER -> options(Option.DETAIL,Option.PARTICLES,Option.BURSTS,Option.DEBRIS,Option.ITEMS,Option.WEATHER,Option.SHADOWS);
-            case OPTIMIZER -> options(Option.CHUNKS,Option.DROPS,Option.CARTS,Option.STANDS,Option.PROJECTILES,Option.SOUNDS);
+            case OPTIMIZER -> options(Option.CHUNKS,Option.DROPS,Option.STACKS,Option.CARTS,Option.STANDS,Option.PROJECTILES,Option.SOUNDS);
             case WORLD -> options(Option.CLOUDS,Option.SIGNS,Option.SPAWNERS,Option.BLOCKS,Option.DECOR,Option.BEHIND);
             case PLAYERS -> options(Option.CROWD,Option.GEAR,Option.MARKS,Option.BADGES,Option.NAMETAG_SIDE,Option.TAB_SIDE);
             case FRAMES -> options(Option.TARGET,Option.GAME,Option.MENU,Option.BACKGROUND);
-            case PROFILES -> profiles();
+            case PRESET -> profiles();
             case APPEARANCE -> appearance();
-            case MONITOR -> { rowCount = 0; stride = 1; }
+            case MONITOR -> {rowCount=0;stride=1;prepareMonitor();}
         }
         scroll = layout.scroll(scroll,rowCount,stride);
         if (rowCount * stride > layout.viewport()) {
@@ -162,20 +121,23 @@ public final class VelowScreen extends ScreenBase {
         beginRows(options.length);
         for (int i = 0; i < options.length; i++) {
             Option option = options[i];
-            String name = title(option), desc = tr(key(option) + ".desc");
-            row(name,VelowClient.supports(option) ? desc : tr("unavailable"),i,(g,x,y,b,a,over) -> {
+            boolean available = VelowClient.supports(option);
+            String name = title(option), desc = available ? tr(key(option) + ".desc") : tr("unavailable");
+            String enabled = tr("on"), disabled = available ? tr("off") : "N/A";
+            var action=row(name,desc,i,(g,x,y,b,a,over) -> {
                 var c = palette();
-                boolean available = VelowClient.supports(option);
                 boolean on = available && option.toggle() && SETTINGS.enabled(option);
-                surface(g,x,y,b,a,over,on);
-                int end = x + b - 10;
+                surface(g,x,y,b,a,over,false);
+                int end = x + b - 12;
                 if (option.toggle()) {
                     int cy = y + a / 2;
-                    box(g,end - 27,cy - 7,27,14,on ? c.accent : c.border);
-                    box(g,end - (on ? 11 : 24),cy - 4,8,8,on ? c.sidebar : c.muted);
-                    end -= 36;
-                    center(g,available ? tr(on ? "on" : "off") : "N/A",end - 12,cy,on ? c.accent : c.muted);
-                    end -= 31;
+                    if(available){
+                        pill(g,end-34,cy,on);
+                        end-=42;
+                    }else{
+                        center(g,disabled,end-12,cy,c.muted);
+                        end-=30;
+                    }
                 } else {
                     box(g,end - 59,y + (a - 18) / 2,59,18,c.hover);
                     if (option.position()) {
@@ -186,8 +148,9 @@ public final class VelowScreen extends ScreenBase {
                     else monoCenter(g,value(option),end - 29,y + a / 2,c.text);
                     end -= 66;
                 }
-                texts(g,name,available ? desc : tr("unavailable"),x,y,end - x,a);
-            },() -> { if (VelowClient.supports(option)) { SETTINGS.step(option,hasShiftDown() ? -1 : 1); changed(); } });
+                texts(g,name,desc,x,y,end - x,a);
+            },() -> { if (available) { SETTINGS.step(option,hasShiftDown() ? -1 : 1); changed(); } });
+            if(option.toggle())action.narration(()->name+" · "+(available && SETTINGS.enabled(option)?enabled:disabled));
         }
     }
 
@@ -195,10 +158,11 @@ public final class VelowScreen extends ScreenBase {
         beginRows(Profile.values().length);
         int i = 0;
         for (Profile p : Profile.values()) {
-            row(title(p),tr(key(p) + ".desc"),i++,(g,x,y,b,a,over) -> {
-                boolean selected = SETTINGS.matches(p);
+            String name = title(p), description = tr(key(p) + ".desc");
+            row(name,description,i++,(g,x,y,b,a,over) -> {
+                boolean selected = activeProfile == p;
                 surface(g,x,y,b,a,over,selected);
-                texts(g,title(p),tr(key(p) + ".desc"),x,y,b - 34,a);
+                texts(g,name,description,x,y,b - 34,a);
                 if (selected) icon(g,13,x + b - 24,y + (a - 12) / 2,12);
             },() -> { SETTINGS.apply(p); changed(); });
         }
@@ -208,53 +172,47 @@ public final class VelowScreen extends ScreenBase {
         beginRows(Appearance.Theme.values().length + 1);
         int i = 0;
         for (var theme : Appearance.Theme.values()) {
-            row(tr("theme." + key(theme)),tr("appearance.preview"),i++,(g,x,y,b,a,over) -> {
+            String name = tr("theme." + key(theme));
+            row(name,tr("appearance.preview"),i++,(g,x,y,b,a,over) -> {
                 boolean selected = LOOK.theme() == theme;
                 surface(g,x,y,b,a,over,selected);
                 box(g,x + 10,y + (a - 15) / 2,24,15,theme.sidebar);
                 box(g,x + 14,y + (a - 7) / 2,7,7,theme.accent);
-                fitHeading(g,tr("theme." + key(theme)),x + 42,y + (a - 8) / 2,b - 68,palette().text);
+                fitHeading(g,name,x + 42,y + (a - 8) / 2,b - 68,palette().text);
                 if (selected) icon(g,13,x + b - 24,y + (a - 12) / 2,12);
             },() -> { LOOK.theme(theme); saved = VelowClient.saveAppearance(); });
         }
-        row(tr("animations"),tr("animations.desc"),i,(g,x,y,b,a,over) -> {
+        String animations=tr("animations"),animationHint=tr("animations.desc"),enabled=tr("on"),disabled=tr("off");
+        row(animations,animationHint,i,(g,x,y,b,a,over) -> {
             surface(g,x,y,b,a,over,false);
-            texts(g,tr("animations"),tr("animations.desc"),x,y,b - 52,a);
-            center(g,tr(LOOK.reducedMotion() ? "off" : "on"),x + b - 28,y + a / 2,palette().accent);
-        },() -> { LOOK.toggleMotion(); saved = VelowClient.saveAppearance(); });
+            texts(g,animations,animationHint,x,y,b-48,a);
+            pill(g,x+b-40,y+a/2,!LOOK.reducedMotion());
+        },() -> { LOOK.toggleMotion(); saved = VelowClient.saveAppearance(); })
+                .narration(()->animations+" · "+(LOOK.reducedMotion()?disabled:enabled));
     }
 
-    private void row(String name,String desc,int i,Painter painter,Runnable click) {
-        var action = new Action(layout.body(),layout.rowTop() + i * stride,layout.content(),stride - 3,name,painter,
+    private Action row(String name,String desc,int i,Painter painter,Runnable click) {
+        var action = new Action(layout.body(),layout.rowTop() + i * stride,layout.content(),layout.rowHeight(stride),name,painter,
                 () -> { if (!motion.closing()) click.run(); });
         descriptions.add(desc);
         rows.add(action); addDrawableChild(action);
+        return action;
     }
     private void texts(DrawContext g,String name,String desc,int x,int y,int available,int h) {
         int pad = 12;
-        if (h >= 32) {
-            fitHeading(g,name,x + pad,y + 7,available - pad - 6,palette().text);
-            fit(g,desc,x + pad,y + 20,available - pad - 6,palette().muted);
+        if (h >= 31) {
+            fitHeading(g,name,x + pad,y + h/2 - 11,available - pad - 6,palette().text);
+            fit(g,desc,x + pad,y + h/2 + 2,available - pad - 6,palette().muted);
         } else fitHeading(g,name,x + pad,y + (h - 8) / 2,available - pad - 5,palette().text);
     }
     private void surface(DrawContext g,int x,int y,int w,int h,boolean over,boolean selected) {
-        var c = palette();
-        box(g,x,y,w,h,c.border);
-        box(g,x + 1,y + 1,w - 2,h - 2,selected ? blend(c.card,c.accent,.07f) : over ? c.hover : c.card);
+        card(g,x,y,w,h,over,selected);
     }
     private String value(Option option) {
         int value = SETTINGS.get(option);
         return option == Option.DETAIL ? detail(value) : value == 0 ? tr("off") : value + " FPS";
     }
     private void changed() { BUDGET.reset(); saved = VelowClient.save(); updatePreset(); }
-    private void resizeMenu(int size) {
-        if (motion.closing()) return;
-        LOOK.uiScale(size); saved = VelowClient.saveAppearance(); clearAndInit();
-    }
-    private void updatePreset() {
-        preset = tr("custom");
-        for (Profile p : Profile.values()) if (SETTINGS.matches(p)) preset = title(p);
-    }
 
     @Override public void render(DrawContext g,int mx,int my,float delta) {
         if (language != Language.getInstance()) clearAndInit();
@@ -272,36 +230,8 @@ public final class VelowScreen extends ScreenBase {
         slide = LOOK.reducedMotion() ? 0 : motion.slide(now);
         g.fill(0,0,width,height,alpha(c.background,(int)(150 * visibility)));
         var matrices = g.getMatrices(); canvas(g,lift);
-        int l = layout.left(),t = layout.top(),w = layout.width(),h = layout.height(),rail = layout.rail();
-        box(g,l - 1,t - 1,w + 2,h + 2,c.border);
-        box(g,l,t,w,h,c.background);
-        box(g,l,t,rail,h,c.sidebar);
-        g.fill(l + rail,t,l + rail + 1,t + h,c.border);
-        logo(g,l + 12,t + 13,22);
-        if (rail > 100) { heading(g,"VelowClient",l + 40,t + 15); mono(g,"1.6",l + 40,t + 30,c.muted); }
-        else { heading(g,"Velow",l + 38,t + 14); mono(g,"1.6",l + 38,t + 28,c.muted); }
-        label(g,tr("category.performance"),l + 12,layout.navTop() - 12,c.muted);
-        label(g,tr("category.system"),l + 12,layout.navY(6) - 12,c.muted);
-        fitHeading(g,query.isBlank() ? title(page) : tr("search.results"),layout.body() + 1,t + 13,
-                layout.wideHeader() ? layout.searchX() - layout.body() - 10 : layout.content() - 30,c.text);
-        if (layout.wideHeader()) fit(g,tr(key(page) + ".summary"),layout.body() + 1,t + 38,layout.content() - 8,c.muted);
-        box(g,layout.fpsX(),layout.searchY(),62,20,c.border);
-        box(g,layout.fpsX() + 1,layout.searchY() + 1,60,18,c.card);
-        monoCenter(g,client.getCurrentFps() + " FPS",layout.fpsX() + 31,layout.searchY() + 10,c.muted);
-        g.fill(l + rail,t + 56,l + w,t + 57,c.border);
-        g.fill(l + rail,t + h - 26,l + w,t + h - 25,c.border);
-        box(g,l + 7,t + h - 32,rail - 14,26,c.border);
-        box(g,l + 8,t + h - 31,rail - 16,24,c.background);
-        box(g,l + 7,layout.scaleY() - 1,rail - 14,24,c.border);
-        box(g,l + 8,layout.scaleY(),rail - 16,22,c.background);
-        g.fill(l + 13,t + h - 22,l + 16,t + h - 19,saved ? c.positive : 0xffedb4a9);
-        if (rail > 100) {
-            mono(g,version,l + 21,t + h - 22,c.text);
-            fit(g," • " + (saved ? preset : tr("error")),l + 21 + versionWidth,t + h - 22,rail - 27 - versionWidth,c.muted);
-        } else {
-            mono(g,version,l + 21,t + h - 26,c.text);
-            fit(g,saved ? preset : tr("error"),l + 21,t + h - 15,rail - 27,c.muted);
-        }
+        int l=layout.left(),t=layout.top(),w=layout.width(),h=layout.height();
+        frame(g,pageTitle,pageSummary);
         for (var button : controls)
             button.renderMenu(g,mx,my - lift);
 
@@ -311,7 +241,6 @@ public final class VelowScreen extends ScreenBase {
                 viewport.screenRight(layout.body() + layout.content()),viewport.screenBottom(layout.rowBottom() + lift));
         canvas(g,lift + slide);
         int rowMouseX = layout.containsRows(mx,my - lift) ? mx : Integer.MIN_VALUE;
-        placeRows();
         for (var row : rows) {
             if (row.getY() + row.getHeight() > layout.rowTop() && row.getY() < layout.rowBottom())
                 row.renderMenu(g,rowMouseX,my - lift - slide);
@@ -325,8 +254,10 @@ public final class VelowScreen extends ScreenBase {
             int y = layout.rowTop() + (layout.viewport() - thumb) * scroll / Math.max(1,rowCount * stride - layout.viewport());
             g.fill(l + w - 7,y,l + w - 5,y + thumb,c.border);
         }
-        String footer = page == Page.PLAYERS ? tr(Badges.status()) : tr("workspace.local");
-        fit(g,footer,layout.body() + 1,t + h - 16,layout.content() - (rowCount * stride > layout.viewport() ? 140 : 98),c.muted);
+        if(page!=Page.MONITOR || !query.isBlank()){
+            String footer = page == Page.PLAYERS ? peerFooter() : tr("workspace.local");
+            fit(g,footer,layout.body() + 1,t + h - 16,layout.footerWidth(),c.muted);
+        }
         matrices.pop();
         Action pointed = null;
         int pointedIndex = -1;
@@ -392,7 +323,7 @@ public final class VelowScreen extends ScreenBase {
     }
     @Override protected boolean searchKey(int key) {
         if (!searchFocused || !searchControl.isFocused() || motion.closing()) return false;
-        if (key == 259) { // Backspace, shared GLFW/SDL key mapping.
+        if (key == 259) { // Logical Backspace; ScreenBase adapts native SDL input.
             if (!query.isEmpty()) query = query.substring(0,query.offsetByCodePoints(query.length(),-1));
             scroll = 0; clearAndInit(); return true;
         }
@@ -403,6 +334,65 @@ public final class VelowScreen extends ScreenBase {
         return false;
     }
 
+    private String peerFooter(){
+        String status=Badges.status();int n=Badges.detected();
+        if(n!=lastDetected || !status.equals(peerStatus)){
+            lastDetected=n;peerStatus=status;
+            peerFooter=switch(status){
+                case "badges.nearby"->n==0?tr("badges.none"):n+" "+tr(status);
+                case "badges.active"->n+" "+tr(status);
+                default->tr(status);
+            };
+        }
+        return peerFooter;
+    }
+    private void prepareMonitor(){
+        // Menu frames pause the gameplay sampler. Format once, including on returning from a child screen.
+        int peak=0;
+        for(int i=0;i<BUDGET.samples();i++)peak=Math.max(peak,BUDGET.fps(i));
+        String range=BUDGET.samples()==0?"-- / -- / --":BUDGET.averageFps()+" / "+BUDGET.minimumFps()+" / "+peak;
+        monitorLines=new String[]{tr("last")+": "+BUDGET.fps(0)+" FPS",tr("tier")+": "+detail(BUDGET.tier()),
+                tr("skipped")+": "+BUDGET.lastSkipped(),tr("filtered")+": "+BUDGET.lastDraws()+" / "+BUDGET.lastSounds(),
+                tr("paced")+": "+BUDGET.lastPaced()+" / "+BUDGET.lastSimplified(),tr("monitor.fps_range")+": "+range+" FPS"};
+        var capture=BUDGET.capture();
+        boolean available=client.player!=null || capture.state()!=FrameCapture.State.IDLE;
+        String action=switch(capture.state()){
+            case IDLE -> tr(available?"capture.start":"capture.world");
+            case RECORDING -> tr("capture.cancel")+" · "+capture.seconds()+"/60 s";
+            case FULL -> tr("capture.full");
+            case CHANGED -> tr("capture.changed");
+            case COMPLETE -> tr("capture.save");
+        };
+        int w=Math.min(156,layout.content()-90);
+        var control=new Action(layout.body(),layout.top()+layout.height()-23,w,20,action,(g,x,y,b,a,over)->{
+            var c=palette();
+            rounded(g,x,y,b,a,available && over?c.hover:c.card);
+            compactTitle(g,action,x+b/2,y+10,b-10,available?c.text:c.muted);
+            if(captureStatus!=null)fit(g,captureStatus,x+b+7,y+6,layout.content()-b-100,c.muted);
+        },this::captureAction);
+        control.active=available;addDrawableChild(control);
+    }
+    private void captureAction(){
+        var capture=BUDGET.capture();captureStatus=null;
+        switch(capture.state()){
+            case IDLE -> {
+                if(client.player==null)return;
+                try{
+                    capture.start(SETTINGS,version,client.getWindow().getFramebufferWidth(),client.getWindow().getFramebufferHeight(),
+                            client.options.getMaxFps().getValue(),client.options.getEnableVsync().getValue(),client.options.hudHidden,ClientTools.OPTIONS.hud(),captureEnvironment());
+                }catch(IllegalArgumentException badMetadata){captureStatus=tr("error");break;}
+                captureStatus=tr("capture.play");
+            }
+            case RECORDING,FULL,CHANGED -> capture.discard();
+            case COMPLETE -> {
+                try{
+                    capture.save(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("velow-frames"));
+                    captureStatus=tr("capture.saved");
+                }catch(java.io.IOException | SecurityException failure){captureStatus=tr("error");}
+            }
+        }
+        clearAndInit();
+    }
     private void monitor(DrawContext g) {
         var c = palette();
         int x = layout.body(),y = layout.rowTop(),w = layout.content(),h = layout.viewport();
@@ -418,19 +408,27 @@ public final class VelowScreen extends ScreenBase {
             g.fill(x1 + 1,base - bar,x2,base,i == 0 ? c.positive : alpha(c.accent,170));
         }
         if (count == 0) fit(g,tr("empty"),x + 12,y + 14,w - 24,c.muted);
-        label(g,tr("last") + ": " + BUDGET.fps(0) + " FPS",x + 12,base + 10,c.text);
-        label(g,tr("tier") + ": " + detail(BUDGET.tier()),x + 12,base + 24,c.muted);
-        label(g,tr("skipped") + ": " + BUDGET.lastSkipped(),x + 12,base + 38,c.muted);
-        fit(g,tr("filtered") + ": " + BUDGET.lastDraws() + " / " + BUDGET.lastSounds(),x + 12,base + 52,w - 24,c.muted);
-        fit(g,tr("paced") + ": " + BUDGET.lastPaced() + " / " + BUDGET.lastSimplified(),x + 12,base + 66,w - 24,c.muted);
-        var timings = BUDGET.timings();
-        String frameTime = timings.sampledFrames() == 0 ? "-- / --"
-                : milliseconds(timings.medianNanos()) + " / " + milliseconds(timings.p95Nanos());
-        fit(g,tr("frame_time") + ": " + frameTime + " ms",x + 12,base + 80,w - 24,c.text);
+        for(int i=0;i<monitorLines.length;i++)fit(g,monitorLines[i],x+12,base+10+14*i,w-24,i==0 || i==5?c.text:c.muted);
     }
-    private static String milliseconds(long nanos) {
-        long tenths = nanos / 100_000;
-        return tenths / 10 + "." + tenths % 10;
+
+    private static io.github.velowgaw.velow.CaptureEnvironment captureEnvironment(){
+        var loader=net.fabricmc.loader.api.FabricLoader.getInstance();
+        var mods=new java.util.TreeMap<String,String>();
+        for(var mod:loader.getAllMods())mods.put(mod.getMetadata().getId(),mod.getMetadata().getVersion().getFriendlyString());
+        java.nio.file.Path jar=null;
+        var container=loader.getModContainer("velowclient").orElse(null);
+        if(container!=null){
+            try{
+                var paths=container.getOrigin().getPaths();
+                if(paths.size()==1)jar=paths.get(0);
+            }catch(UnsupportedOperationException|SecurityException ignored){}
+        }
+        return io.github.velowgaw.velow.CaptureEnvironment.capture(captureGl(org.lwjgl.opengl.GL11.GL_VENDOR),
+                captureGl(org.lwjgl.opengl.GL11.GL_RENDERER),captureGl(org.lwjgl.opengl.GL11.GL_VERSION),mods,jar);
+    }
+    private static String captureGl(int property){
+        try{org.lwjgl.opengl.GL.getCapabilities();return org.lwjgl.opengl.GL11.glGetString(property);}
+        catch(IllegalStateException|SecurityException|LinkageError unavailable){return null;}
     }
     @Override public boolean shouldCloseOnEsc() { return false; }
     public void toggle() {
@@ -441,5 +439,4 @@ public final class VelowScreen extends ScreenBase {
     @Override public void tick() {
         if (motion.finished(System.nanoTime()) && client.currentScreen == this) client.setScreen(parent);
     }
-    @Override public boolean shouldPause() { return parent != null && parent.shouldPause(); }
 }

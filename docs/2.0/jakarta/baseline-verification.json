@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "scope": "Historical b3014c6 verification baseline before Jakarta/Lucide continuation. Not validation of the new UI or release approval.",
+  "new_ui_verified": false,
+  "release_ready": false,
+  "repository": "VelowGaw/VelowClient",
+  "branch": "feat/velowclient-2.0",
+  "pr": 3,
+  "source_head": "b3014c6e51b5b947cf879834aa240a8a75a03c34",
+  "tested_merge": "cda2e362b1ceaf427f84bde7c8b57cf464f81568",
+  "production": {
+    "run": 52907004050,
+    "status": "success",
+    "completed_at": "2026-12-31T05:23:36Z",
+    "candidate_job": 163798825272,
+    "artifact": {
+      "id": 18307030330,
+      "name": "release-candidate"
+    }
+  },
+  "development": {
+    "run": 52906998117,
+    "status": "success",
+    "contracts_job": 163795091737,
+    "all_five_compiles": "success"
+  },
+  "jar": {
+    "file": "VelowClient-2.0.jar",
+    "sha256": "3927d71a04a30202b380687796e94d72e154fced6ed49f1dfac611f770a4329b"
+  },
+  "totals": {
+    "junit_executions": 700,
+    "python_tests_normal": 83,
+    "python_tests_optimized": 83,
+    "required_captures": 232
+  },
+  "engines": [
+    {
+      "minecraft": "1.20.1",
+      "java": 17,
+      "junit": 140,
+      "required_captures": 48,
+      "independent_clients": 2,
+      "terrain_verified": true,
+      "job": 163795937089,
+      "artifact_id": 18305852746,
+      "hud_key_pixels": {
+        "50": 4707,
+        "75": 10594,
+        "100": 18844
+      }
+    },
+    {
+      "minecraft": "1.21.1",
+      "java": 21,
+      "junit": 140,
+      "required_captures": 48,
+      "independent_clients": 2,
+      "terrain_verified": true,
+      "job": 163795937126,
+      "artifact_id": 18306791516,
+      "hud_key_pixels": {
+        "50": 4624,
+        "75": 10420,
+        "100": 18524
+      }
+    },
+    {
+      "minecraft": "1.21.4",
+      "java": 21,
+      "junit": 140,
+      "required_captures": 48,
+      "independent_clients": 2,
+      "terrain_verified": true,
+      "job": 163795937104,
+      "artifact_id": 18306855506,
+      "hud_key_pixels": {
+        "50": 4624,
+        "75": 10420,
+        "100": 18524
+      }
+    },
+    {
+      "minecraft": "1.21.11",
+      "java": 21,
+      "junit": 140,
+      "required_captures": 44,
+      "independent_clients": 2,
+      "terrain_verified": false,
+      "job": 163795937072,
+      "artifact_id": 18306591168,
+      "hud_key_pixels": {
+        "50": 4624,
+        "75": 10421,
+        "100": 18524
+      },
+      "limiter_before": "SHORT_AFK / 30",
+      "limiter_active": "NONE / 260"
+    },
+    {
+      "minecraft": "26.3",
+      "java": 25,
+      "junit": 140,
+      "required_captures": 44,
+      "independent_clients": 2,
+      "terrain_verified": false,
+      "job": 163795937127,
+      "artifact_id": 18305553214,
+      "hud_key_pixels": {
+        "50": 4625,
+        "75": 10421,
+        "100": 18524
+      },
+      "limiter_before": "SHORT_AFK / 30",
+      "limiter_active": "NONE / 260"
+    }
+  ],
+  "hud": {
+    "resolution": [
+      1920,
+      1080
+    ],
+    "scales_percent": [
+      50,
+      75,
+      100
+    ],
+    "measurement": "Count exact 0x304463 key pixels in x=[0,420),y=[540,1080). Relative rendered area, not physical touch usability or FPS."
+  },
+  "peer_scope": "Candidate gate verifies two independent same-engine clients seeing TAB and remote nametag without relay on all five engines. Groups, cross-version sessions, cosmetic changes/removal, late joins, reconnect, privacy and server separation still need coverage.",
+  "limiter_scope": "Only CI driver input reset before active benchmarks. Unattended 60-second Monitor check tripped Vanilla AFK throttling. This is not a production limiter fix or proof that every 33ms observation has this cause.",
+  "regressions": [
+    {
+      "workload": "Menu vs published 1.6",
+      "minecraft": "1.21.1",
+      "metric": "CPU p95 ms",
+      "before": 1.309,
+      "after": 1.357
+    },
+    {
+      "workload": "Menu vs published 1.6",
+      "minecraft": "1.21.4",
+      "metric": "CPU p95 ms",
+      "before": 1.14,
+      "after": 1.32
+    },
+    {
+      "workload": "Menu vs published 1.6",
+      "minecraft": "26.3",
+      "metric": "frame p95 ms",
+      "before": 33.918,
+      "after": 35.34
+    },
+    {
+      "workload": "STACKS",
+      "minecraft": "1.21.1",
+      "metric": "p99 ms",
+      "before": 12.509,
+      "after": 13.758
+    },
+    {
+      "workload": "STACKS",
+      "minecraft": "1.21.4",
+      "metric": "p95 ms",
+      "before": 10.5,
+      "after": 12.79
+    },
+    {
+      "workload": "STACKS",
+      "minecraft": "1.21.4",
+      "metric": "p99 ms",
+      "before": 11.307,
+      "after": 16.285
+    },
+    {
+      "workload": "STACKS",
+      "minecraft": "26.3",
+      "metric": "p95 ms",
+      "before": 28.792,
+      "after": 29.975
+    },
+    {
+      "workload": "STACKS",
+      "minecraft": "26.3",
+      "metric": "p99 ms",
+      "before": 33.855,
+      "after": 45.181
+    },
+    {
+      "workload": "STACKS_REPEAT",
+      "minecraft": "1.21.1",
+      "metric": "p95 ms",
+      "before": 10.812,
+      "after": 11.988
+    },
+    {
+      "workload": "STACKS_REPEAT",
+      "minecraft": "1.21.1",
+      "metric": "p99 ms",
+      "before": 11.603,
+      "after": 14.942
+    },
+    {
+      "workload": "STACKS_REPEAT",
+      "minecraft": "1.21.11",
+      "metric": "p95 ms",
+      "before": 37.325,
+      "after": 39.778
+    },
+    {
+      "workload": "STACKS_REPEAT",
+      "minecraft": "1.21.11",
+      "metric": "p99 ms",
+      "before": 39.787,
+      "after": 49.783
+    }
+  ],
+  "limits": [
+    "Same-runner Linux software rendering; physical Android and desktop GPUs remain unverified.",
+    "Newer-engine STACKS/STACKS_REPEAT/BOOST timings are between HUD callbacks; terrain pacing remains pending.",
+    "BOOST stack fixture p95/p99 improved on all five engines in this run. It does not establish general gameplay FPS gains.",
+    "No published 1.21.11 menu baseline exists.",
+    "This compact report preserves a baseline summary. Original raw samples remain in the identified release-candidate artifact."
+  ]
+}

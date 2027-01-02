@@ -11,18 +11,14 @@ import net.minecraft.util.Identifier;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import io.github.velowgaw.velow.mixin.PlayerPartsAccess;
 
 /** Two independent production clients on a loopback-only integrated test server. CI test mod only. */
 final class PeerCheck {
-    private static final int PORT = 25799;
-    private final boolean host = "host".equals(System.getProperty("velow.peers"));
-    private boolean creating, started, found, done;
-    private int ticks;
-    private Process guest;
+    private final PeerCheckSession session=new PeerCheckSession();
+    private final boolean host=session.host;
+    private boolean creating, started, placed, done;
     private int lastBit = -1;
 
     void start() {
@@ -36,33 +32,30 @@ final class PeerCheck {
 
     private void tick(MinecraftClient client) throws IOException {
         if (done) return;
-        if (++ticks > 2400) throw new AssertionError("Peer timeout: " + client.currentScreen + " / " + Badges.status());
-        if (guest != null && !guest.isAlive()) {
-            if (!found || guest.exitValue() != 0 || !Files.exists(Path.of("guest/guest.txt")))
-                throw new AssertionError("Guest stopped: " + guest.exitValue());
+        if (session.finished(client.currentScreen)) {
             done = true;
             client.scheduleStop();
             return;
         }
         if (client.getOverlay() != null) return;
-        if (host && !creating && client.currentScreen instanceof TitleScreen) {
+        if (host && !creating && (client.currentScreen instanceof TitleScreen || client.currentScreen instanceof io.github.velowgaw.velow.ui.HomeScreen)) {
             creating = true;
-            SmokeClient.openWorldCreator(client);
+            IntegrationCheck.openWorldCreator(client);
         } else if (host && !started && client.currentScreen instanceof CreateWorldScreen create) {
             started = true;
-            SmokeClient.createWorld(create);
+            IntegrationCheck.createWorld(create);
         }
         if (client.player == null || client.world == null || client.currentScreen != null) return;
         if (BadgeClientPackets.supported()) throw new AssertionError("Relay still available");
         if (!Badges.status().equals("badges.nearby")) return;
-        if (host && guest == null) {
+        if (host && !session.started()) {
             var server = client.getServer();
             server.setOnlineMode(false);
-            server.getNetworkIo().bind(InetAddress.getByName("127.0.0.1"), PORT);
-            guest = launchGuest();
+            server.getNetworkIo().bind(InetAddress.getByName("127.0.0.1"), PeerCheckSession.PORT);
+            session.launch();
             return;
         }
-        if (found && !host && Files.isRegularFile(Path.of("../host.txt"))) {
+        if (session.bothReady()) {
             VelowClient.SETTINGS.step(Settings.Option.BADGES, 1);
             if (Badges.tab(Text.literal("local"), client.player.getUuid()).getString().contains("\ue001"))
                 throw new AssertionError("Off switch did not hide badge");
@@ -70,41 +63,37 @@ final class PeerCheck {
             client.scheduleStop();
             return;
         }
-        if (found) return;
-        String target = host ? "VelowGuest" : "Player123";
+        String target = session.target;
         for (var other : client.world.getPlayers()) {
             if (other == client.player || !target.equals(other.getGameProfile().getName())) continue;
             var entry = client.getNetworkHandler().getPlayerListEntry(other.getUuid());
             if (entry == null) continue;
+            if(host && !placed){
+                var server=client.getServer();var id=other.getUuid();var mine=client.player.getUuid();
+                server.execute(()->{
+                    var from=server.getPlayerManager().getPlayer(mine);
+                    server.getPlayerManager().getPlayer(id).requestTeleport(from.getX(),from.getY(),from.getZ()+5);
+                });
+                placed=true;
+            }
+            client.player.setYaw(host?0:180);client.player.setPitch(0);
+            client.options.playerListKey.setPressed(true);
             int bit = other.getDataTracker().get(PlayerPartsAccess.velow$modelParts()) & 128;
             if (bit != lastBit) {
                 lastBit = bit;
-                System.out.println("Peer metadata: " + target + " tick=" + ticks + " bit=" + bit);
+                System.out.println("Peer metadata: " + target + " bit=" + bit);
             }
             var tab = client.inGameHud.getPlayerListHud().getPlayerName(entry);
             var label = Badges.label(other.getDisplayName(), other.getUuid());
             if (!tab.getString().equals(target + " \ue001") || !label.getString().equals(tab.getString())) continue;
-            String role = host ? "host" : "guest";
-            String report = role + " saw " + target + " in TAB and nametag without relay";
-            System.out.println(report);
-            Files.writeString(Path.of(role + ".txt"), report + "\n");
-            found = true;
+            if(session.settled(other.getX()-client.player.getX(),other.getY()-client.player.getY(),other.getZ()-client.player.getZ())){
+                if(Badges.detected()!=1)throw new AssertionError("Wrong peer count: "+Badges.detected());
+                session.capturing();
+                try(var image=net.minecraft.client.util.ScreenshotRecorder.takeScreenshot(client.getFramebuffer())){
+                    image.writeTo(Path.of(session.picture));
+                }
+                session.verify();
+            }
         }
-    }
-
-    private static Process launchGuest() throws IOException {
-        Path dir = Files.createDirectories(Path.of("guest")).toAbsolutePath();
-        Files.copy(Path.of("options.txt"), dir.resolve("options.txt"));
-        // Reuse Loom's game, classpath and asset cache. Give the second client its own profile and game directory.
-        // The JVM's native argument list can be unavailable with Loom's long classpath on Linux.
-        var args = List.of(System.getProperty("sun.java.command").split(" +"));
-        if (!args.contains("--assetIndex") || !args.contains("--assetsDir")) throw new AssertionError("Missing Loom asset options");
-        return new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Xmx1536m", "-Dvelow.peers=guest", "-Dvelow.expected=" + System.getProperty("velow.expected"),
-                "-Dfabric.addMods=" + System.getProperty("fabric.addMods"), "-cp", System.getProperty("java.class.path"),
-                "net.fabricmc.loader.impl.launch.knot.KnotClient", "--username", "VelowGuest", "--accessToken", "0",
-                "--version", System.getProperty("velow.expected"), "--gameDir", dir.toString(),
-                "--assetIndex", args.get(args.indexOf("--assetIndex") + 1), "--assetsDir", args.get(args.indexOf("--assetsDir") + 1),
-                "--quickPlayMultiplayer", "127.0.0.1:" + PORT).directory(dir.toFile()).inheritIO().start();
     }
 }

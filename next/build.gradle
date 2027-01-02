@@ -7,7 +7,10 @@ file('../gradle.properties').withInputStream { rootProps.load(it) }
 group = 'io.github.velowgaw'
 version = "${rootProps.mod_version}+mc26.3"
 base.archivesName = 'VelowClient'
-repositories { mavenCentral() }
+repositories {
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
 
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -38,17 +41,39 @@ tasks.register('smokeJar', Jar) {
 def api = configurations.detachedConfiguration(dependencies.create('net.fabricmc.fabric-api:fabric-api:0.170.0+26.3'))
 api.transitive = false
 tasks.register('testPort', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    def testedJar=file(findProperty('testJar') ?: '../dist/VelowClient-' + rootProps.mod_version + '.jar').absolutePath
     javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
-    mods.setFrom(files(findProperty('testJar') ?: '../dist/VelowClient-' + rootProps.mod_version + '.jar'), tasks.named('smokeJar'), api)
+    mods.setFrom(files(testedJar), tasks.named('smokeJar'), api)
     useXVFB.set(false)
     programArgs.addAll('--username','Player123','--accessToken','0','--version','26.3')
     jvmArgs.addAll('-Xmx2G')
+    jvmArgs.add('-Dvelow.testJar='+testedJar)
+    if (project.hasProperty('stackDiagnostics')) {
+        if (project.hasProperty('menuBenchmark') || project.hasProperty('peers'))
+            throw new GradleException('Stack diagnostics require an isolated game process')
+        def mode = findProperty('stackDiagnostics').toString()
+        def label = (findProperty('diagnosticLabel') ?: 'current').toString()
+        if (!(mode in ['timing', 'profile']) || !(label in ['baseline', 'current']))
+            throw new GradleException('Invalid stack diagnostic mode or label')
+        runDir.set(project.layout.projectDirectory.dir("run/stack-${label}-${mode}"))
+        jvmArgs.addAll('-Dvelow.stackDiagnostics=' + mode, '-Dvelow.diagnosticLabel=' + label)
+        jvmArgs.add('-Dvelow.diagnosticSha256=' + (findProperty('diagnosticSha256') ?: ''))
+        jvmArgs.add('-Dvelow.diagnosticSource=' + (findProperty('diagnosticSource') ?: ''))
+        jvmArgs.add('-Dvelow.expected=' + '26.3')
+        jvmArgs.add('-Xlog:gc*,safepoint:file=stack-gc.log:uptime,level,tags')
+        if (mode == 'profile')
+            jvmArgs.add('-XX:StartFlightRecording=filename=stack-profile.jfr,settings=profile,dumponexit=true,maxsize=128m')
+    }
     if (project.hasProperty('menuBenchmark')) {
         def label = findProperty('benchLabel') ?: 'current'
         runDir.set(project.layout.projectDirectory.dir("run/menu-${label}"))
         jvmArgs.addAll('-Dvelow.menuBenchmark=true', '-Dvelow.benchLabel=' + label)
         jvmArgs.add('-Dvelow.benchSha256=' + (findProperty('benchSha256') ?: ''))
-    }
+    } else if(project.hasProperty('peers')) {
+        runDir.set(project.layout.projectDirectory.dir('run/pair'))
+        jvmArgs.addAll('-Dvelow.peers=host','-Dvelow.expected=26.3')
+        programArgs.addAll('--width','1280','--height','720')
+    } else programArgs.addAll('--width','1920','--height','1080')
 }
 
 tasks.register('generateUi', Exec) {
@@ -57,8 +82,18 @@ tasks.register('generateUi', Exec) {
     commandLine 'python3', '../tools/port-ui26.py', layout.buildDirectory.dir('generated/ui').get().asFile.absolutePath
 }
 compileJava.dependsOn tasks.named('generateUi')
+tasks.register('generateTools', Exec) {
+    inputs.files(file('../src/main/java/io/github/velowgaw/velow/ClientTools.java'),file('../tools/port-tools26.py'))
+    outputs.file(layout.buildDirectory.file('generated/ui/io/github/velowgaw/velow/ClientTools.java'))
+    commandLine 'python3', '../tools/port-tools26.py', layout.buildDirectory.dir('generated/ui').get().asFile.absolutePath
+}
+compileJava.dependsOn tasks.named('generateTools')
 processResources {
     // Fonts and artwork live once at the root of the universal release JAR.
     inputs.property('version',rootProps.mod_version)
     filesMatching('fabric.mod.json') { expand(version: rootProps.mod_version, loader: rootProps.loader_version) }
 }
+
+// Loom progress groups race when asset workers initialize the parent concurrently.
+// Serial downloads keep preparation deterministic; game rendering is unaffected.
+tasks.withType(net.fabricmc.loom.task.DownloadAssetsTask).configureEach { downloadThreads.set(1) }

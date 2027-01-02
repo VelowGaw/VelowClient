@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "release_ready": false,
+  "meaning": "implemented means code exists, not full settings parity or device verification; partial and pending block release",
+  "modules": [
+    {
+      "source": "ArmorHUD",
+      "replacement": "ARMOR",
+      "status": "partial",
+      "gap": "Text durability HUD; item-icon layout and all original settings pending"
+    },
+    {
+      "source": "ArrayListModule",
+      "replacement": "ACTIVE_MODULES",
+      "status": "partial",
+      "gap": "Cached active-module list; all original styling settings pending"
+    },
+    {
+      "source": "BiomeHUD",
+      "replacement": "BIOME",
+      "status": "implemented"
+    },
+    {
+      "source": "CPSCounter",
+      "replacement": "CPS",
+      "status": "implemented"
+    },
+    {
+      "source": "ChatTimestamps",
+      "replacement": "CHAT_TIMESTAMPS",
+      "status": "implemented"
+    },
+    {
+      "source": "ClockHUD",
+      "replacement": "CLOCK",
+      "status": "implemented"
+    },
+    {
+      "source": "ComboCounter",
+      "replacement": "COMBO",
+      "status": "partial",
+      "gap": "Local target-click streak, not server-confirmed hits"
+    },
+    {
+      "source": "CoordinatesModule",
+      "replacement": "COORDINATES",
+      "status": "partial",
+      "gap": "Three formats, axis colors, opacity, biome, direction, dimension and Overworld/Nether XZ hints. In-game Nether and custom-dimension coverage pending"
+    },
+    {
+      "source": "DayCounter",
+      "replacement": "DAY",
+      "status": "implemented"
+    },
+    {
+      "source": "DirectionHUD",
+      "replacement": "DIRECTION",
+      "status": "partial",
+      "gap": "Cardinal direction; original compass settings pending"
+    },
+    {
+      "source": "FPSModule",
+      "replacement": "FPS",
+      "status": "partial",
+      "gap": "Current/average/minimum and appearance controls plus schema 2 raw FPS/runtime/JAR recorder passed isolated five-engine actual games and candidate gate 53305372654. Edited-color pixels are required. Narrow-screen HUD overlaps/readability, complete reference behavior and physical-device parity remain unfinished."
+    },
+    {
+      "source": "Keystrokes",
+      "replacement": "KEYSTROKES",
+      "status": "partial",
+      "gap": "Graphical WASD, mouse, jump and sprint feedback with local colors, spacing and scale. Rebound labels and physical input verification pending"
+    },
+    {
+      "source": "MemoryHUD",
+      "replacement": "MEMORY",
+      "status": "implemented"
+    },
+    {
+      "source": "PackDisplay",
+      "replacement": "PACKS",
+      "status": "partial",
+      "gap": "Pack count only; pack names and icons pending"
+    },
+    {
+      "source": "PingDisplay",
+      "replacement": "PING",
+      "status": "implemented"
+    },
+    {
+      "source": "PotionHUD",
+      "replacement": "EFFECTS",
+      "status": "partial",
+      "gap": "Bounded text list; effect icons and original settings pending"
+    },
+    {
+      "source": "SaturationHUD",
+      "replacement": "SATURATION",
+      "status": "implemented"
+    },
+    {
+      "source": "ServerInfoHUD",
+      "replacement": "SERVER",
+      "status": "partial",
+      "gap": "Server name; original server display options pending"
+    },
+    {
+      "source": "SpeedHUD",
+      "replacement": "SPEED",
+      "status": "implemented"
+    },
+    {
+      "source": "SprintModule",
+      "replacement": "SPRINT",
+      "status": "implemented"
+    },
+    {
+      "source": "ToggleSneak",
+      "replacement": "TOGGLE_SNEAK",
+      "status": "implemented"
+    },
+    {
+      "source": "BlockOverlayModule",
+      "status": "pending"
+    },
+    {
+      "source": "Crosshair",
+      "replacement": "CROSSHAIR",
+      "status": "partial",
+      "gap": "Saved shapes, size, thickness, gap and RGB/hex passed five-engine UI/pixel/restoration checks in run 52785205924. Spectator/debug/resource-pack and physical-device parity remain unverified (reference-settings.json)"
+    },
+    {
+      "source": "DamageIndicator",
+      "status": "pending"
+    },
+    {
+      "source": "FastClientSkinsModule",
+      "status": "external-service",
+      "gap": "User removed all non-cape cosmetics on 2 January 2027; ten local capes remain. This deliberately retires accessories, not a completed synchronization feature. Velow-owned service candidate remains dormant/undeployed; account UI, verified entity association, remote capes and cross-version/group proof remain incomplete. No FastClient service used."
+    },
+    {
+      "source": "FullbrightModule",
+      "status": "pending"
+    },
+    {
+      "source": "HitboxModule",
+      "status": "pending"
+    },
+    {
+      "source": "MotionBlurModule",
+      "status": "pending",
+      "gap": "Must stay opt-in and pass additional GPU/Android overhead tests"
+    },
+    {
+      "source": "NametagIconModule",
+      "replacement": "Settings.BADGES",
+      "status": "partial",
+      "gap": "Velow UUID relay/direct discovery; two actual clients passed TAB/nametag pixel checks on all five engines in run 52907004050. Group, late-join, cross-version, cosmetic synchronization and physical-server behavior remain unverified; no external membership service used"
+    },
+    {
+      "source": "NoBossBar",
+      "replacement": "NO_BOSS_BAR",
+      "status": "implemented"
+    },
+    {
+      "source": "NoHurtCam",
+      "replacement": "NO_HURT_CAM",
+      "status": "implemented"
+    },
+    {
+      "source": "Particles",
+      "replacement": "Settings.PARTICLES",
+      "status": "partial",
+      "gap": "Velow ambient budgets; per-particle visual settings pending"
+    },
+    {
+      "source": "PingOverlay",
+      "status": "pending"
+    },
+    {
+      "source": "ScoreboardMod",
+      "replacement": "NO_SCOREBOARD",
+      "status": "partial",
+      "gap": "Sidebar hiding supported; original color/position/score settings pending"
+    },
+    {
+      "source": "TimeChanger",
+      "replacement": "DAYLIGHT",
+      "status": "partial",
+      "gap": "Client-only noon; configurable time/weather settings pending"
+    },
+    {
+      "source": "WaypointsModule",
+      "status": "pending"
+    },
+    {
+      "source": "AutoGG",
+      "replacement": "AUTO_GG",
+      "status": "partial",
+      "gap": "Conservative game-end message detection; original trigger/settings coverage pending"
+    },
+    {
+      "source": "AutoText",
+      "replacement": "QUICK_TEXT",
+      "status": "partial",
+      "gap": "One safe message/key; multi-message/key settings pending"
+    },
+    {
+      "source": "Notifications",
+      "status": "pending"
+    },
+    {
+      "source": "ToolWarning",
+      "replacement": "TOOL_WARNING",
+      "status": "partial",
+      "gap": "Main-hand warning only; original equipment/settings coverage pending"
+    },
+    {
+      "source": "ZoomModule",
+      "replacement": "ZOOM",
+      "status": "partial",
+      "gap": "All three audited module-local controls added; Velow intentionally keeps its existing 3x default versus reference 4x and uses time-based transitions. Rebound-mouse production checks, complete input/lifecycle parity and physical-device behavior remain unverified (reference-settings.json)"
+    }
+  ]
+}

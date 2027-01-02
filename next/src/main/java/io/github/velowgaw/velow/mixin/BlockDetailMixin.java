@@ -24,7 +24,10 @@ abstract class BlockDetailMixin {
         if (!VelowClient.SETTINGS.enabled(Settings.Option.BLOCKS)) return;
         if (type != BlockEntityTypes.CAMPFIRE && type != BlockEntityTypes.ENCHANTING_TABLE && type != BlockEntityTypes.LECTERN) return;
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
-        if (camera.isInitialized() && VelowClient.BUDGET.skipBlockDetail(net.minecraft.world.phys.Vec3.atCenterOf(block.getBlockPos()).distanceToSqr(camera.position()))) {
+        if (!camera.isInitialized()) return;
+        var pos = block.getBlockPos(); var eye = camera.position();
+        double dx=pos.getX()+.5-eye.x,dy=pos.getY()+.5-eye.y,dz=pos.getZ()+.5-eye.z;
+        if (VelowClient.BUDGET.skipBlockDetail(dx*dx+dy*dy+dz*dz)) {
             VelowClient.BUDGET.skippedDraw(); cir.setReturnValue(null);
         }
     }

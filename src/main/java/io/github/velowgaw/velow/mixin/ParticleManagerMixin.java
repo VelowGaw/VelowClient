@@ -44,9 +44,13 @@ abstract class ParticleManagerMixin {
         Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
         if (!camera.isReady()) return;
         var pos = camera.getPos();
-        var view = camera.getHorizontalPlane();
-        double forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
-        if (VelowClient.BUDGET.skipAmbient(pos.squaredDistanceTo(x, y, z), forward)) {
+        double distance = pos.squaredDistanceTo(x, y, z);
+        double forward = 0;
+        if (VelowClient.BUDGET.needsAmbientForward(distance)) {
+            var view = camera.getHorizontalPlane();
+            forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
+        }
+        if (VelowClient.BUDGET.skipAmbient(type, distance, forward, x, y, z, vx, vy, vz)) {
             cir.setReturnValue(null);
         }
     }

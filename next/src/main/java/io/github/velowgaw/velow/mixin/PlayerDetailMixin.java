@@ -1,5 +1,6 @@
 package io.github.velowgaw.velow.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.velowgaw.velow.Crowd;
 import io.github.velowgaw.velow.Settings;
 import io.github.velowgaw.velow.VelowClient;
@@ -10,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AvatarRenderer.class)
 abstract class PlayerDetailMixin {
@@ -22,8 +22,10 @@ abstract class PlayerDetailMixin {
         state.showJacket = state.showLeftSleeve = state.showRightSleeve = state.showLeftPants = state.showRightPants = state.showCape = false;
         VelowClient.BUDGET.simplified();
     }
-    @Inject(method = "shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)Z",at = @At("HEAD"),cancellable = true)
-    private void velow$gear(AvatarRenderState state,CallbackInfoReturnable<Boolean> cir) {
-        if (Crowd.reduce(state.id,Settings.Option.GEAR)) { VelowClient.BUDGET.skippedDraw(); cir.setReturnValue(false); }
+    @ModifyReturnValue(method = "shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)Z",at = @At("RETURN"))
+    private boolean velow$gear(boolean visible,AvatarRenderState state) {
+        if (!visible || !Crowd.reduce(state.id,Settings.Option.GEAR)) return visible;
+        VelowClient.BUDGET.skippedDraw();
+        return false;
     }
 }

@@ -3,10 +3,10 @@
   "package": "io.github.velowgaw.velow.mixin",
   "compatibilityLevel": "JAVA_${javaLevel}",
   "client": [
-    "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "WeatherMixin", "ShadowMixin",
+    "FpsLimiterMixin", "ParticleManagerMixin", "EntityRendererMixin", "ItemCopiesMixin", "WeatherMixin", "ShadowMixin",
     "FrameMixin", "SignMixin", "SpawnerMixin", "SoundMixin", "CloudMixin", "KeyboardMixin",
-    "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "HitMarkMixin", "BlockDetailMixin",
-    "PlayerPartsAccess", "BadgeOptionsMixin"
+    "UploadAccess", "PlayerDetailMixin", "PlayerLabelMixin", "TabBadgeMixin", "CapeMixin", "HitMarkMixin", "BlockDetailMixin",
+    "PlayerPartsAccess", "PlayerPreviewAccess", "BadgeOptionsMixin", "ComfortMixin", "ToggleSneakMixin", "BossHudMixin", "ChatTimeMixin", "MouseInputMixin", "CrosshairMixin", "ScoreboardMixin", "TimeMixin"
   ],
   "injectors": {"defaultRequire": 1}
 }

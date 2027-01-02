@@ -157,6 +157,26 @@ class WorkTest {
         assertFalse(budget.skipDebris(37));
     }
 
+    @Test void debrisReliefOnlyAppliesToNewDistantBurstsAndExpires() {
+        var settings = new Settings();
+        settings.apply(Settings.Profile.BOOST);
+        var budget = new RenderBudget(settings);
+        budget.prepare(260);
+        budget.frame(1);
+        for (int n=1; n<=3; n++) budget.frame(1 + n * 25_000_000L);
+        assertEquals(2,budget.workTier());
+        assertTrue(budget.skipDebris(145));
+        assertFalse(budget.skipDebris(144));
+        assertTrue(budget.skipDebris(37));
+        assertFalse(budget.skipDebris(36));
+        for (int n=1; n<=80; n++) budget.frame(75_000_001L + n * 4_000_000L);
+        budget.beginTick();
+        assertEquals(1,budget.workTier());
+        assertFalse(budget.skipDebris(324));
+        assertFalse(budget.skipDebris(37));
+        assertTrue(budget.skipDebris(37));
+    }
+
     @Test void blockDetailAndEmbeddedArrowsAreIndependent() {
         var settings = new Settings();
         var budget = new RenderBudget(settings);

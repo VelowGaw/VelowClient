@@ -7,17 +7,18 @@ import java.util.function.Function;
 
 /** Shared session-local discovery without a server relay. All times are client ticks. */
 final class BadgeSignal {
-    // Vanilla uses the low seven bits for the seven visible skin parts on 1.20.1–1.21.4.
+    // Preserve all seven displayed skin parts. Only a complete, timed announcement counts.
     private static final int MARK = 0x80;
     private static final int SHORT = 6, GAP = 14, LONG = 12;
     private static final int SETTLE = 12, COOLDOWN = 160, REFRESH = 400, EXPIRY = 1000;
     private final Map<UUID, Peer> peers = new HashMap<>();
     private long now, next = Long.MAX_VALUE, start = -REFRESH;
     private boolean audience, announcing, high;
+    private int detected,observed;
 
     private static final class Peer {
         final Object listing;
-        long seen = -2, edge, expires;
+        long seen = -2, edge, expires, first;
         boolean high;
         int phase;
 
@@ -30,10 +31,14 @@ final class BadgeSignal {
             } else if (bit != high) {
                 long length = now - edge;
                 if (bit) {
-                    phase = phase == 2 && Math.abs(length - GAP) <= 4 ? 3 : 1;
+                    phase = phase == 2 && Math.abs(length - GAP) <= 6 ? 3 : 1;
+                    if(phase==1)first=now;
                 } else {
-                    if (phase == 3 && Math.abs(length - LONG) <= 4) expires = now + EXPIRY;
-                    phase = phase == 1 && Math.abs(length - SHORT) <= 3 ? 2 : 0;
+                    // Delayed delivery of an edge shortens the following segment. Check the
+                    // whole duration as well as each part, keeping the v1.6 wire pattern.
+                    if (phase == 3 && Math.abs(length - LONG) <= 6
+                            && Math.abs(now-first-(SHORT+GAP+LONG))<=7) expires = now + EXPIRY;
+                    phase = phase == 1 && Math.abs(length - SHORT) <= 4 ? 2 : 0;
                 }
             }
             if (high != bit) edge = now;
@@ -53,7 +58,9 @@ final class BadgeSignal {
         }
         if (peer.seen < now - 1) next = Math.min(next, Math.max(start + COOLDOWN, now + SETTLE));
         audience = true;
+        if(peer.seen==now)return;
         peer.sample(now, (parts & MARK) != 0);
+        if(peer.expires>now+1)observed++;
     }
 
     // One announcement for the whole group, including when many players arrive together.
@@ -74,6 +81,7 @@ final class BadgeSignal {
         long t = now++ - start;
         if (t >= SHORT + GAP + LONG) announcing = false;
         boolean bit = announcing && (t < SHORT || t >= SHORT + GAP);
+        detected=observed;observed=0;
         audience = false;
         boolean changed = bit != high;
         high = bit;
@@ -81,6 +89,7 @@ final class BadgeSignal {
     }
 
     int modelParts(int original) { return high ? original | MARK : original; }
+    int detected(){return detected;}
 
     boolean known(UUID id, Object listing) {
         Peer p = peers.get(id);
@@ -94,6 +103,7 @@ final class BadgeSignal {
         start = -REFRESH;
         next = Long.MAX_VALUE;
         audience = announcing = high = false;
+        detected=observed=0;
         return restore;
     }
 }

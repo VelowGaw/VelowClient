@@ -1,6 +1,18 @@
 {
   "providers": [
-    {"type": "ttf", "file": "velowclient:plex-regular.ttf", "shift": [0, 0], "size": 11, "oversample": 2},
-    {"type": "reference", "id": "minecraft:default"}
+    {
+      "type": "ttf",
+      "file": "velowclient:jakarta-regular.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 11.5,
+      "oversample": 4
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
   ]
 }

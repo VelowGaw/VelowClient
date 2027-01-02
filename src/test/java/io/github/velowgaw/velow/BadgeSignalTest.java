@@ -46,6 +46,22 @@ class BadgeSignalTest {
         assertFalse(viewer.known(UUID.randomUUID(), entry));
     }
 
+    @Test void delayedEdgesWithAnIntactSignatureStillCountOnce(){
+        for(int t=0;t<60;t++){
+            int bit=t>=4 && t<14 || t>=28 && t<36?128:0;
+            viewer.observe(id,entry,bit);sample(bit);
+        }
+        assertTrue(viewer.known(id,entry));assertEquals(1,viewer.detected());
+        viewer.advance(key->entry);assertEquals(0,viewer.detected());
+        assertTrue(viewer.known(id,entry));viewer.clear();assertFalse(viewer.known(id,entry));
+    }
+
+    @Test void fixedHighAndShortOrStretchedWholePatternsDoNotIdentifyPlayers(){
+        for(int t=0;t<60;t++)sample(t>=4 && t<6 || t>=14 && t<20?128:0);
+        for(int t=0;t<60;t++)sample(t>=4 && t<14 || t>=34 && t<52?128:0);
+        assertFalse(viewer.known(id,entry));assertEquals(0,viewer.detected());
+    }
+
     @Test void knownPlayerRemainsInTabUntilTimeoutOrEntryReplacement() {
         announce();
         for (int i = 0; i < 500; i++) viewer.advance(key -> entry);

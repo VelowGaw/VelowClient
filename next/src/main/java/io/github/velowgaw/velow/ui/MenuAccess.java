@@ -15,6 +15,8 @@ public final class MenuAccess {
             if (!(screen instanceof TitleScreen || screen instanceof PauseScreen)) return;
             Screens.getWidgets(screen).add(Button.builder(Component.literal("VelowClient"),
                     button -> client.gui.setScreen(new VelowScreen(screen))).bounds(Math.max(4,width - 108),8,100,20).build());
+            if (screen instanceof TitleScreen && io.github.velowgaw.velow.ClientTools.OPTIONS.home())
+                client.gui.setScreen(new HomeScreen(screen));
         });
     }
 }

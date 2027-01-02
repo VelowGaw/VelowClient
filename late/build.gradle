@@ -1,0 +1,71 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.17.21' }
+def props = new Properties()
+file('../gradle.properties').withInputStream { props.load(it) }
+group='io.github.velowgaw'
+version="${props.mod_version}+mc1.21.11"
+base.archivesName='VelowClient'
+repositories {
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings 'net.fabricmc:yarn:1.21.11+build.6:v2'
+    modImplementation "net.fabricmc:fabric-loader:${props.loader_version}"
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+java { toolchain.languageVersion=JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding='UTF-8' }
+test { useJUnitPlatform() }
+sourceSets.main.java.srcDir('../src/shared/java')
+sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/main'))
+sourceSets.test.java.srcDir('../src/test/java')
+tasks.register('generatePort', Exec) {
+    inputs.files(fileTree('../src/main/java'),fileTree('../src/platform'),file('../tools/port-12111.py'))
+    outputs.dir(layout.buildDirectory.dir('generated/main'))
+    commandLine 'python3','../tools/port-12111.py',layout.buildDirectory.dir('generated/main').get().asFile.absolutePath
+}
+compileJava.dependsOn tasks.named('generatePort')
+sourceSets {
+    smoke {
+        java.setSrcDirs(['src/smoke/java','../src/smoke/shared'])
+        resources.setSrcDirs(['src/smoke/resources'])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+tasks.register('smokeJar',Jar) {
+    archiveBaseName='VelowTest'
+    from(sourceSets.smoke.output)
+}
+tasks.register('remapSmokeJar',net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn tasks.named('smokeJar')
+    inputFile.set(tasks.named('smokeJar').flatMap { it.archiveFile })
+    archiveBaseName='VelowTest'
+    archiveClassifier='remapped'
+    sourceNamespace='named'
+    targetNamespace='intermediary'
+}
+def api=configurations.detachedConfiguration(dependencies.create('net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'))
+api.transitive=false
+tasks.register('testPort',net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    def testedJar=file('../dist/VelowClient-'+props.mod_version+'.jar').absolutePath
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion=JavaLanguageVersion.of(21) })
+    mods.setFrom(files(testedJar),tasks.named('remapSmokeJar'),api)
+    useXVFB.set(false)
+    programArgs.addAll('--username','Player123','--accessToken','0','--version','1.21.11')
+    jvmArgs.addAll('-Xmx2G')
+    jvmArgs.add('-Dvelow.testJar='+testedJar)
+    if(project.hasProperty('peers')) {
+        runDir.set(project.layout.projectDirectory.dir('run/pair'))
+        jvmArgs.addAll('-Dvelow.peers=host','-Dvelow.expected=1.21.11')
+        programArgs.addAll('--width','1280','--height','720')
+    } else programArgs.addAll('--width','1920','--height','1080')
+}
+processResources {
+    inputs.property('version',props.mod_version)
+    filesMatching('fabric.mod.json') { expand(version:props.mod_version,loader:props.loader_version) }
+}

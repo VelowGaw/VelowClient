@@ -17,6 +17,8 @@ public final class Badges {
     private static final Text MARK = Text.literal("\ue001").styled(s -> s.withFont(Identifier.of("velowclient", "badge"))
             .withColor(0xffffff).withItalic(false).withBold(false).withObfuscated(false));
     private static ClientPlayNetworkHandler connection;
+    private static final DecoratedNames<Text> LABELS = new DecoratedNames<>(4096,Badges::mark);
+    private static final DecoratedNames<Text> TABS = new DecoratedNames<>(4096,Badges::mark);
     private static UUID local;
     private static boolean requested, confirmed, direct;
     private static int retry, waiting;
@@ -31,6 +33,7 @@ public final class Badges {
 
     private static void reset(ClientPlayNetworkHandler handler) {
         MEMBERS.clear();
+        LABELS.clear(); TABS.clear();
         SIGNAL.clear();
         local = null;
         requested = confirmed = direct = false;
@@ -43,6 +46,12 @@ public final class Badges {
         if (connection == null) return "badges.offline";
         if (requested && confirmed) return "badges.active";
         return direct ? "badges.nearby" : "badges.pending";
+    }
+
+    /** Seeing your own logo does not confirm another client. */
+    public static int detected(){
+        if(local==null || !VelowClient.SETTINGS.enabled(Settings.Option.BADGES))return 0;
+        return confirmed?MEMBERS.size()-(MEMBERS.contains(local)?1:0):SIGNAL.detected();
     }
 
     static void tick(MinecraftClient client) {
@@ -108,7 +117,10 @@ public final class Badges {
         if (!local.equals(id) && !(confirmed && MEMBERS.contains(id))
                 && !(direct && SIGNAL.known(id, connection.getPlayerListEntry(id)))) return original;
         // Local layout only. Keep team prefixes, colors and the original text tree intact.
-        if (VelowClient.SETTINGS.get(position) == 1) return Text.empty().append(MARK).append(" ").append(original);
+        return (position == Settings.Option.TAB_SIDE ? TABS : LABELS).get(id,original,VelowClient.SETTINGS.get(position));
+    }
+    private static Text mark(Text original,int side) {
+        if (side == 1) return Text.empty().append(MARK).append(" ").append(original);
         return Text.empty().append(original).append(" ").append(MARK);
     }
 }

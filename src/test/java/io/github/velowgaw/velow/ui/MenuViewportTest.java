@@ -50,7 +50,7 @@ class MenuViewportTest {
                 assertTrue(layout.left() >= 0); assertTrue(layout.top() >= 0);
                 assertTrue(layout.left() + layout.width() <= view.width());
                 assertTrue(layout.top() + layout.height() <= view.height());
-                assertTrue(layout.navY(7) + layout.navStride() <= layout.scaleY() - 4);
+                assertTrue(layout.navY(9) + layout.navStride() <= layout.scaleY() - 4);
                 assertTrue(layout.scaleY() + 22 < layout.top() + layout.height() - 32);
                 assertTrue(layout.content() >= 200);
                 int stride = layout.stride(30),scroll = layout.scroll(Integer.MAX_VALUE,30,stride);
