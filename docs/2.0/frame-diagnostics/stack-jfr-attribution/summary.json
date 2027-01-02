@@ -23,12 +23,14 @@
         {
           "known_recorded_weight_bytes": 88406384,
           "method": "net.minecraft.class_243.method_1031(DDD)Lnet/minecraft/class_243;",
-          "samples": 137
+          "samples": 137,
+          "named_method": "net.minecraft.util.math.Vec3d.add(double,double,double)"
         },
         {
           "known_recorded_weight_bytes": 74446008,
           "method": "net.minecraft.class_243.method_24457(I)Lnet/minecraft/class_243;",
-          "samples": 120
+          "samples": 120,
+          "named_method": "net.minecraft.util.math.Vec3d.unpackRgb(int)"
         },
         {
           "known_recorded_weight_bytes": 73027880,
@@ -38,13 +40,15 @@
         {
           "known_recorded_weight_bytes": 38987296,
           "method": "net.minecraft.class_243.method_18805(DDD)Lnet/minecraft/class_243;",
-          "samples": 70
+          "samples": 70,
+          "named_method": "net.minecraft.util.math.Vec3d.multiply(double,double,double)"
         }
       ],
       "boost_on_top_execution": [
         {
           "method": "net.minecraft.class_4543.method_22393(Lnet/minecraft/class_2338;)Lnet/minecraft/class_6880;",
-          "samples": 90
+          "samples": 90,
+          "named_method": "net.minecraft.world.biome.source.BiomeAccess.getBiome(BlockPos)"
         }
       ],
       "groups": [
@@ -225,5 +229,9 @@
     "repetitions": 3,
     "samples_per_phase": 600,
     "total_samples": 14400
-  }
+  },
+  "mapping_sources": [
+    "https://maven.fabricmc.net/docs/yarn-1.21.4+build.8/net/minecraft/world/biome/source/BiomeAccess.html",
+    "https://maven.fabricmc.net/docs/yarn-1.21.4+build.8/net/minecraft/util/math/Vec3d.html"
+  ]
 }
