@@ -241,7 +241,7 @@
   "velow.capture.cancel": "Batal",
   "velow.capture.full": "Penuh · Buang rekaman",
   "velow.capture.changed": "Setelan berubah · Buang",
-  "velow.capture.save": "Simpan waktu frame",
+  "velow.capture.save": "Simpan rekaman FPS",
   "velow.capture.play": "Lanjut bermain untuk merekam",
   "velow.capture.saved": "Disimpan di velow-frames/",
   "velow.frame_time": "p50 / p95 / p99",
@@ -292,7 +292,7 @@
   "velow.frames.summary": "Target adaptif dan batas FPS saat bermain, di menu atau di latar",
   "velow.preset.summary": "Pilih profil untuk langsung menerapkan pengaturannya.",
   "velow.appearance.summary": "Pilih tema dan atur animasi menu.",
-  "velow.monitor.summary": "FPS dan waktu frame saat bermain",
+  "velow.monitor.summary": "FPS saat bermain",
   "velow.workspace.local": "Tersimpan lokal · Shift kanan untuk tutup",
   "velow.appearance.preview": "Terapkan warna ini tanpa mengubah pengaturan performa.",
   "velow.theme.slate": "Slate",
@@ -335,5 +335,6 @@
   "velow.cosmetic.glacier": "Gletser",
   "velow.cosmetic.circuit": "Sirkuit",
   "velow.cosmetics.front": "Depan",
-  "velow.cosmetics.back": "Belakang"
+  "velow.cosmetics.back": "Belakang",
+  "velow.monitor.fps_range": "FPS rerata/min/puncak (30 sampel)"
 }

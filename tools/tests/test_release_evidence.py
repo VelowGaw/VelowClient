@@ -49,12 +49,21 @@ class ReleaseEvidenceTest(unittest.TestCase):
             (game / 'jar.sha256').write_text(checksum)
             java = 25 if mc == '26.3' else 17 if mc == '1.20.1' else 21
             (game / 'velow-frames').mkdir()
-            frame_export = dict(schema=1, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
+            frame_export = dict(schema=2, minecraft=mc, java=java, width=720, height=480, fps_limit=260, vsync=False,
                                 hud_hidden=False, hud=['FPS', 'COORDINATES', 'KEYSTROKES'],
                                 options=dict(TARGET=240, GAME=0, PARTICLES=1, STACKS=1, DEBRIS=1, BLOCKS=1,
                                              GEAR=0, PROJECTILES=0, BURSTS=0, CARTS=0, CHUNKS=0),
                                 elapsed_ns=60_000_000_000, frames=600, raw_ns=[100_000_000] * 600,
-                                median_fps=10, p50_ms=100, p95_ms=100, p99_ms=100)
+                                median_fps=10, p50_ms=100, p95_ms=100, p99_ms=100,
+                                average_fps=10, minimum_instantaneous_fps=10, peak_instantaneous_fps=10,
+                                low_1_percent_fps=10, low_1_percent_frames=6,
+                                measurement="active_gameplay_callback_intervals",
+                                environment=dict(os_name="fixture", os_version=None, architecture=None,
+                                                 java_runtime=None, java_vendor=None, cpu_description=None,
+                                                 cpu_description_source=None, os_reported_memory_source=None,
+                                                 gl_vendor=None, gl_renderer=None, gl_version=None, velow_sha256=digest,
+                                                 available_processors=4, jvm_max_heap_bytes=2147483648,
+                                                 os_reported_memory_bytes=None, loaded_mods={"minecraft": mc}))
             (game / 'velow-frames/frames-test.json').write_text(json.dumps(frame_export))
             (game / 'world-check.txt').write_text(f'Java {java}\nEngine {mc}\nUI search, reset and tap access passed\nNative world, item coalescing and particles passed\n1.21.11 world, item coalescing, particles and relay badge opt-out passed\n2.0 home, module defaults, profile isolation, HUD editor and gameplay HUD passed\nAll opt-in HUD samplers and client daylight passed\nAmbient particle density and close/combat safeguards passed\nConfigurable zoom UI, raw keyboard, render FOV and smooth release passed\n')
             with (game / 'world-check.txt').open('a') as file:

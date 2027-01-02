@@ -60,4 +60,50 @@ class FrameCaptureTest {
         assertThrows(IllegalArgumentException.class,()->capture.start(settings,"1.2\"",1,1,60,false,false,List.of()));
         assertEquals(IDLE,capture.state());
     }
+
+    @Test void exportedFpsUsesTotalTimeAndSlowestCeilingOnePercent() throws IOException {
+        start();
+        for(int i=0;i<100;i++)capture.frame(10_000_000L);
+        capture.frame(59_000_000_000L);
+        String json=Files.readString(capture.save(dir));
+        assertTrue(json.contains("\"frames\":101,\"elapsed_ns\":60000000000"));
+        assertTrue(json.contains("\"average_fps\":1.683"));
+        assertTrue(json.contains("\"minimum_instantaneous_fps\":0.017"));
+        assertTrue(json.contains("\"peak_instantaneous_fps\":100.000"));
+        assertTrue(json.contains("\"low_1_percent_fps\":0.034,\"low_1_percent_frames\":2"));
+        assertTrue(json.contains("\"p99_ms\":10.000"));
+        assertTrue(json.endsWith("59000000000]}\n"));
+    }
+    @Test void oneLongFrameIsRetainedAndAllFpsStatisticsRemainFinite() throws IOException {
+        start();capture.frame(60_000_000_000L);
+        String json=Files.readString(capture.save(dir));
+        for(String key:List.of("average_fps","minimum_instantaneous_fps","peak_instantaneous_fps","low_1_percent_fps"))
+            assertTrue(json.contains("\""+key+"\":0.017"),key);
+        assertTrue(json.contains("\"low_1_percent_frames\":1"));
+        assertFalse(json.contains("NaN"));assertFalse(json.contains("Infinity"));
+    }
+    @Test void metadataIsAnImmutableEscapedSnapshotAndUnknownsAreExplicit() throws IOException {
+        var facts=new java.util.TreeMap<String,String>();facts.put("gl_renderer","GPU \\\"A\"\n\t"+(char)1);
+        facts.put("cpu_description",null);
+        var mods=new java.util.HashMap<String,String>();mods.put("test_mod","1.0");
+        var environment=new CaptureEnvironment(facts,mods,4,2_147_483_648L,null);
+        String frozen=environment.json();facts.put("gl_renderer","changed");mods.put("test_mod","2.0");
+        assertEquals(frozen,environment.json());
+        assertTrue(frozen.contains("\"cpu_description\":null"));
+        assertTrue(frozen.contains("\"jvm_max_heap_bytes\":2147483648"));
+        assertTrue(frozen.contains("\"os_reported_memory_bytes\":null"));
+        assertTrue(frozen.contains("\\\\\\\"A\\\"\\u000a\\u0009\\u0001"));
+        assertTrue(frozen.contains("\"loaded_mods\":{\"test_mod\":\"1.0\"}"));
+        capture.start(settings,"1.21.4",720,480,260,false,false,List.of(FPS),environment);
+        capture.frame(60_000_000_000L);
+        assertTrue(Files.readString(capture.save(dir)).contains("\"environment\":"+frozen));
+    }
+    @Test void environmentHashesOnlyTheSuppliedJarAndLabelsHeapSeparately() throws IOException {
+        Path jar=dir.resolve("test.jar");Files.writeString(jar,"abc");
+        String json=CaptureEnvironment.capture(null,null,null,java.util.Map.of("velowclient","2.0"),jar).json();
+        assertTrue(json.contains("\"velow_sha256\":\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\""));
+        assertTrue(json.contains("\"gl_renderer\":null"));
+        assertTrue(CaptureEnvironment.capture(null,null,null,java.util.Map.of(),dir).json().contains("\"velow_sha256\":null"));
+        assertThrows(IllegalArgumentException.class,()->new CaptureEnvironment(java.util.Map.of(),java.util.Map.of(),0,1,null));
+    }
 }

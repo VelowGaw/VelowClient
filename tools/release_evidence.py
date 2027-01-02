@@ -178,7 +178,7 @@ def collect(root=Path('.')):
         engine = {'minecraft': mc, 'java': java, 'unit_tests': count, 'screenshots': len(pictures) + len(themes) + len(COSMETIC_PICTURES) + len(COSMETIC_VOLUME_PICTURES),
                   'peer_clients': len(peers), 'terrain_verified': legacy and terrain,
                   'scenes': scenes, 'menu_benchmark': menu, 'particle_benchmark': particles,
-                  'monitor_export': monitor_sample(game, mc, java), 'cosmetic_render': cosmetics,
+                  'monitor_export': monitor_sample(game, mc, java, digest), 'cosmetic_render': cosmetics,
                   'cosmetic_volume': cosmetic_volume}
         if not legacy:
             engine['coverage'] = 'Two independent clients; STACKS, STACKS_REPEAT and BOOST via HUD callbacks; terrain pacing pending'
