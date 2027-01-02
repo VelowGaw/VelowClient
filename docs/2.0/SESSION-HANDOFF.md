@@ -1,3 +1,7 @@
+<!-- VELOW_PRODUCTION_CHECKPOINT:START -->
+**Checkpoint produksi terbaru:** source 68b7402b255862a79597a668a878e1048710f68b; merge diuji 189e78e9c61d901acab5cf0d6f7863c4a75299d7; [run 53308419707](https://github.com/VelowGaw/VelowClient/actions/runs/53308419707). Gate JAR produksi, 830 eksekusi Java dan 632 capture wajib lulus. Dua klien per engine; 146 PNG asli di docs/2.0/jakarta/, termasuk seluruh tampilan tambahan 1.21.4, 32 frame render sepuluh cape dan 39 capture cape depan/samping/belakang. Validasi piksel/hash lulus; review visual manual dan ketajaman font belum dinilai; rilis dan bukti GPU/HP fisik tetap belum terpenuhi. Commit dokumentasi arsip bukan source kode yang diuji.
+<!-- VELOW_PRODUCTION_CHECKPOINT:END -->
+
 # VelowClient 2.0 — session handoff
 
 Updated 2 January 2027. Repository: VelowGaw/VelowClient; branch: feat/velowclient-2.0; draft PR: #3. Read remote AGENTS.md, PROGRESS.md and docs/2.0/feature-parity.json. All creation and editing uses GitHub APIs. All builds, tests and benchmarks run in GitHub Actions. Preserve the dirty Termux snapshot. Check the current remote parent before publishing a non-forced update.

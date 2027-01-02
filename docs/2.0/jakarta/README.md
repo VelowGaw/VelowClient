@@ -48,11 +48,11 @@ Fixture BOOST memiliki p95/p99 lebih rendah pada lima engine dalam baseline ini.
 <!-- VELOW_PRODUCTION_UI:START -->
 ## PNG produksi asli — arsip otomatis
 
-Gate kode produksi lulus untuk source `a6215f4b797c74cb2d2544e2a93b40ffbff0b47b`; merge yang diuji `4981e230ccc26ba9197b890f60d320c0f33e5d9c`.
+Gate kode produksi lulus untuk source `68b7402b255862a79597a668a878e1048710f68b`; merge yang diuji `189e78e9c61d901acab5cf0d6f7863c4a75299d7`.
 
-[Run 53293634293](https://github.com/VelowGaw/VelowClient/actions/runs/53293634293) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
+[Run 53308419707](https://github.com/VelowGaw/VelowClient/actions/runs/53308419707) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
 
-SHA-256 JAR: `0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8`.
+SHA-256 JAR: `9a94c28a9303e784b8075f642deccd3b64f75b8ca5bfbfc5ab952aae3816a848`.
 
 PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; resolusi framebuffer asli setiap PNG dicatat dalam verifikasi arsip. Tidak dipotong, dibesarkan atau dikompresi ulang. **Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. Commit dokumentasi arsip ini bukan commit kode yang diuji.
 
@@ -82,6 +82,7 @@ Tangkapan berikut memakai JAR produksi yang sama. HUD dan pilihan modul sengaja 
 | hud-50 | 1920×1080 | [PNG asli](1.21.4-hud-50.png) |
 | coordinates-settings | 1920×1080 | [PNG asli](1.21.4-coordinates-settings.png) |
 | keys-settings | 1920×1080 | [PNG asli](1.21.4-keys-settings.png) |
+| fps-settings | 1920×1080 | [PNG asli](1.21.4-fps-settings.png) |
 | zoom-settings | 1920×1080 | [PNG asli](1.21.4-zoom-settings.png) |
 | crosshair-settings | 1920×1080 | [PNG asli](1.21.4-crosshair-settings.png) |
 | search | 1920×1080 | [PNG asli](1.21.4-search.png) |
@@ -131,7 +132,7 @@ Seluruh 10 gambar adalah cape pada pemain third person dari JAR produksi yang sa
 
 All ten thumbnails link unchanged 1920×1080 back-view framebuffer PNGs. The exact-JAR validator recomputes player-region pixels, PNG hashes, equipment/visibility guards and Vanilla restoration; manual visual review remains pending.
 
-[JSON render asli / Original render JSON](1.21.4-cosmetics-render-check.json) · SHA-256 JSON: <code>ffb0e535db70fb382e8390db7bc509e7366bea799002a78e926c36f1931bc21f</code>.
+[JSON render asli / Original render JSON](1.21.4-cosmetics-render-check.json) · SHA-256 JSON: <code>3d993f7bc11debf06fef34d83c8a64fa479e7d0a19ca405b20beca8a2c529cbe</code>.
 
 **Limits / Batas:** local-player CI software rendering only. Single-timestamp PNGs do not establish animation quality. Peer, group and cross-version cosmetic synchronization are not implemented or claimed. These PNGs establish no Android/MobileGlues fix, physical-device compatibility, GPU performance or device FPS gain.
 
@@ -183,7 +184,7 @@ Ten capes are captured from front, side and back, with two controls and Vanilla 
 
 **Manual review of cape proportions and texture detail remains pending.** These local-player CI captures establish no continuous animation quality, peer visibility, FPS, GPU cost, physical-device performance or Android/MobileGlues blackscreen fix.
 
-[Original three-angle JSON](1.21.4-cosmetics-volume-check.json) · SHA-256 <code>79567abd2fdb45f60d6ef7de226ca91a5fe534ebcc8fb9df01f71c99808863da</code>.
+[Original three-angle JSON](1.21.4-cosmetics-volume-check.json) · SHA-256 <code>c2f6362307fd04068e7d998689ed7aeb95ab6063466abd4d372080a1c11b6f29</code>.
 
 | Cape | Slot | Front | Side | Back |
 | --- | --- | --- | --- | --- |
