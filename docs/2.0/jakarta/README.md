@@ -48,11 +48,11 @@ Fixture BOOST memiliki p95/p99 lebih rendah pada lima engine dalam baseline ini.
 <!-- VELOW_PRODUCTION_UI:START -->
 ## PNG produksi asli — arsip otomatis
 
-Gate kode produksi lulus untuk source `bd2184eed2d66c3dced55892598d34c25a827467`; merge yang diuji `6130c8c30134ec527ade308ffeeb54711bc7a17a`.
+Gate kode produksi lulus untuk source `4ffacfb4bec3c04c4f6fcecc04a7d5f348096c6b`; merge yang diuji `6eb93506b3dacd89c5fb45175d95245f409d610f`.
 
-[Run 53156132616](https://github.com/VelowGaw/VelowClient/actions/runs/53156132616) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
+[Run 53230712715](https://github.com/VelowGaw/VelowClient/actions/runs/53230712715) · [Bukti mentah](release-evidence.json) · [Verifikasi arsip](verification.json)
 
-SHA-256 JAR: `3895eead4f2bbc60450baf6cddd2fdb51f6fddfa0d37e8d5990b7ee29b78084a`.
+SHA-256 JAR: `0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8`.
 
 PNG berikut disalin byte demi byte dari artifact game-* pada run tersebut; resolusi framebuffer asli setiap PNG dicatat dalam verifikasi arsip. Tidak dipotong, dibesarkan atau dikompresi ulang. **Belum dinilai secara visual:** lolos gate dan dimensi tidak membuktikan ketajaman font. Commit dokumentasi arsip ini bukan commit kode yang diuji.
 
@@ -118,6 +118,99 @@ Tangkapan berikut memakai JAR produksi yang sama. HUD dan pilihan modul sengaja 
 | crosshair-menu | 720×480 | [PNG asli](1.21.4-crosshair-menu.png) |
 | pair/host | 1280×720 | [PNG asli](1.21.4-pair-host.png) |
 | pair/guest/guest | 1280×720 | [PNG asli](1.21.4-pair-guest-guest.png) |
+| cosmetics-capes-1080-gui1 | 1920×1080 | [PNG asli](1.21.4-cosmetics-capes-1080-gui1.png) |
+| cosmetics-capes-720-gui1 | 1280×720 | [PNG asli](1.21.4-cosmetics-capes-720-gui1.png) |
+| cosmetics-capes-720-gui3 | 1280×720 | [PNG asli](1.21.4-cosmetics-capes-720-gui3.png) |
+| cosmetics-capes-1080-gui3 | 1920×1080 | [PNG asli](1.21.4-cosmetics-capes-1080-gui3.png) |
+| cosmetics-equipped-1080-gui3 | 1920×1080 | [PNG asli](1.21.4-cosmetics-equipped-1080-gui3.png) |
+| cosmetics-save-failed | 1920×1080 | [PNG asli](1.21.4-cosmetics-save-failed.png) |
+
+### 10 jubah lokal / Local capes — Minecraft 1.21.4
+
+Seluruh 10 gambar adalah cape pada pemain third person dari JAR produksi yang sama. Aksesori kepala, punggung dan sayap telah dihapus sesuai permintaan pengguna.
+
+All ten thumbnails link unchanged 1920×1080 back-view framebuffer PNGs. The exact-JAR validator recomputes player-region pixels, PNG hashes, equipment/visibility guards and Vanilla restoration; manual visual review remains pending.
+
+[JSON render asli / Original render JSON](1.21.4-cosmetics-render-check.json) · SHA-256 JSON: <code>d4ffa9a287995a83ee71d680003d44ab37eb70e3d3830b75f49e3777eaec6bae</code>.
+
+**Limits / Batas:** local-player CI software rendering only. Single-timestamp PNGs do not establish animation quality. Peer, group and cross-version cosmetic synchronization are not implemented or claimed. These PNGs establish no Android/MobileGlues fix, physical-device compatibility, GPU performance or device FPS gain.
+
+| Cape | Slot | Sudut / View | Model pemain / Player model |
+| --- | --- | --- | --- |
+| Velocity | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-velocity.png"><img src="1.21.4-cosmetic-render-item-velocity.png" alt="Velocity: actual local player, BACK, 1920×1080" width="320"></a> |
+| Aurora | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-aurora.png"><img src="1.21.4-cosmetic-render-item-aurora.png" alt="Aurora: actual local player, BACK, 1920×1080" width="320"></a> |
+| Ember | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-ember.png"><img src="1.21.4-cosmetic-render-item-ember.png" alt="Ember: actual local player, BACK, 1920×1080" width="320"></a> |
+| Lunar | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-lunar.png"><img src="1.21.4-cosmetic-render-item-lunar.png" alt="Lunar: actual local player, BACK, 1920×1080" width="320"></a> |
+| Tidal | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-tidal.png"><img src="1.21.4-cosmetic-render-item-tidal.png" alt="Tidal: actual local player, BACK, 1920×1080" width="320"></a> |
+| Verdant | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-verdant.png"><img src="1.21.4-cosmetic-render-item-verdant.png" alt="Verdant: actual local player, BACK, 1920×1080" width="320"></a> |
+| Solar | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-solar.png"><img src="1.21.4-cosmetic-render-item-solar.png" alt="Solar: actual local player, BACK, 1920×1080" width="320"></a> |
+| Prism | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-prism.png"><img src="1.21.4-cosmetic-render-item-prism.png" alt="Prism: actual local player, BACK, 1920×1080" width="320"></a> |
+| Glacier | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-glacier.png"><img src="1.21.4-cosmetic-render-item-glacier.png" alt="Glacier: actual local player, BACK, 1920×1080" width="320"></a> |
+| Circuit | CAPE | BACK | <a href="1.21.4-cosmetic-render-item-circuit.png"><img src="1.21.4-cosmetic-render-item-circuit.png" alt="Circuit: actual local player, BACK, 1920×1080" width="320"></a> |
+
+#### 22 frame pembanding, safeguard dan pemulihan / Reference and guard frames
+
+Kontrol Vanilla, dua pose, enam safeguard perlengkapan/visibilitas dan pemulihan Vanilla. Helmet/chest armor must retain the cape; elytra, invisibility, spectator and first-person views hide it.
+
+| Skenario / Scenario | Sudut / View | Guard | Harapan / Expected | PNG asli |
+| --- | --- | --- | --- | --- |
+| vanilla-FRONT-a | FRONT | NORMAL | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-vanilla-front-a.png) |
+| vanilla-FRONT | FRONT | NORMAL | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-vanilla-front.png) |
+| vanilla-BACK-a | BACK | NORMAL | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-vanilla-back-a.png) |
+| vanilla-BACK | BACK | NORMAL | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-vanilla-back.png) |
+| pose-CROUCH-baseline | BACK | CROUCH | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-pose-crouch-baseline.png) |
+| pose-CROUCH | BACK | CROUCH | VISIBLE | [1920×1080 PNG](1.21.4-cosmetic-render-pose-crouch.png) |
+| pose-LOOK-baseline | BACK | LOOK | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-pose-look-baseline.png) |
+| pose-LOOK | BACK | LOOK | VISIBLE | [1920×1080 PNG](1.21.4-cosmetic-render-pose-look.png) |
+| guard-HELMET-baseline | BACK | HELMET | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-helmet-baseline.png) |
+| guard-HELMET | BACK | HELMET | VISIBLE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-helmet.png) |
+| guard-CHEST-baseline | BACK | CHEST | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-chest-baseline.png) |
+| guard-CHEST | BACK | CHEST | VISIBLE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-chest.png) |
+| guard-ELYTRA-baseline | BACK | ELYTRA | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-elytra-baseline.png) |
+| guard-ELYTRA | BACK | ELYTRA | HIDDEN | [1920×1080 PNG](1.21.4-cosmetic-render-guard-elytra.png) |
+| guard-INVISIBLE-baseline | BACK | INVISIBLE | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-invisible-baseline.png) |
+| guard-INVISIBLE | BACK | INVISIBLE | HIDDEN | [1920×1080 PNG](1.21.4-cosmetic-render-guard-invisible.png) |
+| guard-SPECTATOR-baseline | BACK | SPECTATOR | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-spectator-baseline.png) |
+| guard-SPECTATOR | BACK | SPECTATOR | HIDDEN | [1920×1080 PNG](1.21.4-cosmetic-render-guard-spectator.png) |
+| guard-FIRST_PERSON-baseline | BACK | FIRST_PERSON | BASELINE | [1920×1080 PNG](1.21.4-cosmetic-render-guard-first_person-baseline.png) |
+| guard-FIRST_PERSON | BACK | FIRST_PERSON | HIDDEN | [1920×1080 PNG](1.21.4-cosmetic-render-guard-first_person.png) |
+| restored-FRONT | FRONT | NORMAL | HIDDEN | [1920×1080 PNG](1.21.4-cosmetic-render-restored-front.png) |
+| restored-BACK | BACK | NORMAL | HIDDEN | [1920×1080 PNG](1.21.4-cosmetic-render-restored-back.png) |
+
+### Tiga sudut cape / Three-angle capes — Minecraft 1.21.4
+
+Ten capes are captured from front, side and back, with two controls and Vanilla restoration for every angle. Back views must render; occluded front/side views retain raw pixel differences. Original 1920×1080 PNGs and exact-JAR/hash/pixel validation are retained.
+
+**Manual review of cape proportions and texture detail remains pending.** These local-player CI captures establish no continuous animation quality, peer visibility, FPS, GPU cost, physical-device performance or Android/MobileGlues blackscreen fix.
+
+[Original three-angle JSON](1.21.4-cosmetics-volume-check.json) · SHA-256 <code>f4ab9813d10bd79b0a57af3b140c192b59818effa6e51180eb142f43a8eb7233</code>.
+
+| Cape | Slot | Front | Side | Back |
+| --- | --- | --- | --- | --- |
+| Velocity | CAPE | <a href="1.21.4-cosmetic-volume-front-item-velocity.png"><img src="1.21.4-cosmetic-volume-front-item-velocity.png" alt="Velocity: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-velocity.png"><img src="1.21.4-cosmetic-volume-side-item-velocity.png" alt="Velocity: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-velocity.png"><img src="1.21.4-cosmetic-volume-back-item-velocity.png" alt="Velocity: BACK, actual local player, 1920×1080" width="240"></a> |
+| Aurora | CAPE | <a href="1.21.4-cosmetic-volume-front-item-aurora.png"><img src="1.21.4-cosmetic-volume-front-item-aurora.png" alt="Aurora: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-aurora.png"><img src="1.21.4-cosmetic-volume-side-item-aurora.png" alt="Aurora: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-aurora.png"><img src="1.21.4-cosmetic-volume-back-item-aurora.png" alt="Aurora: BACK, actual local player, 1920×1080" width="240"></a> |
+| Ember | CAPE | <a href="1.21.4-cosmetic-volume-front-item-ember.png"><img src="1.21.4-cosmetic-volume-front-item-ember.png" alt="Ember: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-ember.png"><img src="1.21.4-cosmetic-volume-side-item-ember.png" alt="Ember: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-ember.png"><img src="1.21.4-cosmetic-volume-back-item-ember.png" alt="Ember: BACK, actual local player, 1920×1080" width="240"></a> |
+| Lunar | CAPE | <a href="1.21.4-cosmetic-volume-front-item-lunar.png"><img src="1.21.4-cosmetic-volume-front-item-lunar.png" alt="Lunar: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-lunar.png"><img src="1.21.4-cosmetic-volume-side-item-lunar.png" alt="Lunar: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-lunar.png"><img src="1.21.4-cosmetic-volume-back-item-lunar.png" alt="Lunar: BACK, actual local player, 1920×1080" width="240"></a> |
+| Tidal | CAPE | <a href="1.21.4-cosmetic-volume-front-item-tidal.png"><img src="1.21.4-cosmetic-volume-front-item-tidal.png" alt="Tidal: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-tidal.png"><img src="1.21.4-cosmetic-volume-side-item-tidal.png" alt="Tidal: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-tidal.png"><img src="1.21.4-cosmetic-volume-back-item-tidal.png" alt="Tidal: BACK, actual local player, 1920×1080" width="240"></a> |
+| Verdant | CAPE | <a href="1.21.4-cosmetic-volume-front-item-verdant.png"><img src="1.21.4-cosmetic-volume-front-item-verdant.png" alt="Verdant: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-verdant.png"><img src="1.21.4-cosmetic-volume-side-item-verdant.png" alt="Verdant: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-verdant.png"><img src="1.21.4-cosmetic-volume-back-item-verdant.png" alt="Verdant: BACK, actual local player, 1920×1080" width="240"></a> |
+| Solar | CAPE | <a href="1.21.4-cosmetic-volume-front-item-solar.png"><img src="1.21.4-cosmetic-volume-front-item-solar.png" alt="Solar: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-solar.png"><img src="1.21.4-cosmetic-volume-side-item-solar.png" alt="Solar: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-solar.png"><img src="1.21.4-cosmetic-volume-back-item-solar.png" alt="Solar: BACK, actual local player, 1920×1080" width="240"></a> |
+| Prism | CAPE | <a href="1.21.4-cosmetic-volume-front-item-prism.png"><img src="1.21.4-cosmetic-volume-front-item-prism.png" alt="Prism: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-prism.png"><img src="1.21.4-cosmetic-volume-side-item-prism.png" alt="Prism: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-prism.png"><img src="1.21.4-cosmetic-volume-back-item-prism.png" alt="Prism: BACK, actual local player, 1920×1080" width="240"></a> |
+| Glacier | CAPE | <a href="1.21.4-cosmetic-volume-front-item-glacier.png"><img src="1.21.4-cosmetic-volume-front-item-glacier.png" alt="Glacier: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-glacier.png"><img src="1.21.4-cosmetic-volume-side-item-glacier.png" alt="Glacier: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-glacier.png"><img src="1.21.4-cosmetic-volume-back-item-glacier.png" alt="Glacier: BACK, actual local player, 1920×1080" width="240"></a> |
+| Circuit | CAPE | <a href="1.21.4-cosmetic-volume-front-item-circuit.png"><img src="1.21.4-cosmetic-volume-front-item-circuit.png" alt="Circuit: FRONT, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-side-item-circuit.png"><img src="1.21.4-cosmetic-volume-side-item-circuit.png" alt="Circuit: SIDE, actual local player, 1920×1080" width="240"></a> | <a href="1.21.4-cosmetic-volume-back-item-circuit.png"><img src="1.21.4-cosmetic-volume-back-item-circuit.png" alt="Circuit: BACK, actual local player, 1920×1080" width="240"></a> |
+
+Kontrol dan pemulihan / Controls and restoration: [FRONT vanilla-a](1.21.4-cosmetic-volume-front-vanilla-a.png) · [FRONT vanilla-b](1.21.4-cosmetic-volume-front-vanilla-b.png) · [FRONT restored](1.21.4-cosmetic-volume-front-restored.png) · [SIDE vanilla-a](1.21.4-cosmetic-volume-side-vanilla-a.png) · [SIDE vanilla-b](1.21.4-cosmetic-volume-side-vanilla-b.png) · [SIDE restored](1.21.4-cosmetic-volume-side-restored.png) · [BACK vanilla-a](1.21.4-cosmetic-volume-back-vanilla-a.png) · [BACK vanilla-b](1.21.4-cosmetic-volume-back-vanilla-b.png) · [BACK restored](1.21.4-cosmetic-volume-back-restored.png)
+
+### Lemari kosmetik lokal / Local wardrobe — Minecraft 1.21.4
+
+Gambar berikut adalah pratinjau **menu 3D** memakai mannequin terpisah; bukti model pemain di dunia ada pada galeri terpisah. Wardrobe captures show a detached 3D mannequin, not an in-world player or peer visibility. Klik thumbnail untuk PNG framebuffer asli; ukuran asli dicatat pada tabel arsip di atas.
+
+| Kategori / Category | 1080p · GUI 1 | 720p · GUI 1 | 720p · GUI 3 | 1080p · GUI 3 |
+| --- | --- | --- | --- | --- |
+| Jubah / Capes | <a href="1.21.4-cosmetics-capes-1080-gui1.png"><img src="1.21.4-cosmetics-capes-1080-gui1.png" alt="Pratinjau menu / Menu preview: Jubah / Capes, 1080p, GUI 1" width="240"></a> | <a href="1.21.4-cosmetics-capes-720-gui1.png"><img src="1.21.4-cosmetics-capes-720-gui1.png" alt="Pratinjau menu / Menu preview: Jubah / Capes, 720p, GUI 1" width="240"></a> | <a href="1.21.4-cosmetics-capes-720-gui3.png"><img src="1.21.4-cosmetics-capes-720-gui3.png" alt="Pratinjau menu / Menu preview: Jubah / Capes, 720p, GUI 3" width="240"></a> | <a href="1.21.4-cosmetics-capes-1080-gui3.png"><img src="1.21.4-cosmetics-capes-1080-gui3.png" alt="Pratinjau menu / Menu preview: Jubah / Capes, 1080p, GUI 3" width="240"></a> |
+
+| Status dipakai / Equipped state | Gagal simpan / Save failed |
+| --- | --- |
+| <a href="1.21.4-cosmetics-equipped-1080-gui3.png"><img src="1.21.4-cosmetics-equipped-1080-gui3.png" alt="Status dipakai / Equipped state: menu" width="480"></a> | <a href="1.21.4-cosmetics-save-failed.png"><img src="1.21.4-cosmetics-save-failed.png" alt="Gagal simpan / Save failed: menu" width="480"></a> |
 
 ![Home produksi asli 1.21.4](1.21.4-home.png)
 

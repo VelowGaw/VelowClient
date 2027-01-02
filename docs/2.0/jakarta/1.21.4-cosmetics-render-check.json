@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "engine": "1.21.4",
+  "sourceJarSha256": "0fb5b1bc89be48364277b00f2d52fa753e31c51286de40c5e7f7a256c3bc82d8",
+  "java": 21,
+  "catalogCount": 10,
+  "renderedItemCount": 10,
+  "capeSelection": true,
+  "restoredVanilla": true,
+  "passed": true,
+  "measurement": "Real production-JAR third-person PNGs and player-region pixel differences; CI software rendering, not physical-device or GPU performance evidence",
+  "peerCosmetics": "Local-player render only; peer synchronization is not implemented or claimed",
+  "frames": [
+    {
+      "name": "vanilla-FRONT-a",
+      "view": "FRONT",
+      "guard": "NORMAL",
+      "itemIds": [],
+      "file": "cosmetic-render-vanilla-front-a.png",
+      "sha256": "747a26e2ed20c6e9b7294b52ee41126760c2ca4d90ce6446ab1b5e5efe09800f",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "vanilla-FRONT",
+      "view": "FRONT",
+      "guard": "NORMAL",
+      "itemIds": [],
+      "file": "cosmetic-render-vanilla-front.png",
+      "sha256": "1ad539ae3768b447b95108f3db44beee1b6d524610e240dd302101b1005b7b52",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-FRONT-a",
+      "changedPixels": 8,
+      "noiseThreshold": 12,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "vanilla-BACK-a",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [],
+      "file": "cosmetic-render-vanilla-back-a.png",
+      "sha256": "1224dde18ef452c176ec861432685d86a5d20ff95852a3528c10a3721af0ab25",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "vanilla-BACK",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [],
+      "file": "cosmetic-render-vanilla-back.png",
+      "sha256": "5c96b8298b8efe062c1a83f6a768c112934f1375dfcc1ec7b0cff21415b6432f",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK-a",
+      "changedPixels": 16,
+      "noiseThreshold": 12,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "item-velocity",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "velocity"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-velocity.png",
+      "sha256": "101b2fe5881bf4da1d60718b40a7b8954e034834e54231b3674ad5ec93bac699",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 23019,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-aurora",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "aurora"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-aurora.png",
+      "sha256": "137c2bf5a83a7d392c5a578d8368b5ac93777628e6776fe7839cc039f331e192",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 23018,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-ember",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "ember"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-ember.png",
+      "sha256": "a217207e8b8d6906557755bb134c3c626db213b4fcc0a49c8696c809c7bf7ddc",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 20901,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-lunar",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "lunar"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-lunar.png",
+      "sha256": "025bad3774e50859d3940048d3023848b2fb385145a90b9f4bef90e9e1dd4940",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 23017,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-tidal",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "tidal"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-tidal.png",
+      "sha256": "20a8a91c4a088c3d7b0194970ebe5706238b5b63f2ee454dadfb97876c46a8b5",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 23018,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-verdant",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "verdant"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-verdant.png",
+      "sha256": "e497098dd5d3b429bd8c054cabc16281ef50aece575b7c897cc2ef1d9b8bf942",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 22709,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-solar",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "solar"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-solar.png",
+      "sha256": "8995120a60e54b3283d2930d8fc4b845c75d644e876c45f4bb6ef463eea43348",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 21900,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-prism",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "prism"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-prism.png",
+      "sha256": "8d089bfeff4d11b1d8e65e72385966bfb7bde8333d89df8135651036de165776",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 23018,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-glacier",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "glacier"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-glacier.png",
+      "sha256": "14ab031fe71d306b95dd1efdaa338d0f5b46bdec677fa92e8109f16d85810092",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 23019,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "item-circuit",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [
+        "circuit"
+      ],
+      "slot": "CAPE",
+      "file": "cosmetic-render-item-circuit.png",
+      "sha256": "9a0bfe6968cef2cf8d9297986403832a7e775036e23311b9ad1d6c58397d54f7",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 22377,
+      "noiseThreshold": 48,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "pose-CROUCH-baseline",
+      "view": "BACK",
+      "guard": "CROUCH",
+      "itemIds": [],
+      "file": "cosmetic-render-pose-crouch-baseline.png",
+      "sha256": "502e15e3931ead4b6eeaa6eb60dd9f9249fd0532518109f0268b6672be8f8ff0",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "pose-CROUCH",
+      "view": "BACK",
+      "guard": "CROUCH",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-pose-crouch.png",
+      "sha256": "6dd4ed0d4605a10cdfc0b596a02068b9f7653c06b9a649a975c0a3a79d371b2e",
+      "width": 1920,
+      "height": 1080,
+      "reference": "pose-CROUCH-baseline",
+      "changedPixels": 21362,
+      "noiseThreshold": 12,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "pose-LOOK-baseline",
+      "view": "BACK",
+      "guard": "LOOK",
+      "itemIds": [],
+      "file": "cosmetic-render-pose-look-baseline.png",
+      "sha256": "0b51154d591a0ee137d333b2473c7b00e5cfe3aa960052e131d8f2a396d5ad3d",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "pose-LOOK",
+      "view": "BACK",
+      "guard": "LOOK",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-pose-look.png",
+      "sha256": "68f16c59891b9fab2aed388873a93427565cd1ca633fb3966169ae6601053150",
+      "width": 1920,
+      "height": 1080,
+      "reference": "pose-LOOK-baseline",
+      "changedPixels": 18964,
+      "noiseThreshold": 12,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "guard-HELMET-baseline",
+      "view": "BACK",
+      "guard": "HELMET",
+      "itemIds": [],
+      "file": "cosmetic-render-guard-helmet-baseline.png",
+      "sha256": "445d0e115e6b3cf4f30d74b85f3bb6b11ad888935e05aca868e7b924b1c2176d",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "guard-HELMET",
+      "view": "BACK",
+      "guard": "HELMET",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-guard-helmet.png",
+      "sha256": "9daf1116e6ec72848e7a0a9fd7a651bc4b422045f6925aa5d371ecc6507acf66",
+      "width": 1920,
+      "height": 1080,
+      "reference": "guard-HELMET-baseline",
+      "changedPixels": 23022,
+      "noiseThreshold": 12,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "guard-CHEST-baseline",
+      "view": "BACK",
+      "guard": "CHEST",
+      "itemIds": [],
+      "file": "cosmetic-render-guard-chest-baseline.png",
+      "sha256": "de9f49c4566486aec0e14727f5ba18fb35139d198722f4e7a4a55e0914727beb",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "guard-CHEST",
+      "view": "BACK",
+      "guard": "CHEST",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-guard-chest.png",
+      "sha256": "893a9966adec795959f9e71970a28b39fd2f744008fd8cb23fecb9c61b4006e5",
+      "width": 1920,
+      "height": 1080,
+      "reference": "guard-CHEST-baseline",
+      "changedPixels": 23915,
+      "noiseThreshold": 12,
+      "expect": "VISIBLE",
+      "passed": true
+    },
+    {
+      "name": "guard-ELYTRA-baseline",
+      "view": "BACK",
+      "guard": "ELYTRA",
+      "itemIds": [],
+      "file": "cosmetic-render-guard-elytra-baseline.png",
+      "sha256": "06edc574e482e6cc4de379880b9994ec3fde804b752d09fa59e3ee3b1b360e06",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "guard-ELYTRA",
+      "view": "BACK",
+      "guard": "ELYTRA",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-guard-elytra.png",
+      "sha256": "bed77b50b93df77edf4010cbff209671acbdd9886f3f9253e92b284a6b757e4f",
+      "width": 1920,
+      "height": 1080,
+      "reference": "guard-ELYTRA-baseline",
+      "changedPixels": 1,
+      "noiseThreshold": 12,
+      "expect": "HIDDEN",
+      "passed": true
+    },
+    {
+      "name": "guard-INVISIBLE-baseline",
+      "view": "BACK",
+      "guard": "INVISIBLE",
+      "itemIds": [],
+      "file": "cosmetic-render-guard-invisible-baseline.png",
+      "sha256": "070932fba480ba2dc48529fb997eb22556da2842950f42e1460f0984fd7b97e6",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "guard-INVISIBLE",
+      "view": "BACK",
+      "guard": "INVISIBLE",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-guard-invisible.png",
+      "sha256": "070932fba480ba2dc48529fb997eb22556da2842950f42e1460f0984fd7b97e6",
+      "width": 1920,
+      "height": 1080,
+      "reference": "guard-INVISIBLE-baseline",
+      "changedPixels": 0,
+      "noiseThreshold": 12,
+      "expect": "HIDDEN",
+      "passed": true
+    },
+    {
+      "name": "guard-SPECTATOR-baseline",
+      "view": "BACK",
+      "guard": "SPECTATOR",
+      "itemIds": [],
+      "file": "cosmetic-render-guard-spectator-baseline.png",
+      "sha256": "1d90c85d65205014cfe1ebebcae43534c0137b2cd31e3cd13d4348fc818f9591",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "guard-SPECTATOR",
+      "view": "BACK",
+      "guard": "SPECTATOR",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-guard-spectator.png",
+      "sha256": "1d90c85d65205014cfe1ebebcae43534c0137b2cd31e3cd13d4348fc818f9591",
+      "width": 1920,
+      "height": 1080,
+      "reference": "guard-SPECTATOR-baseline",
+      "changedPixels": 0,
+      "noiseThreshold": 12,
+      "expect": "HIDDEN",
+      "passed": true
+    },
+    {
+      "name": "guard-FIRST_PERSON-baseline",
+      "view": "BACK",
+      "guard": "FIRST_PERSON",
+      "itemIds": [],
+      "file": "cosmetic-render-guard-first_person-baseline.png",
+      "sha256": "070932fba480ba2dc48529fb997eb22556da2842950f42e1460f0984fd7b97e6",
+      "width": 1920,
+      "height": 1080,
+      "changedPixels": 0,
+      "noiseThreshold": 0,
+      "expect": "BASELINE",
+      "passed": true
+    },
+    {
+      "name": "guard-FIRST_PERSON",
+      "view": "BACK",
+      "guard": "FIRST_PERSON",
+      "itemIds": [
+        "velocity"
+      ],
+      "file": "cosmetic-render-guard-first_person.png",
+      "sha256": "070932fba480ba2dc48529fb997eb22556da2842950f42e1460f0984fd7b97e6",
+      "width": 1920,
+      "height": 1080,
+      "reference": "guard-FIRST_PERSON-baseline",
+      "changedPixels": 0,
+      "noiseThreshold": 12,
+      "expect": "HIDDEN",
+      "passed": true
+    },
+    {
+      "name": "restored-FRONT",
+      "view": "FRONT",
+      "guard": "NORMAL",
+      "itemIds": [],
+      "file": "cosmetic-render-restored-front.png",
+      "sha256": "d944b82b697e5f2d57226744f2b6168658bce953eecbf7ff7a96cb4d96fdd0d6",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-FRONT",
+      "changedPixels": 9,
+      "noiseThreshold": 24,
+      "expect": "HIDDEN",
+      "passed": true
+    },
+    {
+      "name": "restored-BACK",
+      "view": "BACK",
+      "guard": "NORMAL",
+      "itemIds": [],
+      "file": "cosmetic-render-restored-back.png",
+      "sha256": "54eb91b5861c01ea39f7e9f321fb67523fe55d21c1ade90f2c8cfc7fb4a2e572",
+      "width": 1920,
+      "height": 1080,
+      "reference": "vanilla-BACK",
+      "changedPixels": 7,
+      "noiseThreshold": 48,
+      "expect": "HIDDEN",
+      "passed": true
+    }
+  ]
+}
