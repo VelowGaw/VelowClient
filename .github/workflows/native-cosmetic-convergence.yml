@@ -1,0 +1,64 @@
+name: Native cosmetic convergence verification
+on:
+  push:
+    branches: [diagnostic/native-cosmetic-convergence]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-cosmetic-convergence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '17'}
+      - name: Install pinned offline-atlas rasterizers
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
+          echo "PYTHONPATH=$RUNNER_TEMP/velow-art" >> "$GITHUB_ENV"
+      - run: |
+          python3 -m unittest discover -s tools/tests -v
+          python3 -O -m unittest discover -s tools/tests -v
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.3']
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ (matrix.mc == '26.3' || matrix.mc == '1.21.11') && '25' || '21' }}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build and test (not release approval)
+        run: |
+          if [ '${{ matrix.mc }}' = '26.3' ]; then
+            cd next
+            sh gradlew build smokeJar --stacktrace
+          elif [ '${{ matrix.mc }}' = '1.21.11' ]; then
+            cd late
+            sh gradlew build remapSmokeJar --stacktrace
+          else
+            sh gradlew build -Pmc=${{ matrix.mc }} --stacktrace
+            sh gradlew remapJar -Pmc=${{ matrix.mc }} -Psmoke --stacktrace
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: dev-${{ matrix.mc }}
+          path: |
+            build/test-results/
+            next/build/test-results/
+            late/build/test-results/
+            build/libs/VelowClient-2.0+mc*.jar
+            next/build/libs/VelowClient-2.0+mc*.jar
+            late/build/libs/VelowClient-2.0+mc*.jar
+          if-no-files-found: warn

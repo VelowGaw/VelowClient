@@ -27,6 +27,8 @@ public final class CosmeticRenderCheck {
     public static final int ANIMATION_TICK_BUDGET=76*24;
     /** Allow the newly loaded staging environment to converge before the first PNG baseline. */
     public static final int STAGE_WARMUP_TICKS=200;
+    /** Native-only preflight wall-tick allowance; original render comparisons remain unchanged. */
+    public static final int STAGE_CONVERGENCE_TICK_BUDGET=1200;
     public enum View { FRONT,BACK }
     public enum Guard { NORMAL,HELMET,CHEST,ELYTRA,INVISIBLE,SPECTATOR,FIRST_PERSON,CROUCH,LOOK }
     public interface Driver {
@@ -38,7 +40,33 @@ public final class CosmeticRenderCheck {
         void capture(String file,Runnable verify);
         void restore();
         String engine();
+        /** Test-only diagnostic state, sampled before/after native control readback and on failure. */
+        default Map<String,Object> snapshot() { return Map.of(); }
     }
+    // BEGIN independently compiled stage convergence policy (test mod only).
+    static final class StageConvergence {
+        static final int INTERVAL=100,LIMIT=1200,REQUIRED=3,MAX_CHANGED=96;
+        private int ticks,samples,stable;
+        private boolean pending;
+        boolean tick() {
+            if(done())return false;
+            // Readback waiting also consumes this finite allowance; never extend it on a moving scene.
+            if(++ticks>=LIMIT)throw new AssertionError("Native cosmetic stage did not converge within "+LIMIT+" ticks");
+            if(!pending && ticks%INTERVAL==0) { pending=true;return true; }
+            return false;
+        }
+        void sample(int changed) {
+            if(!pending || done())throw new AssertionError("Unexpected native convergence readback");
+            if((samples==0 && changed!=-1) || (samples>0 && changed<0))throw new AssertionError("Invalid native convergence comparison");
+            pending=false;
+            if(samples++>0)stable=changed<=MAX_CHANGED?stable+1:0;
+        }
+        boolean done() { return stable>=REQUIRED; }
+        int ticks() { return ticks; }
+        int samples() { return samples; }
+        int stable() { return stable; }
+    }
+    // END independently compiled stage convergence policy.
     private enum Expect { BASELINE,VISIBLE,HIDDEN }
     private record AnimationScenario(String name,View view,Item item,double seconds,boolean reduced,String reference,String expect) {}
     private static final double[] PHASE_SECONDS={0,.55,1.65,2.5};
@@ -47,6 +75,11 @@ public final class CosmeticRenderCheck {
     private record Scenario(String name,View view,Guard guard,List<Item> items,String reference,Expect expect) {}
     private final Driver driver;
     private CosmeticVolumeCheck volume;
+    private final StageConvergence stageConvergence;
+    private final List<Map<String,Object>> stageRecords=new ArrayList<>();
+    private BufferedImage stagePrevious;
+    private String stagePreviousFile;
+    private boolean stageFailureRecorded;
     private final List<Scenario> scenarios=new ArrayList<>();
     private final List<AnimationScenario> animationScenarios=new ArrayList<>();
     private final List<Map<String,Object>> animationRecords=new ArrayList<>();
@@ -71,6 +104,7 @@ public final class CosmeticRenderCheck {
 
     public CosmeticRenderCheck(Driver driver) {
         this.driver=driver;
+        stageConvergence="26.3".equals(driver.engine())?new StageConvergence():null;
         savedAnimationTime=animationTime(0);
         ClientTools.OPTIONS.cosmetics().reducedMotion(false);
         if(CosmeticCatalog.all().size()!=32)throw new AssertionError("Expected exactly 32 original catalog items");
@@ -147,6 +181,10 @@ public final class CosmeticRenderCheck {
     }
     public boolean done() { return done; }
     public boolean tick() {
+        try { return tickFixture(); }
+        catch(RuntimeException|Error failure) { fixtureFailure(failure);throw failure; }
+    }
+    private boolean tickFixture() {
         if(done)return true;
         if(!driver.ready())return false;
         if(stageSettled<STAGE_WARMUP_TICKS) {
@@ -157,6 +195,7 @@ public final class CosmeticRenderCheck {
                 System.out.println("Cosmetic stage warmup complete: engine="+driver.engine()+", ticks="+stageSettled+", before all PNG baselines");
             return false;
         }
+        if(stageConvergence!=null && !stageConvergence.done())return tickStageConvergence();
         if(restoring) { writeEvidence();done=true;return true; }
         if(captured) {
             captured=false;configured=false;capturing=false;settled=0;phase++;
@@ -165,7 +204,7 @@ public final class CosmeticRenderCheck {
             try {
                 if(volume==null) { animationTime(0);volume=new CosmeticVolumeCheck(driver,sourceJarSha256,this::restoreFixture); }
                 if(!volume.tick())return false;
-            } catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+            } catch(RuntimeException|Error failure) { fixtureFailure(failure);throw failure; }
             restoreFixture();restoring=true;return false;
         }
         if(phase>=scenarios.size())return tickAnimation(animationScenarios.get(phase-scenarios.size()));
@@ -189,10 +228,64 @@ public final class CosmeticRenderCheck {
             String file="cosmetic-render-"+scenario.name.toLowerCase(java.util.Locale.ROOT)+".png";
             driver.capture(file,()->{
                 try { verify(scenario,file);captured=true; }
-                catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+                catch(RuntimeException|Error failure) { fixtureFailure(failure);throw failure; }
             });
         }
         return false;
+    }
+    private boolean tickStageConvergence() {
+        driver.hold();
+        if(stageConvergence.tick()) {
+            String file=String.format(java.util.Locale.ROOT,"cosmetic-stage-%02d.png",stageConvergence.samples()+1);
+            Map<String,Object> requested=safeSnapshot();
+            driver.capture(file,()->{
+                try {
+                    BufferedImage image=ImageIO.read(Path.of(file).toFile());
+                    if(image==null || image.getWidth()!=1920 || image.getHeight()!=1080)
+                        throw new AssertionError("Missing or incorrectly sized native stage control: "+file);
+                    int changed=stagePrevious==null?-1:different(image,stagePrevious);
+                    stageConvergence.sample(changed);
+                    var row=new LinkedHashMap<String,Object>();
+                    row.put("file",file);row.put("sha256",sha256(Path.of(file)));
+                    row.put("width",image.getWidth());row.put("height",image.getHeight());
+                    row.put("reference",stagePreviousFile);row.put("changedPixels",changed<0?null:changed);
+                    row.put("ticks",stageConvergence.ticks());row.put("stableComparisons",stageConvergence.stable());
+                    row.put("requestedSnapshot",requested);row.put("capturedSnapshot",safeSnapshot());
+                    stageRecords.add(row);stagePrevious=image;stagePreviousFile=file;
+                    writeStageEvidence(stageConvergence.done()?"CONVERGED":"CONVERGING",null);
+                    System.out.println("Native cosmetic stage control: ticks="+stageConvergence.ticks()+", samples="+stageConvergence.samples()+", changed="+changed+", stable="+stageConvergence.stable());
+                } catch(IOException failure) { var wrapped=new UncheckedIOException(failure);fixtureFailure(wrapped);throw wrapped; }
+                catch(RuntimeException|Error failure) { fixtureFailure(failure);throw failure; }
+            });
+        }
+        return false;
+    }
+    private Map<String,Object> safeSnapshot() {
+        try { return driver.snapshot(); }
+        catch(RuntimeException|Error failure) { return Map.of("snapshotError",failure.toString()); }
+    }
+    private void writeStageEvidence(String state,Throwable failure) {
+        if(stageConvergence==null)return;
+        var report=new LinkedHashMap<String,Object>();
+        report.put("schema",1);report.put("engine",driver.engine());report.put("sourceJarSha256",sourceJarSha256);
+        report.put("state",state);report.put("java",Runtime.version().feature());
+        report.put("measurement","Bare-player native staging convergence and diagnostic state only; original render, animation, volume and restoration assertions remain mandatory");
+        report.put("intervalTicks",StageConvergence.INTERVAL);report.put("maximumTicks",StageConvergence.LIMIT);
+        report.put("requiredComparisons",StageConvergence.REQUIRED);report.put("maximumChangedPixels",StageConvergence.MAX_CHANGED);
+        report.put("ticks",stageConvergence.ticks());report.put("stableComparisons",stageConvergence.stable());
+        report.put("frames",stageRecords);report.put("snapshot",safeSnapshot());
+        report.put("failure",failure==null?null:failure.toString());
+        try { Files.writeString(Path.of("cosmetics-stage-check.json"),new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(report)+System.lineSeparator()); }
+        catch(IOException writeFailure) { throw new UncheckedIOException(writeFailure); }
+    }
+    private void fixtureFailure(Throwable failure) {
+        if(stageConvergence!=null && !stageFailureRecorded) {
+            stageFailureRecorded=true;
+            try { writeStageEvidence("FAILED",failure); }
+            catch(RuntimeException|Error evidenceFailure) { failure.addSuppressed(evidenceFailure); }
+        }
+        try { restoreFixture(); }
+        catch(RuntimeException|Error restoreFailure) { failure.addSuppressed(restoreFailure); }
     }
     private void restoreFixture() {
         if(fixtureRestored)return;
@@ -223,7 +316,7 @@ public final class CosmeticRenderCheck {
             String file="cosmetic-animation-"+scenario.name+".png";
             driver.capture(file,()->{
                 try { verifyAnimation(scenario,file);captured=true; }
-                catch(RuntimeException|Error failure) { restoreFixture();throw failure; }
+                catch(RuntimeException|Error failure) { fixtureFailure(failure);throw failure; }
             });
         }
         return false;
