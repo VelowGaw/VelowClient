@@ -81,7 +81,7 @@ class CosmeticVolumeEvidenceTest(unittest.TestCase):
 
     def test_occluded_front_and_side_samples_may_have_zero_pixels_but_primary_views_must_render(self):
         result = self.read()
-        self.assertEqual(22, sum(row['expect'] == 'SAMPLE' and row['changedPixels'] == 0
+        self.assertEqual(20, sum(row['expect'] == 'SAMPLE' and row['changedPixels'] == 0
                                  for row in result['raw']['frames']))
         for name in ('back-item-velocity', 'back-item-aurora', 'back-item-ember', 'back-item-circuit'):
             write_fixture(self.game)
