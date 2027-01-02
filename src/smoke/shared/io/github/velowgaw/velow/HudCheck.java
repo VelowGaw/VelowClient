@@ -28,14 +28,14 @@ public final class HudCheck {
     public static final String EVIDENCE="HUD settings, independent resize, Overworld conversion and graphical keys passed";
     public static final String MENU="Module, HUD, Preset, adaptive 240 FPS Boost, PvP exclusions and local cape restoration passed";
     public static final String WARDROBE="All 10 local capes previewed without saving at GUI scales 1/3 in 720p/1080p; cape equip/remove and failed-save rollback passed";
-    private int ui,world,navigation,recordTick,gallery,moduleGallery;
+    private int ui,world,navigation,recordTick,gallery,moduleGallery,fpsCaptureWait;
     private int wardrobeTick,wardrobePass,wardrobeItem,wardrobePhase,wardrobeWait,wardrobeFrames,wardrobeScale;
     private String wardrobeCapture,wardrobePendingCapture;
     private Map<Path,byte[]> wardrobeFiles;
     private Properties wardrobeUnrelated;
     private final EnumMap<Slot,String> wardrobeEquipped=new EnumMap<>(Slot.class);
     private final Set<String> wardrobeVisited=new HashSet<>();
-    private boolean coordinates,keys;
+    private boolean coordinates,keys,fps;
     private static Modules saved(){
         try{return Modules.load(Path.of("config/velowclient-modules.properties"));}
         catch(IOException e){throw new UncheckedIOException(e);}
@@ -319,6 +319,7 @@ public final class HudCheck {
         if(!java.util.Objects.equals(original,texture.get()))throw new AssertionError("Original cape lost");
     }
     public void settings(Feature feature,Consumer<String> click,Consumer<String> type,Consumer<String> capture){
+        if(feature==Feature.FPS){fpsSettings(click,type,capture);return;}
         boolean xyz=feature==Feature.COORDINATES;
         if(!xyz && feature!=Feature.KEYSTROKES)throw new AssertionError("Wrong HUD settings page");
         if(++ui==1){
@@ -349,6 +350,74 @@ public final class HudCheck {
                 ClientTools.OPTIONS.position(feature,new Modules.Position(0,750));
             }
         }
+    }
+    private void fpsSettings(Consumer<String> click,Consumer<String> type,Consumer<String> capture){
+        if(++ui==1){
+            try{Files.deleteIfExists(Path.of("fps-settings.png"));}catch(IOException e){throw new UncheckedIOException(e);}
+            fpsCaptureWait=0;
+            var before=saved();boolean enabled=before.enabled(Feature.FPS);
+            var position=before.position(Feature.FPS);int scale=before.panelScale(Feature.FPS);
+            var initial=before.readout(Feature.FPS);
+            if(initial.average() || initial.minimum() || initial.dynamic() || !initial.theme()
+                    || !initial.background() || initial.opacity()!=210 || initial.rgb()!=0xffffff)
+                throw new AssertionError("Unexpected FPS appearance defaults");
+            click.accept("Average (30 samples)");click.accept("Minimum (30 samples)");
+            click.accept("Background");click.accept("Background");click.accept("Decrease FPS background opacity");
+            click.accept("Color mode · Theme");click.accept("Text color");type.accept("18D25A");click.accept("Apply color · Text color");
+            var custom=saved().readout(Feature.FPS);
+            if(!custom.average() || !custom.minimum() || !custom.background() || custom.opacity()!=205
+                    || custom.theme() || custom.dynamic() || custom.rgb()!=0x18d25a)
+                throw new AssertionError("FPS appearance did not persist");
+            click.accept("Color mode · Custom");
+            if(!saved().readout(Feature.FPS).dynamic())throw new AssertionError("FPS dynamic color was not saved");
+            click.accept("Color mode · Dynamic");
+            var theme=saved().readout(Feature.FPS);
+            if(!theme.theme() || theme.dynamic())throw new AssertionError("FPS theme color was not restored");
+            click.accept("Reset this module");
+            var reset=saved().readout(Feature.FPS);
+            if(reset.average() || reset.minimum() || reset.dynamic() || !reset.theme() || !reset.background()
+                    || reset.opacity()!=210 || reset.rgb()!=0xffffff)
+                throw new AssertionError("FPS reset did not restore appearance defaults");
+            click.accept("Average (30 samples)");click.accept("Minimum (30 samples)");
+            click.accept("Decrease FPS background opacity");click.accept("Color mode · Theme");
+            click.accept("Text color");type.accept("18D25A");click.accept("Apply color · Text color");
+            var after=saved();
+            if(after.enabled(Feature.FPS)!=enabled || !after.position(Feature.FPS).equals(position)
+                    || after.panelScale(Feature.FPS)!=scale || after.enabled(Feature.AUTO_GG)
+                    || after.coordinates().portal() || after.keys().size()!=22)
+                throw new AssertionError("FPS settings changed module consent, layout or unrelated options");
+            fps=true;
+        }
+        if(ui==5)capture.accept("fps-settings.png");
+        if(ui==6){
+            var imagePath=Path.of("fps-settings.png");
+            if(!Files.isRegularFile(imagePath)){
+                if(++fpsCaptureWait>100)throw new AssertionError("FPS settings framebuffer capture timed out");
+                ui--;return;
+            }
+            try{
+                var image=ImageIO.read(imagePath.toFile());
+                if(image==null || image.getWidth()!=1920 || image.getHeight()!=1080)
+                    throw new AssertionError("FPS settings capture must be 1920x1080");
+            }catch(IOException e){throw new UncheckedIOException(e);}
+            ui=0;click.accept("Close");
+        }
+    }
+    public record Bounds(double x,double y,double width,double height) {}
+    /** Ask the production layout for its measured panel, including optional FPS rows and fitted scale. */
+    public static Bounds bounds(Feature feature,int screenWidth,int screenHeight){
+        try{
+            var overlay=Class.forName("io.github.velowgaw.velow.ui.HudOverlay");
+            var width=overlay.getDeclaredMethod("itemWidth",Feature.class);
+            var height=overlay.getDeclaredMethod("itemHeight",Feature.class);
+            var extent=overlay.getDeclaredMethod("extent",int.class,float.class,int.class);
+            width.setAccessible(true);height.setAccessible(true);extent.setAccessible(true);
+            int w=(int)width.invoke(null,feature),h=(int)height.invoke(null,feature);
+            float scale=ClientTools.OPTIONS.renderScale(feature,screenWidth,screenHeight,w,h);
+            int sw=(int)extent.invoke(null,screenWidth,scale,w),sh=(int)extent.invoke(null,screenHeight,scale,h);
+            var position=ClientTools.OPTIONS.position(feature);
+            return new Bounds(position.pixelX(sw,w)*scale,position.pixelY(sh,h)*scale,w*scale,h*scale);
+        }catch(ReflectiveOperationException e){throw new AssertionError("Missing production HUD layout",e);}
     }
     public static void resized(){
         var m=saved();
@@ -402,7 +471,7 @@ public final class HudCheck {
     }
     public boolean gameplay(Consumer<String> capture){
         var options=ClientTools.OPTIONS;
-        if(!coordinates || !keys)throw new AssertionError("HUD settings not tested");
+        if(!coordinates || !keys || !fps)throw new AssertionError("HUD settings not tested");
         if(++world==1){
             options.disableAll();
             options.set(Feature.FPS,true);options.set(Feature.COORDINATES,true);options.set(Feature.KEYSTROKES,true);
@@ -411,6 +480,10 @@ public final class HudCheck {
             options.position(Feature.FPS,new Modules.Position(970,850));
         }
         if(world==12){
+            var rate=ClientTools.lines(Feature.FPS);
+            if(rate.length!=3 || !rate[0].endsWith(" FPS") || !saved().readout(Feature.FPS).average()
+                    || !saved().readout(Feature.FPS).minimum())
+                throw new AssertionError("FPS current/average/minimum HUD lines missing: "+Arrays.toString(rate));
             var data=ClientTools.lines(Feature.COORDINATES);
             if(data.length!=5 || !data[3].equals("Overworld") || !data[4].startsWith("Nether  X "))
                 throw new AssertionError("No Overworld coordinates or Nether target: "+java.util.Arrays.toString(data));
@@ -440,7 +513,7 @@ public final class HudCheck {
             }
             case 27 -> capture.accept("monitor-ready.png");
             case 29 -> {
-                click.accept("Save frame times");
+                click.accept("Save FPS record");
                 if(sample.state()!=FrameCapture.State.IDLE)throw new AssertionError("Monitor did not save the sample");
                 press.accept("Preset");press.accept("Vanilla");back.run();recordTick=0;
             }

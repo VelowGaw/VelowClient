@@ -167,9 +167,14 @@ public final class RenderBudget {
         return kept;
     }
 
+    /** Camera direction cannot affect ambient decisions through eight blocks or with BEHIND off. */
+    public boolean needsAmbientForward(double distanceSquared) {
+        return distanceSquared > 64 && settings.enabled(BEHIND);
+    }
+
     public boolean skipAmbient(double distanceSquared, double forward) {
         if (distanceSquared <= 16) return false;
-        if (settings.enabled(BEHIND) && distanceSquared > 64 && forward < -2) {
+        if (needsAmbientForward(distanceSquared) && forward < -2) {
             skipped++;
             return true;
         }

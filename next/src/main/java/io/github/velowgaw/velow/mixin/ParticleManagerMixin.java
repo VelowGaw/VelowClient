@@ -33,8 +33,11 @@ abstract class ParticleManagerMixin {
             if (VelowClient.BUDGET.skipBurst(distance)) cir.setReturnValue(null);
             return;
         }
-        var view = camera.forwardVector();
-        double forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
+        double forward = 0;
+        if (VelowClient.BUDGET.needsAmbientForward(distance)) {
+            var view = camera.forwardVector();
+            forward = (x - pos.x) * view.x() + (y - pos.y) * view.y() + (z - pos.z) * view.z();
+        }
         if (VelowClient.BUDGET.skipAmbient(type,distance,forward,x,y,z,vx,vy,vz)) cir.setReturnValue(null);
     }
     @Unique private static boolean velow$ambient(ParticleType<?> type) {

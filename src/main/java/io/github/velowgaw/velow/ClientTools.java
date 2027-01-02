@@ -5,6 +5,7 @@ import io.github.velowgaw.velow.modules.ClickWindow;
 import io.github.velowgaw.velow.modules.Modules;
 import io.github.velowgaw.velow.modules.Modules.Feature;
 import io.github.velowgaw.velow.modules.KeySettings;
+import io.github.velowgaw.velow.modules.Readouts;
 import io.github.velowgaw.velow.modules.ZoomState;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -34,6 +35,7 @@ public final class ClientTools {
     private static final ChatActions CHAT = new ChatActions();
     private static final ClickWindow LEFT = new ClickWindow(), RIGHT = new ClickWindow();
     private static final ZoomState ZOOM = new ZoomState();
+    private static final Readouts READOUTS = new Readouts();
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static KeyBinding quick, zoom;
     private static boolean zoomHeld;
@@ -66,6 +68,7 @@ public final class ClientTools {
     }
     public static String[] lines(Feature f) { return LINES.getOrDefault(f,EMPTY); }
     public static int keyMask() { return keyMask; }
+    public static int currentFps() { return READOUTS.current(); }
     public static String displayName(Feature f) { return net.minecraft.client.resource.language.I18n.translate("velow.module."+f.key()); }
     /** One eligibility policy for replacing Vanilla and painting the replacement. */
     public static boolean customCrosshair() {
@@ -191,7 +194,13 @@ public final class ClientTools {
     private static void sample(MinecraftClient c,Feature f,long now) {
         var p=c.player;
         switch(f) {
-            case FPS -> line(f,c.getCurrentFps()+" FPS");
+            case FPS -> {
+                var display=OPTIONS.readout(f);
+                var data=READOUTS.fps(c.getCurrentFps(),VelowClient.BUDGET.averageFps(),VelowClient.BUDGET.minimumFps(),
+                        display.average()?net.minecraft.client.resource.language.I18n.translate("velow.fps.average"):null,
+                        display.minimum()?net.minecraft.client.resource.language.I18n.translate("velow.fps.minimum"):null);
+                if(LINES.get(f)!=data)LINES.put(f,data);
+            }
             case COORDINATES -> {
                 var display=OPTIONS.coordinates();
                 if(dimensionId==null)dimensionId=c.world.getRegistryKey().getValue().toString();

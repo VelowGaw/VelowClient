@@ -23,8 +23,8 @@ public final class Readouts {
         current=value;mean=average;low=minimum;meanLabel=averageName;minLabel=minimumName;
         String[] data=new String[1+(meanLabel!=null?1:0)+(minLabel!=null?1:0)];
         data[0]=value+" FPS";
-        if(meanLabel!=null)data[1]=meanLabel+"  "+(mean>0?Integer.toString(mean):"--");
-        if(minLabel!=null)data[data.length-1]=minLabel+"  "+(low>0?Integer.toString(low):"--");
+        if(meanLabel!=null)data[1]=meanLabel+"  "+(mean>0?mean+" FPS":"--");
+        if(minLabel!=null)data[data.length-1]=minLabel+"  "+(low>0?low+" FPS":"--");
         return fps=data;
     }
     public static String[] clock(LocalDateTime time,ReadoutSettings options){

@@ -166,6 +166,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                 VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                 checkHomePreference(hub);
             }
+            if(moduleTicks==2){press(hub,"FPS");clickModuleControl(game,"Settings · FPS");}
+            if(moduleTicks==3)press(hub,"FPS");
             if(moduleTicks==5){
                 if(!hud.modulesGallery(name->capture(game,name),()->resizeUi(game,1280,720),
                         ()->resizeUi(game,1920,1080))){moduleTicks--;return;}
@@ -552,7 +554,8 @@ public final class IntegrationCheck implements ClientModInitializer {
         var before=ClientTools.OPTIONS.position(feature);
         int w=game.getWindow().getGuiScaledWidth(),h=game.getWindow().getGuiScaledHeight();
         var info=new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0);
-        var press=new net.minecraft.client.input.MouseButtonEvent(before.pixelX(w,80)+6,before.pixelY(h,22)+6,info);
+        var bounds=HudCheck.bounds(feature,w,h);
+        var press=new net.minecraft.client.input.MouseButtonEvent(bounds.x()+6,bounds.y()+6,info);
         if(!game.gui.screen().mouseClicked(press,false))throw new AssertionError("Default top-row HUD cannot be selected");
         var move=new net.minecraft.client.input.MouseButtonEvent(w/3.0,h/2.0,info);
         if(!game.gui.screen().mouseDragged(move,20,20))throw new AssertionError("Native HUD drag not handled");
@@ -564,10 +567,12 @@ public final class IntegrationCheck implements ClientModInitializer {
                 throw new AssertionError("Native HUD drag did not persist");
         } catch(IOException e){throw new UncheckedIOException(e);}
         press(game.gui.screen(),"Grid");press(game.gui.screen(),"Snap");
-        double rx=after.pixelX(w,80)+77,ry=after.pixelY(h,22)+19;
+        bounds=HudCheck.bounds(feature,w,h);
+        double rx=bounds.x()+bounds.width()-3,ry=bounds.y()+bounds.height()-3;
+        double dx=bounds.width()*.2,dy=bounds.height()*.2;
         var grip=new net.minecraft.client.input.MouseButtonEvent(rx,ry,info);
-        var end=new net.minecraft.client.input.MouseButtonEvent(rx+16,ry+4,info);
-        if(!game.gui.screen().mouseClicked(grip,false) || !game.gui.screen().mouseDragged(end,16,4))throw new AssertionError("FPS resize handle not reachable");
+        var end=new net.minecraft.client.input.MouseButtonEvent(rx+dx,ry+dy,info);
+        if(!game.gui.screen().mouseClicked(grip,false) || !game.gui.screen().mouseDragged(end,dx,dy))throw new AssertionError("FPS resize handle not reachable");
         game.gui.screen().mouseReleased(end);HudCheck.resized();
     }
     private void capture(Minecraft game,String name) {

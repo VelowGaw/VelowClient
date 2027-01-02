@@ -242,6 +242,7 @@ class ArchiveUiEvidenceTest(unittest.TestCase):
             'hud-50',
             'coordinates-settings',
             'keys-settings',
+            'fps-settings',
             'zoom-settings',
             'crosshair-settings',
             'search',

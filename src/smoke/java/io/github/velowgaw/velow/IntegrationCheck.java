@@ -338,6 +338,8 @@ public final class IntegrationCheck implements ClientModInitializer {
                     VelowClient.SETTINGS.apply(Settings.Profile.VANILLA);
                     checkHomePreference(hub);
                 }
+                if(moduleTicks==2){press(hub,"FPS");clickModuleControl(client,"Settings · FPS");}
+                if(moduleTicks==3)press(hub,"FPS");
                 if(moduleTicks==5){
                     if(!hud.modulesGallery(name->capture(client,name),()->client.getWindow().setWindowedSize(1280,720),
                             ()->client.getWindow().setWindowedSize(1920,1080))){moduleTicks--;return;}
@@ -595,7 +597,8 @@ public final class IntegrationCheck implements ClientModInitializer {
         var feature=io.github.velowgaw.velow.modules.Modules.Feature.FPS;
         var before=ClientTools.OPTIONS.position(feature);
         int w=c.getWindow().getScaledWidth(),h=c.getWindow().getScaledHeight();
-        double x=before.pixelX(w,80)+6,y=before.pixelY(h,22)+6;
+        var bounds=HudCheck.bounds(feature,w,h);
+        double x=bounds.x()+6,y=bounds.y()+6;
         if(!c.currentScreen.mouseClicked(x,y,0))throw new AssertionError("Default top-row HUD cannot be selected");
         if(!c.currentScreen.mouseDragged(w/3.0,h/2.0,0,20,20))throw new AssertionError("HUD drag not handled");
         c.currentScreen.mouseReleased(w/3.0,h/2.0,0);
@@ -606,10 +609,12 @@ public final class IntegrationCheck implements ClientModInitializer {
                 throw new AssertionError("HUD drag did not persist");
         } catch(IOException e){throw new UncheckedIOException(e);}
         press(c.currentScreen,"Grid");press(c.currentScreen,"Snap");
-        double rx=after.pixelX(w,80)+77,ry=after.pixelY(h,22)+19;
-        if(!c.currentScreen.mouseClicked(rx,ry,0) || !c.currentScreen.mouseDragged(rx+16,ry+4,0,16,4))
+        bounds=HudCheck.bounds(feature,w,h);
+        double rx=bounds.x()+bounds.width()-3,ry=bounds.y()+bounds.height()-3;
+        double dx=bounds.width()*.2,dy=bounds.height()*.2;
+        if(!c.currentScreen.mouseClicked(rx,ry,0) || !c.currentScreen.mouseDragged(rx+dx,ry+dy,0,dx,dy))
             throw new AssertionError("FPS resize handle not reachable");
-        c.currentScreen.mouseReleased(rx+16,ry+4,0);HudCheck.resized();
+        c.currentScreen.mouseReleased(rx+dx,ry+dy,0);HudCheck.resized();
     }
 
     static void createWorld(CreateWorldScreen create) {

@@ -62,7 +62,7 @@
       "source": "FPSModule",
       "replacement": "FPS",
       "status": "partial",
-      "gap": "FPS HUD and separate optimizer Monitor; original HUD settings pending"
+      "gap": "Current/rolling average/minimum FPS HUD controls and appearance use cached tick-owned strings; 60-second export includes weighted average, instantaneous min/peak, 1% low, raw intervals and runtime/JAR provenance. Isolated five-engine compile/contracts passed; combined actual runtime/pixel checks and physical-device parity remain pending."
     },
     {
       "source": "Keystrokes",

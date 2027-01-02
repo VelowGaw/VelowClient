@@ -69,7 +69,8 @@ public final class HudOverlay {
     }
     private static void textPanel(DrawContext g,Feature f,int x,int y,int bw,int bh){
         var coords=f==Feature.COORDINATES?ClientTools.OPTIONS.coordinates():null;
-        int opacity=coords==null?210:coords.background()?coords.opacity():0;
+        var fps=f==Feature.FPS?ClientTools.OPTIONS.readout(f):null;
+        int opacity=coords!=null?(coords.background()?coords.opacity():0):fps!=null?(fps.background()?fps.opacity():0):210;
         if(opacity>0){
             box(g,x,y,bw,bh,alpha(palette().sidebar,opacity));
             box(g,x,y,2,bh,alpha(palette().accent,opacity));
@@ -84,7 +85,8 @@ public final class HudOverlay {
                     String part=coords.part(axis);label(g,part,dx,dy,coords.color(axis));dx+=labelWidth(part);
                 }
             }else{
-                int color=coords==null?palette().text:coords.color(coords.mode()==CoordinateSettings.Mode.DETAILED?i:-1);
+                int color=fps!=null?fps.ink(palette().text,ClientTools.currentFps()):
+                        coords==null?palette().text:coords.color(coords.mode()==CoordinateSettings.Mode.DETAILED?i:-1);
                 fit(g,lines[i],x+8,dy,bw-14,color);
             }
         }
