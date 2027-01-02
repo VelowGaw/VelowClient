@@ -66,7 +66,7 @@ public final class IntegrationCheck implements ClientModInitializer {
     }
     private void tick(Minecraft game) {
         if (done) return;
-        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
+        if (++tick > (StackRenderScene.diagnosticsRequested()?60000:3600+CosmeticRenderCheck.ANIMATION_TICK_BUDGET+CosmeticVolumeCheck.TICK_BUDGET+CosmeticRenderCheck.STAGE_WARMUP_TICKS+CosmeticRenderCheck.STAGE_CONVERGENCE_TICK_BUDGET)) throw new AssertionError("26.3 timeout: " + game.gui.screen());
         if (game.gui.overlay() != null) return;
         if (!uiResizeReady(game)) return;
         if(StackRenderScene.diagnosticsRequested()){
@@ -429,6 +429,28 @@ public final class IntegrationCheck implements ClientModInitializer {
                 public void capture(String name,Runnable verify) {
                     Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(),image->{try(image){image.writeToFile(Path.of(name));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();});
                 }
+                public java.util.Map<String,Object> snapshot() {
+                    var result=new java.util.LinkedHashMap<String,Object>();
+                    result.put("requestedMode",requestedMode.name());result.put("acknowledgedMode",game.gameMode.getPlayerMode().name());
+                    result.put("guard",guard.name());result.put("pose",game.player.getPose().name());
+                    result.put("spectator",game.player.isSpectator());result.put("invisible",game.player.isInvisible());
+                    result.put("position",java.util.List.of(game.player.getX(),game.player.getY(),game.player.getZ()));
+                    result.put("rotation",java.util.List.of(game.player.getYRot(),game.player.getXRot(),game.player.yBodyRot,game.player.yHeadRot));
+                    result.put("velocity",java.util.List.of(game.player.getDeltaMovement().x,game.player.getDeltaMovement().y,game.player.getDeltaMovement().z));
+                    result.put("client",cosmeticWorldSnapshot(game.level,game.player.blockPosition()));
+                    try {
+                        result.put("server",server.submit(()->{
+                            var p=server.getPlayerList().getPlayer(playerId);
+                            if(p==null)return java.util.Map.<String,Object>of("missingPlayer",true);
+                            return cosmeticWorldSnapshot(p.level(),p.blockPosition());
+                        }).get(5,java.util.concurrent.TimeUnit.SECONDS));
+                    } catch(InterruptedException failure) {
+                        Thread.currentThread().interrupt();result.put("server",java.util.Map.of("snapshotError",failure.toString()));
+                    } catch(java.util.concurrent.ExecutionException|java.util.concurrent.TimeoutException failure) {
+                        result.put("server",java.util.Map.of("snapshotError",failure.toString()));
+                    }
+                    return result;
+                }
                 public String engine() { return "26.3"; }
                 public void restore() {
                     var saved=placement.join();requestedMode=mode;waitingSince=System.nanoTime();
@@ -456,6 +478,27 @@ public final class IntegrationCheck implements ClientModInitializer {
         return cosmetics.tick();
     }
 
+    /** Native API probing is diagnostic-only; unsupported getters are explicit, never fabricated values. */
+    private static java.util.Map<String,Object> cosmeticWorldSnapshot(Object world,BlockPos position) {
+        var row=new java.util.LinkedHashMap<String,Object>();
+        row.put("class",world.getClass().getName());
+        row.put("gameTime",cosmeticWorldValue(world,"getGameTime"));
+        row.put("dayTime",cosmeticWorldValue(world,"getDayTime"));
+        row.put("overworldClockTime",cosmeticWorldValue(world,"getOverworldClockTime"));
+        row.put("rain",cosmeticWorldValue(world,"getRainLevel",new Class<?>[]{float.class},new Object[]{1f}));
+        row.put("thunder",cosmeticWorldValue(world,"getThunderLevel",new Class<?>[]{float.class},new Object[]{1f}));
+        row.put("skyDarken",cosmeticWorldValue(world,"getSkyDarken"));
+        row.put("skyLight",cosmeticWorldValue(world,"getBrightness",new Class<?>[]{net.minecraft.world.level.LightLayer.class,BlockPos.class},new Object[]{net.minecraft.world.level.LightLayer.SKY,position}));
+        row.put("blockLight",cosmeticWorldValue(world,"getBrightness",new Class<?>[]{net.minecraft.world.level.LightLayer.class,BlockPos.class},new Object[]{net.minecraft.world.level.LightLayer.BLOCK,position}));
+        return row;
+    }
+    private static Object cosmeticWorldValue(Object world,String name) {
+        return cosmeticWorldValue(world,name,new Class<?>[0],new Object[0]);
+    }
+    private static Object cosmeticWorldValue(Object world,String name,Class<?>[] parameters,Object[] arguments) {
+        try { return world.getClass().getMethod(name,parameters).invoke(world,arguments); }
+        catch(ReflectiveOperationException|SecurityException failure) { return java.util.Map.of("unavailable",failure.getClass().getSimpleName(),"method",name); }
+    }
     private boolean checkCrosshair(Minecraft game){
         if(crosshair==null){
             var camera=game.options.getCameraType();boolean hidden=game.gui.hud.isHidden();float pitch=game.player.getXRot();

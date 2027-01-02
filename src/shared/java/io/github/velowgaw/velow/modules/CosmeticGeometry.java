@@ -10,7 +10,7 @@ import java.util.Objects;
 public final class CosmeticGeometry {
     public enum Part { FIXED, LEFT_WING, RIGHT_WING, LEFT_TIP, RIGHT_TIP, MOVING, MOVING_TIP }
     public enum Shape { BEVEL, ELLIPSOID, CYLINDER_Y, CYLINDER_X, CYLINDER_Z, RING_Y, RING_Z,
-        GEM, EAR, HORN_LEFT, HORN_RIGHT, FEATHER_LEFT, FEATHER_RIGHT, BLADE_LEFT, BLADE_RIGHT,
+        GEM, EAR, ARCH_Z, CLOTH_RECT, CLOTH_HEM, SCUTE, HORN_LEFT, HORN_RIGHT, FEATHER_LEFT, FEATHER_RIGHT, BLADE_LEFT, BLADE_RIGHT,
         WING_ROOT_LEFT, WING_ROOT_RIGHT, WING_FEATHER_LEFT, WING_FEATHER_RIGHT, WING_DRAGON_LEFT, WING_DRAGON_RIGHT, WING_BUTTERFLY_LEFT, WING_BUTTERFLY_RIGHT, WING_MECHANICAL_LEFT, WING_MECHANICAL_RIGHT, WING_CRYSTAL_LEFT, WING_CRYSTAL_RIGHT, WING_PHOENIX_LEFT, WING_PHOENIX_RIGHT, VANE_LEFT, VANE_RIGHT, SHARD_LEFT, SHARD_RIGHT }
     /** HEAD follows the head origin; BACK follows the torso. Positive Z points behind the player.
      * Wing coordinates are local to pivots (+/-2,2,3), with a second hinge six pixels out. */
@@ -59,6 +59,10 @@ public final class CosmeticGeometry {
     private static Box wp(int x,int y,int z,int w,int h,int d) { return s(Shape.WING_PHOENIX_LEFT,x,y,z,w,h,d); }
     private static Box vane(int x,int y,int z,int w,int h,int d) { return s(Shape.VANE_LEFT,x,y,z,w,h,d); }
     private static Box shard(int x,int y,int z,int w,int h,int d) { return s(Shape.SHARD_LEFT,x,y,z,w,h,d); }
+    private static Box az(int x,int y,int z,int w,int h,int d) { return s(Shape.ARCH_Z,x,y,z,w,h,d); }
+    private static Box cloth(int x,int y,int z,int w,int h,int d) { return s(Shape.CLOTH_RECT,x,y,z,w,h,d); }
+    private static Box hem(int x,int y,int z,int w,int h,int d) { return s(Shape.CLOTH_HEM,x,y,z,w,h,d); }
+    private static Box sct(int x,int y,int z,int w,int h,int d) { return s(Shape.SCUTE,x,y,z,w,h,d); }
     private static Box moving(Box box) { return part(box,Part.MOVING); }
     private static Box tip(Box box) { return part(box,Part.MOVING_TIP); }
     private static Box part(Box box,Part part) {
@@ -109,7 +113,7 @@ public final class CosmeticGeometry {
                 ry(-6,-10,-6,12,2,12),g(-1,-15,-6,2,6,3),g(-5,-13,-4,2,4,3),g(3,-13,-4,2,4,3),
                 g(-5,-13,2,2,4,3),g(3,-13,2,2,4,3),g(-1,-14,4,2,5,2));
         define(models,"cat_ears",
-                ear(-6,-14,-2,5,7,4),ear(1,-14,-2,5,7,4),g(-5,-12,-3,3,4,2),g(2,-12,-3,3,4,2));
+                ear(-6,-14,-2,5,7,4),ear(1,-14,-2,5,7,4),ear(-5,-12,-3,3,4,2),ear(2,-12,-3,3,4,2));
         define(models,"halo",ry(-7,-14,-7,14,2,14),ry(-5,-13,-5,10,1,10));
         define(models,"top_hat",cy(-7,-10,-7,14,2,14),cy(-5,-18,-5,10,9,10),ry(-6,-12,-6,12,2,12));
         define(models,"antennae",
@@ -118,7 +122,7 @@ public final class CosmeticGeometry {
                 ry(-4,-10,-4,8,2,8),moving(g(-3,-18,-3,6,9,6)),moving(g(-5,-14,-1,3,5,3)),moving(g(2,-14,-1,3,5,3)));
         define(models,"horns",hl(-10,-18,-3,7,11,6),hr(3,-18,-3,7,11,6),ry(-5,-9,-5,10,1,10));
         define(models,"headphones",
-                ry(-6,-11,-5,12,3,10),b(-7,-9,-2,2,6,4),b(5,-9,-2,2,6,4),
+                az(-7,-13,-2,14,9,4),b(-7,-9,-2,2,6,4),b(5,-9,-2,2,6,4),
                 cx(-9,-7,-4,4,6,7),cx(5,-7,-4,4,6,7),cx(-10,-6,-2,2,4,3),cx(8,-6,-2,2,4,3));
         define(models,"explorer_pack",
                 b(-5,1,2,10,11,6),b(-5,0,2,10,3,7),b(-4,6,7,8,5,3),
@@ -137,13 +141,16 @@ public final class CosmeticGeometry {
                 e(-6,0,2,5,3,6),e(1,0,2,5,3,6),moving(g(-5,10,3,3,6,4)),moving(g(2,10,3,3,6,4)),b(-2,5,7,4,3,2));
         define(models,"clockwork",
                 moving(rz(-6,0,3,12,12,4)),moving(b(-1,-2,3,2,3,4)),moving(b(-1,11,3,2,3,4)),
-                moving(b(-8,5,3,3,2,4)),moving(b(5,5,3,3,2,4)),cz(-2,4,5,4,4,4),b(-1,3,7,2,4,2));
+                moving(b(-8,5,3,3,2,4)),moving(b(5,5,3,3,2,4)),moving(b(-6,0,3,3,3,4)),
+                moving(b(3,0,3,3,3,4)),moving(b(-6,9,3,3,3,4)),moving(b(3,9,3,3,3,4)),
+                cz(-2,4,5,4,4,4),b(-1,3,7,2,4,2),b(0,6,7,3,1,2));
         define(models,"banner",
-                cx(-6,-3,2,12,2,3),cy(-1,-3,2,2,16,2),moving(b(-5,-1,3,10,5,3)),
-                tip(b(-5,4,3,10,5,3)),tip(g(-5,8,3,10,5,3)));
+                cx(-6,-3,2,12,2,3),cy(-1,-3,2,2,16,2),moving(cloth(-5,-1,3,10,6,2)),
+                tip(hem(-5,4,3,10,9,2)));
         define(models,"turtle_shell",
-                e(-6,0,2,12,13,8),e(-4,2,7,8,9,4),b(-1,3,10,2,7,2),b(-4,6,9,8,2,2),
-                b(-4,1,2,2,11,2),b(2,1,2,2,11,2));
+                e(-6,0,2,12,13,6),sct(-2,3,7,4,6,2),sct(-5,4,6,3,5,2),sct(2,4,6,3,5,2),
+                sct(-2,0,5,4,4,2),sct(-2,9,5,4,4,2),sct(-5,1,5,3,4,2),sct(2,1,5,3,4,2),
+                sct(-5,8,5,3,4,2),sct(2,8,5,3,4,2),b(-4,1,2,2,11,2),b(2,1,2,2,11,2));
         wings(models,"feather",
                 root(0,-4,0,7,12,4),wf(6,-7,0,11,16,3),
                 vane(1,-2,2,6,7,2),vane(2,1,2,5,7,2),vane(3,3,2,4,7,2),

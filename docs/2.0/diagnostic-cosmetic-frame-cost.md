@@ -1,6 +1,6 @@
 # Isolated cosmetic whole-frame cost diagnostic
 
-Branch: diagnostic/cosmetics-render-cost. Production base: 78982f609f7c48efc1eda3f7b481f37243340d34. This diagnostic branch is not a release candidate and must not be merged wholesale into the feature branch: its isolated test mod substitutes the cosmetics verification stage with an instrumented benchmark.
+Branch: diagnostic/cosmetics-render-cost. Production base: 52bbd9ca8907f780e15d459ab1158a8fef83944b. This diagnostic branch is not a release candidate and must not be merged wholesale into the feature branch: its isolated test mod substitutes the cosmetics verification stage with an instrumented benchmark.
 
 The actual frame methods were inspected in GitHub Actions run 53199355374 on all four API families: MinecraftClient.render(boolean) for 1.x, and Minecraft.runTick(boolean) for native 26.3. HEAD/RETURN mixins in the test mod enclose the actual renderer, including deferred mesh execution. A separate test mixin counts production CosmeticMeshPart.MeshCuboid draw overrides and emitted vertex counts; it does not modify production source or add production test counters.
 
@@ -47,3 +47,9 @@ These values describe this CI software-rendered scene, not device FPS, GPU durat
 The diagnostic production source tree now matches 78982f609f7c48efc1eda3f7b481f37243340d34 exactly for src/main, src/platform, src/shared, late/src/main, next/src/main, production adapters/resource generators and gradle.properties. This includes the closed-wing redesign, cape lookup and visible jetpack animation. The isolated smoke adapters also retain that source’s staging/environment/player-pose corrections while adding only frame activity/limiter probes and the diagnostic collector substitution. Old e55 raw baselines remain separate.
 
 Next: compile the five diagnostic adapters with universal_run_id=0. Only dispatch actual measurements after the new feature run publishes its exact universal artifact; pass that run ID and full source SHA. No runtime or cost result for this new geometry exists yet.
+
+## Ornament and native convergence integration — 2 January 2027
+
+The isolated diagnostic production tree is synchronized to feature source 52bbd9ca8907f780e15d459ab1158a8fef83944b, including the five ornamental refinements. Shared/native smoke adapters preserve the new bounded native bare-player convergence controls and diagnostic snapshots before entering the separate frame-cost collector. Source identity now compares the actual diagnostic GITHUB_SHA production tree with the supplied production source, rather than comparing a historical hard-coded base. All five engine runtime, exact-JAR checksum, limiter, sequence and actual draw/vertex gates remain mandatory.
+
+Feature production run 53222894501 is the intended universal artifact source. Compilation and actual measurement for this synchronized diagnostic are pending; no new cost result or device/FPS improvement is claimed. Existing e55 controlled and uncontrolled raw evidence remains unchanged.
