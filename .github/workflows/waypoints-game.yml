@@ -1,0 +1,78 @@
+name: Waypoints isolated game evidence
+on:
+  push:
+    branches: [feature/waypoints]
+    paths: ['src/waypointCheck/**', 'build.gradle', '.github/workflows/waypoints-game.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: waypoints-game-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  game:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+      SOURCE_HEAD: 4a703fe29d63f8af1edb9a3ee34d6033b279dbe4
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Require the exact successful five-engine production source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/VelowGaw/VelowClient/actions/runs/53305538011 > preflight-run.json
+          jq -e --arg source "$SOURCE_HEAD" '.head_sha == $source and .status == "completed" and .conclusion == "success"' preflight-run.json
+          git diff --exit-code "$SOURCE_HEAD" -- src/main src/shared src/platform next/src late/src tools/port-tools26.py tools/port-ui26.py tools/port-12111.py tools/universal.py tools/ui_art.py
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: waypoints-dev-*
+          path: preflight
+          github-token: ${{ github.token }}
+          repository: VelowGaw/VelowClient
+          run-id: 53305538011
+      - name: Assemble the five pinned engines with the shared production resources
+        run: |
+          mkdir engines
+          find preflight -type f -name 'VelowClient-2.0+mc*.jar' -exec cp '{}' engines/ ';'
+          test "$(find engines -type f -name '*.jar' | wc -l)" = 5
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --target "$RUNNER_TEMP/velow-art" CairoSVG==2.8.2 Pillow==11.3.0
+          python3 tools/capes.py
+          PYTHONPATH="$RUNNER_TEMP/velow-art" python3 tools/ui_art.py
+          python3 tools/universal.py '["1.20.1","1.21.1","1.21.4","1.21.11","26.3"]'
+          bash tools/verify-release.sh dist
+          (cd dist && sha256sum *.jar > jar.sha256)
+      - name: Compile and inspect the separate own-entry test mod
+        run: |
+          sh gradlew remapJar downloadAssets -Pmc=1.21.4 -Psmoke -PwaypointCheck --stacktrace
+          if unzip -Z1 build/libs/VelowTest-*.jar | grep -E '\.class$' | grep -Ev '/WaypointCheck(\$.*)?\.class$'; then exit 1; fi
+          unzip -p build/libs/VelowTest-*.jar fabric.mod.json | jq -e '.entrypoints.client == ["io.github.velowgaw.velow.WaypointCheck"]'
+      - name: Launch 1.21.4 and exercise real manager controls, disk reload and cached HUD
+        run: |
+          mkdir -p run/waypoint-check
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\nenableVsync:false\nmaxFps:260\n' > run/waypoint-check/options.txt
+          timeout --kill-after=20s 8m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew testUniversal -Pmc=1.21.4 -Psmoke -PwaypointCheck --stacktrace
+          jq -e '.schema == 1 and .engine == "1.21.4" and .java == 21 and (.checks | length) >= 14 and (.captures | length) >= 12' run/waypoint-check/waypoint-check.json
+          expected=$(cut -d ' ' -f 1 dist/jar.sha256)
+          jq -e --arg digest "$expected" '.jarSha256 == $digest' run/waypoint-check/waypoint-check.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: waypoints-game-1.21.4
+          path: |
+            run/waypoint-check/waypoint-*.png
+            run/waypoint-check/waypoint-check.json
+            run/waypoint-check/config/velowclient-waypoints.properties
+            run/waypoint-check/config/velowclient-modules.properties
+            run/waypoint-check/logs/
+            run/waypoint-check/crash-reports/
+            preflight-run.json
+            dist/jar.sha256
+          if-no-files-found: error
