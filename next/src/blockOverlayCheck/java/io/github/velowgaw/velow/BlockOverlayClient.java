@@ -51,7 +51,7 @@ public final class BlockOverlayClient implements ClientModInitializer {
         if(c.gui.screen() instanceof CreateWorldScreen create){
             var ui=create.getUiState();ui.setName("Block outline CI");ui.setSeed("147");ui.setGenerateStructures(false);ui.setDifficulty(Difficulty.PEACEFUL);
             ui.setWorldType(ui.getNormalPresetList().stream().filter(t->t.preset()!=null && t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
-            button(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString()).onPress(new net.minecraft.client.input.KeyEvent(257,0,0));return;
+            button(create,net.minecraft.network.chat.Component.translatable("selectWorld.create").getString()).onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN,0,0));return;
         }
         if(c.level==null || c.player==null)return;
         if(placement==null){
@@ -84,7 +84,7 @@ public final class BlockOverlayClient implements ClientModInitializer {
     private static void click(Minecraft c,String name){
         var b=button(c.gui.screen(),name);var w=c.getWindow();var view=MenuViewport.of(w.getWidth(),w.getHeight(),w.getGuiScaledWidth(),w.getGuiScaledHeight(),VelowClient.LOOK.uiScale());
         double x=(b.getX()+b.getWidth()/2.0)*view.scaleX(),y=(b.getY()+b.getHeight()/2.0)*view.scaleY();
-        var event=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(0,0));
+        var event=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0));
         if(!c.gui.screen().mouseClicked(event,false))throw new AssertionError("Missed control: "+name);
     }
     private static void capture(Minecraft c,String file,Runnable verify){Screenshot.takeScreenshot(c.gameRenderer.mainRenderTarget(),image->{try(image){image.writeToFile(Path.of(file));}catch(IOException e){throw new UncheckedIOException(e);}verify.run();});}

@@ -124,7 +124,7 @@ jobs:
           if [ '${{ matrix.mc }}' = '26.3' ]; then work=next; fi
           if [ '${{ matrix.mc }}' = '1.21.11' ]; then work=late; fi
           mkdir -p "$work/run/block-outline"
-          printf 'onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\ntutorialStep:none\npauseOnLostFocus:false\n' > "$work/run/block-outline/options.txt"
+          printf 'onboardAccessibility:false\nguiScale:2\nrenderClouds:"false"\nrenderDistance:3\nsimulationDistance:5\ntutorialStep:none\npauseOnLostFocus:false\n' > "$work/run/block-outline/options.txt"
           if [ "$work" = . ]; then
             timeout --kill-after=20s 12m xvfb-run -a -s '-screen 0 2048x1200x24' sh gradlew testUniversal -Pmc=${{ matrix.mc }} -Psmoke -PblockOverlayCheck -PcheckSource=${{ github.sha }} --stacktrace
           else
