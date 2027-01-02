@@ -83,9 +83,10 @@ jobs:
           "$JAVA_HOME/bin/jfr" print --json --stack-depth 64 \
             --events jdk.ExecutionSample,jdk.NativeMethodSample,jdk.ObjectAllocationSample \
             existing/diagnostics/current-profile/stack-profile.jfr > attribution/events.json
+          du -h attribution/events.json
       - name: Attribute retained source observations and preserve timing regressions
         run: |
-          python3 tools/stack_jfr_attribution.py analyze \
+          /usr/bin/time -v -o attribution/analyzer-resources.txt python3 tools/stack_jfr_attribution.py analyze \
             --source-run "$SOURCE_RUN" --artifact-id "$ARTIFACT_ID" \
             --source-sha "$SOURCE_SHA" --jar-sha256 "$JAR_SHA256" \
             --retained-source "$RETAINED_SOURCE" --minecraft "$MINECRAFT" \

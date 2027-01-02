@@ -19,3 +19,10 @@ BOOST ON retained a regression against that pinned baseline:
 | 3 | 117904 / 121720 | 5.013045 / 5.201138 | 49.186199 / 50.187680 |
 
 The allocation increase appears in OFF and other case rows as well. These observations do not establish the responsible method, a regression in the later cape-only source, or physical-device FPS. JFR attribution is pending its own Actions run. A new cape-only comparison is being produced separately; never relabel these old inputs as that result.
+
+
+## Streaming retry
+
+The initial diagnostic run 53239296292 at bb1dd694125571276e644842c0a90c0ee431ff40 passed eight parser tests normally and with Python -O, verified the original artifact digest and exported the JFR with Java 21. The runner received a shutdown signal during whole-export JSON loading; its log does not establish the cause. The diagnostic now decodes one event at a time, retains all phase counters and records analyzer peak memory with /usr/bin/time. Added checks exercise one-byte JSON boundaries, incomplete envelopes, streamed/list equivalence and allocation-class/top-frame denominators. No production source or benchmark input changes.
+
+The output also retains inclusive methods from every class, the first valid sampled frame as exported, and allocation-class sample counts/known weights. These independent views include Vanilla, JDK and test-driver work; only retained production-class rows qualify as direct Velow candidates. The raw full JSON remains archived. Inclusive methods overlap, top frames are sample locations rather than exclusive timing, and class weights cannot establish the cause of a separate timing regression.

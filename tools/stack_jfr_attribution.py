@@ -35,6 +35,77 @@ def load(path):
         return json.load(stream)
 
 
+
+def iter_jfr_stream(stream, chunk_size=65536):
+    """Read the JFR JSON envelope with only one event decoded at a time."""
+    require(type(chunk_size) is int and chunk_size > 0, 'positive JSON chunk size required')
+    decoder = json.JSONDecoder()
+    buffer, ended = '', False
+
+    def fill():
+        nonlocal buffer, ended
+        block = stream.read(chunk_size)
+        require(isinstance(block, str), 'text JSON stream required')
+        buffer += block
+        ended = not block
+
+    def space():
+        nonlocal buffer
+        while True:
+            buffer = buffer.lstrip()
+            if buffer or ended:
+                return
+            fill()
+
+    def expect(token):
+        nonlocal buffer
+        space()
+        while len(buffer) < len(token) and not ended:
+            fill()
+        require(buffer.startswith(token), 'unexpected JFR JSON envelope token')
+        buffer = buffer[len(token):]
+
+    def value():
+        nonlocal buffer
+        space()
+        while True:
+            try:
+                result, end = decoder.raw_decode(buffer)
+            except json.JSONDecodeError as error:
+                require(not ended, 'incomplete or invalid JFR JSON value')
+                require(len(buffer) <= 64 * 1024 * 1024, 'single JFR event exceeds 64 MiB')
+                fill()
+            else:
+                buffer = buffer[end:]
+                return result
+
+    expect('{')
+    require(value() == 'recording', 'JFR recording object required')
+    expect(':')
+    expect('{')
+    require(value() == 'events', 'JFR events list required')
+    expect(':')
+    expect('[')
+    space()
+    if not buffer.startswith(']'):
+        while True:
+            yield value()
+            space()
+            if buffer.startswith(']'):
+                break
+            expect(',')
+    expect(']')
+    expect('}')
+    expect('}')
+    space()
+    require(ended and not buffer, 'trailing JFR JSON data')
+
+
+def iter_jfr_events(path):
+    with Path(path).open(encoding='utf-8') as stream:
+        yield from iter_jfr_stream(stream)
+
+
 def retained_classes(tree):
     require(isinstance(tree, dict) and tree.get('truncated') is False, 'complete retained source tree required')
     result = set()
@@ -86,7 +157,8 @@ def bucket():
             'missing_stack': 0, 'truncated_stack': 0, 'malformed_frames': 0,
             'with_retained_method': 0, 'allocation_weight_bytes_known': 0,
             'allocation_weight_known_events': 0, 'allocation_weight_missing_events': 0,
-            'retained_inclusive': {}, 'first_retained': {}}
+            'retained_inclusive': {}, 'first_retained': {}, 'all_inclusive': {},
+            'sampled_top_frame': {}, 'allocated_classes': {}, 'missing_allocated_class': 0}
 
 
 def account_method(table, name, weight, allocation):
@@ -103,8 +175,8 @@ def account_method(table, name, weight, allocation):
 
 def finalize_bucket(row, event_type):
     # A missing allocation weight is never represented as a measured zero-byte allocation.
-    for table in ('retained_inclusive', 'first_retained'):
-        row[table] = [dict(method=method, **values) for method, values in sorted(
+    for table in ('retained_inclusive', 'first_retained', 'all_inclusive', 'sampled_top_frame', 'allocated_classes'):
+        row[table] = [{('class' if table == 'allocated_classes' else 'method'): method, **values} for method, values in sorted(
             row[table].items(), key=lambda pair: (-pair[1]['samples'], pair[0]))]
         for item in row[table]:
             if event_type != ALLOCATION or item['allocation_weight_known_events'] == 0:
@@ -115,7 +187,7 @@ def finalize_bucket(row, event_type):
 
 
 def aggregate(events, phases, retained):
-    require(isinstance(events, list), 'JFR events list required')
+    require(hasattr(events, '__iter__') and not isinstance(events, (str, bytes, dict)), 'JFR events iterable required')
     require(isinstance(phases, list) and bool(phases), 'phase windows required')
     windows = []
     previous_end = -1
@@ -133,7 +205,9 @@ def aggregate(events, phases, retained):
     threads = Counter()
     unmapped_velow_classes = Counter()
     mixin_candidates = Counter()
+    events_input = 0
     for event in events:
+        events_input += 1
         require(isinstance(event, dict), 'JFR event object required')
         event_type, values = event.get('type'), event.get('values')
         if event_type not in EVENTS:
@@ -171,6 +245,14 @@ def aggregate(events, phases, retained):
                 else:
                     record['allocation_weight_known_events'] += 1
                     record['allocation_weight_bytes_known'] += weight
+        if allocation:
+            allocated = values.get('objectClass')
+            allocated = allocated.get('name') if isinstance(allocated, dict) else None
+            for record in records:
+                if isinstance(allocated, str) and allocated:
+                    account_method(record['allocated_classes'], allocated.replace('/', '.'), weight, True)
+                else:
+                    record['missing_allocated_class'] += 1
         trace = values.get('stackTrace')
         if not isinstance(trace, dict) or not isinstance(trace.get('frames'), list) or not trace['frames']:
             for record in records:
@@ -181,6 +263,8 @@ def aggregate(events, phases, retained):
                 record['truncated_stack'] += 1
         found = []
         seen = set()
+        all_methods = []
+        all_seen = set()
         malformed = 0
         for frame in trace['frames']:
             method = method_name(frame)
@@ -188,6 +272,9 @@ def aggregate(events, phases, retained):
                 malformed += 1
                 continue
             owner, name = method
+            if name not in all_seen:
+                all_methods.append(name)
+                all_seen.add(name)
             outer = owner.split('$', 1)[0]
             if outer in retained:
                 if name not in seen:
@@ -200,6 +287,10 @@ def aggregate(events, phases, retained):
                 mixin_candidates[name] += 1
         for record in records:
             record['malformed_frames'] += malformed
+            if all_methods:
+                account_method(record['sampled_top_frame'], all_methods[0], weight, allocation)
+                for name in all_methods:
+                    account_method(record['all_inclusive'], name, weight, allocation)
             if found:
                 record['with_retained_method'] += 1
                 for name in found:
@@ -209,7 +300,7 @@ def aggregate(events, phases, retained):
         finalize_bucket(totals[event], event)
         for row in rows:
             finalize_bucket(row['event_types'][event], event)
-    return {'events_input': len(events), 'phase_window_rule': '[start_epoch_ms,end_epoch_ms), recorded millisecond bounds',
+    return {'events_input': events_input, 'phase_window_rule': '[start_epoch_ms,end_epoch_ms), recorded millisecond bounds',
             'render_thread_rule': 'sampledThread/eventThread javaName, osName fallback; exact Render thread',
             'retained_class_count': len(retained), 'exclusions': dict(exclusions), 'thread_names_in_phase': dict(threads),
             'unmapped_velow_class_frame_occurrences': dict(unmapped_velow_classes),
@@ -240,6 +331,16 @@ def markdown(data, label, source, jar):
             lines.append(f"| {name} | {item['samples']} | {item['allocation_weight_bytes_known']} | {item['allocation_weight_missing_events']} |")
         if not row['retained_inclusive']:
             lines += ['| No retained method observed | 0 | unknown | 0 |']
+    for event, row in data['totals'].items():
+        for table in ('sampled_top_frame', 'all_inclusive', 'allocated_classes'):
+            if table == 'allocated_classes' and event != ALLOCATION:
+                continue
+            lines += ['', '## ' + event + ' — ' + table, '',
+                      '| Method/class | Samples | Known allocation weight bytes | Missing weights |',
+                      '| --- | ---: | ---: | ---: |']
+            for item in row[table][:20]:
+                name = item.get('method', item.get('class')).replace('|', '&#124;')
+                lines.append(f"| {name} | {item['samples']} | {item['allocation_weight_bytes_known']} | {item['allocation_weight_missing_events']} |")
     lines += ['', '## All phase denominators', '', '| Case | Repetition | Phase | Enabled | Execution | Native | Allocation |',
               '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
     for row in data['phases']:
@@ -289,9 +390,7 @@ def analyze(args):
     stack_diagnostics.validate(report, args.minecraft, args.jar_sha256, args.source_sha, mode='profile', label='current')
     tree, commit = load(output/'retained-tree.json'), load(output/'retained-commit.json')
     require(commit['sha'] == args.retained_source and tree['sha'] == commit['tree']['sha'], 'retained tree changed')
-    printed = load(args.events)
-    require(isinstance(printed, dict) and isinstance(printed.get('recording'), dict), 'JFR recording object required')
-    events = printed['recording'].get('events')
+    events = iter_jfr_events(args.events)
     result = aggregate(events, report['phases'], retained_classes(tree))
     require(sum(row['render_events'] for row in result['totals'].values()) > 0, 'no in-phase Render thread observations')
     input_paths = {'profile': profile, 'jfr': profile.parent/'stack-profile.jfr', 'events': Path(args.events),

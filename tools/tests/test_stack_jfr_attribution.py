@@ -109,6 +109,50 @@ class StackJfrAttributionTest(unittest.TestCase):
         with self.assertRaises(ValueError):jfr.aggregate([], [phase(), phase(1500, 2500, 1)], RETAINED)
         with self.assertRaises(ValueError):jfr.retained_classes({'truncated': True, 'tree': []})
 
+    def test_streaming_reader_handles_every_byte_boundary_without_reading_whole_export(self):
+        import io
+        import json
+        expected = [event(), event(kind=jfr.ALLOCATION, weight=123)]
+        encoded = json.dumps({'recording': {'events': expected}}, ensure_ascii=False)
+        class BoundedReader(io.StringIO):
+            def read(self, size=-1):
+                self.asserted_size = size
+                if size <= 0 or size > 1024:
+                    raise AssertionError('unbounded JSON read')
+                return super().read(size)
+        for chunk in (1, 2, 7, 63, 1024):
+            with self.subTest(chunk=chunk):
+                self.assertEqual(expected, list(jfr.iter_jfr_stream(BoundedReader(encoded), chunk)))
+        empty = io.StringIO(' { "recording" : { "events" : [] } } ')
+        self.assertEqual([], list(jfr.iter_jfr_stream(empty, 1)))
+
+    def test_streamed_aggregation_matches_list_and_rejects_incomplete_envelopes(self):
+        import io
+        import json
+        expected = [event(), event(when=3500, kind=jfr.ALLOCATION, weight=10)]
+        encoded = json.dumps({'recording': {'events': expected}})
+        phases = [phase(), phase(3000, 4000, 1)]
+        self.assertEqual(jfr.aggregate(expected, phases, RETAINED),
+                         jfr.aggregate(jfr.iter_jfr_stream(io.StringIO(encoded), 11), phases, RETAINED))
+        for malformed in (encoded[:-1], encoded + '{}', encoded.replace('events', 'other'),
+                          '{"recording":{"events":[', '{"recording":{"events":[{},]}}'):
+            with self.subTest(malformed=malformed):
+                with self.assertRaises(ValueError):
+                    list(jfr.iter_jfr_stream(io.StringIO(malformed), 5))
+
+    def test_all_methods_top_frame_and_allocated_classes_preserve_independent_denominators(self):
+        raw = event(kind=jfr.ALLOCATION, weight=123,
+                    frames=[frame('java.lang.String', 'format'), frame(BUDGET, 'draw'), frame(BUDGET, 'draw')])
+        raw['values']['objectClass'] = {'name': 'java/lang/String'}
+        missing = event(kind=jfr.ALLOCATION, frames=[frame(BUDGET, 'draw')])
+        data = jfr.aggregate([raw, missing], [phase()], RETAINED)['totals'][jfr.ALLOCATION]
+        self.assertEqual(1, next(row['samples'] for row in data['sampled_top_frame']
+                                 if row['method'] == 'java.lang.String.format()V'))
+        self.assertEqual(2, data['all_inclusive'][0]['samples'])
+        self.assertEqual('java.lang.String', data['allocated_classes'][0]['class'])
+        self.assertEqual(123, data['allocated_classes'][0]['allocation_weight_bytes_known'])
+        self.assertEqual(1, data['missing_allocated_class'])
+
 
 if __name__ == '__main__':
     unittest.main()
