@@ -29,7 +29,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
     private boolean saved=true,colors,editingHex;
 
     public static boolean supports(Feature feature) {
-        return feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES || feature==Feature.FPS;
+        return feature==Feature.ZOOM || feature==Feature.CROSSHAIR || feature==Feature.COORDINATES || feature==Feature.KEYSTROKES || feature==Feature.FPS || feature==Feature.WAYPOINTS;
     }
     public Feature feature() { return feature; }
     public ModuleSettingsScreen(Screen parent,Feature feature) {
@@ -50,6 +50,7 @@ public final class ModuleSettingsScreen extends ScreenBase {
         if(feature==Feature.COORDINATES){coordinates();return;}
         if(feature==Feature.KEYSTROKES){keys();return;}
         if(feature==Feature.FPS){fps();return;}
+        if(feature==Feature.WAYPOINTS){waypoints();return;}
         factor=tr("zoom.factor")+" · "+ClientTools.OPTIONS.zoomFactor()+"×";
         control(left+content-78,top+44,28,28,"−",tr("zoom.less"),ClientTools.OPTIONS.zoomFactor()>1.5,
                 ()->change(()->ClientTools.OPTIONS.zoomFactor(ClientTools.OPTIONS.zoomFactor()-.5)));
@@ -60,6 +61,14 @@ public final class ModuleSettingsScreen extends ScreenBase {
         boolean smooth=ClientTools.OPTIONS.zoomSmooth();
         switchControl(left+12,top+116,content-24,28,tr("zoom.smooth"),tr("zoom.smooth")+" · "+tr(smooth?"on":"off"),smooth,ClientTools.OPTIONS::toggleZoomSmooth);
         control(left+12,top+150,content-24,26,tr("zoom.reset"),true,()->change(ClientTools.OPTIONS::resetZoom));
+    }
+    private void waypoints(){
+        var context=ClientTools.waypointContext();
+        lines.add(new Line(tr("waypoints.summary"),16,52,content-32));
+        lines.add(new Line(context==null?tr("waypoints.in_world"):context.dimension()+" · "+ClientTools.WAYPOINTS.points(context).size()+" / "+io.github.velowgaw.velow.modules.Waypoints.MAX_PER_CONTEXT,16,78,content-32));
+        control(left+12,top+104,content-24,28,tr("waypoints.manage"),true,()->client.setScreen(new WaypointScreen(this)));
+        lines.add(new Line(tr("waypoints.local"),16,150,content-32));
+        lines.add(new Line(tr("waypoints.relative"),16,174,content-32));
     }
     private void fps(){
         var f=ClientTools.OPTIONS.readout(Feature.FPS);int cell=(content-28)/2;

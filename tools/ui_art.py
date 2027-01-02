@@ -40,6 +40,7 @@ ART = {
     "SPRINT": "footprints",
     "TOGGLE_SNEAK": "arrow-down-to-line",
     "TOOL_WARNING": "wrench",
+    "WAYPOINTS": "target",
     "ZOOM": "zoom-in"
 }
 SAMPLES = tuple((x / 4 + .125, y / 4 + .125) for y in range(4) for x in range(4))

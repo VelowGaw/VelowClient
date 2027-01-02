@@ -7,6 +7,7 @@ import io.github.velowgaw.velow.modules.Modules.Feature;
 import io.github.velowgaw.velow.modules.KeySettings;
 import io.github.velowgaw.velow.modules.Readouts;
 import io.github.velowgaw.velow.modules.ZoomState;
+import io.github.velowgaw.velow.modules.Waypoints;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -29,6 +30,15 @@ import java.util.EnumMap;
 public final class ClientTools {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("velowclient-modules.properties");
     public static final Modules OPTIONS = load();
+    private static final Path WAYPOINT_FILE=FabricLoader.getInstance().getConfigDir().resolve("velowclient-waypoints.properties");
+    private static boolean waypointWritable=true;
+    public static final Waypoints WAYPOINTS=loadWaypoints();
+    private static final Waypoints.Hud WAYPOINT_HUD=new Waypoints.Hud();
+    private static Waypoints.Context waypointContext;
+    private static Object waypointConnection,waypointWorld,waypointLanguage;
+    private static String[] waypointDirections;
+    private static String waypointEmpty;
+
     private static final EnumMap<Feature,String[]> LINES = new EnumMap<>(Feature.class);
     private static final String[] EMPTY = new String[0];
     private static final EquipmentSlot[] ARMOR_SLOTS={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
@@ -52,6 +62,37 @@ public final class ClientTools {
     private static Modules load() {
         try { return Modules.load(FILE); }
         catch (IOException e) { LoggerFactory.getLogger("VelowClient").warn("Could not read module preferences; utilities remain off",e); return new Modules(); }
+    }
+    private static Waypoints loadWaypoints(){
+        try{return Waypoints.load(WAYPOINT_FILE);}
+        catch(IOException error){
+            waypointWritable=false;
+            LoggerFactory.getLogger("VelowClient").warn("Could not read local waypoints; existing file will be preserved",error);
+            return new Waypoints();
+        }
+    }
+    public static boolean waypointsWritable(){return waypointWritable;}
+    public static boolean saveWaypoints(){
+        if(!waypointWritable)return false;
+        try{WAYPOINTS.save(WAYPOINT_FILE);return true;}
+        catch(IOException error){LoggerFactory.getLogger("VelowClient").warn("Could not save local waypoints",error);return false;}
+    }
+    /** Cached per connection/world. No server address or save path is written to the waypoint file. */
+    public static Waypoints.Context waypointContext(){
+        var c=MinecraftClient.getInstance();
+        if(c.world==null || c.player==null){waypointContext=null;waypointWorld=null;waypointConnection=null;return null;}
+        Object handler=c.getNetworkHandler();
+        if(waypointContext!=null && waypointWorld==c.world && waypointConnection==handler)return waypointContext;
+        waypointWorld=c.world;waypointConnection=handler;waypointContext=null;
+        String identity;Waypoints.Kind kind;
+        if(c.isInSingleplayer()){
+            var server=c.getServer();if(server==null)return null;
+            identity=server.getSavePath(net.minecraft.util.WorldSavePath.ROOT).toAbsolutePath().normalize().toString();kind=Waypoints.Kind.SAVE;
+        }else{
+            var server=c.getCurrentServerEntry();if(server==null || server.address==null || server.address.isBlank())return null;
+            identity=server.address;kind=Waypoints.Kind.SERVER;
+        }
+        return waypointContext=Waypoints.Context.of(kind,identity,c.world.getRegistryKey().getValue().toString());
     }
     public static boolean save() {
         try { OPTIONS.save(FILE); return true; }
@@ -116,7 +157,7 @@ public final class ClientTools {
         if (handler!=connection || world!=c.world) {
             connection=handler; world=c.world; CHAT.reset(handler); LEFT.clear(); RIGHT.clear(); LINES.clear();
             combo=ticks=0; attackDown=sneakDown=sneaking=sprintOwned=false; warning="";
-            keyMask=0;dimensionId=null;
+            keyMask=0;dimensionId=null;WAYPOINT_HUD.reset();waypointContext=null;waypointWorld=null;waypointConnection=null;
             clearZoom();
         }
         if(!OPTIONS.enabled(Feature.ZOOM) || c.player==null || c.world==null || c.currentScreen!=null
@@ -207,6 +248,16 @@ public final class ClientTools {
                 var data=display.sample(p.getX(),p.getBlockY(),p.getZ(),dimensionId,
                         display.direction()?p.getHorizontalFacing().asString():"",
                         display.biome()?c.world.getBiome(p.getBlockPos()).getKey().map(k->k.getValue().getPath()).orElse("--"):"");
+                if(LINES.get(f)!=data)LINES.put(f,data);
+            }
+            case WAYPOINTS -> {
+                Object language=net.minecraft.util.Language.getInstance();
+                if(waypointDirections==null || waypointLanguage!=language){
+                    waypointLanguage=language;waypointDirections=new String[8];
+                    for(int i=0;i<8;i++)waypointDirections[i]=net.minecraft.client.resource.language.I18n.translate("velow.waypoints.direction."+i);
+                    waypointEmpty=net.minecraft.client.resource.language.I18n.translate("velow.waypoints.empty_hud");
+                }
+                var data=WAYPOINT_HUD.sample(WAYPOINTS,waypointContext(),p.getX(),p.getY(),p.getZ(),p.getYaw(),waypointDirections,waypointEmpty);
                 if(LINES.get(f)!=data)LINES.put(f,data);
             }
             case DIRECTION -> line(f,p.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT));

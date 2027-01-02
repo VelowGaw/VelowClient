@@ -32,7 +32,7 @@ public final class Modules {
         ZOOM(Group.COMFORT), NO_HURT_CAM(Group.COMFORT), NO_BOSS_BAR(Group.COMFORT),
         CROSSHAIR(Group.COMFORT), NO_SCOREBOARD(Group.COMFORT), DAYLIGHT(Group.COMFORT),
         AUTO_GG(Group.UTILITY), QUICK_TEXT(Group.UTILITY), TOOL_WARNING(Group.UTILITY),
-        CHAT_TIMESTAMPS(Group.UTILITY);
+        CHAT_TIMESTAMPS(Group.UTILITY), WAYPOINTS;
 
         public final Group group;
         Feature() { this(Group.HUD); }

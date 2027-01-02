@@ -190,7 +190,9 @@
     },
     {
       "source": "WaypointsModule",
-      "status": "pending"
+      "status": "partial",
+      "replacement": "WAYPOINTS",
+      "gap": "Local named points partitioned by hashed server/save identity and dimension; current/custom coordinate creation, rename/hide/delete, atomic bounded schema and opt-in cached nearest-five distance/direction HUD. Isolated compile/contracts and actual-game UI/persistence checks are pending; exact reference settings and physical-device parity remain unverified."
     },
     {
       "source": "AutoGG",

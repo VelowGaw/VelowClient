@@ -29,6 +29,11 @@ replacements = {
     'public static void init() {': 'public static void init() {\n        var category=KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("velowclient","utilities"));',
     'HudRenderCallback.EVENT.register((g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g))':
         'HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("velowclient","hud"),(g,delta) -> io.github.velowgaw.velow.ui.HudOverlay.render(g))',
+    'c.getServer()': 'c.getSingleplayerServer()',
+    'server.getSavePath(net.minecraft.util.WorldSavePath.ROOT)': 'server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)',
+    'server.address': 'server.ip',
+    'net.minecraft.util.Language': 'net.minecraft.locale.Language',
+    'p.getYaw()': 'p.getYRot()',
     '.getNetworkHandler()': '.getConnection()', '.getString()': '.getString()',
     'net.minecraft.client.resource.language.I18n.translate': 'net.minecraft.client.resources.language.I18n.get',
     'net.minecraft.text.Text.translatable': 'net.minecraft.network.chat.Component.translatable',
